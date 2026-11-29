@@ -1,6 +1,6 @@
 ---
 name: replacement-rules-builtin-update
-description: Update the built-in replacement rules (Beta) for a new Salesforce release - find the XML elements a new Metadata API version added or removed, refresh the user permissions list from the PermissionSet describe, add or adjust the built-in rules, and regenerate docs/salesforce-devops-config-replacement-rules-builtin.md. Use when a new Salesforce release (new API version) is out or in preview, when a deployment fails on "invalid at this location" or "Unknown user permission" that a built-in rule should handle, or when the user asks to update the built-in replacement rules or their documentation page.
+description: Update the built-in replacement rules for a new Salesforce release - find the XML elements a new Metadata API version added or removed, refresh the user permissions list from the PermissionSet describe, add or adjust the built-in rules, and regenerate docs/salesforce-devops-config-replacement-rules-builtin.md. Use when a new Salesforce release (new API version) is out or in preview, when a deployment fails on "invalid at this location" or "Unknown user permission" that a built-in rule should handle, or when the user asks to update the built-in replacement rules or their documentation page.
 argument-hint: "[new API version, for example 69]"
 allowed-tools: Bash, Read, Grep, Glob, Edit, Write, WebSearch, WebFetch
 user-invocable: true
@@ -158,7 +158,7 @@ still hold an unknown word: add it to the cspell `words` list only if it is a re
 
 ### 8. Deliver
 
-- One `CHANGELOG.md` line under `## [beta] (main)`, for example: "Replacement rules (Beta): built-in
+- One `CHANGELOG.md` line under `## [beta] (main)`, for example: "Replacement rules: built-in
   rules for the API 69.0 Flow and Permission Set elements". No list of elements (the page has it).
 - VS Code extension: no change needed, its Built-in rules tab reads `sf hardis:project:replacement:list --json`.
   If the screenshot `docs/assets/images/replacement-rules-builtin.png` matters for the release, refresh

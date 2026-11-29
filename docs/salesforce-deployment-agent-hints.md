@@ -36,5 +36,5 @@ To enrich hints with AI-generated guidance, configure one of the supported provi
 ## Related pages
 
 - [Setup Deployment Agent](salesforce-deployment-agent-setup.md)
-- [Coding Agent Auto-Fix (Beta)](salesforce-deployment-agent-autofix.md)
+- [Coding Agent Auto-Fix](salesforce-deployment-agent-autofix.md)
 - [Flow Visual Git Diff](salesforce-deployment-agent-flow-visual-git-diff.md)

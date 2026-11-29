@@ -1,12 +1,10 @@
 ---
-title: Backpromote to your dev sandbox (Beta)
+title: Backpromote to your dev sandbox
 description: With sfdx-hardis, bring what your teammates merged in the parent branch into your developer sandbox, with the deployment actions of their Pull Requests
 ---
 <!-- markdownlint-disable MD013 MD033 -->
 
-# Backpromote to your dev sandbox (Beta)
-
-> This feature is in Beta. Please report any issue or feedback on the [sfdx-hardis GitHub repository](https://github.com/hardisgroupcom/sfdx-hardis/issues).
+# Backpromote to your dev sandbox
 
 While you work in your developer sandbox, your teammates merge their User Stories in the parent branch (`integration`, `uat`...). Your sandbox falls behind: fields, classes or flows they created are missing, and your next User Story may conflict with theirs.
 
@@ -41,7 +39,7 @@ The coding agent can be Claude Code, Codex, GitHub Copilot, or any agent that ca
 
 ### Step 1: open the panel
 
-Click the **Backpromote** card below the DevOps Pipeline diagram, or **Backpromote to your dev sandbox (Beta)** in the commands panel.
+Click the **Backpromote** card below the DevOps Pipeline diagram, or **Backpromote to your dev sandbox** in the commands panel.
 
 ### Step 2: choose where
 

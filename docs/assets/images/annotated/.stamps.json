@@ -128,79 +128,95 @@
     "out": "aee6881ecdd4377f"
   },
   "vscode-guide/pipeline-settings-ref-global-deployment.png": {
-    "spec": "dfa02ab6d097464a",
-    "out": "892af1a06d6a1e2c"
+    "spec": "2df5bd22a775142c",
+    "out": "77b2bb69bf7ff03d"
   },
   "vscode-guide/pipeline-settings-ref-global-deployment-2.png": {
-    "spec": "22e7f7720b0f78ae",
-    "out": "f33b70626f84fbdd"
+    "spec": "f04f4a32996730b9",
+    "out": "d5adc8981d4cebd1"
   },
   "vscode-guide/pipeline-settings-ref-global-pre-post-deploy-commands.png": {
-    "spec": "f7dcb1dcbc9c7ed5",
-    "out": "1cd0b6cdd0d3c8a1"
+    "spec": "11744a71e491751d",
+    "out": "3ddc5332ca903256"
   },
   "vscode-guide/pipeline-settings-ref-global-user-stories.png": {
-    "spec": "f05bb38958cbf32b",
-    "out": "98ee08f0fc44d4ec"
+    "spec": "a6bbc9a6680fd5f3",
+    "out": "a700669a969a4040"
   },
   "vscode-guide/pipeline-settings-ref-global-user-stories-2.png": {
-    "spec": "c371bf7d1c77c7ae",
-    "out": "4af66047e99fe7b4"
+    "spec": "6877d6427c7e4b42",
+    "out": "b742f60db0b69c43"
   },
   "vscode-guide/pipeline-settings-ref-global-salesforce-project.png": {
-    "spec": "048a169975b86257",
-    "out": "734545638e8a7cda"
+    "spec": "00d31d14fc9a9f98",
+    "out": "9c41bea073a353f2"
   },
   "vscode-guide/pipeline-settings-ref-global-ticketing.png": {
-    "spec": "fced4cba3fbac421",
-    "out": "8976c4590f76c6ae"
+    "spec": "8e29bb07c23f8898",
+    "out": "1e558e3722a063d4"
   },
   "vscode-guide/pipeline-settings-ref-global-agent.png": {
-    "spec": "e163c0a6d5d9296d",
-    "out": "26af6fd5898c23c2"
+    "spec": "7b0c930b833822a4",
+    "out": "3126a8e8ebb000c3"
   },
   "vscode-guide/pipeline-settings-ref-global-dev-hub.png": {
-    "spec": "867c09af3a6ee072",
-    "out": "6c91cb5d3b5c9065"
+    "spec": "73d04c38b88ea1cd",
+    "out": "49441787613ed4d0"
   },
   "vscode-guide/pipeline-settings-ref-global-security-privacy.png": {
-    "spec": "56dc7a8da946630f",
-    "out": "0828bc70cfd26185"
+    "spec": "550197da9703ff27",
+    "out": "5915210b18a9eff0"
   },
   "vscode-guide/pipeline-settings-ref-global-security-privacy-2.png": {
-    "spec": "5e679e22f623c49e",
-    "out": "b32f4214abe30dee"
+    "spec": "a3f56022c872d1d9",
+    "out": "2ac4bbfa1a32dfba"
   },
   "vscode-guide/pipeline-settings-ref-global-danger-zone.png": {
-    "spec": "7aa304e78819d4d3",
-    "out": "30a9996f6ca2e408"
+    "spec": "8abda32fc389963f",
+    "out": "e4a0a53f67499329"
   },
   "vscode-guide/pipeline-settings-ref-global-danger-zone-2.png": {
-    "spec": "f5b6267a79861b58",
-    "out": "dff30412b66b35f6"
+    "spec": "104230fb08fcc4e3",
+    "out": "34397003077652ea"
   },
   "vscode-guide/pipeline-settings-ref-global-other.png": {
-    "spec": "34a2c974cacac559",
-    "out": "854780138de14910"
+    "spec": "9e99fa97b78b979e",
+    "out": "6710dc0b5d3cf1b1"
   },
   "vscode-guide/pipeline-settings-ref-branch-deployment.png": {
-    "spec": "4a8a658c7e297a55",
-    "out": "2ba8453634fae0de"
+    "spec": "760ebdc20f3231f4",
+    "out": "7c7712ff773eed69"
   },
   "vscode-guide/pipeline-settings-ref-branch-pre-post-deploy-commands.png": {
-    "spec": "c99990e361d36bb3",
-    "out": "b44295c8fb890c6a"
+    "spec": "56bb96aaf945c140",
+    "out": "ed15278a24f90b5b"
   },
   "vscode-guide/pipeline-settings-ref-branch-agent.png": {
-    "spec": "ad8767ae03ebb5cf",
-    "out": "2170d52169b9846c"
+    "spec": "9c64b9aa932f2138",
+    "out": "ffee9116ccad8029"
   },
   "vscode-guide/pipeline-settings-ref-branch-danger-zone.png": {
-    "spec": "5ccae2e0286e8e72",
-    "out": "28a20bb3b3fd9ab2"
+    "spec": "e8a3c639e61b769c",
+    "out": "99ccfba76e67cec9"
   },
   "vscode-guide/pipeline-pr-view-search.png": {
     "spec": "5dcea5198ba89f6e",
     "out": "df4a52d8b3633077"
+  },
+  "vscode-guide/pipeline-settings-ref-global-versioning.png": {
+    "spec": "91a33efbc1d622df",
+    "out": "ff614bcca2c26638"
+  },
+  "vscode-guide/pipeline-settings-ref-global-versioning-2.png": {
+    "spec": "0a0b8cff9c16f828",
+    "out": "44698797757f3070"
+  },
+  "vscode-guide/pipeline-settings-ref-branch-versioning.png": {
+    "spec": "b36b4a885a4e18e0",
+    "out": "dff633b1f2afe36b"
+  },
+  "vscode-guide/pipeline-settings-ref-branch-dev-hub.png": {
+    "spec": "7cd6b9ed75e6dd0f",
+    "out": "59bb658401b0e6f9"
   }
 }

@@ -9,10 +9,10 @@ description: Learn how to configure Delta Deployments using sfdx-git-delta on a 
 - [Delta deployments](#delta-deployments)
   - [Full mode](#full-mode)
   - [Delta mode](#delta-mode)
-  - [Delta with dependencies (beta)](#delta-with-dependencies-beta)
+  - [Delta with dependencies](#delta-with-dependencies)
 - [Configuration](#configuration)
   - [Base](#base)
-  - [With Dependencies (beta)](#with-dependencies-beta)
+  - [With Dependencies](#with-dependencies)
   - [Miscellaneous](#miscellaneous)
 
 ___
@@ -62,7 +62,7 @@ When delta mode is active, the job logs describe each filtering step:
 
 ___
 
-#### Delta with Dependencies (beta)
+#### Delta with Dependencies
 
 Sometimes, using pure delta deployment is not enough: for example, if you delete a picklist value, simple delta deployment will pass, but later full deployment will fail because some references to the deleted value are remaining, like in Record Types, translations...
 
@@ -107,7 +107,7 @@ How to validate in CI:
 - When enabled, the pipeline publishes or logs the delta package that will be deployed: inspect the generated package.xml in the job output or artifacts to see the added entries.
 - Start by enabling the feature on a non-critical branch (or for a single Pull Request) to confirm the produced delta includes the expected additional metadata before rolling it out broadly.
 
-Note: this feature is in beta. It helps reduce deployment surprises, but test it on your repository and workflows before relying on it for critical releases.
+It helps reduce deployment surprises: test it on your repository and workflows before relying on it for critical releases.
 
 ___
 
@@ -128,7 +128,7 @@ In case of temporary deactivation of delta deployments, you can set variable `DI
 
 It is recommended to keep the opinionated default sfdx-hardis delta deployment configuration, but if you want to tweak it, you can use the variables below.
 
-#### With dependencies (beta)
+#### With dependencies
 
 Delta mode must be activated and applicable to allow delta with dependencies to be activated.
 

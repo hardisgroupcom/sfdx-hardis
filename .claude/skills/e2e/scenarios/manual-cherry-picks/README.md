@@ -1,6 +1,6 @@
 # Manual cherry-picks: end to end test
 
-Proves `detectManualCherryPicks` (Beta) on a real GitLab project built through real merge requests:
+Proves `detectManualCherryPicks` on a real GitLab project built through real merge requests:
 what `hardis:project:promotion:list-candidates` finds on each promotion step, and where the DevOps
 Pipeline of vscode-sfdx-hardis lists each story. It also proves that with the setting off, the CLI
 JSON and the pipeline are exactly what `main` gives.

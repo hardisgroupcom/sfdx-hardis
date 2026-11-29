@@ -381,7 +381,7 @@ No flag is required. The command reads the configuration files of the current ch
 ### Behavior in agent mode
 
 - **Read `steps`, never assume names**: a source branch can have several targets, and there can be several entry and final branches. When a source has more than one target, ask the user which one is meant.
-- **A step is always open to a full promotion**: a Pull Request from the source branch to the target one. `promotionBranchAllowed` only says whether a [promotion branch (Beta)](salesforce-devops-promotion-branches.md), which carries a subset of the User Stories, may be assembled on that step.
+- **A step is always open to a full promotion**: a Pull Request from the source branch to the target one. `promotionBranchAllowed` only says whether a [promotion branch](salesforce-devops-promotion-branches.md), which carries a subset of the User Stories, may be assembled on that step.
 - **A final branch is a release**: a merge into a branch listed in `finalBranches` is the last step of the pipeline, a good moment to offer the release notes with `hardis:doc:release-notes`.
 - **Relay `mergeTargetsRecommendation`**: when it is not `null`, the merge targets of some branches are not declared and were guessed from their names. Tell the user to declare `mergeTargets` explicitly in the `config/branches/.sfdx-hardis.<branch>.yml` files it names, with an empty list for a branch merged into no other one.
 
@@ -811,9 +811,9 @@ These have their own `--agent` mode and their own guide. They are listed here so
 
 | Command                                    | What it does                                                                                                                                                                                                                                 | Guide                                                         |
 |--------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|---------------------------------------------------------------|
-| `hardis:work:backpromote`                  | Brings into a developer sandbox what was merged in the parent branch since the last backpromote, with one decision per file that differs. `--auto` takes every decision from the flags (Beta). Replaces the deprecated `hardis:work:refresh` | [Backpromote](salesforce-devops-backpromote.md)               |
-| `hardis:project:promotion:list-candidates` | Lists, read-only, the User Stories that could be promoted from a major branch. Creates, pushes and closes nothing, so it is the safe one to call first (Beta)                                                                                | [Promotion branches](salesforce-devops-promotion-branches.md) |
-| `hardis:project:promotion:create`          | Assembles a promotion branch carrying only the chosen User Stories and opens its Pull Request (Beta)                                                                                                                                         | [Promotion branches](salesforce-devops-promotion-branches.md) |
+| `hardis:work:backpromote`                  | Brings into a developer sandbox what was merged in the parent branch since the last backpromote, with one decision per file that differs. `--auto` takes every decision from the flags. Replaces the deprecated `hardis:work:refresh` | [Backpromote](salesforce-devops-backpromote.md)               |
+| `hardis:project:promotion:list-candidates` | Lists, read-only, the User Stories that could be promoted from a major branch. Creates, pushes and closes nothing, so it is the safe one to call first                                                                                | [Promotion branches](salesforce-devops-promotion-branches.md) |
+| `hardis:project:promotion:create`          | Assembles a promotion branch carrying only the chosen User Stories and opens its Pull Request                                                                                                                                         | [Promotion branches](salesforce-devops-promotion-branches.md) |
 
 ---
 
@@ -821,7 +821,7 @@ These have their own `--agent` mode and their own guide. They are listed here so
 
 - [Create New User Story](salesforce-devops-create-new-user-story.md): interactive guide
 - [Publish a User Story](salesforce-devops-publish-user-story.md): interactive guide
-- [Coding Agent Auto-Fix (Beta)](salesforce-deployment-agent-autofix.md): auto-fix deployment errors with coding agents
+- [Coding Agent Auto-Fix](salesforce-deployment-agent-autofix.md): auto-fix deployment errors with coding agents
 - [`hardis:work:new` command reference](hardis/work/new.md)
 - [`hardis:work:save` command reference](hardis/work/save.md)
 - [`hardis:project:deploy:smart` command reference](hardis/project/deploy/smart.md)

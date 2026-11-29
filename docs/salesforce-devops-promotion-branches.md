@@ -1,12 +1,12 @@
 ---
-title: Promotion branches (Beta) with Salesforce CI/CD
+title: Promotion branches with Salesforce CI/CD
 description: Ship a subset of approved User Stories from uat to preprod and production with sfdx-hardis promotion branches, without losing their deployment actions, test classes and tickets
 ---
 <!-- markdownlint-disable MD013 -->
 
-## Promotion branches (Beta)
+## Promotion branches
 
-> **This feature is in Beta.** Promotion branches are switched off by default, nothing changes for a project that does not enable them, and their behavior may still change from feedback. Please report any issue or feedback on the [sfdx-hardis GitHub repository](https://github.com/hardisgroupcom/sfdx-hardis/issues).
+> Promotion branches are switched off by default: nothing changes for a project that does not enable them.
 
 - [When to use them](#when-to-use-them)
 - [How it works](#how-it-works)
@@ -146,7 +146,7 @@ Both keys are read from the **project** configuration. `hardis:project:promotion
 
 </details>
 
-### Stories cherry-picked by hand before promotion branches (Beta)
+### Stories cherry-picked by hand before promotion branches
 
 A project that moved stories between major branches with hand-made cherry-picks before adopting promotion branches has a history sfdx-hardis cannot read from the promotion Pull Requests: those stories are already in the next branch, yet they are still offered as candidates, and the DevOps Pipeline still lists them in the branch they left.
 
@@ -496,6 +496,6 @@ Set `NO_CACHE=true` or `SFDX_HARDIS_NO_PR_CACHE=true` to bypass it entirely, and
 
 The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloudity.com) course does this, click by click, on an org of your own:
 
-- [Lab 3.10 - Promote a subset with promotion branches (Beta)](https://sfdx-hardis-training.cloudity.com/en/level-3-release-manager/3-10-promote-a-subset-with-promotion-branches/)
+- [Lab 3.10 - Promote a subset with promotion branches](https://sfdx-hardis-training.cloudity.com/en/level-3-release-manager/3-10-promote-a-subset-with-promotion-branches/)
 
 <!-- training-links:end -->

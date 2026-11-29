@@ -66,7 +66,7 @@ export REPO="youruser/sfdx-hardis-promo-e2e-<n>"   # GitHub: private test reposi
 mkdir -p "$LOGS"
 ```
 
-> Backpromote (Beta) refuses production orgs and the orgs of the major branches, so section 6bis
+> Backpromote refuses production orgs and the orgs of the major branches, so section 6bis
 > needs a **scratch org** (or a developer sandbox). A Developer Edition org with Dev Hub enabled
 > creates it; `sf org list` shows `isDevHub`.
 
@@ -625,7 +625,7 @@ pending manual checkbox per org branch.
 | Pipeline before and after a promotion  | section 4bis, `pipeline_check` around every promotion operation                                                                                                               | the open promotion is drawn on the arrow of its step and takes nothing out of the source branch until it is merged; afterwards the stories are listed in the branch they reached, the counter bubbles follow, and no story is listed in two branches or in none                                                                                                                                           |
 | Counter bubble against its own list    | every `pipeline_check`, no expectations needed                                                                                                                                | the number on a branch node equals the number of User Stories the modal lists under it                                                                                                                                                                                                                                                                                                                    |
 
-## 6bis. Backpromote (Beta)
+## 6bis. Backpromote
 
 `hardis:work:backpromote` deploys into a developer's own org what was merged in `integration` since
 the last backpromote of that org, with the deployment actions of the merged Pull Requests. It is
@@ -700,7 +700,7 @@ call, asserted with `backpromote_check` against `reference/backpromote/<file>`.
 
 ### What the VS Code panel adds
 
-The Backpromote (Beta) panel of vscode-sfdx-hardis reads the same `--plan --json` document, calls
+The Backpromote panel of vscode-sfdx-hardis reads the same `--plan --json` document, calls
 `--prepare` when the user clicks Merge on an item line, opens the VS Code merge editor on the three
 versions the plan gives, and runs `--auto --run-id ... --json` in the background with the progress
 file. Its command builder, its greying rules and its marker watch are covered by the extension's unit

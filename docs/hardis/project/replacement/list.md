@@ -1,5 +1,5 @@
 ---
-title: "hardis:project:replacement:list - List replacement rules (Beta)"
+title: "hardis:project:replacement:list - List replacement rules"
 description: "Lists the replacement rules of the project: the rules of every place, the effective rules of every target org, and the built-in rules."
 ---
 <!-- This file has been generated with command 'sf hardis:doc:plugin:generate'. Please do not update it manually or it may be overwritten -->
@@ -8,9 +8,7 @@ description: "Lists the replacement rules of the project: the rules of every pla
 ## Description
 
 
-## Command Behavior (Beta)
-
-> **This command is currently in Beta.** Please report any issues or feedback on the [sfdx-hardis GitHub repository](https://github.com/hardisgroupcom/sfdx-hardis/issues).
+## Command Behavior
 
 **Lists the replacement rules of the project: the rules of every place, the effective rules of every target org, and the built-in rules.**
 

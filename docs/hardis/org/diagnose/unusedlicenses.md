@@ -1,5 +1,5 @@
 ---
-title: "hardis:org:diagnose:unusedlicenses - Detect unused Permission Set Licenses (beta)"
+title: "hardis:org:diagnose:unusedlicenses - Detect unused Permission Set Licenses"
 description: "Detects and suggests the deletion of unused Permission Set License Assignments in a Salesforce org."
 ---
 <!-- This file has been generated with command 'sf hardis:doc:plugin:generate'. Please do not update it manually or it may be overwritten -->

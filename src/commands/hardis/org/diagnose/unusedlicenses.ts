@@ -18,7 +18,7 @@ Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('sfdx-hardis', 'org');
 
 export default class DiagnoseUnusedLicenses extends SfCommand<any> {
-  public static title = 'Detect unused Permission Set Licenses (beta)';
+  public static title = 'Detect unused Permission Set Licenses';
 
   public static reports: CommandReport[] = [
     {

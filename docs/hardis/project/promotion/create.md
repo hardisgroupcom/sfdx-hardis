@@ -1,6 +1,6 @@
 ---
-title: "hardis:project:promotion:create - Create a promotion branch (Beta)"
-description: "This feature is in Beta. Promotion branches are switched off by default; their behavior may still change from feedback. Please report any issue or feedback on the sfdx-hardis GitHub repository."
+title: "hardis:project:promotion:create - Create a promotion branch"
+description: "Assembles a promotion branch: a branch carrying only the approved User Stories of a major branch (ex: uat), so they reach the next major branch (ex: preprod) before the rest of the promotion window."
 ---
 <!-- This file has been generated with command 'sf hardis:doc:plugin:generate'. Please do not update it manually or it may be overwritten -->
 # hardis:project:promotion:create
@@ -8,13 +8,11 @@ description: "This feature is in Beta. Promotion branches are switched off by de
 ## Description
 
 
-## Command Behavior (Beta)
-
-**This feature is in Beta.** Promotion branches are switched off by default; their behavior may still change from feedback. Please report any issue or feedback on the [sfdx-hardis GitHub repository](https://github.com/hardisgroupcom/sfdx-hardis/issues).
+## Command Behavior
 
 **Assembles a promotion branch: a branch carrying only the approved User Stories of a major branch (ex: uat), so they reach the next major branch (ex: preprod) before the rest of the promotion window.**
 
-This is the only supported way to create a [promotion branch (Beta)](https://sfdx-hardis.cloudity.com/salesforce-devops-promotion-branches/). The command:
+This is the only supported way to create a [promotion branch](https://sfdx-hardis.cloudity.com/salesforce-devops-promotion-branches/). The command:
 
 - checks that `enablePromotionBranches: true` is set in the sfdx-hardis configuration;
 - checks that `allowedPromotionSteps` declares the steps promotions may run on (ex: `- source: uat` / `target: preprod`), and keeps to them: only those source and target branches are offered, and naming another one fails;
@@ -69,7 +67,7 @@ In agent mode:
 
 The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloudity.com) course runs this command, click by click, on an org of your own:
 
-- [Lab 3.10 - Promote a subset with promotion branches (Beta)](https://sfdx-hardis-training.cloudity.com/en/level-3-release-manager/3-10-promote-a-subset-with-promotion-branches/)
+- [Lab 3.10 - Promote a subset with promotion branches](https://sfdx-hardis-training.cloudity.com/en/level-3-release-manager/3-10-promote-a-subset-with-promotion-branches/)
 
 <!-- training-links:end -->
 

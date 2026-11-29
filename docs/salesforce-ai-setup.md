@@ -260,7 +260,7 @@ codexReasoningEffort: high
 
 Store only model preferences in the config file; keep `CODEX_API_KEY` in a secure environment variable when running in CI/CD.
 
-## Coding Agent Auto-Fix (Beta)
+## Coding Agent Auto-Fix
 
 If you have configured one of the AI providers above (LLM API, OpenAI, Codex), sfdx-hardis can also use the matching **coding agent CLI** to automatically fix deployment errors.
 
@@ -268,7 +268,7 @@ The API key configured for your AI provider (e.g. `AI_LLM_API_KEY`) is automatic
 
 **Local mode:** When running outside CI/CD (on your local machine), sfdx-hardis automatically detects installed coding agent CLIs and uses them **without any API key environment variables**. Agents authenticate via their own login mechanisms (`claude login`, `gh auth login`, etc.).
 
-> **Use with caution:** This feature is in beta. AI coding agents can make mistakes: all proposed changes must be reviewed by an expert before merging.
+> **Use with caution:** AI coding agents can make mistakes: all proposed changes must be reviewed by an expert before merging.
 
 See [Coding Agent Auto-Fix](salesforce-deployment-agent-autofix.md) for full setup instructions.
 

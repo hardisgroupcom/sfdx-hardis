@@ -67,7 +67,7 @@ Once the validation jobs are green, your release manager [reviews and merges the
 - [Deployment actions](salesforce-devops-work-on-user-story-deployment-actions.md): declare on your Pull Request the steps that must run before or after the deployment (data loads, Apex scripts, manual steps...).
 - [Install packages](salesforce-devops-work-on-user-story-install-packages.md): register the packages installed in your org so the CI server installs them in the other orgs.
 - [Work with AI coding agents](salesforce-devops-agent-skills.md): drive the same commands from Claude Code, GitHub Copilot or another coding agent.
-- [Backpromote to your dev sandbox (Beta)](salesforce-devops-backpromote.md): bring the changes merged by your colleagues into your own sandbox.
+- [Backpromote to your dev sandbox](salesforce-devops-backpromote.md): bring the changes merged by your colleagues into your own sandbox.
 
 ---
 

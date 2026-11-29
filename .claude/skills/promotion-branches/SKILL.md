@@ -4,7 +4,7 @@ description: How the promotion branches feature works (enablePromotionBranches, 
 user-invocable: false
 ---
 
-# Promotion branches (Beta)
+# Promotion branches
 
 A **promotion branch** carries a chosen subset of the User Stories waiting in a major branch to the
 next major branch, ahead of the rest of the promotion window. It is a selective merge: instead of
@@ -16,7 +16,7 @@ Required with it: **`allowedPromotionSteps`**, the source and target branches a 
 may assemble a promotion between (`- source: uat` / `target: preprod`). `promotion:create`
 refuses to run while the list is missing.
 Everything below is inert while it is off, with one exception noted in [Filtering](#filtering-what-moves-the-pull-requests).
-The feature is in **Beta** and must be labelled as such in docs and UIs, the way backpromote is.
+The feature left Beta in November 2026: docs and UIs no longer label it.
 
 User documentation: `docs/salesforce-devops-promotion-branches.md`
 (<https://sfdx-hardis.cloudity.com/salesforce-devops-promotion-branches/>).
@@ -420,6 +420,5 @@ A big project has hundreds of Pull Requests, so:
 - The monitoring `AGENTS.md` explains promotion branches and the Pull Request scope of
   `deploy:smart` to coding agents: when their behaviour changes, load the `monitoring-agents-md`
   skill and update its "How the CI/CD pipeline works" section.
-- The feature is in Beta: keep the "(Beta)" mention in the docs page, the JSON schema description
-  and the settings UI. It moved from "(experimental)" in September 2026, so a new mention is written
-  "(Beta)", capital B, like backpromote.
+- The feature is no longer in Beta (November 2026): never add a "(Beta)" mention back to the docs
+  page, the JSON schema or the settings UI.

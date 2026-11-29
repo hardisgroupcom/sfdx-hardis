@@ -1,5 +1,5 @@
 ---
-title: Promotion branches (Beta) with Salesforce CI/CD
+title: Promotion branches with Salesforce CI/CD
 description: This page moved to salesforce-devops-promotion-branches
 search:
   exclude: true
@@ -8,4 +8,4 @@ search:
 
 ## Page moved
 
-[Promotion branches (Beta) with Salesforce CI/CD](salesforce-devops-promotion-branches.md)
+[Promotion branches with Salesforce CI/CD](salesforce-devops-promotion-branches.md)

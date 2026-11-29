@@ -805,6 +805,7 @@
   "codexRequestingPromptDebug": "Solicitando o seguinte prompt a {{modelName}}{{template}}:\n{{promptText}}",
   "codexUnsupportedReasoningEffort": "Nível de raciocínio \"{{rawValue}}\" não suportado. Usando \"{{defaultEffort}}\" como padrão.",
   "codingAgentDetectedLocally": "Agente de codificação {{agent}} detectado localmente (nenhuma chave de API necessária no modo local).",
+  "codingAgentReviewWarning": "Correção automática do agente de codificação: a IA pode cometer erros - todas as alterações propostas devem ser revisadas cuidadosamente por um especialista antes do merge.",
   "colDeploymentUsername": "Nome de usuário de deploy",
   "colDescriptionDocLink": "Descrição e link da documentação",
   "colGitBranch": "Branch Git",
