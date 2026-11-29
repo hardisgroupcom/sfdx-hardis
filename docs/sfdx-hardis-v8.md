@@ -13,28 +13,28 @@ v8 ships the **sfdx-hardis plugin** and the **VS Code extension** together.
 
 The headline is **Deployment Actions leaving beta**. But there is a lot more:
 
-| What changed                                                                                                   | Why you care                                                                                                            |
-|----------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|
-| [**VS Code extension rebuilt**](#the-vs-code-extension-got-a-full-redesign)                                    | One consistent design, readable tables, and a command panel that shows a whole run on a single screen                   |
-| [**Everything runs faster**](#everything-runs-faster)                                                          | Save / Publish my User Story reaches its first question in 5 seconds instead of 16                                      |
-| [**Deployment Actions are generally available**](#deployment-actions-are-generally-available)                  | Everything that must happen around a deployment is declared on the Pull Request and runs by itself, in every org        |
-| [**Promotion branches (Beta)**](#promotion-branches-beta-ship-only-the-approved-user-stories)                  | Ship only the approved User Stories to production, with their deployment actions, tests and release notes               |
-| [**Backpromote (Beta)**](#backpromote-beta-catch-your-sandbox-up-with-the-team)                                | Bring what your teammates merged into your developer sandbox, by hand or with a coding agent                            |
-| [**Scratch org pool in your git provider**](#a-scratch-org-pool-with-no-extra-infrastructure)                  | Scratch orgs ready in seconds, stored encrypted in your git provider, with a dashboard and a VS Code panel              |
-| [**Org initialization (Beta)**](#org-initialization-beta-every-new-scratch-org-or-sandbox-set-up-the-same-way) | One ordered list of steps sets up every new scratch org and sandbox, configured from a VS Code panel                    |
-| [**Replacement rules (Beta)**](#replacement-rules-beta-the-right-values-in-every-org)                          | Endpoints, emails and secrets set per org at deployment time, and the XML elements an older org refuses removed for you |
-| [**Pull Requests explorer**](#find-any-pull-request-without-leaving-vs-code)                                   | Find any Pull Request and read its tickets, actions, validation and deployment results in VS Code                       |
-| [**Metadata dependencies**](#know-what-uses-a-component-before-you-change-it)                                  | See what uses an Apex class, a Flow or a field before you change or delete it                                           |
-| [**Pull Request comments redesigned**](#pull-request-comments-you-can-read-at-a-glance)                        | You know in one second which comment you are reading and how the deployment went                                        |
-| [**Smaller footprint, safer supply chain**](#lighter-and-safer)                                                | Half the npm packages removed: faster installs and fewer dependencies to trust                                          |
-| [**Personal data anonymized**](#personal-data-no-longer-leaves-your-org-in-clear-text)                         | Names, emails, user Ids and IP addresses are pseudonymized in every report and every notification channel               |
-| [**Usage and cost monitoring**](#watch-what-your-org-consumes-and-what-it-costs)                               | Entitlements, consumption alerts and Agentforce credits, in percentages and in your own currency                        |
-| [**Ask a coding agent**](#ask-a-coding-agent-about-your-org-and-your-pipeline)                                 | Your monitoring repository explains itself to a coding agent, which answers about the org and the pipeline              |
-| [**Sandbox refresh covered end to end**](#sandbox-refresh-covered-end-to-end)                                  | Connected Apps, Scheduled Apex and restores that survive a failure                                                      |
-| [**Flow deletion in destructive changes**](#deleting-a-flow-is-now-part-of-the-deployment)                     | Deleting a Flow no longer means a manual step in every org                                                              |
-| [**Pipelines run in the Docker image**](#pipelines-run-in-the-sfdx-hardis-docker-image)                        | Faster jobs that a bad dependency release can no longer break                                                           |
-| [**Free training with badges**](#learn-it-hands-on-free-training-with-badges)                                  | A free course builds a complete pipeline on free orgs, click by click, and awards a badge per level                     |
-| [**Professional support by Cloudity**](#free-and-supported-if-you-want-it)                                     | Still free and open-source, with setup, support subscriptions and Release Manager as a Service if you need them         |
+| What changed                                                                                       | Why you care                                                                                                            |
+|----------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------|
+| [**VS Code extension rebuilt**](#the-vs-code-extension-got-a-full-redesign)                        | One consistent design, readable tables, and a command panel that shows a whole run on a single screen                   |
+| [**Everything runs faster**](#everything-runs-faster)                                              | Save / Publish my User Story reaches its first question in 5 seconds instead of 16                                      |
+| [**Deployment Actions are generally available**](#deployment-actions-are-generally-available)      | Everything that must happen around a deployment is declared on the Pull Request and runs by itself, in every org        |
+| [**Promotion branches**](#promotion-branches-ship-only-the-approved-user-stories)                  | Ship only the approved User Stories to production, with their deployment actions, tests and release notes               |
+| [**Backpromote**](#backpromote-catch-your-sandbox-up-with-the-team)                                | Bring what your teammates merged into your developer sandbox, by hand or with a coding agent                            |
+| [**Scratch org pool in your git provider**](#a-scratch-org-pool-with-no-extra-infrastructure)      | Scratch orgs ready in seconds, stored encrypted in your git provider, with a dashboard and a VS Code panel              |
+| [**Org initialization**](#org-initialization-every-new-scratch-org-or-sandbox-set-up-the-same-way) | One ordered list of steps sets up every new scratch org and sandbox, configured from a VS Code panel                    |
+| [**Replacement rules**](#replacement-rules-the-right-values-in-every-org)                          | Endpoints, emails and secrets set per org at deployment time, and the XML elements an older org refuses removed for you |
+| [**Pull Requests explorer**](#find-any-pull-request-without-leaving-vs-code)                       | Find any Pull Request and read its tickets, actions, validation and deployment results in VS Code                       |
+| [**Metadata dependencies**](#know-what-uses-a-component-before-you-change-it)                      | See what uses an Apex class, a Flow or a field before you change or delete it                                           |
+| [**Pull Request comments redesigned**](#pull-request-comments-you-can-read-at-a-glance)            | You know in one second which comment you are reading and how the deployment went                                        |
+| [**Smaller footprint, safer supply chain**](#lighter-and-safer)                                    | Half the npm packages removed: faster installs and fewer dependencies to trust                                          |
+| [**Personal data anonymized**](#personal-data-no-longer-leaves-your-org-in-clear-text)             | Names, emails, user Ids and IP addresses are pseudonymized in every report and every notification channel               |
+| [**Usage and cost monitoring**](#watch-what-your-org-consumes-and-what-it-costs)                   | Entitlements, consumption alerts and Agentforce credits, in percentages and in your own currency                        |
+| [**Ask a coding agent**](#ask-a-coding-agent-about-your-org-and-your-pipeline)                     | Your monitoring repository explains itself to a coding agent, which answers about the org and the pipeline              |
+| [**Sandbox refresh covered end to end**](#sandbox-refresh-covered-end-to-end)                      | Connected Apps, Scheduled Apex and restores that survive a failure                                                      |
+| [**Flow deletion in destructive changes**](#deleting-a-flow-is-now-part-of-the-deployment)         | Deleting a Flow no longer means a manual step in every org                                                              |
+| [**Pipelines run in the Docker image**](#pipelines-run-in-the-sfdx-hardis-docker-image)            | Faster jobs that a bad dependency release can no longer break                                                           |
+| [**Free training with badges**](#learn-it-hands-on-free-training-with-badges)                      | A free course builds a complete pipeline on free orgs, click by click, and awards a badge per level                     |
+| [**Professional support by Cloudity**](#free-and-supported-if-you-want-it)                         | Still free and open-source, with setup, support subscriptions and Release Manager as a Service if you need them         |
 
 ---
 
@@ -248,7 +248,7 @@ A deployment action is anything that must happen **around** a metadata deploymen
 
 ---
 
-## Promotion branches (Beta): ship only the approved User Stories
+## Promotion branches: ship only the approved User Stories
 
 With sfdx-hardis you promote **branches**, not features: everything merged into `uat` goes to `preprod`, then to production, together. That stays the recommended way. But when business sign-off happens per User Story and the release date does not move, one unapproved story in `uat` blocks all the others.
 
@@ -265,7 +265,7 @@ A [**promotion branch**](salesforce-devops-promotion-branches.md) is the way out
 
 ---
 
-## Backpromote (Beta): catch your sandbox up with the team
+## Backpromote: catch your sandbox up with the team
 
 While you work in your developer sandbox, your teammates merge their User Stories in `integration`. Your sandbox falls behind: the fields, classes and Flows they created are missing, and your next story may conflict with theirs.
 
@@ -299,7 +299,7 @@ The pool used to need a storage service of its own. It now lives **in your git p
 
 ---
 
-## Org initialization (Beta): every new scratch org or sandbox set up the same way
+## Org initialization: every new scratch org or sandbox set up the same way
 
 A new scratch org or developer sandbox is empty: it needs the packages, the sources, the permission sets of the team, a few Apex scripts and some test data before anyone can work in it. These used to be scattered settings, run in a fixed order, a little differently for scratch orgs and for sandboxes.
 
@@ -318,7 +318,7 @@ A new scratch org or developer sandbox is empty: it needs the packages, the sour
 
 ---
 
-## Replacement rules (Beta): the right values in every org
+## Replacement rules: the right values in every org
 
 A Named Credential endpoint, the sender of an email alert or the admin of an Experience site is not the same in UAT and in production. Sources retrieved from a sandbox already on the next Salesforce release hold XML elements production refuses, and the deployment fails.
 

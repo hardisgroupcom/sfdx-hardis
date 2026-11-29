@@ -1,5 +1,5 @@
 ---
-title: "hardis:project:replacement:update - Update replacement rule (Beta)"
+title: "hardis:project:replacement:update - Update replacement rule"
 description: "Changes a replacement rule in one place (project config, branch config file or git provider issue)."
 ---
 <!-- This file has been generated with command 'sf hardis:doc:plugin:generate'. Please do not update it manually or it may be overwritten -->
@@ -8,9 +8,7 @@ description: "Changes a replacement rule in one place (project config, branch co
 ## Description
 
 
-## Command Behavior (Beta)
-
-> **This command is currently in Beta.** Please report any issues or feedback on the [sfdx-hardis GitHub repository](https://github.com/hardisgroupcom/sfdx-hardis/issues).
+## Command Behavior
 
 **Changes a replacement rule in one place (project config, branch config file or git provider issue).**
 

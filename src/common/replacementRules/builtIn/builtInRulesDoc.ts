@@ -15,14 +15,14 @@ export function buildBuiltInRulesDocMarkdown(): string {
   const offRules = BUILT_IN_REPLACEMENT_RULES.filter((rule) => !rule.defaultEnabled);
   const lines: string[] = [
     '---',
-    'title: Built-in replacement rules (Beta)',
+    'title: Built-in replacement rules',
     'description: The XML elements and user permissions sfdx-hardis removes before deploying, when the target org does not accept them',
     '---',
     '',
     '<!-- markdownlint-disable MD013 -->',
     '<!-- Generated from src/common/replacementRules: run node --import tsx scripts/build-builtin-replacement-rules-doc.ts -->',
     '',
-    '## Built-in replacement rules (Beta)',
+    '## Built-in replacement rules',
     '',
     'Built-in [replacement rules](salesforce-devops-config-replacement-rules.md) ship with sfdx-hardis. Before each deployment, they remove what the target org would refuse: XML elements its API version does not know yet or does not accept anymore, and user permissions it does not have.',
     '',

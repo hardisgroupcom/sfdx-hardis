@@ -1,5 +1,5 @@
 ---
-title: "hardis:org:init - Initialize a scratch org or a sandbox (Beta)"
+title: "hardis:org:init - Initialize a scratch org or a sandbox"
 description: "Runs the initialization steps of the project on an existing scratch org or sandbox."
 ---
 <!-- This file has been generated with command 'sf hardis:doc:plugin:generate'. Please do not update it manually or it may be overwritten -->
@@ -9,9 +9,7 @@ description: "Runs the initialization steps of the project on an existing scratc
 
 Runs the initialization steps of the project on an existing scratch org or sandbox.
 
-## Command Behavior (Beta)
-
-> **This command is currently in Beta.** Please report any issues or feedback on the [sfdx-hardis GitHub repository](https://github.com/hardisgroupcom/sfdx-hardis/issues).
+## Command Behavior
 
 **Brings an org to the state a new scratch org or sandbox gets when it is created: packages, project sources, permission sets, Apex scripts, data and custom commands, in the order the project defines.**
 

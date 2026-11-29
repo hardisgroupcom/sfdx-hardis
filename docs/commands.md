@@ -6,9 +6,10 @@ description: "All the commands of sfdx-hardis, grouped by topic, with a link to 
 
 ## hardis:auth
 
-| Command                                       | Title |
-|:----------------------------------------------|:------|
-| [**hardis:auth:login**](hardis/auth/login.md) | Login |
+| Command                                         | Title  |
+|:------------------------------------------------|:-------|
+| [**hardis:auth:login**](hardis/auth/login.md)   | Login  |
+| [**hardis:auth:logout**](hardis/auth/logout.md) | Logout |
 
 ## hardis:cache
 
@@ -18,11 +19,11 @@ description: "All the commands of sfdx-hardis, grouped by topic, with a link to 
 
 ## hardis:config
 
-| Command                                                                       | Title                                       |
-|:------------------------------------------------------------------------------|:--------------------------------------------|
-| [**hardis:config:get**](hardis/config/get.md)                                 | Deploy metadata sources to org              |
-| [**hardis:config:monitoring-defaults**](hardis/config/monitoring-defaults.md) | Get monitoring & notification defaults      |
-| [**hardis:config:org-init**](hardis/config/org-init.md)                       | Get org initialization configuration (Beta) |
+| Command                                                                       | Title                                  |
+|:------------------------------------------------------------------------------|:---------------------------------------|
+| [**hardis:config:get**](hardis/config/get.md)                                 | Deploy metadata sources to org         |
+| [**hardis:config:monitoring-defaults**](hardis/config/monitoring-defaults.md) | Get monitoring & notification defaults |
+| [**hardis:config:org-init**](hardis/config/org-init.md)                       | Get org initialization configuration   |
 
 ## hardis:datacloud
 
@@ -132,7 +133,7 @@ description: "All the commands of sfdx-hardis, grouped by topic, with a link to 
 | [**hardis:org:diagnose:unsecure-permissions**](hardis/org/diagnose/unsecure-permissions.md)         | Audit dangerous permissions                                                                                              |
 | [**hardis:org:diagnose:unused-apex-classes**](hardis/org/diagnose/unused-apex-classes.md)           | Detect unused Apex classes in an org                                                                                     |
 | [**hardis:org:diagnose:unused-connected-apps**](hardis/org/diagnose/unused-connected-apps.md)       | Unused Connected Apps in an org                                                                                          |
-| [**hardis:org:diagnose:unusedlicenses**](hardis/org/diagnose/unusedlicenses.md)                     | Detect unused Permission Set Licenses (beta)                                                                             |
+| [**hardis:org:diagnose:unusedlicenses**](hardis/org/diagnose/unusedlicenses.md)                     | Detect unused Permission Set Licenses                                                                                    |
 | [**hardis:org:diagnose:unusedusers**](hardis/org/diagnose/unusedusers.md)                           | Detect unused Users in Salesforce                                                                                        |
 | [**hardis:org:diagnose:usage-entitlements**](hardis/org/diagnose/usage-entitlements.md)             | Check usage-based entitlements                                                                                           |
 | [**hardis:org:diagnose:what-will-break**](hardis/org/diagnose/what-will-break.md)                   | What will break after dated Salesforce changes                                                                           |
@@ -141,7 +142,7 @@ description: "All the commands of sfdx-hardis, grouped by topic, with a link to 
 | [**hardis:org:files:import**](hardis/org/files/import.md)                                           | Import files                                                                                                             |
 | [**hardis:org:fix:listviewmine**](hardis/org/fix/listviewmine.md)                                   | Fix listviews with                                                                                                       |
 | [**hardis:org:generate:packagexmlfull**](hardis/org/generate/packagexmlfull.md)                     | Generate Full Org package.xml                                                                                            |
-| [**hardis:org:init**](hardis/org/init.md)                                                           | Initialize a scratch org or a sandbox (Beta)                                                                             |
+| [**hardis:org:init**](hardis/org/init.md)                                                           | Initialize a scratch org or a sandbox                                                                                    |
 | [**hardis:org:list:metadata**](hardis/org/list/metadata.md)                                         | List metadata components of an org                                                                                       |
 | [**hardis:org:monitor:all**](hardis/org/monitor/all.md)                                             | Monitor org                                                                                                              |
 | [**hardis:org:monitor:backup**](hardis/org/monitor/backup.md)                                       | Backup DX sources                                                                                                        |
@@ -253,13 +254,13 @@ description: "All the commands of sfdx-hardis, grouped by topic, with a link to 
 | [**hardis:project:metadata:activate-decomposed**](hardis/project/metadata/activate-decomposed.md)       | Activate Decomposed Metadata (Beta)                                                                                                                                                                                    |
 | [**hardis:project:metadata:findduplicates**](hardis/project/metadata/findduplicates.md)                 | XML duplicate values finder                                                                                                                                                                                            |
 | [**hardis:project:pipeline:describe**](hardis/project/pipeline/describe.md)                             | Describe the pipeline of the project                                                                                                                                                                                   |
-| [**hardis:project:promotion:create**](hardis/project/promotion/create.md)                               | Create a promotion branch (Beta)                                                                                                                                                                                       |
-| [**hardis:project:promotion:list-candidates**](hardis/project/promotion/list-candidates.md)             | List the User Stories waiting for promotion (Beta)                                                                                                                                                                     |
-| [**hardis:project:replacement:create**](hardis/project/replacement/create.md)                           | Create replacement rule (Beta)                                                                                                                                                                                         |
-| [**hardis:project:replacement:delete**](hardis/project/replacement/delete.md)                           | Delete replacement rule (Beta)                                                                                                                                                                                         |
-| [**hardis:project:replacement:list**](hardis/project/replacement/list.md)                               | List replacement rules (Beta)                                                                                                                                                                                          |
-| [**hardis:project:replacement:preview**](hardis/project/replacement/preview.md)                         | Preview replacement rules (Beta)                                                                                                                                                                                       |
-| [**hardis:project:replacement:update**](hardis/project/replacement/update.md)                           | Update replacement rule (Beta)                                                                                                                                                                                         |
+| [**hardis:project:promotion:create**](hardis/project/promotion/create.md)                               | Create a promotion branch                                                                                                                                                                                              |
+| [**hardis:project:promotion:list-candidates**](hardis/project/promotion/list-candidates.md)             | List the User Stories waiting for promotion                                                                                                                                                                            |
+| [**hardis:project:replacement:create**](hardis/project/replacement/create.md)                           | Create replacement rule                                                                                                                                                                                                |
+| [**hardis:project:replacement:delete**](hardis/project/replacement/delete.md)                           | Delete replacement rule                                                                                                                                                                                                |
+| [**hardis:project:replacement:list**](hardis/project/replacement/list.md)                               | List replacement rules                                                                                                                                                                                                 |
+| [**hardis:project:replacement:preview**](hardis/project/replacement/preview.md)                         | Preview replacement rules                                                                                                                                                                                              |
+| [**hardis:project:replacement:update**](hardis/project/replacement/update.md)                           | Update replacement rule                                                                                                                                                                                                |
 | [**hardis:project:skills:import**](hardis/project/skills/import.md)                                     | Import Skills                                                                                                                                                                                                          |
 | [**hardis:project:version:list**](hardis/project/version/list.md)                                       | List release versions                                                                                                                                                                                                  |
 
@@ -301,14 +302,14 @@ description: "All the commands of sfdx-hardis, grouped by topic, with a link to 
 
 ## hardis:work
 
-| Command                                                         | Title                               |
-|:----------------------------------------------------------------|:------------------------------------|
-| [**hardis:work:backpromote**](hardis/work/backpromote.md)       | Backpromote to a dev sandbox (Beta) |
-| [**hardis:work:new**](hardis/work/new.md)                       | New User Story                      |
-| [**hardis:work:refresh**](hardis/work/refresh.md)               | Refresh User Story branch           |
-| [**hardis:work:resetselection**](hardis/work/resetselection.md) | Select again                        |
-| [**hardis:work:save**](hardis/work/save.md)                     | Save User Story                     |
-| [**hardis:work:ws**](hardis/work/ws.md)                         | WebSocket operations                |
+| Command                                                         | Title                        |
+|:----------------------------------------------------------------|:-----------------------------|
+| [**hardis:work:backpromote**](hardis/work/backpromote.md)       | Backpromote to a dev sandbox |
+| [**hardis:work:new**](hardis/work/new.md)                       | New User Story               |
+| [**hardis:work:refresh**](hardis/work/refresh.md)               | Refresh User Story branch    |
+| [**hardis:work:resetselection**](hardis/work/resetselection.md) | Select again                 |
+| [**hardis:work:save**](hardis/work/save.md)                     | Save User Story              |
+| [**hardis:work:ws**](hardis/work/ws.md)                         | WebSocket operations         |
 
 ## hello:world
 

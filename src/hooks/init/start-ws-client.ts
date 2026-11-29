@@ -19,12 +19,12 @@ const DISABLE_WEBSOCKET_COMMANDS = new Set([
 const BACKGROUND_JSON_COMMANDS = new Set([
   'hardis:project:function:list', // DevOps Pipeline and Pipeline Configuration panels
   'hardis:scratch:pool:view', // Status panel
-  'hardis:work:backpromote', // Backpromote (Beta) panel
+  'hardis:work:backpromote', // Backpromote panel
 ]);
 
 /**
  * True when this run is a background call made by a VS Code panel rather than something the
- * user started. The Backpromote (Beta) panel drives its plan step with --plan, which already
+ * user started. The Backpromote panel drives its plan step with --plan, which already
  * means "answer me with the plan", so it counts even without --json on the command line.
  */
 export function isBackgroundJsonCall(commandId: string, argv: string[]): boolean {

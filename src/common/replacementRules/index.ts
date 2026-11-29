@@ -1,4 +1,4 @@
-// Replacement rules (Beta): change metadata files right before a deployment, for the org it goes to.
+// Replacement rules: change metadata files right before a deployment, for the org it goes to.
 //
 //   replacementRuleRoot.ts   base class of the rule types, and its subclasses next to it
 //   engine/                  applies the rules to the files of a deployment (applyReplacementRules)

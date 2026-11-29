@@ -365,6 +365,26 @@ sf plugins install sfdx-hardis
 
 </div>
 
+<div class="hd-band" id="course" markdown>
+<div class="hd-split" markdown>
+<div markdown>
+<p class="hd-eyebrow">Free course</p>
+
+## Your first badge on a real pipeline in about 2 hours
+
+<p class="hd-lead">Salesforce DevOps with sfdx-hardis: hands-on labs on free orgs, one click at a time, and a badge per level to share on LinkedIn.</p>
+
+[Start the course](salesforce-devops-training.md){ .hd-more }
+
+</div>
+<div class="hd-levels" markdown="0">
+<a href="https://sfdx-hardis-training.cloudity.com/" target="_blank" rel="noopener"><img class="off-glb" src="assets/images/training/badge-level-1.svg" alt="sfdx-hardis Contributor Basics badge" loading="lazy"><strong>Level 1</strong><span>Contributor Basics</span></a>
+<a href="https://sfdx-hardis-training.cloudity.com/" target="_blank" rel="noopener"><img class="off-glb" src="assets/images/training/badge-level-2.svg" alt="sfdx-hardis Contributor Advanced badge" loading="lazy"><strong>Level 2</strong><span>Contributor Advanced</span></a>
+<a href="https://sfdx-hardis-training.cloudity.com/" target="_blank" rel="noopener"><img class="off-glb" src="assets/images/training/badge-level-3.svg" alt="sfdx-hardis Release Manager badge" loading="lazy"><strong>Level 3</strong><span>Release Manager</span></a>
+</div>
+</div>
+</div>
+
 <div class="hd-section" id="faq" markdown>
 
 <div class="hd-head" markdown>
@@ -455,42 +475,6 @@ With a [Cloudity support subscription](salesforce-professional-services.md#suppo
 </div>
 </div>
 
-</div>
-
-<div class="hd-band" id="course" markdown>
-<div class="hd-split" markdown>
-<div markdown>
-<p class="hd-eyebrow">Free course</p>
-
-## Your first badge on a real pipeline in about 2 hours
-
-<p class="hd-lead">Salesforce DevOps with sfdx-hardis: hands-on labs on free orgs, one click at a time, and a badge per level to share on LinkedIn.</p>
-
-[Start the course](salesforce-devops-training.md){ .hd-more }
-
-</div>
-<div class="hd-levels" markdown="0">
-<a href="https://sfdx-hardis-training.cloudity.com/" target="_blank" rel="noopener"><img class="off-glb" src="assets/images/training/badge-level-1.svg" alt="sfdx-hardis Contributor Basics badge" loading="lazy"><strong>Level 1</strong><span>Contributor Basics</span></a>
-<a href="https://sfdx-hardis-training.cloudity.com/" target="_blank" rel="noopener"><img class="off-glb" src="assets/images/training/badge-level-2.svg" alt="sfdx-hardis Contributor Advanced badge" loading="lazy"><strong>Level 2</strong><span>Contributor Advanced</span></a>
-<a href="https://sfdx-hardis-training.cloudity.com/" target="_blank" rel="noopener"><img class="off-glb" src="assets/images/training/badge-level-3.svg" alt="sfdx-hardis Release Manager badge" loading="lazy"><strong>Level 3</strong><span>Release Manager</span></a>
-</div>
-</div>
-</div>
-
-<div class="hd-cta" markdown>
-<div class="hd-split" markdown>
-<div markdown>
-
-## Ready to try it?
-
-Install VS Code and the SFDX Hardis extension: plan about 15 minutes, mostly waiting for downloads. Then connect your org and follow the Welcome page.
-
-</div>
-<div class="hd-actions" markdown>
-[Install](installation.md){ .hd-btn .hd-btn--light }
-[Get help from Cloudity](https://cloudity.com/contact-us/){ .hd-btn .hd-btn--ghost target=_blank }
-</div>
-</div>
 </div>
 
 </div>

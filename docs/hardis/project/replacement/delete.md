@@ -1,5 +1,5 @@
 ---
-title: "hardis:project:replacement:delete - Delete replacement rule (Beta)"
+title: "hardis:project:replacement:delete - Delete replacement rule"
 description: "Removes a replacement rule, or an override of a rule, from one place (project config, branch config file or git provider issue)."
 ---
 <!-- This file has been generated with command 'sf hardis:doc:plugin:generate'. Please do not update it manually or it may be overwritten -->
@@ -8,9 +8,7 @@ description: "Removes a replacement rule, or an override of a rule, from one pla
 ## Description
 
 
-## Command Behavior (Beta)
-
-> **This command is currently in Beta.** Please report any issues or feedback on the [sfdx-hardis GitHub repository](https://github.com/hardisgroupcom/sfdx-hardis/issues).
+## Command Behavior
 
 **Removes a replacement rule, or an override of a rule, from one place (project config, branch config file or git provider issue).**
 

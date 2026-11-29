@@ -78,7 +78,7 @@ Ask the user only for what preflight and `.env` do not answer:
   on GitLab, `sfdx-hardis-promo-e2e-az-<n>` in `AZ_PROJECT` of `AZ_ORG`,
   `sfdx-hardis-promo-e2e-bb-<n>` in `BB_WORKSPACE` (project `BB_PROJECT_KEY`). The real CI section
   picks its own (`-ci-<n>`, `-ci-gl-<n>`, `-ci-az-<n>`, `-ci-bb-<n>`);
-- for backpromote (Beta), a **Dev Hub** when `E2E_ORG` is not one (`DEVHUB` in `.env`): backpromote
+- for backpromote, a **Dev Hub** when `E2E_ORG` is not one (`DEVHUB` in `.env`): backpromote
   refuses production orgs and major branch orgs, and a scratch org tracks its sources, which is what
   the "pending org changes are saved first" step needs.
 
@@ -181,7 +181,7 @@ failure cannot be an artefact of the previous run's state.
    created, and each one is checked in the org with a query, not in the log; then the scratch org
    pool is filled in the git provider and a developer takes the org from a fresh clone. It needs 2
    free active scratch orgs on `DEVHUB` and `sf` linked to the working copy under test.
-5quater. **Run backpromote (Beta)** (runbook section 6bis): `backpromote-setup.sh` then
+5quater. **Run backpromote** (runbook section 6bis): `backpromote-setup.sh` then
    `backpromote-steps.sh`, against scratch orgs created from the Dev Hub. Steps B0 to B16: no git
    provider token, refused orgs (major branch org, production), refused parent branch, the first plan
    with no history and its progress file, the run from S1 with the deployment actions and the
@@ -240,7 +240,7 @@ State them again in the report unless you close them:
   **branch**, not by distinct orgs.
 - The pipeline webview is exercised through its own data provider (section 4bis), its compiled
   helpers and its unit tests, not by clicking: the mermaid is asserted as text, never rendered.
-- Backpromote (Beta): its VS Code panel is not clicked. The panel reads the same `--json`
+- Backpromote: its VS Code panel is not clicked. The panel reads the same `--json`
   documents the run asserts, and its command builder, greying rules and marker watch are unit
   tested. The terminal prompts of step B17 are only covered when someone answers them by hand. The
   retry of a comment read after a dropped connection only runs when the provider drops one.

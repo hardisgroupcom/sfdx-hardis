@@ -97,7 +97,7 @@ Multiple changes for the same command - group them under one command link:
 Several changes to the same feature, across its commands:
 
 ```markdown
-- [Promotion branches](https://sfdx-hardis.cloudity.com/salesforce-devops-promotion-branches/) (Beta):
+- [Promotion branches](https://sfdx-hardis.cloudity.com/salesforce-devops-promotion-branches/):
   - New `someProperty` property: <what it lets the user do>.
   - [hardis:project:promotion:create](https://sfdx-hardis.cloudity.com/hardis/project/promotion/create/): <change>.
 ```

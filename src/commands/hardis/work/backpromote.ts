@@ -189,16 +189,14 @@ interface BackpromoteContext {
 }
 
 export default class BackpromoteTask extends SfCommand<any> {
-  public static title = 'Backpromote to a dev sandbox (Beta)';
+  public static title = 'Backpromote to a dev sandbox';
 
   public static description = `
-## Command Behavior (Beta)
-
-> **This command is currently in Beta.** Please report any issues or feedback on the [sfdx-hardis GitHub repository](https://github.com/hardisgroupcom/sfdx-hardis/issues).
+## Command Behavior
 
 **Brings into a developer sandbox (or a scratch org) what the team merged in a parent major branch (integration, uat...) since the last backpromote: the metadata, and the deployment actions declared by the merged Pull Requests.**
 
-Several people backpromote to the same sandbox over time, from different computers: nothing that matters is stored on a computer. The history of a sandbox is read from the **"Backpromotes" comment** sfdx-hardis writes on every Pull Request it backpromotes, and from nothing else. In VS Code, the **Backpromote (Beta)** panel of the sfdx-hardis extension runs this same command with the choices made in the panel.
+Several people backpromote to the same sandbox over time, from different computers: nothing that matters is stored on a computer. The history of a sandbox is read from the **"Backpromotes" comment** sfdx-hardis writes on every Pull Request it backpromotes, and from nothing else. In VS Code, the **Backpromote** panel of the sfdx-hardis extension runs this same command with the choices made in the panel.
 
 What the command does, in order:
 

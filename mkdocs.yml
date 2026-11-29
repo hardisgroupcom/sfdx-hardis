@@ -166,7 +166,7 @@ nav:
                   - Activate a version of an Agentforce agent: salesforce-devops-work-on-user-story-deployment-actions-agent-activate.md
                   - Custom functions: salesforce-devops-work-on-user-story-custom-functions.md
               - Agentforce agents: salesforce-ci-cd-agentforce-agents.md
-              - Backpromote (Beta): salesforce-devops-backpromote.md
+              - Backpromote: salesforce-devops-backpromote.md
               - Development orgs list: salesforce-devops-dev-orgs.md
           - 3. Publish your User Story: salesforce-devops-publish-user-story.md
           - 4. Create the Pull Request:
@@ -185,7 +185,7 @@ nav:
           - Deploy to major orgs: salesforce-devops-deploy-major-branches.md
           - Hotfixes (RUN): salesforce-devops-hotfixes.md
           - Retrofit: salesforce-devops-retrofit.md
-          - Promotion branches (Beta): salesforce-devops-promotion-branches.md
+          - Promotion branches: salesforce-devops-promotion-branches.md
           - Release Notes: hardis/doc/salesforce-devops-release-notes.md
           - Release versioning: salesforce-ci-cd-release-versioning.md
           - DORA Metrics: hardis/doc/salesforce-devops-dora-report.md
@@ -195,7 +195,7 @@ nav:
               - Overwrite management: salesforce-devops-config-overwrite.md
               - Delta deployments: salesforce-devops-config-delta-deployment.md
               - Automated cleaning: salesforce-devops-config-cleaning.md
-              - Replacement rules (Beta):
+              - Replacement rules:
                   - Overview: salesforce-devops-config-replacement-rules.md
                   - Built-in rules: salesforce-devops-config-replacement-rules-builtin.md
               - Source retrieve issues: salesforce-devops-retrieve.md

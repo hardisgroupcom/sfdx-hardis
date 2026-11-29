@@ -50,6 +50,8 @@ const ANONYMIZATION_ROWS = {
   Messaging: ["channels", "messaging"],
 };
 
+// Colors of the numbered pills, PILL_PALETTE of scripts/annotate-doc-images.mjs
+const MAX_PILLS = 10;
 // How far left of a setting label its pill sits, in pixels of the capture
 const PILL_OFFSET_PX = 30;
 // The pill is drawn up and left of its point (it is made to sit on the corner of a box): this
@@ -136,13 +138,29 @@ function tabSection(tab, schema, reference, pills) {
   const shown = new Set(rows.map((row) => row.key));
   const shots = tab.shots.filter((shot) => shot.rows.length > 0);
 
-  for (const shot of shots) {
-    const key = `${GUIDE_FOLDER}/${shot.name}.png`;
-    pills[key] = { pills: shot.rows.map((row) => pillOf(row, shot, reference)) };
-    out.push(`![Pipeline Settings, ${heading}](assets/images/annotated/${key})`, "");
+  // Pills only have 10 colors: a tab with more rows numbers them again from 1 on each capture, with
+  // one table under each capture
+  if (rows.length > MAX_PILLS && shots.length > 1) {
+    for (const shot of shots) {
+      const key = `${GUIDE_FOLDER}/${shot.name}.png`;
+      pills[key] = { pills: shot.rows.map((row, index) => pillOf({ ...row, n: index + 1 }, shot, reference)) };
+      out.push(`![Pipeline Settings, ${heading}](assets/images/annotated/${key})`, "");
+      out.push("| | Setting | Key | What it does |", "|:-:|---------|-----|--------------|");
+      shot.rows.forEach((shotRow, index) => {
+        const row = rows[shotRow.n - 1];
+        out.push(`| **(${index + 1})** | ${cell(row.label)} | ${row.keyCell} | ${row.description} |`);
+      });
+      out.push("");
+    }
+  } else {
+    for (const shot of shots) {
+      const key = `${GUIDE_FOLDER}/${shot.name}.png`;
+      pills[key] = { pills: shot.rows.map((row) => pillOf(row, shot, reference)) };
+      out.push(`![Pipeline Settings, ${heading}](assets/images/annotated/${key})`, "");
+    }
   }
 
-  if (rows.length > 0) {
+  if (rows.length > 0 && !(rows.length > MAX_PILLS && shots.length > 1)) {
     out.push("| | Setting | Key | What it does |", "|:-:|---------|-----|--------------|");
     for (const row of rows) {
       out.push(`| **(${row.n})** | ${cell(row.label)} | ${row.keyCell} | ${row.description} |`);

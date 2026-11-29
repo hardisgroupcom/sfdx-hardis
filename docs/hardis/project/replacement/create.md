@@ -1,5 +1,5 @@
 ---
-title: "hardis:project:replacement:create - Create replacement rule (Beta)"
+title: "hardis:project:replacement:create - Create replacement rule"
 description: "Adds a replacement rule: a change applied to the metadata files right before each deployment, for the org the deployment goes to."
 ---
 <!-- This file has been generated with command 'sf hardis:doc:plugin:generate'. Please do not update it manually or it may be overwritten -->
@@ -8,9 +8,7 @@ description: "Adds a replacement rule: a change applied to the metadata files ri
 ## Description
 
 
-## Command Behavior (Beta)
-
-> **This command is currently in Beta.** Please report any issues or feedback on the [sfdx-hardis GitHub repository](https://github.com/hardisgroupcom/sfdx-hardis/issues).
+## Command Behavior
 
 **Adds a replacement rule: a change applied to the metadata files right before each deployment, for the org the deployment goes to.**
 

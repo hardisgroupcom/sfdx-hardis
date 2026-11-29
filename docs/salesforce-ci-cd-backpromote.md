@@ -1,5 +1,5 @@
 ---
-title: Backpromote to your dev sandbox (Beta)
+title: Backpromote to your dev sandbox
 description: This page moved to salesforce-devops-backpromote
 search:
   exclude: true
@@ -8,4 +8,4 @@ search:
 
 ## Page moved
 
-[Backpromote to your dev sandbox (Beta)](salesforce-devops-backpromote.md)
+[Backpromote to your dev sandbox](salesforce-devops-backpromote.md)

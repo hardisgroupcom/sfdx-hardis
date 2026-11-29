@@ -162,6 +162,10 @@
   padding: 3.6rem 0 0;
 }
 
+.md-typeset .hd-section:last-child {
+  padding-bottom: 3.6rem;
+}
+
 .md-typeset .hd-band {
   background: var(--hd-soft);
   border-bottom: 1px solid var(--hd-border);
@@ -960,34 +964,6 @@
 .md-typeset .hd-levels span {
   color: var(--hd-muted);
   font-size: 0.65rem;
-}
-
-.md-typeset .hd-cta {
-  background: var(--hd-gradient);
-  color: #ffffff;
-  margin: 3.6rem calc(50% - 50vw) 0;
-  padding: 3rem calc(50vw - 50%);
-}
-
-.md-typeset .hd-band + .hd-cta {
-  margin-top: 0;
-}
-
-.md-typeset .hd-cta h2 {
-  color: #ffffff;
-}
-
-.md-typeset .hd-cta p {
-  color: #dce6ff;
-}
-
-.md-typeset .hd-cta .hd-split {
-  gap: 1.2rem 2rem;
-}
-
-.md-typeset .hd-cta .hd-actions {
-  flex: 0 1 auto;
-  margin: 0;
 }
 
 .md-typeset .hd-chips {

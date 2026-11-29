@@ -1,13 +1,11 @@
 ---
-title: Replacement rules (Beta) on a Salesforce CI/CD Project
+title: Replacement rules on a Salesforce CI/CD Project
 description: With sfdx-hardis, change metadata files right before each deployment for the org they go to - per org values, secrets from CI/CD variables, and removal of XML elements an older API version refuses
 ---
 
 <!-- markdownlint-disable MD013 MD033 -->
 
-## Replacement rules (Beta)
-
-> **This feature is in Beta.** Its behavior may still change from feedback. Please report any issue or feedback on the [sfdx-hardis GitHub repository](https://github.com/hardisgroupcom/sfdx-hardis/issues).
+## Replacement rules
 
 - [What are replacement rules?](#what-are-replacement-rules)
 - [Rule types](#rule-types)

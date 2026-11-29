@@ -23,14 +23,12 @@ Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('sfdx-hardis', 'org');
 
 export default class PromotionListCandidates extends SfCommand<any> {
-  public static title = 'List the User Stories waiting for promotion (Beta)';
+  public static title = 'List the User Stories waiting for promotion';
 
   public static description = `
-## Command Behavior (Beta)
+## Command Behavior
 
-**This feature is in Beta.** Promotion branches are switched off by default; their behavior may still change from feedback. Please report any issue or feedback on the [sfdx-hardis GitHub repository](https://github.com/hardisgroupcom/sfdx-hardis/issues).
-
-**Lists the Pull Requests merged into a major branch (ex: uat) and not yet promoted to the next one (ex: preprod), so you can choose the ones a [promotion branch (Beta)](${CONSTANTS.DOC_URL_ROOT}/salesforce-devops-promotion-branches/) will carry.**
+**Lists the Pull Requests merged into a major branch (ex: uat) and not yet promoted to the next one (ex: preprod), so you can choose the ones a [promotion branch](${CONSTANTS.DOC_URL_ROOT}/salesforce-devops-promotion-branches/) will carry.**
 
 This is the read-only half of \`sf hardis:project:promotion:create\`: same configuration checks, same candidates, same rules about what is already on its way, but nothing is created, pushed or closed. Run it to know what can be promoted, then pass the numbers you picked to \`hardis:project:promotion:create --pull-requests\`.
 

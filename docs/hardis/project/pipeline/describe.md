@@ -18,7 +18,7 @@ The command:
 
 - lists every major branch, which is every branch with a `config/branches/.sfdx-hardis.<branch>.yml` file, with its `instanceUrl` and `targetUsername`;
 - reads the `mergeTargets` of each branch, the same way the [deployment jobs](https://sfdx-hardis.cloudity.com/salesforce-devops-smart-deployment/) do, and says when they are not declared and had to be guessed from the branch names;
-- lists the steps of the pipeline, one for each source branch and merge target, and says whether a [promotion branch (Beta)](https://sfdx-hardis.cloudity.com/salesforce-devops-promotion-branches/) may be assembled on it;
+- lists the steps of the pipeline, one for each source branch and merge target, and says whether a [promotion branch](https://sfdx-hardis.cloudity.com/salesforce-devops-promotion-branches/) may be assembled on it;
 - names the entry branches, that no other major branch is merged into, and the final branches, that are merged into no other one (ex: production);
 - reports `developmentBranch`, `availableTargetBranches`, `enablePromotionBranches` and `allowedPromotionSteps`.
 

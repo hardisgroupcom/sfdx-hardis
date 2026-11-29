@@ -704,7 +704,7 @@ The release manager. This is the level where the course touches the orgs and the
 | 3.7  | Hotfix and retrofit                  | A hotfix from `main`, then the retrofit into `integration`                                        |
 | 3.8  | Monitor production                   | `scripts/mon.mjs`, in a repository of its own                                                     |
 | 3.9  | Project documentation                | `hardis:doc:project2markdown`                                                                     |
-| 3.10 | Promotion branches (Beta)            | Five `simulate` stories, `hardis:project:promotion:create` with one conflict, a retrofit          |
+| 3.10 | Promotion branches                   | Five `simulate` stories, `hardis:project:promotion:create` with one conflict, a retrofit          |
 | 3.11 | Capstone: a weekly release cycle     | One story all the way through, four promotions                                                    |
 
 The role split is the point of this level, and it is easy to break by being helpful:
