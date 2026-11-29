@@ -105,7 +105,7 @@ GitHub Copilot also reads `.claude/skills/` and `.agents/skills/`, so one folder
 
 See [Using AI Coding Agents](salesforce-devops-agent-skills.md) for the `--agent` mode of each command, and one more skill example for package configuration.
 
-Ready-to-use skills and agents for the rest of the delivery (deployment simulations, deployment actions, release management, merge conflicts) are part of **Cloudity Agentic Factory**, distributed as private plugins of your coding agent. sfdx-hardis is fully compatible with it: [contact Cloudity](https://cloudity.com/contact-us/) to get it.
+**Cloudity Agentic Factory**, a separate Cloudity offer coming soon, will change how a whole Salesforce project is delivered: coding agents with ready-to-use skills, from business requirements and specifications to implementation, documentation, testing and QA, and go live, distributed as private plugins of your coding agent. sfdx-hardis is already fully compatible with it: [contact Cloudity](https://cloudity.com/contact-us/) to be the first to know.
 
 ---
 

@@ -8,7 +8,7 @@ description: Learn how AI coding agents such as Claude Code or GitHub Copilot dr
 
 AI coding agents such as [Claude Code](https://docs.anthropic.com/en/docs/claude-code), [GitHub Copilot](https://github.com/features/copilot), or similar tools can drive sfdx-hardis commands non-interactively using the **`--agent`** flag.
 
-This page explains the `--agent` mode of the commands that **create a new User Story branch**, **save / push work**, **simulate a deployment**, and **write, try and recover [deployment actions](#deployment-actions-commands-hardisprojectaction)**, and how to set up basic agent skills (also called "tools" or "custom commands") to start and publish a User Story. [Backpromote and promotion branches](#other-agent-ready-commands) have their own guides.
+This page explains the `--agent` mode of the commands that **create a new User Story branch**, **save / push work**, **simulate a deployment**, and **write, try and recover [deployment actions](#deployment-actions-commands-hardisprojectaction)**, and how to set up base agent skills (also called "tools" or "custom commands") to start and publish a User Story. [Backpromote and promotion branches](#other-agent-ready-commands) have their own guides.
 
 ---
 
@@ -115,7 +115,7 @@ sf hardis:work:save --agent --targetbranch integration
 
 ## Setting Up Agent Skills
 
-> Ready-to-use skills and agents for the rest of the delivery (deployment simulations, deployment actions, release management, merge conflicts) are part of **Cloudity Agentic Factory**, distributed as private plugins of your coding agent. sfdx-hardis is fully compatible with it: [contact Cloudity](https://cloudity.com/contact-us/) to get it.
+> **Cloudity Agentic Factory**, a separate Cloudity offer coming soon, will change how a whole Salesforce project is delivered: coding agents with ready-to-use skills, from business requirements and specifications to implementation, documentation, testing and QA, and go live, distributed as private plugins of your coding agent. sfdx-hardis is already fully compatible with it: [contact Cloudity](https://cloudity.com/contact-us/) to be the first to know.
 
 Below are examples for popular AI coding agents. Adapt the paths and flag values to your project.
 

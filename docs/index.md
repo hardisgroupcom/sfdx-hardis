@@ -167,14 +167,14 @@ sf plugins install sfdx-hardis
 
 <ul class="hd-checks">
 <li><strong>170+ commands with <code>--agent</code></strong>: no prompt, a clear error naming the missing flag, short outputs that save tokens.</li>
-<li><strong>Open source skills</strong> for Claude Code, GitHub Copilot, Codex, Gemini and Cursor: start a User Story, then publish it.</li>
+<li><strong>Base skills</strong> for Claude Code, GitHub Copilot, Codex, Gemini and Cursor: start a User Story, then publish it.</li>
 <li><strong>Ask your org history</strong>: the monitoring repository explains itself to agents, so they answer what changed, when, and through which Pull Request.</li>
 </ul>
 
 <div class="hd-factory" markdown="0">
-<p class="hd-factory-title">Cloudity Agentic Factory</p>
-<p>sfdx-hardis is fully compatible with Cloudity Agentic Factory, the paid offer that gives your coding agents ready-to-use skills and agents for the whole delivery: deployment actions, deployment simulations, release management, merge conflicts, and the setup and support that go with them.</p>
-<a class="hd-btn hd-btn--light" href="https://cloudity.com/contact-us/" target="_blank" rel="noopener">Ask Cloudity about it</a>
+<p class="hd-factory-title">Cloudity Agentic Factory <span class="hd-soon">Coming soon</span></p>
+<p>A separate Cloudity offer that changes how a whole Salesforce project is delivered: coding agents with ready-to-use skills, from business requirements and specifications to implementation, documentation, testing and QA, and go live. sfdx-hardis is already fully compatible with it.</p>
+<a class="hd-btn hd-btn--light" href="https://cloudity.com/contact-us/" target="_blank" rel="noopener">Be the first to know</a>
 <a class="hd-more" href="salesforce-agentic-automation/">Agentic Engineering with sfdx-hardis</a>
 </div>
 
@@ -223,7 +223,7 @@ sf plugins install sfdx-hardis
 <div>
 <p class="hd-eyebrow">Project documentation</p>
 <h3>A documentation site that writes itself</h3>
-<p>Every Flow, Object, Profile and Apex class, explained by AI, with the visual history of each Flow. Host it on your own servers, or on Cloudflare, Confluence or Salesforce.</p>
+<p>Every Flow, Object, Profile and Apex class, explained by AI, with the visual history of each Flow. Host it on your own servers, or on Cloudflare or Confluence.</p>
 <a class="hd-more" href="salesforce-project-documentation/">Generate your documentation</a>
 </div>
 </article>
@@ -329,7 +329,6 @@ sf plugins install sfdx-hardis
 <li><a href="salesforce-project-documentation/#publish-anywhere"><i class="hd-logo"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 14c-3.36 0-4.46 1.35-4.82 2.24C9.25 16.7 10 17.76 10 19a3 3 0 0 1-3 3 3 3 0 0 1-3-3c0-1.31.83-2.42 2-2.83V7.83A2.99 2.99 0 0 1 4 5a3 3 0 0 1 3-3 3 3 0 0 1 3 3c0 1.31-.83 2.42-2 2.83v5.29c.88-.65 2.16-1.12 4-1.12 2.67 0 3.56-1.34 3.85-2.23A3.01 3.01 0 0 1 14 7a3 3 0 0 1 3-3 3 3 0 0 1 3 3c0 1.34-.88 2.5-2.09 2.86C17.65 11.29 16.68 14 13 14m-6 4a1 1 0 0 0-1 1 1 1 0 0 0 1 1 1 1 0 0 0 1-1 1 1 0 0 0-1-1M7 4a1 1 0 0 0-1 1 1 1 0 0 0 1 1 1 1 0 0 0 1-1 1 1 0 0 0-1-1m10 2a1 1 0 0 0-1 1 1 1 0 0 0 1 1 1 1 0 0 0 1-1 1 1 0 0 0-1-1"/></svg></i><span>GitHub or GitLab Pages</span></a></li>
 <li><a href="hardis/doc/mkdocs-to-cf/" style="--hd-logo:#F38020"><i class="hd-logo"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M16.509 16.845c.147-.507.09-.971-.155-1.316-.225-.316-.605-.499-1.062-.52l-8.66-.113a.16.16 0 0 1-.133-.07.2.2 0 0 1-.02-.156.24.24 0 0 1 .203-.156l8.736-.113c1.035-.049 2.16-.886 2.554-1.913l.499-1.302a.27.27 0 0 0 .014-.168 5.689 5.689 0 0 0-10.937-.584 2.58 2.58 0 0 0-1.794-.498 2.56 2.56 0 0 0-2.223 3.18A3.634 3.634 0 0 0 0 16.751q.002.264.035.527a.174.174 0 0 0 .17.148h15.98c.091 0 .176-.065.204-.155zm2.757-5.564c-.077 0-.161 0-.239.011-.056 0-.105.042-.127.098l-.337 1.174c-.148.507-.092.971.154 1.317.225.316.605.498 1.062.52l1.844.113c.056 0 .105.026.133.07a.2.2 0 0 1 .021.156.24.24 0 0 1-.204.156l-1.92.112c-1.042.049-2.159.887-2.553 1.914l-.141.358c-.028.072.021.142.099.142h6.597a.174.174 0 0 0 .17-.126c.111-.408.175-.837.175-1.28a4.74 4.74 0 0 0-4.734-4.727"/></svg></i><span>Cloudflare</span></a></li>
 <li><a href="hardis/doc/mkdocs-to-confluence/" style="--hd-logo:#1868DB"><i class="hd-logo"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M.87 18.257c-.248.382-.53.875-.763 1.245a.764.764 0 0 0 .255 1.04l4.965 3.054a.764.764 0 0 0 1.058-.26c.199-.332.454-.763.733-1.221 1.967-3.247 3.945-2.853 7.508-1.146l4.957 2.337a.764.764 0 0 0 1.028-.382l2.364-5.346a.764.764 0 0 0-.382-1 600 600 0 0 1-4.965-2.361C10.911 10.97 5.224 11.185.87 18.257M23.131 5.743c.249-.405.531-.875.764-1.25a.764.764 0 0 0-.256-1.034L18.675.404a.764.764 0 0 0-1.058.26 66 66 0 0 1-.734 1.225c-1.966 3.246-3.945 2.85-7.508 1.146L4.437.694a.764.764 0 0 0-1.027.382L1.046 6.422a.764.764 0 0 0 .382 1c1.039.49 3.105 1.467 4.965 2.361 6.698 3.246 12.392 3.029 16.738-4.04"/></svg></i><span>Confluence</span></a></li>
-<li><a href="hardis/doc/mkdocs-to-salesforce/" style="--hd-logo:#00A1E0"><i class="hd-logo"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18.38 6.37c-.7 0-1.31.21-1.91.41-.7-1.21-2.01-2.01-3.42-2.01-1.1 0-2.1.5-2.81 1.2-.8-1-2.01-1.71-3.41-1.71C4.5 4.26 2.5 6.17 2.5 8.5c0 .59.21 1.19.41 1.79A3.68 3.68 0 0 0 1 13.5c0 2 1.61 3.72 3.62 3.72.3 0 .6 0 .8-.1.4 1.51 1.91 2.62 3.72 2.62 1.7 0 3.11-1.01 3.61-2.42.51.21 1.01.41 1.51.41 1.31 0 2.51-.73 3.11-1.81.31.08.63.08.91.08 2.61 0 4.72-2.09 4.72-4.8.1-2.7-2-4.83-4.62-4.83"/></svg></i><span>Salesforce</span></a></li>
 </ul>
 </div>
 </div>
@@ -358,7 +357,7 @@ sf plugins install sfdx-hardis
 <tr><th scope="row">Security and compliance review</th><td>A new vendor, contract and data processing agreement</td><td>Nothing new: it runs in your CI</td></tr>
 <tr><th scope="row">If you stop using it</th><td>The pipeline goes with the subscription</td><td>Plain Git branches and YAML, still yours</td></tr>
 <tr><th scope="row">Admins without command line</th><td>Yes</td><td>Yes, from the VS Code extension</td></tr>
-<tr><th scope="row">Coding agents</th><td>Depends on the vendor</td><td>170+ commands with --agent, and Cloudity Agentic Factory</td></tr>
+<tr><th scope="row">Coding agents</th><td>Depends on the vendor</td><td>170+ commands with --agent, and base skills</td></tr>
 <tr><th scope="row">Someone to call</th><td>The vendor's support</td><td>Cloudity, the maintainers</td></tr>
 </tbody>
 </table>
@@ -397,7 +396,7 @@ Yes. The [Metadata Retriever](vscode-extension-metadata-retriever.md), the Orgs 
 <details markdown>
 <summary>Does it work with coding agents?</summary>
 
-Yes. 170+ commands run without prompts with `--agent`, and open source [skills](salesforce-devops-agent-skills.md) teach Claude Code, GitHub Copilot, Codex, Gemini or Cursor to start and publish a User Story. For the rest of the delivery, Cloudity Agentic Factory provides ready-to-use skills and agents.
+Yes. 170+ commands run without prompts with `--agent`, and base [skills](salesforce-devops-agent-skills.md) teach Claude Code, GitHub Copilot, Codex, Gemini or Cursor to start and publish a User Story. Cloudity Agentic Factory, a separate Cloudity offer coming soon, will take coding agents through the whole delivery of a Salesforce project: business requirements, specifications, implementation, documentation, testing and QA, and go live.
 
 </details>
 
@@ -449,7 +448,7 @@ Yes. It is open source under the [AGPL-3.0 license](license.md). You pay only if
 <details markdown>
 <summary>Who do we call when a release is blocked?</summary>
 
-With a [Cloudity support subscription](salesforce-professional-services.md#option-support-subscription-peace-of-mind-over-time), the team that builds sfdx-hardis. Without one, [GitHub issues](https://github.com/hardisgroupcom/sfdx-hardis/issues), answered by the maintainers and the community.
+With a [Cloudity support subscription](salesforce-professional-services.md#support-subscription), the team that builds sfdx-hardis. Without one, [GitHub issues](https://github.com/hardisgroupcom/sfdx-hardis/issues), answered by the maintainers and the community.
 
 </details>
 

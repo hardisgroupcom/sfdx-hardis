@@ -18,7 +18,7 @@
     margin: 0 0.8rem 0 auto;
   }
 
-  /* The links replace the title, unless the window is wide enough for both */
+  /* The links replace the title: the header is never wide enough for both */
   .md-header__inner:has(.hd-header-links) .md-header__title {
     display: none;
   }
@@ -38,20 +38,46 @@
     text-decoration: underline;
     text-underline-offset: 0.3em;
   }
-}
 
-@media screen and (min-width: 100em) {
-  .md-header__inner:has(.hd-header-links) .md-header__title {
-    display: block;
-    flex: 0 0 12rem;
+  /* The repository block keeps its natural width, so the version number is never cut to "v..." */
+  .md-header__inner:has(.hd-header-links) .md-header__source {
+    flex-shrink: 0;
+    max-width: none;
+    width: auto;
+  }
+
+  .md-header__inner:has(.hd-header-links) .md-source__repository {
+    max-width: none;
+  }
+
+  .md-header__inner:has(.hd-header-links) .md-source__fact {
+    flex-shrink: 0;
   }
 }
+
+/* The links and the search field are kept close and narrow to leave room for the repository block */
+@media screen and (min-width: 76.25em) {
+  .hd-header-links {
+    gap: 0.75rem;
+    margin-right: 0.5rem;
+  }
+
+  .md-header .hd-header-link {
+    font-size: 0.68rem;
+  }
+
+  .md-header__inner:has(.hd-header-links) .md-search__inner {
+    width: 7.5rem;
+  }
+}
+
 
 /* Colors of the home page: the Cloudity palette of extra.css, so the home page and the rest of
    the site look the same. The hero uses the blue to purple gradient of the cloudity.com hero. */
 .hd-home,
 .hd-services,
-.hd-page-hero {
+.hd-page-hero,
+.hd-ps {
   --hd-navy: var(--cloudity-navy);
   --hd-blue: var(--cloudity-blue);
   --hd-blue-dark: var(--md-primary-fg-color--dark);
@@ -68,7 +94,8 @@
 
 [data-md-color-scheme="slate"] .hd-home,
 [data-md-color-scheme="slate"] .hd-services,
-[data-md-color-scheme="slate"] .hd-page-hero {
+[data-md-color-scheme="slate"] .hd-page-hero,
+[data-md-color-scheme="slate"] .hd-ps {
   --hd-text: #ffffff;
   --hd-muted: var(--md-default-fg-color--light);
   --hd-soft: var(--md-code-bg-color);
@@ -1146,4 +1173,353 @@
 [data-md-color-scheme="slate"] .md-typeset .hd-tools-group a[style*="#4A154B"] .hd-logo svg,
 [data-md-color-scheme="slate"] .md-typeset .hd-tools-group a[style*="#0B5CAD"] .hd-logo svg {
   fill: #ffffff;
+}
+
+/* Professional services page (docs/salesforce-professional-services.md) */
+.md-typeset .hd-ps {
+  color: var(--hd-text);
+}
+
+.md-typeset .hd-ps-hero {
+  padding: 2.2rem 2.2rem 1.6rem;
+}
+
+.md-typeset .hd-ps-hero h1 {
+  color: #ffffff;
+  font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  margin: 0 0 1rem;
+}
+
+.md-typeset .hd-ps-hero p {
+  font-size: 0.9rem;
+  max-width: 38rem;
+}
+
+.md-typeset .hd-ps-why,
+.md-typeset .hd-ps-more {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  margin: 0 0 2.4rem;
+}
+
+.md-typeset .hd-ps-head {
+  margin: 3rem 0 1.4rem;
+  max-width: 42rem;
+}
+
+.md-typeset .hd-ps-head h2 {
+  border: 0;
+  color: var(--hd-text);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.15;
+  margin: 0 0 0.6rem;
+}
+
+.md-typeset .hd-ps-head p:not(.hd-eyebrow) {
+  color: var(--hd-muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.md-typeset .hd-tiers {
+  display: grid;
+  gap: 1.2rem;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  margin: 0 0 2.4rem;
+}
+
+.md-typeset .hd-tier {
+  background: var(--hd-card);
+  border: 1px solid var(--hd-border);
+  border-radius: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  padding: 1.4rem 1.4rem 1.2rem;
+  position: relative;
+  scroll-margin-top: 4rem;
+}
+
+.md-typeset .hd-tier--strong {
+  border: 2px solid var(--hd-blue);
+  box-shadow: 0 0.8rem 2rem rgb(0 83 255 / 12%);
+}
+
+.md-typeset .hd-tier:target {
+  outline: 3px solid var(--hd-purple);
+  outline-offset: 2px;
+}
+
+.md-typeset p.hd-tier-tag {
+  background: rgb(0 83 255 / 9%);
+  border-radius: 999px;
+  color: var(--hd-blue);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin: 0;
+  padding: 0.15rem 0.6rem;
+  position: absolute;
+  right: 1.2rem;
+  text-transform: uppercase;
+  top: 1.2rem;
+}
+
+.md-typeset p.hd-tier-tag--option {
+  background: rgb(102 15 242 / 10%);
+  color: var(--hd-purple);
+}
+
+.md-typeset .hd-tier h3 {
+  color: var(--hd-text);
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin: 0 0 0.3rem;
+}
+
+.md-typeset .hd-tier p {
+  margin: 0 0 0.8rem;
+}
+
+.md-typeset p.hd-tier-pitch {
+  color: var(--hd-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.md-typeset p.hd-tier-for {
+  background: var(--hd-soft);
+  border-radius: 0.5rem;
+  color: var(--hd-muted);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  padding: 0.6rem 0.75rem;
+}
+
+.md-typeset p.hd-tier-for b {
+  color: var(--hd-text);
+}
+
+.md-typeset .hd-tier ul.hd-checks {
+  flex: 1 1 auto;
+  font-size: 0.75rem;
+  margin-bottom: 0.8rem;
+}
+
+.md-typeset p.hd-tier-note {
+  border-top: 1px solid var(--hd-border);
+  color: var(--hd-muted);
+  font-size: 0.7rem;
+  font-style: italic;
+  margin: 0;
+  padding-top: 0.7rem;
+}
+
+.md-typeset .hd-ps-more .hd-card span a {
+  color: var(--hd-blue);
+}
+
+.md-typeset .hd-ps-cta {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  justify-content: space-between;
+  margin: 0;
+  padding: 1.8rem 2rem;
+}
+
+.md-typeset .hd-ps-cta h2 {
+  font-size: 1.4rem;
+  margin: 0 0 0.4rem;
+}
+
+.md-typeset .hd-ps-cta p {
+  margin: 0;
+}
+
+.md-typeset .hd-ps-cta .hd-actions {
+  margin: 0;
+}
+
+[data-md-color-scheme="slate"] .md-typeset p.hd-tier-tag {
+  background: rgb(77 139 255 / 16%);
+}
+
+[data-md-color-scheme="slate"] .md-typeset p.hd-tier-tag--option {
+  background: rgb(155 107 255 / 18%);
+}
+
+/* "Coming soon" badge of an offer that is not available yet */
+.md-typeset .hd-soon {
+  background: rgb(102 15 242 / 10%);
+  border-radius: 999px;
+  color: var(--hd-purple);
+  display: inline-block;
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.5rem;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.md-typeset .hd-factory .hd-soon {
+  background: #ffffff;
+  color: var(--cloudity-purple);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .hd-soon {
+  background: rgb(155 107 255 / 18%);
+}
+
+.md-typeset .hd-card--soon {
+  border-style: dashed;
+}
+
+.md-typeset .hd-card .hd-soon {
+  display: table;
+  margin: 0.35rem 0 0;
+}
+
+/* Cloudity partner page (docs/cloudity-consulting-partner.md) */
+.md-typeset .hd-cp-stats {
+  background: var(--hd-soft);
+  border-radius: 0.9rem;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  margin: 0 0 1.2rem;
+  padding: 1.2rem 1.4rem;
+}
+
+.md-typeset .hd-cp-stats div {
+  display: flex;
+  flex-direction: column;
+}
+
+.md-typeset .hd-cp-stats strong {
+  color: var(--hd-blue);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.md-typeset .hd-cp-stats span {
+  color: var(--hd-muted);
+  font-size: 0.72rem;
+}
+
+.md-typeset .hd-cp-summit {
+  align-items: center;
+  border: 2px solid var(--hd-blue);
+  border-radius: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  margin: 0 0 1rem;
+  padding: 1rem 1.2rem;
+}
+
+.md-typeset .hd-cp-summit .hd-card-icon {
+  margin: 0;
+}
+
+.md-typeset .hd-cp-summit > div {
+  display: flex;
+  flex: 1 1 18rem;
+  flex-direction: column;
+}
+
+.md-typeset .hd-cp-summit strong {
+  font-size: 0.9rem;
+}
+
+.md-typeset .hd-cp-summit span {
+  color: var(--hd-muted);
+  font-size: 0.75rem;
+}
+
+.md-typeset p.hd-cp-link {
+  margin: -1.4rem 0 0;
+}
+
+.md-typeset ol.hd-cp-reasons {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.md-typeset ol.hd-cp-reasons > li {
+  background: var(--hd-card);
+  border: 1px solid var(--hd-border);
+  border-radius: 0.7rem;
+  display: flex;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0.9rem 1rem;
+}
+
+.md-typeset ol.hd-cp-reasons > li > b {
+  color: var(--hd-purple);
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.md-typeset ol.hd-cp-reasons span {
+  color: var(--hd-muted);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.md-typeset ol.hd-cp-reasons strong {
+  color: var(--hd-text);
+  display: block;
+  font-size: 0.82rem;
+  margin-bottom: 0.2rem;
+}
+
+.md-typeset .hd-cp-map {
+  margin: 0.4rem 0 1.2rem;
+}
+
+.md-typeset .hd-cp-map img {
+  border-radius: 0.9rem;
+  display: block;
+  width: 100%;
+}
+
+.md-typeset .hd-cp-timeline {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  margin: 0 0 2.4rem;
+}
+
+.md-typeset .hd-cp-timeline div {
+  border-left: 3px solid var(--hd-blue);
+  display: flex;
+  flex-direction: column;
+  padding: 0.2rem 0 0.2rem 0.8rem;
+}
+
+.md-typeset .hd-cp-timeline b {
+  color: var(--hd-text);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.md-typeset .hd-cp-timeline span {
+  color: var(--hd-muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
 }
