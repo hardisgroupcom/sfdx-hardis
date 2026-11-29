@@ -1,6 +1,6 @@
 ---
 title: Professional services for sfdx-hardis, by Cloudity
-description: sfdx-hardis is free and open source. Cloudity, the company that builds it, sets up your Salesforce CI/CD pipeline, monitoring and documentation, assists your team and supports you with monthly or yearly subscriptions.
+description: sfdx-hardis is free and open source. Cloudity, the company that builds it, sets up your Salesforce CI/CD pipeline, monitoring and documentation, assists your team and supports it with a subscription.
 comments: false
 hide:
   - toc
@@ -25,7 +25,7 @@ sfdx-hardis costs nothing, for any company size. But when a release is blocked, 
 </div>
 
 <div class="hd-ps-why" markdown="0">
-<div class="hd-card"><i class="hd-card-icon"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 3a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2H3v2h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2v-2H8v-5a2 2 0 0 0-2-2 2 2 0 0 0 2-2V5h2V3m6 0a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1v2h-1a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2v-2h2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5h-2V3z"/></svg></i><strong>The people who write the code</strong><span>Cloudity creates and maintains sfdx-hardis. The expert who answers you knows why it works the way it does, and can fix it when it does not.</span></div>
+<div class="hd-card"><i class="hd-card-icon"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 3a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2H3v2h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h2v-2H8v-5a2 2 0 0 0-2-2 2 2 0 0 0 2-2V5h2V3m6 0a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1v2h-1a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-2v-2h2v-5a2 2 0 0 1 2-2 2 2 0 0 1-2-2V5h-2V3z"/></svg></i><strong>The people who write the code</strong><span>Cloudity creates and maintains sfdx-hardis. The expert who answers you knows why it works the way it does.</span></div>
 <div class="hd-card"><i class="hd-card-icon"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M10 13a2 2 0 0 1 2 2c0 1.11-.89 2-2 2s-2-.89-2-2 .9-2 2-2m8-12c-2.76 0-5 2.24-5 5v2H4c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2h-1V6c0-1.66 1.34-3 3-3s3 1.34 3 3v2h2V6c0-2.76-2.24-5-5-5m-2 9v10H4V10z"/></svg></i><strong>Still yours, with or without us</strong><span>Everything runs on your Git platform and your CI, as plain branches and YAML. Stop the subscription and your pipeline keeps running.</span></div>
 <div class="hd-card"><i class="hd-card-icon"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18.38 6.37c-.7 0-1.31.21-1.91.41-.7-1.21-2.01-2.01-3.42-2.01-1.1 0-2.1.5-2.81 1.2-.8-1-2.01-1.71-3.41-1.71C4.5 4.26 2.5 6.17 2.5 8.5c0 .59.21 1.19.41 1.79A3.68 3.68 0 0 0 1 13.5c0 2 1.61 3.72 3.62 3.72.3 0 .6 0 .8-.1.4 1.51 1.91 2.62 3.72 2.62 1.7 0 3.11-1.01 3.61-2.42.51.21 1.01.41 1.51.41 1.31 0 2.51-.73 3.11-1.81.31.08.63.08.91.08 2.61 0 4.72-2.09 4.72-4.8.1-2.7-2-4.83-4.62-4.83"/></svg></i><strong>Salesforce experts too</strong><span>Cloudity is a Salesforce consulting partner, with business and technical teams who know the platform beyond DevOps.</span></div>
 </div>
@@ -117,7 +117,7 @@ Two ways to set up, two options to keep going. The setup covers the CI/CD pipeli
 <div class="hd-page-hero hd-ps-cta" markdown="0">
 <div>
 <h2>Your next release deserves a safety net</h2>
-<p>Tell us about your orgs, your Git platform and your team: a Cloudity expert gets back to you.</p>
+<p>Tell us about your orgs, your Git platform and your team.</p>
 </div>
 <div class="hd-actions">
 <a class="hd-btn hd-btn--light" href="https://cloudity.com/contact-us/" target="_blank" rel="noopener">Contact Cloudity</a>

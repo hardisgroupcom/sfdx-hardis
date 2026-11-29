@@ -944,6 +944,14 @@
   color: var(--hd-text);
 }
 
+.md-typeset .hd-levels img {
+  display: block;
+  height: auto;
+  margin: 0 auto 0.5rem;
+  max-width: 7.5rem;
+  width: 100%;
+}
+
 .md-typeset .hd-levels strong {
   display: block;
   font-size: 0.8rem;
