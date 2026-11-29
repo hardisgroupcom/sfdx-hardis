@@ -2,6 +2,8 @@
 
 ## [beta] (main)
 
+## [8.28.0] 2026-11-29
+
 - No longer in Beta: [promotion branches](https://sfdx-hardis.cloudity.com/salesforce-devops-promotion-branches/), [backpromote](https://sfdx-hardis.cloudity.com/salesforce-devops-backpromote/), [replacement rules](https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules/), [org initialization](https://sfdx-hardis.cloudity.com/salesforce-devops-org-initialization/), [delta deployment with dependencies](https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/), custom Apex test classes during deployments and [hardis:org:diagnose:unusedlicenses](https://sfdx-hardis.cloudity.com/hardis/org/diagnose/unusedlicenses/).
 - New [hardis:auth:logout](https://sfdx-hardis.cloudity.com/hardis/auth/logout/): revoke in the org the session a CI/CD job opened with `hardis:auth:login`, so frequent pipelines no longer pile up sessions against a concurrent sessions limit. Other sessions of the same user are left alone. The CI/CD templates of every git provider hold a commented step to run it at the end of each deployment job.
 - New [hardis:project:connection:check](https://sfdx-hardis.cloudity.com/hardis/project/connection/check/): tell a coding agent whether the git provider and the ticketing system are connected, and how to fix it when they are not. In agent mode, a missing or refused GitHub, GitLab or Azure DevOps token is now read from `gh`, `glab` or `az`. Outside CI, the generic `PAT` and `ACCESS_TOKEN` variables are no longer read as GitHub or GitLab tokens.
