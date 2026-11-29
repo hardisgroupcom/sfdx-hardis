@@ -1,6 +1,6 @@
 ---
 title: "Missing feature ContactToMultipleAccounts (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"no CustomObject named AccountContactRelation found\""
+description: "How to solve Salesforce deployment error \"Error Admin In field: field - no CustomObject named AccountContactRelation found\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Missing feature ContactToMultipleAccounts
@@ -9,11 +9,18 @@ description: "How to solve Salesforce deployment error \"no CustomObject named A
 
 - String: `no CustomObject named AccountContactRelation found`
 - String: `Invalid field:ACCOUNT.NAME in related list:RelatedContactAccountRelationList`
+- Replaces: [Custom object not found](../sf-deployment-assistant/Custom-object-not-found.md), [Invalid field in related list](../sf-deployment-assistant/Invalid-field-in-related-list.md)
+
+## Examples
+
+- `Error Admin In field: field - no CustomObject named AccountContactRelation found`
+- `Error Contact-Contact Layout Invalid field:ACCOUNT.NAME in related list:RelatedContactAccountRelationList`
 
 ## Resolution
 
 ```shell
-Contacts to multiple accounts be activated in the target org.
+Contacts to Multiple Accounts must be activated in the target org.
+- The deployment action below activates it in the target org before the deployment (Browserforce)
 - Help: https://help.salesforce.com/articleView?id=sf.shared_contacts_set_up.htm&type=5
 - Scratch org setting:
 "features": ["ContactsToMultipleAccounts"]

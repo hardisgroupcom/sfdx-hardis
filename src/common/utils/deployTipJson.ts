@@ -1,14 +1,14 @@
 // Analyze deployment errors to provide tips to user 😊
 import c from "chalk";
 import { getAllTips } from "./deployTipsList.js";
-import { formatTemplate as format } from "./stringUtils.js";
+import { addTipsToFailedTests, buildTipFromMatch, findTipsForMessage, formatMatchedMessage } from "./deployTipMatch.js";
 import { stripAnsi, uxLog } from "./index.js";
 import { AiProvider, AiResponse } from "../aiProvider/index.js";
 import { updatePullRequestResult } from "./deployTips.js";
 import { shortenLogLines } from "./deployUtils.js";
 import { buildDeployResultSummaryLines, isFullDeployJsonLogRequested } from "./deployResultSummary.js";
 import { t } from './i18n.js';
-import { buildTipDeploymentAction, formatDeploymentActionHint, getSolveDeploymentErrorPromptVariables } from "./deployTipActions.js";
+import { formatDeploymentActionHint, getSolveDeploymentErrorPromptVariables } from "./deployTipActions.js";
 
 
 export async function analyzeDeployErrorLogsJson(resultJson: any, log: string, includeInLog = true, options: any): Promise<any> {
@@ -27,11 +27,14 @@ export async function analyzeDeployErrorLogsJson(resultJson: any, log: string, i
 
   // Collect errors & tips
   for (const error of errors) {
-    for (const tipDefinition of allTips) {
-      await matchesTip(tipDefinition, error);
-      if (error.tips.length > 0) {
-        tips.push(tipDefinition);
+    for (const match of findTipsForMessage(error.messageInitial, "component", allTips)) {
+      if (!tips.includes(match.definition)) {
+        tips.push(match.definition);
       }
+      error.message = formatMatchedMessage(error.messageInitial, match.groups);
+      const errorBase = Object.assign({}, error);
+      delete errorBase.tips;
+      error.tips.push({ error: errorBase, tip: await buildTipFromMatch(match) });
     }
     // Add default tip if not found
     if (error.tips.length === 0) {
@@ -58,7 +61,7 @@ export async function analyzeDeployErrorLogsJson(resultJson: any, log: string, i
   }
 
   // Gather failing tests
-  const failedTests = extractFailedTestsInfo(resultJson?.result?.details?.runTestResult?.failures || []);
+  const failedTests = await addTipsToFailedTests(extractFailedTestsInfo(resultJson?.result?.details?.runTestResult?.failures || []));
 
   // Build output list of errors & tips
   const errorsAndTips: any[] = [];
@@ -87,24 +90,32 @@ export async function analyzeDeployErrorLogsJson(resultJson: any, log: string, i
 
   // Fallback : declare an error if we have not been able to identify errors
   if (errorsAndTips.length === 0 && failedTests.length === 0 && resultJson?.result?.errorMessage) {
-    errorsAndTips.push(({
+    const deploymentTip = await findDeploymentLevelTip(resultJson.result.errorMessage);
+    errorsAndTips.push(deploymentTip || {
       error: { message: resultJson.result.errorMessage },
       tip: {
         label: resultJson.result.errorStatusCode || "UNKNOWN",
         message: t('pleaseFixUnknownErrors'),
       },
-    }))
-    detailedErrorLines.push(...["", "⛔ " + c.red(c.bold(t('unknownDeploymentIssue', { message: resultJson.result.errorMessage }))), ""]);
+    })
+    // An error with a tip is not unknown
+    detailedErrorLines.push(...(deploymentTip
+      ? ["", "⛔ " + c.red(c.bold(resultJson.result.errorMessage)), "", ...tipConsoleLines(deploymentTip.tip)]
+      : ["", "⛔ " + c.red(c.bold(t('unknownDeploymentIssue', { message: resultJson.result.errorMessage }))), ""]));
   }
 
   // Fallback: the command died before Salesforce returned a result (lost connection, CLI error...):
   // the JSON only has a top-level message and cause
   if (errorsAndTips.length === 0 && failedTests.length === 0 && !resultJson?.result && (resultJson?.message || resultJson?.cause)) {
-    const topLevelError = buildTopLevelErrorAndTip(resultJson);
+    let topLevelError = buildTopLevelErrorAndTip(resultJson);
+    const deploymentTip = topLevelError.tip.label === "NetworkError" ? null : await findDeploymentLevelTip(topLevelError.error.message);
+    topLevelError = deploymentTip || topLevelError;
     errorsAndTips.push(topLevelError);
     detailedErrorLines.push(...(topLevelError.tip.label === "NetworkError"
       ? ["", "⛔ " + c.red(c.bold(topLevelError.error.message)), c.yellow(topLevelError.tip.message), ""]
-      : ["", "⛔ " + c.red(c.bold(t('unknownDeploymentIssue', { message: topLevelError.error.message }))), ""]));
+      : deploymentTip
+        ? ["", "⛔ " + c.red(c.bold(topLevelError.error.message)), "", ...tipConsoleLines(deploymentTip.tip)]
+        : ["", "⛔ " + c.red(c.bold(t('unknownDeploymentIssue', { message: topLevelError.error.message }))), ""]));
   }
 
   // Fallback : declare an error if we have not been able to identify errors
@@ -125,12 +136,7 @@ export async function analyzeDeployErrorLogsJson(resultJson: any, log: string, i
     if (error.tips.length > 0 && error.tips.some(err => err.tip || err.tipFromAi)) {
       for (const errorTip of error.tips) {
         if (errorTip.tip) {
-          detailedErrorLines.push(...[
-            c.yellow(c.italic("✏️ Error " + c.bold(errorTip.tip.label)) + ":"),
-            c.yellow(errorTip.tip.messageConsole),
-            c.yellow(`Documentation: ${errorTip.tip.docUrl}`),
-            ...(errorTip.tip.deploymentAction ? formatDeploymentActionHint(errorTip.tip.deploymentAction, "console") : []),
-          ])
+          detailedErrorLines.push(...tipConsoleLines(errorTip.tip));
         }
         if (errorTip.tipFromAi) {
           detailedErrorLines.push(...[
@@ -153,6 +159,7 @@ export async function analyzeDeployErrorLogsJson(resultJson: any, log: string, i
       detailedErrorLines.push(...[
         c.red(`💥 ${c.bold(failedTest.class)}.${c.bold(failedTest.method)}: ${failedTest.error}`),
         c.grey(`Stack: ${failedTest.stack || "none"}`),
+        ...(failedTest.tip ? tipConsoleLines(failedTest.tip) : []),
         ""
       ]);
     }
@@ -224,64 +231,23 @@ export function extractShortNetworkCause(message: string, cause: string): string
   return short.length > 300 ? short.slice(0, 297) + "..." : short;
 }
 
-async function matchesTip(tipDefinition: any, error: any) {
-  await matchStringBasedTip(tipDefinition, error);
-  await matchRegExpBasedTip(tipDefinition, error);
+// The tip of a deployment level error (not tied to a component), with the error it explains
+async function findDeploymentLevelTip(message: string): Promise<any | null> {
+  const [match] = findTipsForMessage(message, "deployment");
+  if (!match) {
+    return null;
+  }
+  return { error: { message: formatMatchedMessage(message, match.groups) }, tip: await buildTipFromMatch(match) };
 }
 
-async function matchStringBasedTip(tipDefinition: any, error: any) {
-  if (tipDefinition.expressionString &&
-    tipDefinition.expressionString.filter((expressionString: any) => error.messageInitial.includes(expressionString)).length > 0) {
-    error.message = stripAnsi(error.messageInitial);
-    const errorBase = Object.assign({}, error);
-    delete errorBase.tips;
-    const deploymentAction = await buildTipDeploymentAction(tipDefinition, []);
-    error.tips.push({
-      error: errorBase,
-      tip: {
-        label: tipDefinition.label,
-        docUrl: tipDefinition.docUrl,
-        message: tipDefinition.tip,
-        messageConsole: tipDefinition.tip,
-        ...(deploymentAction ? { deploymentAction } : {}),
-      },
-    });
-  }
-}
-
-async function matchRegExpBasedTip(tipDefinition: any, error: any) {
-  if (
-    tipDefinition.expressionRegex &&
-    tipDefinition.expressionRegex.filter((expressionRegex: any) => {
-      expressionRegex.lastIndex = 0; // reset regex last index to be able to reuse it
-      return expressionRegex.test(error.messageInitial);
-    }).length > 0
-  ) {
-    const regex = tipDefinition.expressionRegex.filter((expressionRegex: any) => {
-      expressionRegex.lastIndex = 0; // reset regex last index to be able to reuse it
-      return expressionRegex.test(error.messageInitial);
-    })[0];
-    regex.lastIndex = 0; // reset regex last index to be able to reuse it
-    const matches = [...error.messageInitial.matchAll(regex)];
-    for (const m of matches) {
-      const replacements = m.map((str: string) => c.bold(str.trim().replace(/'/gm, "")));
-      const replacementsMarkdown = m.map((str: string) => `**${str.trim().replace(/'/gm, "")}**`);
-      error.message = stripAnsi(format(error.messageInitial, replacementsMarkdown)).replace(/\*\*.\*\*/gm, ".")
-      const errorBase = Object.assign({}, error);
-      delete errorBase.tips;
-      const deploymentAction = await buildTipDeploymentAction(tipDefinition, [...m]);
-      error.tips.push({
-        error: errorBase,
-        tip: {
-          label: tipDefinition.label,
-          docUrl: tipDefinition.docUrl,
-          message: stripAnsi(format(tipDefinition.tip, replacementsMarkdown).replace(/\*\*.\*\*/gm, ".")),
-          messageConsole: tipDefinition.tip.split(/\r?\n/).map((str: string) => format(str, replacements)).join("\n"),
-          ...(deploymentAction ? { deploymentAction } : {}),
-        },
-      });
-    }
-  }
+// Console lines of a tip, under the error or the failed test it explains
+function tipConsoleLines(tip: any): string[] {
+  return [
+    c.yellow(c.italic("✏️ Error " + c.bold(tip.label)) + ":"),
+    c.yellow(tip.messageConsole || tip.message),
+    ...(tip.docUrl ? [c.yellow(`Documentation: ${tip.docUrl}`)] : []),
+    ...(tip.deploymentAction ? formatDeploymentActionHint(tip.deploymentAction, "console") : []),
+  ];
 }
 
 function extractFailedTestsInfo(failedTestsIn: any[]) {

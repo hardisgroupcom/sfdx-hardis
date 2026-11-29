@@ -1,6 +1,6 @@
 ---
 title: "Can not find user (2) (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) In field: (.*) - no User named (.*) found\""
+description: "How to solve Salesforce deployment error \"Error Case_Assignment In field: assignedTo - no User named john.doe@acme.com.dev found\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Can not find user (2)
@@ -9,11 +9,15 @@ description: "How to solve Salesforce deployment error \"Error (.*) In field: (.
 
 - RegExp: `Error (.*) In field: (.*) - no User named (.*) found`
 
+## Examples
+
+- `Error Case_Assignment In field: assignedTo - no User named john.doe@acme.com.dev found`
+
 ## Resolution
 
 ```shell
-You made reference to username {3} in {1}, and it probably does not exist in the target org.
-- Do not use named users, but user public groups for assignments -> https://help.salesforce.com/s/articleView?id=sf.creating_and_editing_groups.htm&type=5
-- or Create matching user {3} in the target deployment org
-- or open {1} metadata and remove the XML part referring to hardcoded username {3}
+{1} names user {3}, which does not exist in the target org: usernames are not the same in each org (sandbox suffix).
+- Assign to public groups or queues instead of named users -> https://help.salesforce.com/s/articleView?id=sf.creating_and_editing_groups.htm&type=5
+- Or add a text replacement rule that writes the username of each org before each deployment (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules/)
+- Or create user {3} in the target org
 ```

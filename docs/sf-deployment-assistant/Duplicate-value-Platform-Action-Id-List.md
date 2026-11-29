@@ -1,6 +1,6 @@
 ---
 title: "Duplicate value Platform Action Id List (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"duplicate value found: PlatformActionListId duplicates value on record with id\""
+description: "How to solve Salesforce deployment error \"Error Account-Account Layout duplicate value found: PlatformActionListId duplicates value on record with id: 0JIAa000000AbCd\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Duplicate value Platform Action Id List
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"duplicate value found: 
 ## Detection
 
 - String: `duplicate value found: PlatformActionListId duplicates value on record with id`
+
+## Examples
+
+- `Error Account-Account Layout duplicate value found: PlatformActionListId duplicates value on record with id: 0JIAa000000AbCd`
 
 ## Resolution
 

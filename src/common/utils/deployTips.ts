@@ -1,7 +1,7 @@
 // Analyze deployment errors to provide tips to user 😊
 import c from "chalk";
 import { getAllTips } from "./deployTipsList.js";
-import { formatTemplate as format } from "./stringUtils.js";
+import { addTipsToFailedTests, buildTipFromMatch, findTipsForMessage, formatMatchedMessage } from "./deployTipMatch.js";
 import { deployErrorsToMarkdown, testFailuresToMarkdown } from "../gitProvider/utils/utilsMarkdown.js";
 import { findJsonInString, stripAnsi, uxLog } from "./index.js";
 import { AiProvider, AiResponse } from "../aiProvider/index.js";
@@ -9,11 +9,13 @@ import { analyzeDeployErrorLogsJson, buildNetworkErrorAndTip, extractShortNetwor
 import { PullRequestData } from "../gitProvider/index.js";
 import { setPullRequestData } from "./gitUtils.js";
 import { t } from './i18n.js';
-import { buildTipDeploymentAction, formatDeploymentActionHint, getSolveDeploymentErrorPromptVariables } from "./deployTipActions.js";
+import { formatDeploymentActionHint, getSolveDeploymentErrorPromptVariables } from "./deployTipActions.js";
 
 let logRes: string | null = null;
 let errorsAndTips: any[] = [];
 let alreadyProcessedErrors: any[] = [];
+// Error lines of the text log that got a tip: they need no AI prompt
+let linesWithTip = new Set<string>();
 const firstYellowChar = c.yellow("*")[0];
 
 // Checks for deploy tips in a log string
@@ -29,13 +31,9 @@ export async function analyzeDeployErrorLogs(log: string, includeInLog = true, o
   }
   errorsAndTips = []; // reset
   alreadyProcessedErrors = []; // reset
+  linesWithTip = new Set<string>(); // reset
   logRes = returnErrorLines(log).join("\n"); // reset
-  const tips: any = [];
-  for (const tipDefinition of getAllTips()) {
-    if (await matchesTip(tipDefinition, includeInLog)) {
-      tips.push(tipDefinition);
-    }
-  }
+  const tips = await addTipsUnderErrorLines(includeInLog);
   // Add default error messages for errors without tips
   const logResLines: any[] = [];
   const updatedLogLines = returnErrorLines(logRes);
@@ -46,7 +44,7 @@ export async function analyzeDeployErrorLogs(log: string, includeInLog = true, o
       index++;
       continue;
     }
-    if (isErrorLine(logLine) &&
+    if (isErrorLine(logLine) && !linesWithTip.has(logLine) &&
       (updatedLogLines[index + 1] && isErrorLine(updatedLogLines[index + 1]) || !updatedLogLines[index + 1])
     ) {
       const aiTip = await findAiTip(logLine.trim());
@@ -87,6 +85,7 @@ export async function analyzeDeployErrorLogs(log: string, includeInLog = true, o
     // Legacy sfdx force:source:deploy output
     extractFailedTestsInfoForSfdxCommand(logRaw, failedTests);
   }
+  await addTipsToFailedTests(failedTests);
   // A command that lost its connection to Salesforce prints no JSON when it was not run with --json:
   // its only error lines ("Error (TypeError): fetch failed") are the network failure, not a metadata error.
   // "read ECONNRESET" also matches the "Network issue" tip: the same failure, reported the same way.
@@ -176,130 +175,51 @@ function extractFailedTestsInfoForSfCommand(logRaw: string, failedTests: any[]) 
   }
 }
 
-// Checks if the error string or regex is found in the log
-// Adds the fix tip under the line if includeInLog is true
-async function matchesTip(tipDefinition: any, includeInLog = true): Promise<boolean | any> {
-  const newLogLines: any[] = [];
-  // string matching
-  if (
-    tipDefinition.expressionString &&
-    tipDefinition.expressionString.filter((expressionString: any) => {
-      return (logRes || "").includes(expressionString);
-    }).length > 0
-  ) {
-    if (includeInLog) {
-      const logLines = returnErrorLines(logRes);
-      // A string tip has no placeholder to fill: its action is the same for every line
-      const deploymentAction = await buildTipDeploymentAction(tipDefinition, []);
-      for (const line of logLines) {
-        newLogLines.push(line);
-        let found = false;
-        for (const expressionString of tipDefinition.expressionString) {
-          if (line.includes(expressionString)) {
-            found = true;
-            newLogLines.push(c.yellow(c.italic("Tip for " + tipDefinition.label + ":")));
-            newLogLines.push(...tipDefinition.tip.split(/\r?\n/).map((str: string) => c.yellow(str)));
-            if (deploymentAction) {
-              newLogLines.push(...formatDeploymentActionHint(deploymentAction, "console"));
-            }
-            newLogLines.push(c.yellow(" "));
-            // Update output list
-            errorsAndTips.push({
-              error: { message: stripAnsi(line) },
-              tip: {
-                label: tipDefinition.label,
-                message: tipDefinition.tip,
-                docUrl: tipDefinition.docUrl,
-                ...(deploymentAction ? { deploymentAction } : {}),
-              },
-            });
-          }
-        }
-        if (found) {
-          const aiTip = await findAiTip(line.trim());
-          // Complete with AI if possible
-          if (aiTip && aiTip.success) {
-            newLogLines.push(
-              c.yellow(`[AI] ${aiTip.model} suggested the following tip ${c.bold(c.bgRed("(can be good or stupid, this is AI !)"))}:`),
-            );
-            newLogLines.push(c.magenta(c.italic(aiTip.promptResponse)));
-            newLogLines.push(c.yellow(""));
-            const lastErrorAndTip = errorsAndTips[errorsAndTips.length - 1];
-            lastErrorAndTip.tipFromAi = {
-              promptResponse: aiTip.promptResponse,
-            };
-            errorsAndTips[errorsAndTips.length - 1] = lastErrorAndTip;
-          }
-        }
+// Finds the tips of each error line of the log, and adds them under the line if includeInLog is true.
+// Returns the definitions of the tips found.
+async function addTipsUnderErrorLines(includeInLog = true): Promise<any[]> {
+  const allTips = getAllTips();
+  const tips: any[] = [];
+  const newLogLines: string[] = [];
+  for (const line of returnErrorLines(logRes)) {
+    newLogLines.push(line);
+    // A colored line starts with its color code. A text log mixes component errors and deployment
+    // level errors (ALREADY_IN_PROCESS...): the tips of the deployment are looked for when no
+    // component tip matches the line.
+    const componentMatches = isErrorLine(stripAnsi(line)) ? findTipsForMessage(line, "component", allTips) : null;
+    const matches = !componentMatches ? [] : componentMatches.length > 0 ? componentMatches : findTipsForMessage(line, "deployment", allTips);
+    for (const match of matches) {
+      if (!tips.includes(match.definition)) {
+        tips.push(match.definition);
       }
-      logRes = newLogLines.join("\n");
-    }
-    return true;
-  }
-  // regex matching
-  /* jscpd:ignore-start */
-  if (
-    tipDefinition.expressionRegex &&
-    tipDefinition.expressionRegex.filter((expressionRegex: any) => {
-      return expressionRegex.test(logRes);
-    }).length > 0
-  ) {
-    if (includeInLog) {
-      const newLogLines: any[] = [];
-      const logLines = returnErrorLines(logRes);
-      for (const line of logLines) {
-        newLogLines.push(line);
-        let found = false;
-        for (const expressionRegex of tipDefinition.expressionRegex) {
-          expressionRegex.lastIndex = 0; // reset regex last index to be able to reuse it
-          const matches = [...line.matchAll(expressionRegex)];
-          for (const m of matches) {
-            found = true;
-            const replacements = m.map((str: string) => c.bold(str.trim().replace(/'/gm, "")));
-            const replacementsMarkdown = m.map((str: string) => `**${str.trim().replace(/'/gm, "")}**`);
-            newLogLines.push(c.yellow(c.italic(format(tipDefinition.label, replacements))));
-            const tip = tipDefinition.tip;
-            newLogLines.push(...tip.split(/\r?\n/).map((str: string) => c.yellow(format(str, replacements))));
-            const deploymentAction = await buildTipDeploymentAction(tipDefinition, [...m]);
-            if (deploymentAction) {
-              newLogLines.push(...formatDeploymentActionHint(deploymentAction, "console"));
-            }
-            newLogLines.push(c.yellow(" "));
-            // Update output list
-            errorsAndTips.push({
-              error: { message: stripAnsi(format(line, replacementsMarkdown)).replace(/\*\*.\*\*/gm, ".") },
-              tip: {
-                label: tipDefinition.label,
-                docUrl: tipDefinition.docUrl,
-                message: stripAnsi(format(tipDefinition.tip, replacementsMarkdown).replace(/\*\*.\*\*/gm, ".")),
-                ...(deploymentAction ? { deploymentAction } : {}),
-              },
-            });
-          }
-          if (found) {
-            const aiTip = await findAiTip(line.trim());
-            // Complete with AI if possible
-            if (aiTip && aiTip.success) {
-              newLogLines.push(
-                c.yellow(`[AI] ${aiTip.model} suggested the following tip ${c.bold(c.bgRed("(can be good or stupid, this is AI !)"))}:`),
-              );
-              newLogLines.push(c.magenta(c.italic(aiTip.promptResponse)));
-              newLogLines.push(c.yellow(""));
-              const lastErrorAndTip = errorsAndTips[errorsAndTips.length - 1];
-              lastErrorAndTip.tipFromAi = {
-                promptResponse: aiTip.promptResponse,
-              };
-              errorsAndTips[errorsAndTips.length - 1] = lastErrorAndTip;
-            }
-          }
-        }
+      if (!includeInLog) {
+        continue;
       }
-      logRes = newLogLines.join("\n");
+      const tip = await buildTipFromMatch(match);
+      newLogLines.push(c.yellow(c.italic("Tip for " + tip.label + ":")));
+      newLogLines.push(...tip.messageConsole.split(/\r?\n/).map((str: string) => c.yellow(str)));
+      if (tip.deploymentAction) {
+        newLogLines.push(...formatDeploymentActionHint(tip.deploymentAction, "console"));
+      }
+      newLogLines.push(c.yellow(" "));
+      errorsAndTips.push({ error: { message: formatMatchedMessage(line, match.groups) }, tip });
+      linesWithTip.add(line);
     }
-    return true;
+    if (includeInLog && matches.length > 0) {
+      const aiTip = await findAiTip(line.trim());
+      // Complete with AI if possible
+      if (aiTip && aiTip.success) {
+        newLogLines.push(c.yellow(`[AI] ${aiTip.model} suggested the following tip ${c.bold(c.bgRed("(can be good or stupid, this is AI !)"))}:`));
+        newLogLines.push(c.magenta(c.italic(aiTip.promptResponse)));
+        newLogLines.push(c.yellow(""));
+        errorsAndTips[errorsAndTips.length - 1].tipFromAi = { promptResponse: aiTip.promptResponse };
+      }
+    }
   }
-  return false;
-  /* jscpd:ignore-end */
+  if (includeInLog) {
+    logRes = newLogLines.join("\n");
+  }
+  return tips;
 }
 
 function returnErrorLines(strIn) {

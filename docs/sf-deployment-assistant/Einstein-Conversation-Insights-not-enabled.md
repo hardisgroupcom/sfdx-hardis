@@ -1,6 +1,6 @@
 ---
 title: "Einstein Conversation Insights not enabled (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"/There was an error enabling or disabling a setting: OrgPreferences\\.(CallSummarization|GenECI)\""
+description: "How to solve Salesforce deployment error \"Error ConversationalIntelligence There was an error enabling or disabling a setting: OrgPreferences.GenECI\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Einstein Conversation Insights not enabled
@@ -9,6 +9,10 @@ description: "How to solve Salesforce deployment error \"/There was an error ena
 
 - RegExp: `There was an error enabling or disabling a setting: OrgPreferences\.(CallSummarization|GenECI)`
 - RegExp: `Error ConversationalIntelligence (enableECICallScoring)\s*$`
+
+## Examples
+
+- `Error ConversationalIntelligence There was an error enabling or disabling a setting: OrgPreferences.GenECI`
 
 ## Resolution
 

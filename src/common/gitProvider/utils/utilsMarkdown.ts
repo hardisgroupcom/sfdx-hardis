@@ -23,15 +23,9 @@ export function deployErrorsToMarkdown(errorsAndTips: Array<any>) {
         : err?.tipFromAi?.promptText
           ? getAiPromptTextMarkdown("Get prompt for AI", err.tipFromAi.promptText)
           : "";
-      const actionText = err.tip.deploymentAction
-        ? "\n" + formatDeploymentActionHint(err.tip.deploymentAction, "markdown").join("\n") + "\n"
-        : "";
       md += `<details><summary>⛔ ${errorMessage}</summary>
 
-_[**✏️ ${err.tip.label}**](${err.tip.docUrl || "https://sfdx-hardis.cloudity.com/salesforce-deployment-agent-home/"})_
-
-${err.tip.message.replace(/:\n-/gm, `:\n\n-`)}
-${actionText}${aiText}
+${tipToMarkdown(err.tip)}${aiText}
 </details>
 <br/>
 `;
@@ -56,10 +50,10 @@ export function testFailuresToMarkdown(testFailures: any[]) {
   let md = "## Test classes failures\n\n";
   for (const err of testFailures) {
     const errorMessage = `<b>${err.class}.${err.method}</b><br/>${err.error}`;
-    if (err.stack) {
+    if (err.stack || err.tip) {
       md += `<details><summary>💥 ${errorMessage}</summary>
 
-${err.stack}
+${err.tip ? tipToMarkdown(err.tip) + "\n" : ""}${err.stack || ""}
 </details>
 
 `;
@@ -68,6 +62,18 @@ ${err.stack}
     }
   }
   return md;
+}
+
+// The sfdx-hardis tip of an error or a failed test: its documentation link, its text and the
+// deployment action it suggests
+export function tipToMarkdown(tip: any): string {
+  const actionText = tip.deploymentAction
+    ? "\n" + formatDeploymentActionHint(tip.deploymentAction, "markdown").join("\n") + "\n"
+    : "";
+  return `_[**✏️ ${tip.label}**](${tip.docUrl || "https://sfdx-hardis.cloudity.com/salesforce-deployment-agent-home/"})_
+
+${tip.message.replace(/:\n-/gm, `:\n\n-`)}
+${actionText}`;
 }
 
 export function deployCodeCoverageToMarkdown(orgCoverage: number, orgCoverageTarget: number, options: { check: boolean, testClasses?: string }) {

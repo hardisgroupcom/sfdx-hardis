@@ -1,6 +1,6 @@
 ---
 title: "Missing Quick Action (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) In field: QuickAction - no QuickAction named (.*) found\""
+description: "How to solve Salesforce deployment error \"Error Account-Account Layout In field: QuickAction - no QuickAction named Account.New_Case found\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Missing Quick Action
@@ -9,15 +9,17 @@ description: "How to solve Salesforce deployment error \"Error (.*) In field: Qu
 
 - RegExp: `Error (.*) In field: QuickAction - no QuickAction named (.*) found`
 
+## Examples
+
+- `Error Account-Account Layout In field: QuickAction - no QuickAction named Account.New_Case found`
+
 ## Resolution
 
 ```shell
-QuickAction {2} referred in {1} is unknown. You can either:
-- Make sure your QuickAction {2} is present in source files and in package.xml
-- If {2} is a standard QuickAction, activate related feature in target org
-- Solve other errors that could impact QuickAction {2}
-- Remove QuickAction {2} in the source XML of {1}. Example of XML to remove below:
-<quickActionListItems>
-  <quickActionName>FeedItem.RypplePost</quickActionName>
-</quickActionListItems>
+QuickAction {2} used in {1} is unknown in the target org. You can:
+- Deploy {2}: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- If {2} is a standard QuickAction, enable its feature in the target org
+- If {2} exists in some orgs only, add a replacement rule that removes it before each deployment to the orgs that refuse it (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules/):
+  sf hardis:project:replacement:create --agent --layer project --id remove-unknown-quick-action --type xml-remove --files "**/layouts/*.layout-meta.xml" --xml-path "Layout/quickActionList/quickActionListItems[quickActionName={2}]" --include-branches TARGET_BRANCH
 ```

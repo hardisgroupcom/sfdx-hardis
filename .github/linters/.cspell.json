@@ -1912,6 +1912,13 @@
     "objectname",
     "objecttype",
     "openxmlformats",
-    "spreadsheetml"
+    "spreadsheetml",
+    "gack",
+    "PARENTGROUPVAL",
+    "PREVGROUPVAL",
+    "promoteversion",
+    "quicktext",
+    "Scrn",
+    "whatid"
   ]
 }
