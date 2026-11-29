@@ -1079,7 +1079,7 @@ A validation (check only deployment) can not make this change: the real deployme
       name: "visibility-not-allowed-for-type",
       label: "Visibility is not allowed for type",
       examples: ["Error Config__mdt Cannot set the visibility for a CustomMetadata to Protected unless you are in a developer organization with a namespace"],
-      expressionRegex: [/Error (.*?) (?:[Cc]annot )?set the visibility for a (.*) to Protected unless you are in a developer/gm],
+      expressionRegex: [/Error (.*?) (?:cannot |Cannot )?set the visibility for a (.*) to Protected unless you are in a developer/gm],
       tip: `Update the visibility of {1} to "Public"`,
     },
     {

@@ -105,6 +105,7 @@ describe('Deployment tips list', () => {
     for (const tip of tips) {
       const text = `${tip.label}\n${tip.tip}`;
       expect(text.includes('—'), `${tip.name}: em-dash`).to.equal(false);
+      // cspell:disable-next-line
       expect(/gearset|copado|flosum|autorabit/i.test(text), `${tip.name}: other DevOps tool`).to.equal(false);
     }
   });

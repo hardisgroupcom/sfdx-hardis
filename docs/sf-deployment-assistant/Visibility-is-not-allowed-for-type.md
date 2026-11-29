@@ -7,7 +7,7 @@ description: "How to solve Salesforce deployment error \"Error Config__mdt Canno
 
 ## Detection
 
-- RegExp: `Error (.*?) (?:[Cc]annot )?set the visibility for a (.*) to Protected unless you are in a developer`
+- RegExp: `Error (.*?) (?:cannot |Cannot )?set the visibility for a (.*) to Protected unless you are in a developer`
 
 ## Examples
 

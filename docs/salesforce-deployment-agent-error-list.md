@@ -2059,7 +2059,7 @@ Apex {1} uses {2} (position {3}), unknown in the target org.
 
 **Detection**
 
-- RegExp: `Error (.*?) (?:[Cc]annot )?set the visibility for a (.*) to Protected unless you are in a developer`
+- RegExp: `Error (.*?) (?:cannot |Cannot )?set the visibility for a (.*) to Protected unless you are in a developer`
 
 **Examples**
 
