@@ -11,6 +11,7 @@
     "**/metadataList.ts",
     "**/userPermissionsByApiVersion.ts",
     "**/actionsProvider/**",
+    "**/trusted-by/testimonials.yml",
     "**/i18n/*.json",
     "**/copilot-instructions.md",
     "**/cryptoUtils.test.ts",
@@ -29,6 +30,11 @@
     "\\b[0-9][0-9A-Za-z]{4}0{4,}[0-9A-Za-z]{3,12}\\b"
   ],
   "words": [
+    "ACMR",
+    "Agrifood",
+    "noopener",
+    "scrollwrap",
+    "Workvivo",
     "SonarQube",
     "noformat",
     "ORDERBYDESC",
