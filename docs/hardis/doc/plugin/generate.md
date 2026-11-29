@@ -17,7 +17,7 @@ This command automates the creation of comprehensive documentation for your Sale
 Key functionalities:
 
 - **Command Documentation:** Generates a dedicated Markdown file for each command, including its description, parameters (flags), and examples.
-- **Index and Commands Pages:** Creates an `index.md` and `commands.md` file that list all available commands, providing an overview and easy navigation.
+- **Index and Commands Pages:** Creates an `index.md` and `commands.md` file that list all available commands, providing an overview and easy navigation. An `index.md` written by hand, without the header comment of the generated pages, is kept as it is.
 - **Search engine metadata:** Every generated page opens with a front matter block holding its title and meta description: the command id and title, and the first paragraph of the command description.
 - **Zensical Integration:** Sets up the basic documentation project structure and updates the `mkdocs.yml` navigation to include the generated command documentation.
 - **Default File Copying:** Copies the documentation configuration files and GitHub Actions workflows to your project, so continuous documentation deployment works out of the box.
@@ -54,7 +54,7 @@ The command's technical implementation involves:
   - Code blocks for each example provided in the command's `examples` property.
 - **Table Alignment:** The tables of the generated pages are padded the way `markdown-table-formatter` pads them, so a formatter run on the documentation changes nothing.
 - **Navigation Structure:** It builds a nested JavaScript object (`commandsNav`) that mirrors the command hierarchy, which is then converted to YAML and inserted into the `Commands` entry of `mkdocs.yml` to create the navigation menu.
-- **Index and Commands Page Generation:** It reads the project's `README.md` and extracts relevant sections to create the `index.md` file. It also generates a separate `commands.md` file listing all commands.
+- **Index and Commands Page Generation:** It reads the project's `README.md` and extracts relevant sections to create the `index.md` file, unless the existing `index.md` does not start with the generated header comment (after its front matter): that one was written by hand and is left alone. It also generates a separate `commands.md` file listing all commands.
 - **Command List Changes:** A generated page is recognized by its header comment and its title. A command without such a page is new, and such a page without a command is replaced by the removed command page.
 - **File System Operations:** It uses Node.js `fs` to create directories, copy the default site files (`defaults/mkdocs`), and write the generated Markdown and YAML files.
 - **YAML Serialization:** It uses `js-yaml` to serialize the navigation object into YAML format for `mkdocs.yml`.

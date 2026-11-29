@@ -126,6 +126,30 @@
   background-color: var(--cloudity-navy);
 }
 
+/* Zensical colors the footer text from the default foreground, near-black in the light scheme:
+   it vanished against the navy. */
+.md-footer,
+.md-footer-meta,
+.md-footer__link,
+.md-footer-meta a,
+.md-social__link {
+  color: #FFFFFF;
+}
+
+.md-footer__direction,
+.md-copyright {
+  color: rgb(255 255 255 / 70%);
+}
+
+.md-footer-meta .md-copyright__highlight {
+  color: rgb(255 255 255 / 70%);
+}
+
+/* Zensical paints these links with "html .md-footer-meta.md-typeset a:not(:focus, :hover)" */
+html body .md-footer-meta.md-typeset a:not(:focus, :hover) {
+  color: #FFFFFF;
+}
+
 /* The header is dark in both schemes, so the search trigger keeps one light-on-dark treatment.
    Zensical colors it from the default foreground tokens, which resolve to near-black in the
    light scheme and would vanish against the blue bar. */

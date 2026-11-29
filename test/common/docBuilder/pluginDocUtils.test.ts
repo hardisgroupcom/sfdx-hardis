@@ -11,6 +11,7 @@ import {
   buildRemovedCommandPage,
   formatMarkdownTables,
   getCommandTitle,
+  isGeneratedPluginDocPage,
   listGeneratedCommandPages,
   sanitizeTableCell,
   selectCommands,
@@ -203,6 +204,14 @@ describe('plugin doc: pages', () => {
     assert.ok(indexMarkdown.includes('| [**hardis:work:save**](hardis/work/save.md) | Save User Story |'));
     assert.ok(indexMarkdown.startsWith('---\ntitle: "my-plugin"\ndescription: "my-plugin"\n---\n' + GENERATED_PLUGIN_DOC_HEADER));
     assert.ok(commandsMarkdown.startsWith('---\ntitle: "my-plugin commands"\n'));
+  });
+
+  it('tells a generated index.md from a home page written by hand', () => {
+    const { indexMarkdown } = buildIndexAndCommandsMarkdown([command], { name: 'my-plugin' }, '# My plugin\n\n## Commands\n');
+    assert.ok(isGeneratedPluginDocPage(indexMarkdown));
+    assert.ok(isGeneratedPluginDocPage(GENERATED_PLUGIN_DOC_HEADER + '\n\n# Home'));
+    assert.ok(!isGeneratedPluginDocPage('---\ntitle: Home\n---\n\n<div class="hd-home" markdown>\n'));
+    assert.ok(!isGeneratedPluginDocPage('# Home\n\n' + GENERATED_PLUGIN_DOC_HEADER));
   });
 
   it('builds a removed command page out of the search, linking the list of commands', () => {

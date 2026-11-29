@@ -1,6 +1,6 @@
 ---
 title: Using sfdx-hardis with AI Coding Agents
-description: Learn how to use sfdx-hardis commands as agent skills in Claude Code, GitHub Copilot, and other AI coding agents - including work:new, work:save, deployment simulation, and the deployment action commands (create, status, try, retry, mark as done)
+description: Learn how AI coding agents such as Claude Code or GitHub Copilot drive sfdx-hardis commands with the --agent flag - work:new, work:save, deployment simulation, and the deployment action commands (create, status, try, retry, mark as done)
 ---
 <!-- markdownlint-disable MD013 -->
 
@@ -8,7 +8,7 @@ description: Learn how to use sfdx-hardis commands as agent skills in Claude Cod
 
 AI coding agents such as [Claude Code](https://docs.anthropic.com/en/docs/claude-code), [GitHub Copilot](https://github.com/features/copilot), or similar tools can drive sfdx-hardis commands non-interactively using the **`--agent`** flag.
 
-This page explains how to set up agent skills (also called "tools" or "custom commands") so that your coding agent can **create a new User Story branch**, **save / push work**, **simulate a deployment**, and **write, try and recover [deployment actions](#deployment-actions-commands-hardisprojectaction)** on your behalf. [Backpromote and promotion branches](#other-agent-ready-commands) have their own guides.
+This page explains the `--agent` mode of the commands that **create a new User Story branch**, **save / push work**, **simulate a deployment**, and **write, try and recover [deployment actions](#deployment-actions-commands-hardisprojectaction)**, and how to set up basic agent skills (also called "tools" or "custom commands") to start and publish a User Story. [Backpromote and promotion branches](#other-agent-ready-commands) have their own guides.
 
 ---
 
@@ -114,6 +114,8 @@ sf hardis:work:save --agent --targetbranch integration
 ---
 
 ## Setting Up Agent Skills
+
+> Ready-to-use skills and agents for the rest of the delivery (deployment simulations, deployment actions, release management, merge conflicts) are part of **Cloudity Agentic Factory**, distributed as private plugins of your coding agent. sfdx-hardis is fully compatible with it: [contact Cloudity](https://cloudity.com/contact-us/) to get it.
 
 Below are examples for popular AI coding agents. Adapt the paths and flag values to your project.
 
@@ -347,45 +349,6 @@ sf hardis:project:deploy:smart --agent --check \
 - **Target username from config**: the `targetUsername` used for deployment commands is read from the target branch config file; the `--target-org` flag provides the authenticated connection.
 - **Source branch override**: sets `FORCE_SOURCE_BRANCH` so delta deployment scope uses the correct base branch.
 - **Deployment actions**: pre- and post-deploy actions run in check context. If a `customUsername` authentication fails, the action is **skipped** (not failed) so the simulation can continue.
-
-### Agent skill example (Claude Code)
-
-**`.claude/skills/simulate-deployment/SKILL.md`**
-
-````markdown
----
-name: simulate-deployment
-description: Simulate (validate) a Salesforce deployment from a feature branch to a target branch, without applying any changes. Use when the user asks to check if changes are deployable, validate a deployment, run a check deploy, or preview deployment to an org. Use this skill even if the user says "check if my changes can be deployed", "validate deployment", "simulate deploy to integration", or "will my changes break anything".
-argument-hint: "[source branch] [target branch] [target org]"
-allowed-tools: Bash, Read, Glob, Grep, AskUserQuestion
-user-invocable: true
----
-
-This step is **optional** and must run **after `hardis:work:save`** (the commits must exist before the simulation can use them for delta scope). If the Salesforce CLI is not authenticated to the target deployment org locally, skip it and inform the user: the CI/CD pipeline will perform the same validation when the Pull Request is opened.
-
-1. Check whether the target deployment org is authenticated locally:
-   ```bash
-   sf org list --json
-   ```
-   If the target org username is not listed, skip the simulation and tell the user that CI/CD will validate it on the Pull Request.
-
-2. If authenticated, run the simulation:
-   ```bash
-   sf hardis:project:deploy:smart --agent --check \
-     --source-branch <source-branch> \
-     --target-branch <target-branch> \
-     --target-org <target-deployment-org>
-   ```
-
-- `--check`: always include this flag to make the simulation intent explicit.
-- `--source-branch`: the feature branch being simulated (e.g. `feature/PROJ-123-my-story`). Use the current git branch if the user does not specify.
-- `--target-branch`: the environment to simulate deployment to (e.g. `integration`, `uat`, `main`). Check `config/.sfdx-hardis.yml` for available target branches (`availableTargetBranches`).
-- `--target-org`: the **target deployment org** username or alias (e.g. `deploy@myclient.com.integration`). This is the org that corresponds to `--target-branch`, **not** the developer's current working org.
-
-This always runs in simulation mode (check-only). No changes are applied to the org.
-
-$ARGUMENTS
-````
 
 ---
 
@@ -839,127 +802,6 @@ sf hardis:project:action:test-class:remove --agent --scope project --all-class
 `--branch` and `--pr-id` work as for the action commands. `test-class:add` checks that each class exists in the repository sources.
 
 ---
-
-### Agent Skill Example (Claude Code)
-
-**`.claude/skills/manage-deployment-actions/SKILL.md`**
-
-````markdown
----
-name: manage-deployment-actions
-description: Create, list, update, delete, reorder, try, retry or close deployment actions that run before or after Salesforce deployments. Actions are scoped to the whole project, a specific branch, or a Pull Request. Use when the user asks to add, modify, or remove pre-deploy or post-deploy steps, to know which actions ran in an org, or to recover a failed one. Use this skill even if the user says "add a pre-deploy action", "create a deployment step", "list actions", "delete action", "reorder steps", "link draft actions to PR", "try my actions in my sandbox", "retry the failed action" or "mark this action as done".
-argument-hint: "[description of what the user wants to do]"
-allowed-tools: Bash, Read, Glob, Grep, AskUserQuestion
-user-invocable: true
----
-
-Use the commands below to manage deployment actions. Always list first to understand the current state.
-Never write an action id by hand: `action:create` generates it, `action:list --json` returns it.
-
-## Know what each action type expects
-
-```bash
-sf hardis:project:action:types --json
-sf hardis:project:action:types --type browser --json
-sf hardis:project:action:types --type browser --browser-setting <key> --json
-```
-
-## List actions
-
-```bash
-sf hardis:project:action:list --agent --scope <project|branch|pr> --when <pre-deploy|post-deploy> [--pr-id <id>] [--branch <name>] [--json]
-```
-
-## Read the status of the actions in each org
-
-```bash
-sf hardis:project:action:list --agent --with-status --pr-ids <id1,id2|draft> --json \
-  [--forecast <target branch> --from-branch <source branch>] [--with-backpromotes] [--with-workflows]
-```
-
-## Create an action
-
-```bash
-sf hardis:project:action:create --agent \
-  --scope <project|branch|pr> --when <pre-deploy|post-deploy> \
-  --type <command|apex|data|publish-community|manual|schedule-batch|run-batch|remove-packagexml-items|user-access-policy|browser|custom function id> \
-  --label "<label>" \
-  [--command "<cmd>"] [--apex-script <path>] [--sfdmu-project <name>] \
-  [--community-name <name>] [--instructions "<text>"] \
-  [--class-name <ClassName>] [--cron-expression "<expr>"] [--job-name <name>] \
-  [--run-mode wait|no-wait] [--batch-size <n>] [--wait-timeout <minutes>] [--success-even-if-batch-errors] \
-  [--policies "<Policy1,Policy2>"] [--no-activate] [--apply-to-all] \
-  [--browser-setting <key>] [--browser-config '<json>' | <file.json>] \
-  [--packagexml-items "<Type:Member1,Member2;Type2:Member3>"] \
-  [--function-input <name>=<value>] \
-  [--pr-id <id>] [--context all|check-deployment-only|process-deployment-only] \
-  [--include-target-branches "<b1,b2>" | --exclude-target-branches "<b1,b2>"]
-```
-
-- `--context` defaults to `process-deployment-only`.
-- If `--pr-id` is omitted for `pr` scope, actions go to a draft file. Run `link-pull-request` once the Pull Request is created.
-- `dev-sandboxes` is the target branch name of developer sandboxes and scratch orgs.
-
-## Update an action (provide only the flags to change)
-
-```bash
-sf hardis:project:action:update --agent \
-  --scope <scope> --when <pre-deploy|post-deploy> --action-id <uuid> \
-  [--label "..."] [--command "..."] [--context ...] [--new-when <pre-deploy|post-deploy>]
-```
-
-## Delete an action
-
-```bash
-sf hardis:project:action:delete --agent \
-  --scope <scope> --when <pre-deploy|post-deploy> --action-id <uuid>
-```
-
-## Reorder actions
-
-```bash
-# Move one action to position N (1-based)
-sf hardis:project:action:reorder --agent \
-  --scope <scope> --when <pre-deploy|post-deploy> \
-  --action-id <uuid> --position <N>
-
-# Set complete order in one call (all UUIDs required)
-sf hardis:project:action:reorder --agent \
-  --scope <scope> --when <pre-deploy|post-deploy> \
-  --order "<uuid1>,<uuid2>,<uuid3>"
-```
-
-## Link draft actions to a PR
-
-```bash
-sf hardis:project:action:link-pull-request --agent --pr-id <prId|current>
-```
-
-## Try the actions in a developer org, before the merge
-
-```bash
-sf hardis:project:action:run --agent --dev-org --pr <prId|draft> --all --target-org <dev org>
-```
-
-## Recover a failed action
-
-Read the failed actions with `action:list --with-status`, then ask the user which of the three applies. Never retry or close an action in a major org without their answer.
-
-```bash
-# The org was fixed: retry, then run the actions the failure stopped
-sf hardis:project:action:run --agent --pr <prId> --action-id <uuid> --org-branch <branch> --next all
-
-# The definition is wrong: from the fix branch, move it to the fix Pull Request, then correct it
-sf hardis:project:action:update --agent --scope pr --pr-id <failed prId> --when post-deploy --action-id <uuid> --move-to-pr current
-
-# It was done by hand: mark it as done
-sf hardis:project:action:set-status --agent --pr <prId> --action-id <uuid> --org-branch <branch>
-```
-
-Add `--allow-branch-mismatch` to `action:run` when the current git branch is not the branch of the org.
-
-$ARGUMENTS
-````
 
 ---
 

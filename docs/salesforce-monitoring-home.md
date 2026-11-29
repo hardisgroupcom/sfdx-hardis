@@ -5,9 +5,20 @@ description: With sfdx-hardis, free Salesforce Metadata BackUp, plus many extra 
 
 <!-- markdownlint-disable MD013 -->
 
+<div class="hd-page-hero" markdown>
+
+<p class="hd-eyebrow">Org monitoring</p>
+
 ## Salesforce Org Monitoring
 
 Keep a **daily, version-tracked backup** of all the metadata in your Salesforce orgs, with **before/after diffs**, **quality and security checks**, and **notifications** routed where your team actually reads them.
+
+<div class="hd-actions" markdown>
+[Set up monitoring](salesforce-monitoring-config-home.md){ .hd-btn .hd-btn--light }
+[Get help from Cloudity](salesforce-professional-services.md){ .hd-btn .hd-btn--ghost }
+</div>
+
+</div>
 
 ![Monitoring configuration preview](assets/images/monitoring-config-2026.gif)
 
@@ -189,6 +200,10 @@ See [Monitoring configuration](salesforce-monitoring-config-home.md#monitoring-c
 | [Detect underused permission sets](salesforce-monitoring-underused-permsets.md)                                             | Weekly    |
 | [Detect Apex classes and triggers with deprecated API version](salesforce-monitoring-apex-api-version.md)                   | Weekly    |
 | [Detect permission sets with minimal permissions](salesforce-monitoring-minimal-permsets.md)                                | Weekly    |
+
+---
+
+--8<-- "assets/snippets/cloudity-services.html"
 
 ---
 

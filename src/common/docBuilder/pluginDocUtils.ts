@@ -124,6 +124,15 @@ export function buildCommandDocMarkdown(command: any, screenshots: CommandScreen
  * Markdown of index.md and commands.md, which both list every command of the plugin.
  * index.md opens with the README of the plugin, up to its own list of commands.
  */
+/**
+ * Tells whether a page was written by sf hardis:doc:plugin:generate, from the header comment that
+ * opens it after its front matter. A page without it was written by hand, as the home page of a
+ * site often is, and must never be overwritten.
+ */
+export function isGeneratedPluginDocPage(content: string): boolean {
+  return removeFrontMatter(content).startsWith(GENERATED_PLUGIN_DOC_HEADER_START);
+}
+
 export function buildIndexAndCommandsMarkdown(
   commands: any[],
   pjson: any,

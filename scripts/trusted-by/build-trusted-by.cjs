@@ -19,8 +19,8 @@ const PAGE_URL = "https://sfdx-hardis.cloudity.com/trusted-by/";
 const CONTACT_URL = "https://cloudity.com/contact-us/";
 const CARDS_FILE = "./docs/assets/trusted-by.json";
 const PAGE_FILE = "./docs/trusted-by.md";
-// docs/index.md is generated from README.md by sf hardis:doc:plugin:generate: updating it here too
-// keeps it right between two runs of that command
+// docs/index.md is the home page, written by hand, and salesforce-devops-home.md the CI/CD home
+// page: the block goes between the markers of each file
 const MARKED_FILES = ["./README.md", "./docs/index.md", "./docs/salesforce-devops-home.md"];
 const START_MARKER = "<!-- trusted-by:start -->";
 const END_MARKER = "<!-- trusted-by:end -->";

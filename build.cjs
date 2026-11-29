@@ -24,7 +24,7 @@ const LLMS_TXT_INTRO = [
   "",
   "Each link is the Markdown source of a page: `docs/<page>.md` is published at `https://sfdx-hardis.cloudity.com/<page>/`, the URL to give a person.",
 ];
-const LLMS_TXT_OPTIONAL_SECTIONS = ["Trusted by", "Community & Resources", "About", "Cloudity, Consulting Partner"];
+const LLMS_TXT_OPTIONAL_SECTIONS = ["Trusted by", "Community & Resources", "About", "Professional Services"];
 const LLMS_TXT_SECTION_TITLES = { "Commands Reference": "Commands" };
 
 // Title and meta description of each page generated from README.md, for search engines

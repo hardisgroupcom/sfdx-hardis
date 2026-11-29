@@ -14,6 +14,9 @@
 - [AI](https://sfdx-hardis.cloudity.com/salesforce-ai-setup/): OpenAI, Anthropic, Gemini and Ollama are called directly instead of through LangChain, for a smaller install, and the [LangChain settings are renamed](https://sfdx-hardis.cloudity.com/salesforce-ai-setup/#renamed-settings) (the former names still work).
 - Upgrade **i18next** to 26.7.2, which fixes a denial of service through recursive object merging (CVE-2026-63402).
 - Docker images: keep TypeScript 6, as the TypeScript 7 compiler binary ships a vulnerable golang.org/x/text (CVE-2026-56851, CVE-2026-56852).
+- [hardis:project:skills:import](https://sfdx-hardis.cloudity.com/hardis/project/skills/import/) is deprecated and always fails: Cloudity Agentic Factory is now distributed as private plugins of your coding agent.
+- [hardis:doc:plugin:generate](https://sfdx-hardis.cloudity.com/hardis/doc/plugin/generate/): an `index.md` written by hand is kept instead of being rebuilt from README.md.
+- Doc: new [home page](https://sfdx-hardis.cloudity.com/), with header links on every page, and a [Professional services](https://sfdx-hardis.cloudity.com/salesforce-professional-services/) page.
 - Doc: new [Community plugins](https://sfdx-hardis.cloudity.com/sfdx-hardis-plugins/#community-plugins) list on the plugins page, with [apex-code-coverage-transformer](https://github.com/mcarvin8/apex-code-coverage-transformer) and [apex-test-list](https://github.com/wisefoxme/apex-test-list).
 
 ## [8.27.0] 2026-11-23

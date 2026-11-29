@@ -103,7 +103,9 @@ Each skill is a folder holding a `SKILL.md` file, whose `name` and `description`
 
 GitHub Copilot also reads `.claude/skills/` and `.agents/skills/`, so one folder can serve several agents.
 
-See [Using AI Coding Agents](salesforce-devops-agent-skills.md) for more detailed skill examples: deployment simulation, package configuration, and deployment actions (create, read the status in each org, try in a developer org, retry or close a failed one).
+See [Using AI Coding Agents](salesforce-devops-agent-skills.md) for the `--agent` mode of each command, and one more skill example for package configuration.
+
+Ready-to-use skills and agents for the rest of the delivery (deployment simulations, deployment actions, release management, merge conflicts) are part of **Cloudity Agentic Factory**, distributed as private plugins of your coding agent. sfdx-hardis is fully compatible with it: [contact Cloudity](https://cloudity.com/contact-us/) to get it.
 
 ---
 
@@ -366,7 +368,6 @@ The table below lists every sfdx-hardis command that supports `--agent`. Click t
 | [**hardis:project:deploy:start**](hardis/project/deploy/start.md)                       | Run a full deployment pipeline (sfdx-hardis wrapper for `sf project deploy start`) with error tips                                            |
 | [**hardis:project:deploy:validate**](hardis/project/deploy/validate.md)                 | Check-only validate a deployment without applying changes to the org                                                                          |
 | [**hardis:project:generate:gitdelta**](hardis/project/generate/gitdelta.md)             | Generate a `package.xml` delta from git history using sfdx-git-delta                                                                          |
-| [**hardis:project:skills:import**](hardis/project/skills/import.md)                     | Import AI coding agent skill configurations from a remote repository into `.claude/`                                                          |
 | [**hardis:scratch:create**](hardis/scratch/create.md)                                   | Provision a complete scratch org including package installation, metadata deployment, and data initialization                                 |
 | [**hardis:scratch:delete**](hardis/scratch/delete.md)                                   | Delete one or more scratch orgs to free up limits                                                                                             |
 | [**hardis:scratch:pool:create**](hardis/scratch/pool/create.md)                         | Configure a scratch org pool. Optional flags: `--storage-service` (default `gitProvider`), `--max-scratch-orgs` (default 5)                   |
