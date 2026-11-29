@@ -18,6 +18,6 @@ description: "How to solve Salesforce deployment error \"Error Admin Unknown use
 
 ```shell
 Permission {2} only exists in an org where Dev Hub is enabled (usually production): the target org of {1} does not have it.
-- Remove the <userPermissions> block of {2} from {1} in your sources
-- Or, if the target org is the production org, enable Dev Hub there (Setup -> Dev Hub)
+- sfdx-hardis removes such permissions before each deployment with the built-in replacement rule builtin-unknown-user-permissions: check it is on (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules-builtin/)
+- Or remove the <userPermissions> block of {2} from {1}
 ```

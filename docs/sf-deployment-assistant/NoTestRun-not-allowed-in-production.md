@@ -18,5 +18,5 @@ description: "How to solve Salesforce deployment error \"INVALID_OPERATION: test
 
 ```shell
 A deployment to a production org always runs Apex tests.
-- Use test level RunLocalTests (the default) or RunSpecifiedTests: check testLevel in the .sfdx-hardis.yml of the branch
+- Remove testLevel NoTestRun from the config of the production branch (config/branches/.sfdx-hardis.<branch>.yml): sfdx-hardis uses RunLocalTests by default
 ```

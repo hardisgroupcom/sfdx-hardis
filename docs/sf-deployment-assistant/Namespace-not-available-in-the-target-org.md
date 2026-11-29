@@ -17,6 +17,7 @@ description: "How to solve Salesforce deployment error \"Error acme__Score__c Ca
 
 ```shell
 {1} uses namespace {2}, and the target org has neither this namespace nor the package that brings it.
-- Install the package of namespace {2} in the target org before the deployment (installedPackages in .sfdx-hardis.yml)
-- Or remove the {2}__ items from your sources and package.xml
+- Declare the package in the Installed Packages panel of VS Code with the Deployments flag: sfdx-hardis installs it in the major orgs before deploying (https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-install-packages/)
+- If a Pull Request validation fails because the package is missing, set installPackagesDuringCheckDeploy: true in .sfdx-hardis.yml
+- Or remove the {2}__ items from your sources: sf hardis:project:clean:manageditems --namespace {2}
 ```

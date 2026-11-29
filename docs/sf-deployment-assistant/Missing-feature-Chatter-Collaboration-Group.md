@@ -18,9 +18,10 @@ description: "How to solve Salesforce deployment error \"Error Admin In field: f
 
 ```shell
 Chatter must be enabled in the target org, with records allowed in groups.
-- Org: Setup -> Chatter settings -> Allow Records in Groups
+- Turn it on from git: commit force-app/main/default/settings/Chatter.settings-meta.xml with <allowRecordsInChatterGroup>true</allowRecordsInChatterGroup> (retrieve it with the Metadata Retriever of VS Code), and deploy it in a Pull Request merged before this one
+- Or in Setup -> Chatter Settings -> Allow Records in Groups
 - Scratch org setting:
 "chatterSettings": {
   "allowRecordsInChatterGroup": true
-},
+}
 ```

@@ -16,6 +16,8 @@ description: "How to solve Salesforce deployment error \"Error Account.Standard_
 ## Resolution
 
 ```shell
-You probably have a default DuplicateRule in the target org. Retrieve it from target org, or delete it manually in target org, so you can deploy.
+The target org probably has a standard Duplicate Rule that is not in your sources.
+- Retrieve the duplicate rules of the target org with the Metadata Retriever of VS Code, and commit them
+- Or delete the standard rule in the target org, so the order of your sources applies
 Ref: https://developer.salesforce.com/forums/?id=9060G000000I6SoQAK
 ```

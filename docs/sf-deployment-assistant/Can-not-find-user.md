@@ -16,10 +16,10 @@ description: "How to solve Salesforce deployment error \"Error Shared_Reports Ca
 ## Resolution
 
 ```shell
-You made reference to username(s) in {1}, and those users probably do not exist in target org.
-- Do not use named users, but user public groups for assignments -> https://help.salesforce.com/s/articleView?id=sf.creating_and_editing_groups.htm&type=5
-- or Create matching user(s) in the target deployment org
-- or Remove the XML part referring to hardcoded usernames
+{1} names users that do not exist in the target org: usernames are not the same in each org (sandbox suffix).
+- Share with public groups or roles instead of named users -> https://help.salesforce.com/s/articleView?id=sf.creating_and_editing_groups.htm&type=5
+- Or add a text replacement rule that writes the username of each org before each deployment (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules/)
+- Or remove the XML part referring to the usernames
 
 Example of XML you have to remove in {1}:
 

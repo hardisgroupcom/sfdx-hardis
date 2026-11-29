@@ -25,10 +25,10 @@ If you see a deployment error which is not here yet, please [add it in this file
 **Resolution**
 
 ```shell
-{1} metadata has probably been created/updated in a sandbox already upgraded to next platform version (ex: Sandbox in Summer'23 and Production in Spring'23)
-- First, try to update the api version in the XML of {1} metadata file (decrement the number in <apiVersion>{3}.0</apiVersion>)
-- If it still doesn't work because the metadata structure has changed between version, you may try a sf project:retrieve:start of the metadata by forcing --api-version at the end of the command.
-      
+{1} was saved in an org that already runs the next Salesforce release (API version {3}), that the target org does not know yet.
+- Lower <apiVersion>{3}.0</apiVersion> in the file of {1} to the API version of the target org
+- Keep sourceApiVersion of sfdx-project.json at the version of the production org: sfdx-hardis deploys with the lowest of this version and the one of the target org
+- The built-in replacement rules remove the XML elements a target org does not know yet: if one is missing, see https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules-builtin/
 ```
 
 ---
@@ -45,9 +45,22 @@ If you see a deployment error which is not here yet, please [add it in this file
 **Resolution**
 
 ```shell
-Go to target org, in Setup -> Deployment Settings -> Activate option "Allow deployments of components when corresponding Apex jobs are pending or in progress."
-
+Apex jobs (batch, queueable, scheduled) of the target org use classes of the deployment.
+- Allow it in the target org: Setup -> Deployment Settings -> "Allow deployments of components when corresponding Apex jobs are pending or in progress"
+- The manual deployment action below reminds to do it in each org of the pipeline, with a checkbox in the Pull Request comments
 ```
+
+**Deployment action**
+
+A deployment action can solve this error. Create it on the Pull Request of the current branch:
+
+```shell
+sf hardis:project:action:create --agent --scope pr --pr-id current --when pre-deploy --type manual --label "Allow deployments with pending Apex jobs" --instructions "1. Open Setup, type Deployment Settings in the Quick Find box, and open Deployment Settings
+2. Check \"Allow deployments of components when corresponding Apex jobs are pending or in progress\", then Save
+3. If it is already checked, there is nothing to do"
+```
+
+Documentation: https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-manual/
 
 ---
 ## [Agent running user has no access to the agent](sf-deployment-assistant/Agent-running-user-has-no-access-to-the-agent.md)
@@ -83,10 +96,24 @@ The running user of agent {1} (botUser in its AiAgentDefinition) exists in the t
 **Resolution**
 
 ```shell
-You need to manually delete or rename the field in the target org to allow the deployment to pass
-- First, try to manually delete field {1} in the target org
-- if you can't delete {1}, rename it into {1}_ToDel, then once the deployment done, delete {1}_ToDel
+Salesforce can not turn formula field {1} into another type with a deployment.
+- Before the deployment, rename {1} into {1}_ToDel in the target org (or delete it), so the deployment creates {1} with its new type
+- Once the deployment is done, delete {1}_ToDel
+- The manual deployment action below reminds to do it in each org of the pipeline, with a checkbox in the Pull Request comments
 ```
+
+**Deployment action**
+
+A deployment action can solve this error. Create it on the Pull Request of the current branch:
+
+```shell
+sf hardis:project:action:create --agent --scope pr --pr-id current --when pre-deploy --type manual --label "Rename formula field {1} before its type changes" --instructions "1. In Setup, open Object Manager, the object of {1}, then Fields & Relationships
+2. Open {1}, click Edit, add _ToDel at the end of its Field Name, and Save
+3. After the deployment, delete the _ToDel field
+4. If {1} already has its new type, there is nothing to do"
+```
+
+Documentation: https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-manual/
 
 ---
 ## [Can not change type due to existing data](sf-deployment-assistant/Can-not-change-type-due-to-existing-data.md)
@@ -102,13 +129,24 @@ You need to manually delete or rename the field in the target org to allow the d
 **Resolution**
 
 ```shell
-It is usually not recommended to change types of fields, but if it's really necessary you can:
-- Manually change the type of {1} in the target org
-- If you can't manually change the type:
-  - you may modify the dependencies (Formulas, Flows...) using {1}, so they don't use this field
-  - you can also delete dependencies (Formulas, Flows...) using {1}, but make sure they are deployed again later
+Records of the target org hold values that the new type of {1} can not keep. Changing the type of a field is usually not recommended. If it is really needed:
+- Change the type of {1} manually in the target org before the deployment, if Setup allows it
+- If Setup refuses it, update or remove what uses {1} (formulas, Flows...), and deploy them again later
+- The manual deployment action below reminds to do it in each org of the pipeline, with a checkbox in the Pull Request comments
 - More help: https://help.salesforce.com/s/articleView?id=000327186&type=1
 ```
+
+**Deployment action**
+
+A deployment action can solve this error. Create it on the Pull Request of the current branch:
+
+```shell
+sf hardis:project:action:create --agent --scope pr --pr-id current --when pre-deploy --type manual --label "Change the type of field {1}" --instructions "1. In Setup, open Object Manager, the object of {1}, then Fields & Relationships
+2. Open {1}, click Change Field Type, and select the type it has in the sources
+3. If {1} already has this type, there is nothing to do"
+```
+
+Documentation: https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-manual/
 
 ---
 ## [Can not change field type with picklist](sf-deployment-assistant/Can-not-change-field-type-with-picklist.md)
@@ -124,11 +162,24 @@ It is usually not recommended to change types of fields, but if it's really nece
 **Resolution**
 
 ```shell
-You probably updated the type of field {1}, and Salesforce does not allow that with deployments. You can:
-- Try to manually change the type of {1} directly in target org, but it may not be technically possible
-- Delete field {1} in target org: it will be recreated after deployment (but you will lose data on existing records, so be careful if your target is a production org)
-- Create another field with desired type and manage data recovery if the target is a production org
+You probably updated the global value set of picklist {1}, and Salesforce does not allow that with deployments. You can:
+- Change it manually in the target org before the deployment, if Setup allows it
+- Or delete field {1} in the target org (its data is lost: be careful in production), so the deployment creates it again
+- Or create another field with the new value set, and move the data with a data deployment action (https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-data/)
+- The manual deployment action below reminds to do it in each org of the pipeline, with a checkbox in the Pull Request comments
 ```
+
+**Deployment action**
+
+A deployment action can solve this error. Create it on the Pull Request of the current branch:
+
+```shell
+sf hardis:project:action:create --agent --scope pr --pr-id current --when pre-deploy --type manual --label "Change the value set of picklist {1}" --instructions "1. In Setup, open Object Manager, the object of {1}, then Fields & Relationships
+2. Open {1} and set the value set it has in the sources, or delete the field if its data can be lost
+3. If {1} already uses this value set, there is nothing to do"
+```
+
+Documentation: https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-manual/
 
 ---
 ## [Can not delete custom field](sf-deployment-assistant/Can-not-delete-custom-field.md)
@@ -145,8 +196,10 @@ You probably updated the type of field {1}, and Salesforce does not allow that w
 **Resolution**
 
 ```shell
-Custom field {1} can not be deleted because it is used elsewhere. Remove its references and try again
-THIS MAY BE A FALSE POSITIVE if you are just testing the deployment, as destructiveChanges are deployed separately from updated items deployment check
+Custom field {1} can not be deleted while other items use it.
+- Remove its references from your sources: sf hardis:project:clean:references --config manifest/destructiveChanges.xml removes every reference to the items listed there
+- Items of the target org that are not in git (reports, list views...) must be updated in the org
+THIS MAY BE A FALSE POSITIVE if you are only testing the deployment: destructive changes are checked separately from the rest of the deployment
 ```
 
 ---
@@ -183,9 +236,9 @@ A Flow version can not be deleted because Flow Interviews are still running on i
 **Resolution**
 
 ```shell
-You need to manually delete record type {1} in target org
-- Edit record type {1}, uncheck "Active"
-- Delete record type {1}
+Record types can not be deleted by a deployment.
+- The deployment action below deactivates and deletes record type {1} in the target org before the deployment
+- Or do it manually in the target org: edit record type {1}, uncheck "Active", then delete it
 ```
 
 **Deployment action**
@@ -215,10 +268,9 @@ Documentation: https://amtrack.github.io/sfdx-browserforce-plugin/settings/recor
 
 ```shell
 Folder {2} is missing.
-- If folder {2} is existing in sources, add it in related package.xml
-- If folder {2} is not existing in DX sources, please use sf hardis:project:clean:retrievefolders to retrieve it
-- If both previous solutions did not work, go create manually folder {2} in target org
-
+- If folder {2} is in your sources, check that it is in manifest/package.xml: saving your User Story adds it
+- If folder {2} is not in your sources, run sf hardis:project:clean:retrievefolders to retrieve the folders of reports, dashboards, documents and email templates
+- If both did not work, create folder {2} manually in the target org
 ```
 
 ---
@@ -235,10 +287,10 @@ Folder {2} is missing.
 **Resolution**
 
 ```shell
-You made reference to username(s) in {1}, and those users probably do not exist in target org.
-- Do not use named users, but user public groups for assignments -> https://help.salesforce.com/s/articleView?id=sf.creating_and_editing_groups.htm&type=5
-- or Create matching user(s) in the target deployment org
-- or Remove the XML part referring to hardcoded usernames
+{1} names users that do not exist in the target org: usernames are not the same in each org (sandbox suffix).
+- Share with public groups or roles instead of named users -> https://help.salesforce.com/s/articleView?id=sf.creating_and_editing_groups.htm&type=5
+- Or add a text replacement rule that writes the username of each org before each deployment (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules/)
+- Or remove the XML part referring to the usernames
 
 Example of XML you have to remove in {1}:
 
@@ -263,10 +315,10 @@ Example of XML you have to remove in {1}:
 **Resolution**
 
 ```shell
-You made reference to username {3} in {1}, and it probably does not exist in the target org.
-- Do not use named users, but user public groups for assignments -> https://help.salesforce.com/s/articleView?id=sf.creating_and_editing_groups.htm&type=5
-- or Create matching user {3} in the target deployment org
-- or open {1} metadata and remove the XML part referring to hardcoded username {3}
+{1} names user {3}, which does not exist in the target org: usernames are not the same in each org (sandbox suffix).
+- Assign to public groups or queues instead of named users -> https://help.salesforce.com/s/articleView?id=sf.creating_and_editing_groups.htm&type=5
+- Or add a text replacement rule that writes the username of each org before each deployment (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules/)
+- Or create user {3} in the target org
 ```
 
 ---
@@ -283,11 +335,24 @@ You made reference to username {3} in {1}, and it probably does not exist in the
 **Resolution**
 
 ```shell
-You probably updated the type of field {1} to type {2}, and Salesforce does not allow that with deployments. You can:
-- Try to manually change the type of {1} directly in target org, but it may not be technically possible
-- Delete field {1} in target org: it will be recreated after deployment (but you will lose data on existing records, so be careful if your target is a production org)
-- Create another field with desired type and manage data recovery if the target is a production org
+You probably changed the type of field {1} to {2}, and Salesforce does not allow that with deployments. You can:
+- Change the type of {1} manually in the target org before the deployment, if Setup allows it
+- Or delete field {1} in the target org (its data is lost: be careful in production), so the deployment creates it again
+- Or create another field with the new type, and move the data with a data deployment action (https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-data/)
+- The manual deployment action below reminds to do it in each org of the pipeline, with a checkbox in the Pull Request comments
 ```
+
+**Deployment action**
+
+A deployment action can solve this error. Create it on the Pull Request of the current branch:
+
+```shell
+sf hardis:project:action:create --agent --scope pr --pr-id current --when pre-deploy --type manual --label "Change the type of field {1} to {2}" --instructions "1. In Setup, open Object Manager, the object of {1}, then Fields & Relationships
+2. Open {1}, click Change Field Type and select {2}, or delete the field if its data can be lost
+3. If {1} is already a {2}, there is nothing to do"
+```
+
+Documentation: https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-manual/
 
 ---
 ## [Change Matching Rule](sf-deployment-assistant/Change-Matching-Rule.md)
@@ -303,8 +368,22 @@ You probably updated the type of field {1} to type {2}, and Salesforce does not 
 **Resolution**
 
 ```shell
-To be able to deploy, you must go in target org setup to manually deactivate matching rule {1}
+Salesforce refuses to change matching rule {1} while it is active.
+- Deactivate {1} in the target org before the deployment: the deployment activates it again if its file says so
+- The manual deployment action below reminds to do it in each org of the pipeline, with a checkbox in the Pull Request comments
 ```
+
+**Deployment action**
+
+A deployment action can solve this error. Create it on the Pull Request of the current branch:
+
+```shell
+sf hardis:project:action:create --agent --scope pr --pr-id current --when pre-deploy --type manual --label "Deactivate matching rule {1}" --instructions "1. Open Setup, type Matching Rules in the Quick Find box, and open Matching Rules
+2. Click Deactivate next to {1}, and wait until its status is Inactive
+3. If it is already inactive, there is nothing to do"
+```
+
+Documentation: https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-manual/
 
 ---
 ## [Condition missing reference](sf-deployment-assistant/Condition-missing-reference.md)
@@ -320,10 +399,10 @@ To be able to deploy, you must go in target org setup to manually deactivate mat
 **Resolution**
 
 ```shell
-There is a reference to {2} in {1}, and {2} is not found. You can either:
-- Add {2} in your deployment sources and make sure it is named in package.xml
-- Remove the reference to {2} in {1}
-
+{1} refers to {2}, which is not in the target org. You can either:
+- Deploy {2}: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- Remove the reference to {2} from {1}
 ```
 
 ---
@@ -340,10 +419,10 @@ There is a reference to {2} in {1}, and {2} is not found. You can either:
 **Resolution**
 
 ```shell
-There is a reference to {2} in {1}, and {2} is not found. You can either:
-- Commit {2} in your deployment sources and make sure it is named in package.xml
-- Remove the reference to {2} in {1}
-
+{1} refers to field {2}, which is not in the target org. You can either:
+- Deploy {2}: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- Remove the reference to {2} from {1}
 ```
 
 ---
@@ -360,12 +439,11 @@ There is a reference to {2} in {1}, and {2} is not found. You can either:
 **Resolution**
 
 ```shell
-A reference to a custom object {2} is not found in {1}:
-- If you renamed the custom object, do a search/replace in sources with previous object name and new object name
-- If you deleted the custom object, or if you don't want to deploy it, do a search on the custom object name, and remove XML elements referencing it
-- If the object should exist, make sure it is in force-app/main/default/objects and that the object name is in manifest/package.xml in CustomObject section
-You may also have a look to command sf hardis:project:clean:references
-
+{1} refers to custom object {2}, which is not in the target org.
+- If you renamed {2}, search and replace its old name in your sources
+- If you deleted {2}, or do not want to deploy it: list the items in a destructiveChanges.xml file, then sf hardis:project:clean:references --config <that file> removes every reference to them from your sources
+- If {2} must exist: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 ```
 
 ---
@@ -382,14 +460,12 @@ You may also have a look to command sf hardis:project:clean:references
 **Resolution**
 
 ```shell
-A reference to a custom field {3}.{4} is not found in {1}:
-- If you renamed {3}.{4}, do a search/replace in {1} with previous field name and {4}
-- If you deleted {3}.{4}, or if you don't want to deploy it, do a search on {4} in all sources, and remove all XML elements referring to {3}.{4} (except in destructiveChanges.xml)
-- If {3}.{4} should exist, make sure it is in force-app/main/default/objects/{3}/fields and that {3}.{4} is in manifest/package.xml in CustomField section
-- If {3}.{4} is standard, the error is because {3}.{4} is not available in the org you are trying to deploy to. You can:
-  - Remove the reference to {4} in the XML of {1} ( maybe sf hardis:project:clean:references can clean automatically for you ! )
-  - Activate the required features/license in the target org
-
+{1} refers to field {3}.{4}, which is not in the target org.
+- If you renamed {3}.{4}, search and replace its old name in {1}
+- If you deleted {3}.{4}, or do not want to deploy it: list the items in a destructiveChanges.xml file, then sf hardis:project:clean:references --config <that file> removes every reference to them from your sources
+- If {3}.{4} must exist: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- If {3}.{4} is a standard field, the target org lacks its feature or license: enable it there, or remove the reference from {1}. The autoCleanTypes of .sfdx-hardis.yml (localfields, datadotcom, caseentitlement, productrequest) remove the usual ones at each save (https://sfdx-hardis.cloudity.com/salesforce-devops-config-cleaning/)
 ```
 
 ---
@@ -406,15 +482,17 @@ A reference to a custom field {3}.{4} is not found in {1}:
 **Resolution**
 
 ```shell
+{1} sets the access of the required field {2}: a required field is always readable and editable, so its access can not be deployed.
+- Remove the <fieldPermissions> block of {2} from {1}
+- If {2} is required in the target org only, add a replacement rule that removes it before each deployment to the orgs that refuse it (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules/):
+  sf hardis:project:replacement:create --agent --layer project --id remove-required-field-access --type xml-remove --files "**/profiles/*.profile-meta.xml" --xml-path "Profile/fieldPermissions[field={2}]" --include-branches TARGET_BRANCH
 
-- Search for {2} in source file XML of {1}, then remove the entries matching the results
 Example of element to delete:
 <fieldPermissions>
   <editable>true</editable>
   <field>{2}</field>
   <readable>true</readable>
 </fieldPermissions>
-
 ```
 
 ---
@@ -431,10 +509,9 @@ Example of element to delete:
 **Resolution**
 
 ```shell
-A reference to a custom metadata {3} of type {2} is not found in {1}:
-- Are you sure you deployed {3} ?
-- If you use a package.xml, is {3} present within type CustomMetadata ?
-
+{1} refers to custom metadata record {3} of type {2}, which is not in the target org.
+- Deploy the record {3}: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 ```
 
 ---
@@ -452,7 +529,9 @@ A reference to a custom metadata {3} of type {2} is not found in {1}:
 **Resolution**
 
 ```shell
-Run command "Select another org" from Status panel (or sf hardis:org:select) to authenticate again to your org
+The authentication to the org expired.
+- Locally, run "Select another org" from the Status panel of VS Code (or sf hardis:org:select) to authenticate again
+- In CI/CD, configure the authentication of the branch again with sf hardis:project:configure:auth
 ```
 
 ---
@@ -469,10 +548,10 @@ Run command "Select another org" from Status panel (or sf hardis:org:select) to 
 **Resolution**
 
 ```shell
-If Data Category Group {2} is not existing yet in target org, you might need to:
-- create it manually in target org before deployment
-- comment DataCategoryGroup in {1} XML
-
+{1} uses data category group {2}, which is not in the target org.
+- Deploy the DataCategoryGroup {2}: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- Or remove the reference to {2} from {1}
 ```
 
 ---
@@ -557,8 +636,10 @@ Documentation: https://amtrack.github.io/sfdx-browserforce-plugin/settings/pickl
 **Resolution**
 
 ```shell
-An email template should be present in the sources. To retrieve it, you can run:
-sf project retrieve start -m EmailTemplate:{1} -o YOUR_ORG_USERNAME
+Email template {1} is not in the target org.
+- Deploy it: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- If its folder is missing too, run sf hardis:project:clean:retrievefolders
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 ```
 
 ---
@@ -577,9 +658,9 @@ sf project retrieve start -m EmailTemplate:{1} -o YOUR_ORG_USERNAME
 ```shell
 The CustomObject {1} has been committed without its attributes: its .object-meta.xml has no label, so the target org can not create it.
 This usually happens when an object is retrieved empty, for example an object owned by a managed package.
-- Either retrieve {1} again and check that its .object-meta.xml really contains a label and the other object attributes:
-  sf project retrieve start -m CustomObject:{1} -o SOURCE_ORG_USERNAME
-- Or, if {1} does not belong to your project, remove it from the source files (objects/{1} folder) AND from the CustomObject section of manifest/package.xml
+- Retrieve {1} again with the Metadata Retriever of VS Code, and check that its .object-meta.xml has a label and the other attributes of the object
+- If {1} belongs to a managed package, remove it from your sources: sf hardis:project:clean:manageditems --namespace <namespace>
+- Or, if {1} does not belong to your project, remove the objects/{1} folder: saving your User Story updates manifest/package.xml
 ```
 
 ---
@@ -598,8 +679,9 @@ This usually happens when an object is retrieved empty, for example an object ow
 **Resolution**
 
 ```shell
-You probably retrieved empty items, that must not be included within the SFDX project
-To remove them, please run sf hardis:project:clean:emptyitems
+You probably retrieved empty items, that must not be in the SFDX project.
+- Remove them with sf hardis:project:clean:emptyitems
+- Add emptyItems to autoCleanTypes in .sfdx-hardis.yml, so sfdx-hardis removes them each time a User Story is saved (https://sfdx-hardis.cloudity.com/salesforce-devops-config-cleaning/)
 ```
 
 ---
@@ -616,9 +698,22 @@ To remove them, please run sf hardis:project:clean:emptyitems
 **Resolution**
 
 ```shell
-You must enable CRM Analytics (ex Wave, Einstein Analytics & Tableau CRM) in the target org.
-You probably also need to add CRM Analytics Admin Permission Set assignment to the deployment user
+CRM Analytics (formerly Wave, Einstein Analytics, Tableau CRM) is not enabled in the target org.
+- Enable it in the target org (Setup -> Analytics -> Getting Started), and assign the CRM Analytics Admin permission set to the deployment user
+- The manual deployment action below reminds to do it in each org of the pipeline, with a checkbox in the Pull Request comments
 ```
+
+**Deployment action**
+
+A deployment action can solve this error. Create it on the Pull Request of the current branch:
+
+```shell
+sf hardis:project:action:create --agent --scope pr --pr-id current --when pre-deploy --type manual --label "Enable CRM Analytics" --instructions "1. Open Setup, type Getting Started in the Quick Find box under Analytics, and click Enable CRM Analytics
+2. Assign the permission set CRM Analytics Admin (or CRM Analytics Plus Admin) to the user of the CI/CD deployments
+3. If CRM Analytics is already enabled, there is nothing to do"
+```
+
+Documentation: https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-manual/
 
 ---
 ## [Error parsing file](sf-deployment-assistant/Error-parsing-file.md)
@@ -634,8 +729,9 @@ You probably also need to add CRM Analytics Admin Permission Set assignment to t
 **Resolution**
 
 ```shell
-There has been an error parsing the XML file of {1}: {2}
-- Open file {1} and look where the error can be ! (merge issue, typo, XML tag not closed...)
+The XML file of {1} is not valid: {2}
+- Open the file of {1} and look for the error: merge conflict markers, typo, XML tag not closed...
+- If the element is valid for a newer API version only, the built-in replacement rules remove the known ones for older orgs (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules-builtin/)
 ```
 
 ---
@@ -709,7 +805,10 @@ More details at https://help.salesforce.com/articleView?id=sf.tips_on_building_f
 **Resolution**
 
 ```shell
-Flow {1} can not be deleted using deployments, please delete it manually in the target org using menu Setup -> Flows , context menu on {1} -> View details and versions -> Deactivate all versions -> Delete flow
+Flow {1} can not be deleted by a metadata deployment: every version must be inactive and named one by one.
+- Delete it with sfdx-hardis: list Flow {1} in manifest/destructiveChanges.xml (or preDestructiveChanges.xml), and sf hardis:project:deploy:smart deletes all its versions through the Tooling API
+- If Flow Interviews still run on it, see https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/
+- Or delete it manually in the target org: Setup -> Flows, context menu on {1} -> View details and versions -> Deactivate all versions -> Delete flow
 ```
 
 ---
@@ -726,8 +825,10 @@ Flow {1} can not be deleted using deployments, please delete it manually in the 
 **Resolution**
 
 ```shell
-- If {1} is a Flow, it can not be deleted using deployments, please delete it manually in the target org using menu Setup -> Flows , context menu on {1} -> View details and versions -> Deactivate all versions -> Delete flow
-- If you changed a custom field from unique to not unique, you need to manually make the change in the target org
+{1} refers to an item the deployment user can not access, or can not change with a deployment.
+- If {1} is a Flow to delete, list it in manifest/destructiveChanges.xml: sf hardis:project:deploy:smart deletes all its versions through the Tooling API
+- If you changed a custom field from unique to not unique, make the change manually in the target org
+- Check that the user of the CI/CD deployments can see the records and items {1} refers to
 ```
 
 ---
@@ -744,7 +845,9 @@ Flow {1} can not be deleted using deployments, please delete it manually in the 
 **Resolution**
 
 ```shell
-You need to update your Report definition. See workaround here -> https://salesforce.stackexchange.com/questions/294850/grouping-error-with-prevgroupval-function
+A summary formula of report {1} uses a summary function (PREVGROUPVAL, PARENTGROUPVAL...) without its grouping context.
+- Update the report definition, see -> https://salesforce.stackexchange.com/questions/294850/grouping-error-with-prevgroupval-function
+- If business users maintain this report in the org, list it in manifest/package-no-overwrite.xml, so CI/CD deploys it only once (https://sfdx-hardis.cloudity.com/salesforce-devops-config-overwrite/)
 ```
 
 ---
@@ -761,9 +864,11 @@ You need to update your Report definition. See workaround here -> https://salesf
 **Resolution**
 
 ```shell
-Report type is missing for report {1}
-- Open report {1} to see what report type is used
-- Retrieve the report type from an org and add it to the sfdx sources
+The report type of report {1} is not in the target org.
+- Open report {1} to see what report type it uses
+- Deploy the report type: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- If business users maintain this report in the org, list it in manifest/package-no-overwrite.xml (https://sfdx-hardis.cloudity.com/salesforce-devops-config-overwrite/)
 ```
 
 ---
@@ -780,10 +885,9 @@ Report type is missing for report {1}
 **Resolution**
 
 ```shell
-Replace Mine by Everything in the list view SFDX source XML.
-Have a look at this command to manage that automatically 😊
-https://sfdx-hardis.cloudity.com/hardis/org/fix/listviewmine/ 
-
+List views with scope Mine can not be deployed: replace Mine by Everything in the list view XML.
+- sf hardis:project:clean:listviews does it for all list views (https://sfdx-hardis.cloudity.com/hardis/project/clean/listviews/)
+- Add listViewsMine to autoCleanTypes in .sfdx-hardis.yml, so sfdx-hardis does it each time a User Story is saved, and sf hardis:org:fix:listviewmine sets Mine back in the org after the deployment (https://sfdx-hardis.cloudity.com/hardis/org/fix/listviewmine/)
 ```
 
 ---
@@ -800,10 +904,11 @@ https://sfdx-hardis.cloudity.com/hardis/org/fix/listviewmine/
 **Resolution**
 
 ```shell
-Field {2} is unknown. You can:
-- Activate the related feature license or option to make {2} existing in target org
-- Update XML of {1} to remove reference to field {2} in the related list {3}
-- Update XML of {1} to remove the whole related list {3}
+Field {2} of related list {3} is unknown in the target org. You can:
+- Enable the feature or license that brings {2} in the target org
+- Remove field {2}, or the whole related list {3}, from {1}
+- If {2} exists in some orgs only, add a replacement rule that removes it before each deployment to the orgs that refuse it (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules/):
+  sf hardis:project:replacement:create --agent --layer project --id remove-unknown-related-list --type xml-remove --files "**/layouts/*.layout-meta.xml" --xml-path "Layout/relatedLists[relatedList={3}]" --include-branches TARGET_BRANCH
 Example of XML to remove:
 <relatedLists>
   <fields>SOLUTION.ISSUE</fields>
@@ -812,7 +917,6 @@ Example of XML to remove:
   <fields>CORE.USERS.ALIAS</fields>
   <relatedList>RelatedSolutionList</relatedList>
 </relatedLists>
-
 ```
 
 ---
@@ -829,11 +933,10 @@ Example of XML to remove:
 **Resolution**
 
 ```shell
-You tried to use field {2} for an upsert call in {1}.
-- Is it declared as externalId ?
-- Is the customIndex source file present in the deployment ?
-- If it is declared as externalId and customIndex is present, you may have to go manually define the field as externalId in the target org
-
+{1} uses field {2} for an upsert, but it is not an External Id in the target org.
+- Check that {2} is declared as externalId in its field file
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- If it is declared as externalId and deployed, set it manually as External Id in the target org
 ```
 
 ---
@@ -850,7 +953,10 @@ You tried to use field {2} for an upsert call in {1}.
 **Resolution**
 
 ```shell
-Apex error in {1} with unknown type {2} at position {3}. If {2} is a class name, try to fix it, or maybe it is missing in the files or in package.xml !
+Apex {1} uses type {2} (position {3}), unknown in the target org.
+- If {2} is an Apex class of the project, deploy it: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- If {2} is a typo, fix it in {1}
 ```
 
 ---
@@ -867,8 +973,9 @@ Apex error in {1} with unknown type {2} at position {3}. If {2} is a class name,
 **Resolution**
 
 ```shell
-Add "MarketingUser" in project-scratch-def.json features
-If it is already done, you may manually check "MarketingUser" field on the scratch org user
+Campaigns need the Marketing User checkbox on the user.
+- In the target org, check Marketing User on the user of the CI/CD deployments (Setup -> Users)
+- In a scratch org, add MarketingUser to the features of project-scratch-def.json
 ```
 
 ---
@@ -887,8 +994,9 @@ If it is already done, you may manually check "MarketingUser" field on the scrat
 **Resolution**
 
 ```shell
-MiddleNames must be activated in the target org.
-- Help: https://help.salesforce.com/articleView?id=000332623&type=1&mode=1
+Middle names must be activated in the target org.
+- Turn it on from git: commit force-app/main/default/settings/Name.settings-meta.xml with <enableMiddleName>true</enableMiddleName> (retrieve it with the Metadata Retriever of VS Code), and deploy it in a Pull Request merged before this one
+- Or activate them in Setup -> User Interface -> "Enable Middle Names for Person Names"
 - Scratch org setting:
 "nameSettings": {
   "enableMiddleName": true
@@ -909,12 +1017,13 @@ MiddleNames must be activated in the target org.
 **Resolution**
 
 ```shell
-Suffix must be activated in the target org.
-- Help: https://help.salesforce.com/articleView?id=000332623&type=1&mode=1
+Name suffixes must be activated in the target org.
+- Turn it on from git: commit force-app/main/default/settings/Name.settings-meta.xml with <enableNameSuffix>true</enableNameSuffix> (retrieve it with the Metadata Retriever of VS Code), and deploy it in a Pull Request merged before this one
+- Or activate them in Setup -> User Interface -> "Enable Name Suffixes for Person Names"
 - Scratch org setting:
 "nameSettings": {
   "enableNameSuffix": true
-},
+}
 ```
 
 ---
@@ -934,7 +1043,8 @@ Suffix must be activated in the target org.
 
 ```shell
 Quotes must be activated in the target org.
-- Help: https://help.salesforce.com/articleView?id=sf.quotes_enable.htm&type=5
+- Turn it on from git: commit force-app/main/default/settings/Quote.settings-meta.xml with <enableQuote>true</enableQuote> (retrieve it with the Metadata Retriever of VS Code), and deploy it in a Pull Request merged before this one
+- Or activate them in Setup -> Quote Settings (https://help.salesforce.com/articleView?id=sf.quotes_enable.htm&type=5)
 - Scratch org setting:
 "quoteSettings": {
   "enableQuote": true
@@ -958,7 +1068,8 @@ Quotes must be activated in the target org.
 **Resolution**
 
 ```shell
-Contacts to multiple accounts be activated in the target org.
+Contacts to Multiple Accounts must be activated in the target org.
+- The deployment action below activates it in the target org before the deployment (Browserforce)
 - Help: https://help.salesforce.com/articleView?id=sf.shared_contacts_set_up.htm&type=5
 - Scratch org setting:
 "features": ["ContactsToMultipleAccounts"]
@@ -992,11 +1103,12 @@ Documentation: https://amtrack.github.io/sfdx-browserforce-plugin/settings/relat
 
 ```shell
 Chatter must be enabled in the target org, with records allowed in groups.
-- Org: Setup -> Chatter settings -> Allow Records in Groups
+- Turn it on from git: commit force-app/main/default/settings/Chatter.settings-meta.xml with <allowRecordsInChatterGroup>true</allowRecordsInChatterGroup> (retrieve it with the Metadata Retriever of VS Code), and deploy it in a Pull Request merged before this one
+- Or in Setup -> Chatter Settings -> Allow Records in Groups
 - Scratch org setting:
 "chatterSettings": {
   "allowRecordsInChatterGroup": true
-},
+}
 ```
 
 ---
@@ -1015,11 +1127,12 @@ Chatter must be enabled in the target org, with records allowed in groups.
 
 ```shell
 Enhanced Notes must be activated in the target org.
-- Org: Setup -> Notes settings -> Enable Notes
+- Turn it on from git: commit force-app/main/default/settings/EnhancedNotes.settings-meta.xml with <enableEnhancedNotes>true</enableEnhancedNotes> (retrieve it with the Metadata Retriever of VS Code), and deploy it in a Pull Request merged before this one
+- Or in Setup -> Notes Settings -> Enable Notes
 - Scratch org setting:
 "enhancedNotesSettings": {
   "enableEnhancedNotes": true
-},
+}
 ```
 
 ---
@@ -1038,7 +1151,8 @@ Enhanced Notes must be activated in the target org.
 
 ```shell
 Ideas must be activated in the target org.
-- Org: https://help.salesforce.com/articleView?id=networks_enable_ideas.htm&type=0
+- Turn it on from git: commit force-app/main/default/settings/Ideas.settings-meta.xml with <enableIdeas>true</enableIdeas> (retrieve it with the Metadata Retriever of VS Code), and deploy it in a Pull Request merged before this one
+- Or in Setup, see https://help.salesforce.com/articleView?id=networks_enable_ideas.htm&type=0
 - Scratch org setting:
 "ideasSettings": {
   "enableIdeas": true
@@ -1064,7 +1178,8 @@ Ideas must be activated in the target org.
 
 ```shell
 Chat (formerly Live Agent) must be activated in the target org.
-- Org: Setup -> Chat Settings -> Enable Chat
+- Turn it on from git: commit force-app/main/default/settings/LiveAgent.settings-meta.xml with <enableLiveAgent>true</enableLiveAgent> (retrieve it with the Metadata Retriever of VS Code), and deploy it in a Pull Request merged before this one
+- Or in Setup -> Chat Settings -> Enable Chat
 - Scratch org feature: LiveAgent
 ```
 
@@ -1083,9 +1198,9 @@ Chat (formerly Live Agent) must be activated in the target org.
 **Resolution**
 
 ```shell
-ProductRequest object is not available in the target org.
-Maybe you would like to clean its references within Profiles / PS using the following command ?
-sf hardis:project:clean:references , then select "ProductRequest references"
+The ProductRequest object is not available in the target org.
+- Remove its references from profiles and permission sets: sf hardis:project:clean:references --type productrequest
+- Add productrequest to autoCleanTypes in .sfdx-hardis.yml, so sfdx-hardis removes them each time a User Story is saved (https://sfdx-hardis.cloudity.com/salesforce-devops-config-cleaning/)
 ```
 
 ---
@@ -1122,9 +1237,10 @@ Social Customer Service must be activated in the target org.
 **Resolution**
 
 ```shell
-Translation workbench must be activated in the target org.
-- Org: Setup -> https://help.salesforce.com/articleView?id=sf.customize_wbench.htm&type=5
-- Scratch org:
+The Translation Workbench must be activated in the target org.
+- Turn it on from git: commit force-app/main/default/settings/Language.settings-meta.xml with <enableTranslationWorkbench>true</enableTranslationWorkbench> (retrieve it with the Metadata Retriever of VS Code), and deploy it in a Pull Request merged before this one
+- Or in Setup, see https://help.salesforce.com/articleView?id=sf.customize_wbench.htm&type=5
+- Scratch org setting:
 "languageSettings": {
   "enableTranslationWorkbench":  true,
   "enableEndUserLanguages": true
@@ -1147,8 +1263,9 @@ Translation workbench must be activated in the target org.
 
 ```shell
 Opportunity Teams must be activated in the target org.
-- Org: Setup -> Opportunity Team Settings -> Enable Team Selling
-- Scratch org:
+- Turn it on from git: commit force-app/main/default/settings/Opportunity.settings-meta.xml with <enableOpportunityTeam>true</enableOpportunityTeam> (retrieve it with the Metadata Retriever of VS Code), and deploy it in a Pull Request merged before this one
+- Or in Setup -> Opportunity Team Settings -> Enable Team Selling
+- Scratch org setting:
 "opportunitySettings": {
   "enableOpportunityTeam": true
 }
@@ -1189,7 +1306,10 @@ Work.com feature must be activated in the target org.
 **Resolution**
 
 ```shell
-You probably need to activate MultiCurrency (from Setup -> Company information)
+Multiple currencies are not activated in the target org.
+- Activate them in Setup -> Company Information -> Currency Setup: this can not be undone, so check it with the owner of the org
+- In a scratch org, add MultiCurrency to the features of project-scratch-def.json
+- If the target org must stay single currency, remove the CurrencyIsoCode references from your sources: list the items in a destructiveChanges.xml file, then sf hardis:project:clean:references --config <that file> removes every reference to them from your sources
 ```
 
 ---
@@ -1206,9 +1326,9 @@ You probably need to activate MultiCurrency (from Setup -> Company information)
 **Resolution**
 
 ```shell
-You can either:
-- Update the package.xml to remove the reference to the missing {2} {1}
-- Add the missing {2} {1} in your project source files
+manifest/package.xml names {2} {1}, which is not in your sources.
+- Save your User Story again: sfdx-hardis builds manifest/package.xml from the files of git
+- Or add the missing {2} {1} to your sources: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
 ```
 
 ---
@@ -1225,14 +1345,12 @@ You can either:
 **Resolution**
 
 ```shell
-QuickAction {2} referred in {1} is unknown. You can either:
-- Make sure your QuickAction {2} is present in source files and in package.xml
-- If {2} is a standard QuickAction, activate related feature in target org
-- Solve other errors that could impact QuickAction {2}
-- Remove QuickAction {2} in the source XML of {1}. Example of XML to remove below:
-<quickActionListItems>
-  <quickActionName>FeedItem.RypplePost</quickActionName>
-</quickActionListItems>
+QuickAction {2} used in {1} is unknown in the target org. You can:
+- Deploy {2}: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- If {2} is a standard QuickAction, enable its feature in the target org
+- If {2} exists in some orgs only, add a replacement rule that removes it before each deployment to the orgs that refuse it (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules/):
+  sf hardis:project:replacement:create --agent --layer project --id remove-unknown-quick-action --type xml-remove --files "**/layouts/*.layout-meta.xml" --xml-path "Layout/quickActionList/quickActionListItems[quickActionName={2}]" --include-branches TARGET_BRANCH
 ```
 
 ---
@@ -1249,10 +1367,10 @@ QuickAction {2} referred in {1} is unknown. You can either:
 **Resolution**
 
 ```shell
-{1} is referring to unknown report {2}. To retrieve it, you can run:
-- sf project retrieve start -m Report:{2} -o YOUR_ORG_USERNAME
-- If it fails, looks for the report folder and add it before report name to the retrieve command (ex: MYFOLDER/MYREPORTNAME)
-
+{1} uses report {2}, which is not in the target org.
+- Deploy it: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml. With a command: sf project retrieve start -m Report:FOLDER_NAME/{2}
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- If business users maintain the report in the org, list it in manifest/package-no-overwrite.xml, so CI/CD deploys it only once (https://sfdx-hardis.cloudity.com/salesforce-devops-config-overwrite/)
 ```
 
 ---
@@ -1271,7 +1389,8 @@ QuickAction {2} referred in {1} is unknown. You can either:
 
 ```shell
 Account Teams must be activated in the target org.
-- Org: Setup -> Account Teams -> Enable
+- Turn it on from git: commit force-app/main/default/settings/Account.settings-meta.xml with <enableAccountTeams>true</enableAccountTeams> (retrieve it with the Metadata Retriever of VS Code), and deploy it in a Pull Request merged before this one
+- Or in Setup -> Account Teams -> Enable
 - Scratch org setting:
 "accountSettings": {
   "enableAccountTeams": true
@@ -1292,11 +1411,11 @@ Account Teams must be activated in the target org.
 **Resolution**
 
 ```shell
-You can not deploy multiple SharingRules at the same time. You can either:
-- Remove SharingOwnerRules and SharingRule from package.xml (so it becomes a manual operation)
-- Use sf hardis:work:save to generate a deploymentPlan in .sfdx-hardis.json,
-- If you are trying to create a scratch org, add DeferSharingCalc in features in project-scratch-def.json
-
+Salesforce refuses a sharing rule change while it recalculates sharing.
+- Run the job again once the sharing recalculation of the target org is done
+- Deliver sharing rule changes in their own User Story, so they are not deployed with every change
+- If sharing rules are maintained in the org, list them in manifest/package-no-overwrite.xml (https://sfdx-hardis.cloudity.com/salesforce-devops-config-overwrite/)
+- In a scratch org, add DeferSharingCalc to the features of project-scratch-def.json
 ```
 
 ---
@@ -1314,8 +1433,9 @@ You can not deploy multiple SharingRules at the same time. You can either:
 **Resolution**
 
 ```shell
-The network connection has been aborted, this is a purely technical issue.
-Try again, and if you still see errors, check the status of Salesforce instance on https://status.salesforce.com
+The network connection to Salesforce was lost: there is nothing to fix in the metadata.
+- Run the job again
+- If it goes on, check the status of the Salesforce instance on https://status.salesforce.com
 ```
 
 ---
@@ -1332,9 +1452,10 @@ Try again, and if you still see errors, check the status of Salesforce instance 
 **Resolution**
 
 ```shell
-The user you use for deployments probably lacks of the rights (Profiles, Permission sets...) to manage {1}, or the feature of {1} is not enabled in the target org.
-- Assign the deployment user to the good Permission Sets, or modify its profile rights, then try again
+The user of the CI/CD deployments probably lacks the rights (profile, permission sets...) to manage {1}, or the feature of {1} is not enabled in the target org.
+- Assign the needed permission sets to the user of the CI/CD deployments (the user of the connected app of the branch), then run the job again
 - If {1} is a User Access Policy, enable User Access Policies in the target org first (Setup -> User Management Settings)
+- If {1} only exists in some orgs, remove it from the deployment to the others with a deployment action of type remove-packagexml-items (https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-remove-packagexml-items/)
 ```
 
 ---
@@ -1352,11 +1473,9 @@ The user you use for deployments probably lacks of the rights (Profiles, Permiss
 **Resolution**
 
 ```shell
-It seems that Sharing Models of {1} and {4} are not compatible in target org.
-- Use compatible sharing models between {1} and {4} by updating Sharing model of {1} or {4}
-- Make sure that sfdx sources {1}.object-meta.xml and {4}.object-meta.xml and in the files, and that {1} and {4} are in package.xml in CustomObject block
-- You may directly update sharingModel in XML. For example, replace <sharingModel>ReadWrite</sharingModel> by <sharingModel>Private</sharingModel> in {3}.object-meta.xml
-
+The sharing models of {1} and {4} are not compatible in the target org.
+- Use compatible sharing models for {1} and {4}, in their object files: for example, replace <sharingModel>ReadWrite</sharingModel> by <sharingModel>Private</sharingModel> in {3}.object-meta.xml
+- Deploy {1} and {4} together: With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 ```
 
 ---
@@ -1374,9 +1493,21 @@ It seems that Sharing Models of {1} and {4} are not compatible in target org.
 
 ```shell
 You probably changed the type of a field.
-Go manually make the change in the target org, so the deployment will pass
-
+- Make the change manually in the target org before the deployment
+- The manual deployment action below reminds to do it in each org of the pipeline, with a checkbox in the Pull Request comments
 ```
+
+**Deployment action**
+
+A deployment action can solve this error. Create it on the Pull Request of the current branch:
+
+```shell
+sf hardis:project:action:create --agent --scope pr --pr-id current --when pre-deploy --type manual --label "Change the type of the field before the deployment" --instructions "1. In Setup, open Object Manager, the object of the field, then Fields & Relationships
+2. Open the field, click Change Field Type and select the type it has in the sources
+3. If it already has this type, there is nothing to do"
+```
+
+Documentation: https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-manual/
 
 ---
 ## [Picklist value not found](sf-deployment-assistant/Picklist-value-not-found.md)
@@ -1392,12 +1523,12 @@ Go manually make the change in the target org, so the deployment will pass
 **Resolution**
 
 ```shell
-Sources have references to value {1} of picklist {2}
-- If picklist {2} is standard, add the picklist to sfdx sources by using "sf project retrieve start -m StandardValueSet:{2}", then save again
-- Else, perform a search in all code of {1}, then remove XML tags referring to {1} (for example in record types metadatas)
-- If value {1} exists but is inactive in the target org, a deployment action can activate it: replace OBJECT_NAME by the object of picklist {2} (or, for a standard value set, use "metadataType":"StandardValueSet" and "metadataFullName":"{2}")
+Sources refer to value {1} of picklist {2}, which the target org does not have.
+- If picklist {2} is standard, retrieve its StandardValueSet {2} with the Metadata Retriever of VS Code, commit it and save your User Story
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- If value {1} was removed on purpose, remove the XML tags that still refer to it (record types...)
+- If value {1} exists but is inactive in the target org, the deployment action below can activate it: replace OBJECT_NAME by the object of picklist {2} (or, for a standard value set, use "metadataType":"StandardValueSet" and "metadataFullName":"{2}")
 - If value {1} was renamed in the sources, rename it in the target org instead: the same picklists setting does it with "newApiName" (https://amtrack.github.io/sfdx-browserforce-plugin/settings/picklists/)
-
 ```
 
 **Deployment action**
@@ -1428,10 +1559,23 @@ Documentation: https://amtrack.github.io/sfdx-browserforce-plugin/settings/pickl
 **Resolution**
 
 ```shell
-- Rename {1} in the target org, then try again the deployment. if it succeeds, delete the renamed item.
-- or Delete {1} in the target org, then try again the deployment
-
+An item named {1} exists, or existed, in the target org: deleted items keep their name for 15 days.
+- If a deleted field holds the name, erase it in the target org: Setup -> Object Manager -> the object -> Deleted Fields -> Erase
+- Or rename the existing {1} in the target org, deploy, then delete the renamed item
+- The manual deployment action below reminds to do it in each org of the pipeline, with a checkbox in the Pull Request comments
 ```
+
+**Deployment action**
+
+A deployment action can solve this error. Create it on the Pull Request of the current branch:
+
+```shell
+sf hardis:project:action:create --agent --scope pr --pr-id current --when pre-deploy --type manual --label "Free the name {1}" --instructions "1. In Setup, open Object Manager, the object of {1}, then Deleted Fields (or the list of deleted items of its type)
+2. Erase the deleted item named {1}, or rename the existing one
+3. If no item uses the name {1} anymore, there is nothing to do"
+```
+
+Documentation: https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-manual/
 
 ---
 ## [Missing profile default application](sf-deployment-assistant/Missing-profile-default-application.md)
@@ -1472,9 +1616,10 @@ You must have a default application for a profile. You can:
 **Resolution**
 
 ```shell
-You must include related WaveDataFlow {1} in sources (and probably in package.xml too).
-To retrieve it, run: sf project retrieve start -m WaveDataFlow:{1} -o SOURCE_ORG_USERNAME
-You can also retrieve all analytics sources in one shot using sf hardis:org:retrieve:source:analytics -o SOURCE_ORG_USERNAME
+Recipe {1} needs its WaveDataFlow {1} in the deployment.
+- Retrieve it with the Metadata Retriever of VS Code (or sf project retrieve start -m WaveDataFlow:{1} -o SOURCE_ORG_USERNAME), commit it and save your User Story
+- Or retrieve all the CRM Analytics sources at once with sf hardis:org:retrieve:source:analytics -o SOURCE_ORG_USERNAME
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
   - https://salesforce.stackexchange.com/a/365453/33522
   - https://help.salesforce.com/s/articleView?id=000319274&type=1
 ```
@@ -1493,10 +1638,10 @@ You can also retrieve all analytics sources in one shot using sf hardis:org:retr
 **Resolution**
 
 ```shell
-An unknown record type {2} is referenced in {1}
-- If record type {2} is not supposed to exist, perform a search in all files of {1}, then remove matching XML elements referring to this record type
-- If record type {2} is supposed to exist, you may have to create it manually in the target org to make the deployment pass
-
+{1} refers to record type {2}, which is not in the target org.
+- If {2} must exist: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml. Record types are often missed by a pull: add RecordType to autoRetrieveWhenPull in .sfdx-hardis.yml (https://sfdx-hardis.cloudity.com/salesforce-devops-retrieve/)
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- If {2} must not exist: list the items in a destructiveChanges.xml file, then sf hardis:project:clean:references --config <that file> removes every reference to them from your sources
 ```
 
 ---
@@ -1513,10 +1658,10 @@ An unknown record type {2} is referenced in {1}
 **Resolution**
 
 ```shell
-Your org wide settings default must be lower than the level defined in roles:
-- If you are in a scratch org, it can be fixable using "objectProperties" in project-scratch-def.json (see "Set Object-Level Sharing Settings" paragraph in page https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_scratch_orgs_def_file.htm)
-- If you are in a sandbox/dev/prod org, you need to update default org wide settings before deployment. See https://www.sfdcpoint.com/salesforce/organization-wide-defaults-owd-in-salesforce/
-            
+A role gives a lower access than the organization wide default of the object in the target org.
+- In a scratch org, set the default with objectProperties in project-scratch-def.json (see "Set Object-Level Sharing Settings" in https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_scratch_orgs_def_file.htm)
+- In a sandbox or production, deploy the sharing model of the object first (its <sharingModel> in the object file), or set it in Setup -> Sharing Settings
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 ```
 
 ---
@@ -1533,9 +1678,10 @@ Your org wide settings default must be lower than the level defined in roles:
 **Resolution**
 
 ```shell
-Consistency error between {1} sharing settings and {1} object configuration
-Please check https://salesforce.stackexchange.com/questions/260923/sfdx-deploying-contact-sharing-rules-on-a-fresh-deployment
-If you already did that, please try again to run the job
+The sharing rules of {1} do not match the sharing model of {1} in the target org.
+- Deploy the sharing model of {1} (its <sharingModel> in the object file) with its sharing rules: With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- See https://salesforce.stackexchange.com/questions/260923/sfdx-deploying-contact-sharing-rules-on-a-fresh-deployment
+- If you already did that, run the job again: the sharing recalculation of the target org may have been running
 ```
 
 ---
@@ -1552,7 +1698,9 @@ If you already did that, please try again to run the job
 **Resolution**
 
 ```shell
-Are you sure you need this sharing rule ? You may remove it from the sfdx project
+This sharing rules file has no rule: it was probably retrieved empty.
+- Remove the empty items with sf hardis:project:clean:emptyitems
+- Add emptyItems to autoCleanTypes in .sfdx-hardis.yml, so sfdx-hardis removes them each time a User Story is saved (https://sfdx-hardis.cloudity.com/salesforce-devops-config-cleaning/)
 ```
 
 ---
@@ -1592,7 +1740,9 @@ Another sharing recalculation is running in the target org.
 **Resolution**
 
 ```shell
-Go to Email -> Deliverability -> Select value "All emails"
+Email deliverability of the target org does not allow all emails.
+- The deployment action below sets it to "All email" before the deployment (Browserforce)
+- Or do it manually: Setup -> Deliverability -> Access level "All email"
 ```
 
 **Deployment action**
@@ -1748,7 +1898,9 @@ Documentation: https://amtrack.github.io/sfdx-browserforce-plugin/settings/histo
 **Resolution**
 
 ```shell
-You probably have a default DuplicateRule in the target org. Retrieve it from target org, or delete it manually in target org, so you can deploy.
+The target org probably has a standard Duplicate Rule that is not in your sources.
+- Retrieve the duplicate rules of the target org with the Metadata Retriever of VS Code, and commit them
+- Or delete the standard rule in the target org, so the order of your sources applies
 Ref: https://developer.salesforce.com/forums/?id=9060G000000I6SoQAK
 ```
 
@@ -1803,8 +1955,8 @@ Apex {2} {1} is not covered at all by the test classes of the deployment: every 
 **Resolution**
 
 ```shell
-THIS IS A FALSE POSITIVE
-When effective deployment will happen, it should pass
+THIS IS A FALSE POSITIVE of the deployment check
+A validation (check only deployment) can not make this change: the real deployment, after the merge of the Pull Request, will pass
 ```
 
 ---
@@ -1822,9 +1974,23 @@ When effective deployment will happen, it should pass
 **Resolution**
 
 ```shell
-You need to enable the "Create audit field" permission in the target org
-Please check https://help.salesforce.com/articleView?id=000334139&type=1&mode=1
+The "Set Audit Fields upon Record Creation" feature is not enabled in the target org.
+- Enable it in the target org: Setup -> User Interface -> "Enable Set Audit Fields upon Record Creation and Update Records with Inactive Owners"
+- The built-in replacement rule builtin-unknown-user-permissions removes the user permissions the target org does not have: check it is on (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules-builtin/)
+- The manual deployment action below reminds to do it in each org of the pipeline, with a checkbox in the Pull Request comments
 ```
+
+**Deployment action**
+
+A deployment action can solve this error. Create it on the Pull Request of the current branch:
+
+```shell
+sf hardis:project:action:create --agent --scope pr --pr-id current --when pre-deploy --type manual --label "Enable Set Audit Fields upon Record Creation" --instructions "1. Open Setup, type User Interface in the Quick Find box, and open User Interface
+2. Check \"Enable Set Audit Fields upon Record Creation and Update Records with Inactive Owners\", then Save
+3. If it is already checked, there is nothing to do"
+```
+
+Documentation: https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-manual/
 
 ---
 ## [Unknown user permission: FieldServiceAccess](sf-deployment-assistant/Unknown-user-permission--FieldServiceAccess.md)
@@ -1841,8 +2007,9 @@ Please check https://help.salesforce.com/articleView?id=000334139&type=1&mode=1
 **Resolution**
 
 ```shell
-You need to enable the "Field Service Access" permission in the target org
-Please check https://help.salesforce.com/articleView?id=sf.fs_enable.htm&type=5
+Field Service is not enabled in the target org.
+- Enable it in the target org (Setup -> Field Service Settings), see https://help.salesforce.com/articleView?id=sf.fs_enable.htm&type=5
+- The built-in replacement rule builtin-unknown-user-permissions removes the user permissions the target org does not have: check it is on (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules-builtin/)
 ```
 
 ---
@@ -1859,9 +2026,10 @@ Please check https://help.salesforce.com/articleView?id=sf.fs_enable.htm&type=5
 **Resolution**
 
 ```shell
-You can:
-- enable the related permission in the target org
-- or remove references to the permission in source XML files (Probably a Profile or a Permission set)
+The target org does not have this user permission: unknown to its API version, or not enabled by its licenses and features.
+- sfdx-hardis removes such permissions before each deployment with the built-in replacement rule builtin-unknown-user-permissions: check it is on in .sfdx-hardis.yml (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules-builtin/)
+- Or enable the feature that brings the permission in the target org
+- Or remove the permission from the profile or permission set
 ```
 
 ---
@@ -1878,7 +2046,10 @@ You can:
 **Resolution**
 
 ```shell
-Apex error in {1} with unknown variable {2} at position {3}. If {2} is a class name, try to fix it, or maybe it is missing in the files or in package.xml !
+Apex {1} uses {2} (position {3}), unknown in the target org.
+- If {2} is a field, an object or an Apex class of the project, deploy it: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- If {2} is a typo, fix it in {1}
 ```
 
 ---
@@ -1912,7 +2083,9 @@ Update the visibility of {1} to "Public"
 **Resolution**
 
 ```shell
-Go to the target org, open profile "Analytics Cloud Integration User" and add READ rights to the missing object fields 
+The Analytics Cloud Integration User can not read some fields the dataflow extracts.
+- Give READ access to those fields in the profile Analytics Cloud Integration User, in git (its .profile-meta.xml), so every org gets it with the deployment
+- Or add the access manually in the profile of the target org
 ```
 
 ---
@@ -1932,6 +2105,8 @@ Go to the target org, open profile "Analytics Cloud Integration User" and add RE
 ```shell
 {1} gives access to the standard application {2}, which is not available in the target org: its feature or license is not enabled there.
 - Enable the feature or license that brings {2} in the target org
+- Or, to keep it for the orgs that have it, add a replacement rule that removes it before each deployment to the orgs that refuse it (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules/):
+  sf hardis:project:replacement:create --agent --layer project --id remove-unknown-standard-app --type xml-remove --files "**/profiles/*.profile-meta.xml" --xml-path "Profile/applicationVisibilities[application={2}]" --include-branches TARGET_BRANCH
 - Or remove the <applicationVisibilities> block of {2} from {1}
 ```
 
@@ -1950,7 +2125,8 @@ Go to the target org, open profile "Analytics Cloud Integration User" and add RE
 
 ```shell
 {1} gives access to the application {2}, which is not in the target org.
-- Add the CustomApplication {2} to your sources and to the CustomApplication section of package.xml
+- Deploy {2}: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml. Applications are often missed by a pull: add CustomApplication to autoRetrieveWhenPull in .sfdx-hardis.yml (https://sfdx-hardis.cloudity.com/salesforce-devops-retrieve/)
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 - Or remove the <applicationVisibilities> block of {2} from {1}
 ```
 
@@ -1969,9 +2145,8 @@ Go to the target org, open profile "Analytics Cloud Integration User" and add RE
 
 ```shell
 A deployment can not give or remove permission {2} on the standard profile {1}.
-- Remove the <userPermissions> block of {2} from {1}
-- If users need {2}, give it with a permission set
-- If {2} comes with a feature, enable the same feature in the source and target orgs
+- Remove the <userPermissions> block of {2} from {1}, and give {2} with a permission set
+- The minimizeProfiles cleaning moves such attributes out of profiles at each save: add it to autoCleanTypes in .sfdx-hardis.yml (https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-profiles/)
 ```
 
 ---
@@ -2009,8 +2184,8 @@ In {1}, permission {2} needs {3}.
 
 ```shell
 Permission {2} only exists in an org where Dev Hub is enabled (usually production): the target org of {1} does not have it.
-- Remove the <userPermissions> block of {2} from {1} in your sources
-- Or, if the target org is the production org, enable Dev Hub there (Setup -> Dev Hub)
+- sfdx-hardis removes such permissions before each deployment with the built-in replacement rule builtin-unknown-user-permissions: check it is on (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules-builtin/)
+- Or remove the <userPermissions> block of {2} from {1}
 ```
 
 ---
@@ -2028,9 +2203,10 @@ Permission {2} only exists in an org where Dev Hub is enabled (usually productio
 
 ```shell
 {1} sets the visibility of tab {2}, which is not in the target org.
-- If {2} is a custom tab, add it to your sources and to the CustomTab section of package.xml
-- If {2} is a standard tab, enable the feature that brings it in the target org
-- Or remove the <tabVisibilities> block of {2} from {1} (sf hardis:project:clean:references can help)
+- If {2} is a custom tab, deploy it: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- If {2} is a standard tab of a feature some orgs do not have, add a replacement rule that removes it before each deployment to the orgs that refuse it (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules/):
+  sf hardis:project:replacement:create --agent --layer project --id remove-unknown-tab --type xml-remove --files "**/profiles/*.profile-meta.xml" --xml-path "Profile/tabVisibilities[tab={2}]" --include-branches TARGET_BRANCH
 ```
 
 ---
@@ -2048,7 +2224,8 @@ Permission {2} only exists in an org where Dev Hub is enabled (usually productio
 
 ```shell
 {1} grants custom permission {2}, which is not in the target org.
-- Add the CustomPermission {2} to your sources and package.xml
+- Deploy {2}: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 - Or remove the <customPermissions> block of {2} from {1}
 ```
 
@@ -2067,8 +2244,9 @@ Permission {2} only exists in an org where Dev Hub is enabled (usually productio
 
 ```shell
 {1} gives access to Apex class {2}, which is not in the target org.
-- Add the ApexClass {2} to your sources and package.xml
-- Or remove the <classAccesses> block of {2} from {1}
+- Deploy {2}: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- Apex class accesses belong in permission sets: the minimizeProfiles cleaning moves them out of profiles (https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-profiles/)
 ```
 
 ---
@@ -2086,7 +2264,8 @@ Permission {2} only exists in an org where Dev Hub is enabled (usually productio
 
 ```shell
 {1} sets the visibility of the tab of {2}, but {2} has no tab in the target org.
-- Add the CustomTab of {2} to your sources and package.xml
+- Deploy the CustomTab of {2}: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 - Or remove the <tabVisibilities> block of {2} from {1}
 ```
 
@@ -2106,7 +2285,8 @@ Permission {2} only exists in an org where Dev Hub is enabled (usually productio
 ```shell
 Quick Text is not enabled in the target org.
 - Enable Quick Text in the target org (Setup -> Quick Text Settings)
-- Or remove the <tabVisibilities> block of standard-QuickText from the profile
+- Or, to keep it for the orgs that have it, add a replacement rule that removes it before each deployment to the orgs that refuse it (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules/):
+  sf hardis:project:replacement:create --agent --layer project --id remove-quick-text-tab --type xml-remove --files "**/profiles/*.profile-meta.xml" --xml-path "Profile/tabVisibilities[tab=standard-QuickText]" --include-branches TARGET_BRANCH
 ```
 
 ---
@@ -2125,8 +2305,21 @@ Quick Text is not enabled in the target org.
 ```shell
 Profile {1} can not be deleted while something uses it in the target org (users, a Login Flow, a Connected App...).
 - Assign its users to another profile, and remove the other usages in the target org
-- Then deploy the deletion again
+- Then run the job again
+- The manual deployment action below reminds to do it in each org of the pipeline, with a checkbox in the Pull Request comments
 ```
+
+**Deployment action**
+
+A deployment action can solve this error. Create it on the Pull Request of the current branch:
+
+```shell
+sf hardis:project:action:create --agent --scope pr --pr-id current --when pre-deploy --type manual --label "Free profile {1} before its deletion" --instructions "1. In Setup, open Users, and give another profile to the users of {1}
+2. Check that no Login Flow and no Connected App uses {1}
+3. If no user has {1} anymore, there is nothing to do"
+```
+
+Documentation: https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-manual/
 
 ---
 ## [Cannot modify managed object](sf-deployment-assistant/Cannot-modify-managed-object.md)
@@ -2143,9 +2336,9 @@ Profile {1} can not be deleted while something uses it in the target org (users,
 
 ```shell
 {1} belongs to a managed package installed in the target org: only the vendor of the package can change it.
-- Remove {1} from your sources and from package.xml
-- Or let a deployment action remove it from package.xml before each deployment
-- Use the same package version in the source and target orgs, so the retrieved item matches the installed one
+- Remove the items of the package from your sources: sf hardis:project:clean:manageditems --namespace <namespace>
+- Or let the deployment action below remove {1} from package.xml before each deployment
+- Install the same package version in every org, from the Installed Packages panel of VS Code (https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-install-packages/)
 ```
 
 **Deployment action**
@@ -2175,8 +2368,9 @@ Documentation: https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-s
 
 ```shell
 {1} uses namespace {2}, and the target org has neither this namespace nor the package that brings it.
-- Install the package of namespace {2} in the target org before the deployment (installedPackages in .sfdx-hardis.yml)
-- Or remove the {2}__ items from your sources and package.xml
+- Declare the package in the Installed Packages panel of VS Code with the Deployments flag: sfdx-hardis installs it in the major orgs before deploying (https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-install-packages/)
+- If a Pull Request validation fails because the package is missing, set installPackagesDuringCheckDeploy: true in .sfdx-hardis.yml
+- Or remove the {2}__ items from your sources: sf hardis:project:clean:manageditems --namespace {2}
 ```
 
 ---
@@ -2196,7 +2390,7 @@ Documentation: https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-s
 ```shell
 The edition of the target org does not allow Workflow Rules.
 - Migrate the Workflow Rules to Flows (Setup -> Migrate to Flow)
-- Meanwhile, remove the WorkflowRule items from package.xml, or let a deployment action do it before each deployment
+- Meanwhile, let the deployment action below remove them from package.xml before each deployment to this org
 ```
 
 **Deployment action**
@@ -2224,8 +2418,8 @@ Documentation: https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-s
 
 ```shell
 {1} is deployed with sharing model ControlledByParent, but its Master-Detail field is not in the deployment.
-- Add the Master-Detail field of {1} to your sources and package.xml, even if it did not change
-- Or deploy the Master-Detail field first, then {1}
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- Or deploy the Master-Detail field in an earlier Pull Request, then {1}
 ```
 
 ---
@@ -2298,9 +2492,22 @@ Platform event fields do not accept help text: remove <inlineHelpText> from the 
 
 ```shell
 A deleted field of the target org still holds the relationship name {2} on {3}: deleted fields stay 15 days in the org.
-- In the target org, open Setup -> Object Manager -> the object of the deleted field -> Deleted Fields, then Erase it
+- Erase the deleted field in the target org before the deployment
 - Or give another <relationshipName> to {1}
+- The manual deployment action below reminds to do it in each org of the pipeline, with a checkbox in the Pull Request comments
 ```
+
+**Deployment action**
+
+A deployment action can solve this error. Create it on the Pull Request of the current branch:
+
+```shell
+sf hardis:project:action:create --agent --scope pr --pr-id current --when pre-deploy --type manual --label "Erase the deleted field that holds relationship {2} on {3}" --instructions "1. In Setup, open Object Manager, the object of the deleted field, then Deleted Fields
+2. Click Erase next to the field whose relationship name is {2}
+3. If no deleted field is listed, there is nothing to do"
+```
+
+Documentation: https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-manual/
 
 ---
 ## [Unsupported custom field type conversion](sf-deployment-assistant/Unsupported-custom-field-type-conversion.md)
@@ -2317,9 +2524,22 @@ A deleted field of the target org still holds the relationship name {2} on {3}: 
 
 ```shell
 Salesforce can not convert field {1} to its new type with a deployment.
-- Change the type of {1} manually in the target org, if Setup allows this conversion
-- Or create a new field with the new type, copy the data, then delete {1}
+- Change the type of {1} manually in the target org before the deployment, if Setup allows this conversion
+- Or create a new field with the new type, and copy the data with a data deployment action (https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-data/)
+- The manual deployment action below reminds to do it in each org of the pipeline, with a checkbox in the Pull Request comments
 ```
+
+**Deployment action**
+
+A deployment action can solve this error. Create it on the Pull Request of the current branch:
+
+```shell
+sf hardis:project:action:create --agent --scope pr --pr-id current --when pre-deploy --type manual --label "Change the type of field {1}" --instructions "1. In Setup, open Object Manager, the object of {1}, then Fields & Relationships
+2. Open {1}, click Change Field Type and select the type it has in the sources
+3. If {1} already has this type, there is nothing to do"
+```
+
+Documentation: https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-manual/
 
 ---
 ## [Too many fields with history tracking](sf-deployment-assistant/Too-many-fields-with-history-tracking.md)
@@ -2356,6 +2576,7 @@ The object of {1} tracks the history of more fields than allowed (20 per object,
 ```shell
 An item of the deployment, often the Search Settings, refers to an object that is not in the target org (feature not enabled, or object not deployed yet).
 - Deploy the object first, or enable its feature in the target org (Knowledge, Chat...)
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 - Or remove the <searchSettingsByObject> block of this object from Search.settings-meta.xml
 ```
 
@@ -2374,8 +2595,8 @@ An item of the deployment, often the Search Settings, refers to an object that i
 
 ```shell
 Records of {2} are deployed, but the custom metadata type {2} itself is not in the target org.
-- Add the CustomObject {2} (folder objects/{2}) to your sources and package.xml
-- Or deploy the type before its records
+- Deploy the type (folder objects/{2}): retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 ```
 
 ---
@@ -2393,7 +2614,8 @@ Records of {2} are deployed, but the custom metadata type {2} itself is not in t
 
 ```shell
 Dependent picklist {1} uses the controlling value {2}, which the controlling field does not have in the target org.
-- Add the controlling field (or its StandardValueSet or GlobalValueSet) with value {2} to the deployment
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- Or deploy the controlling field (or its StandardValueSet or GlobalValueSet) with value {2} in the same Pull Request
 - Or remove the <valueSettings> blocks of {2} from {1}
 ```
 
@@ -2412,7 +2634,8 @@ Dependent picklist {1} uses the controlling value {2}, which the controlling fie
 
 ```shell
 Record type {3} of {4} uses global value set {2}, which is not in the target org.
-- Add the GlobalValueSet {2} to your sources and package.xml
+- Deploy the GlobalValueSet {2}: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 - Or remove the values of {2} from record type {3}
 ```
 
@@ -2525,8 +2748,10 @@ Layout {1} has a related content item on WhatId, often left by an expired packag
 
 ```shell
 Layout {1} hides the standard button {2}, which does not exist in the target org (its feature is not enabled there).
-- Remove <excludeButtons>{2}</excludeButtons> from {1}
-- Or enable the feature that brings {2} in the target org
+- Enable the feature that brings {2} in the target org
+- Or, to keep it for the orgs that have it, add a replacement rule that removes it before each deployment to the orgs that refuse it (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules/):
+  sf hardis:project:replacement:create --agent --layer project --id remove-unknown-excluded-button --type xml-remove --files "**/layouts/*.layout-meta.xml" --xml-path "Layout/excludeButtons[.={2}]" --include-branches TARGET_BRANCH
+- Or remove <excludeButtons>{2}</excludeButtons> from {1}
 ```
 
 ---
@@ -2544,7 +2769,8 @@ Layout {1} hides the standard button {2}, which does not exist in the target org
 
 ```shell
 Lightning page {1} shows action {2} in its highlights panel, but {2} is not in the target org.
-- Add the QuickAction {2} to your sources and package.xml
+- Deploy the QuickAction {2}: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 - Or remove {2} from the actionNames of the highlights panel in {1}
 ```
 
@@ -2565,7 +2791,7 @@ Lightning page {1} shows action {2} in its highlights panel, but {2} is not in t
 ```shell
 Lightning page {1} holds region {2} that no component uses anymore, often after a merge.
 - Remove the <flexiPageRegions> block named {2} from {1}, or put it back in the component property that used it
-- Or open {1} in Lightning App Builder in the source org, save it, and retrieve it again
+- Or open {1} in Lightning App Builder in your org, save it, retrieve it again with the Metadata Retriever of VS Code, and commit it
 ```
 
 ---
@@ -2583,7 +2809,8 @@ Lightning page {1} holds region {2} that no component uses anymore, often after 
 
 ```shell
 Lightning page {1} uses conditional formatting {2}, defined in a UiFormatSpecificationSet that is not in the target org.
-- Add the UiFormatSpecificationSet {2} to your sources and package.xml, and deploy it with {1}
+- Deploy the UiFormatSpecificationSet {2} with {1}: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 ```
 
 ---
@@ -2601,7 +2828,8 @@ Lightning page {1} uses conditional formatting {2}, defined in a UiFormatSpecifi
 
 ```shell
 {1} refers to an item that is missing in the target org (a profile, a record type, a page...).
-- Check the references of {1}, and add the missing items to the deployment
+- Find the missing item in {1}, and deploy it: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 - For a CustomApplication, deploy the profiles named in its <profileActionOverrides> with it, or remove those blocks
 ```
 
@@ -2657,7 +2885,8 @@ The application has the same <profileActionOverrides> block twice (same profile,
 
 ```shell
 Component {1} uses {2}, which is not in the target org.
-- Add the component {2} to your sources and package.xml
+- Deploy the component {2}: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 - Or fix the import or the tag in {1}, and check the case of the name
 ```
 
@@ -2676,9 +2905,9 @@ Component {1} uses {2}, which is not in the target org.
 
 ```shell
 Component {1} calls Apex {2} {3}, which is not in the target org, or is not callable from a component.
-- Add the Apex class to your sources and package.xml
-- Check that the method is static and @AuraEnabled, in a public or global class
-- Check the import in {1}: @salesforce/apex/ClassName.methodName
+- Deploy the Apex class: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- Check that the method is static and @AuraEnabled, in a public or global class, and the import in {1}: @salesforce/apex/ClassName.methodName
 ```
 
 ---
@@ -2697,7 +2926,7 @@ Component {1} calls Apex {2} {3}, which is not in the target org, or is not call
 ```shell
 Each org generates the consumer key of its Connected Apps, and a deployment can not overwrite it.
 - Remove <consumerKey> from the .connectedApp-meta.xml file
-- A new Connected App gets a key in the target org, an existing one keeps its own
+- List the Connected Apps in manifest/package-no-overwrite.xml: CI/CD creates them once, then never overwrites the ones that exist (https://sfdx-hardis.cloudity.com/salesforce-devops-config-overwrite/)
 ```
 
 ---
@@ -2715,7 +2944,8 @@ Each org generates the consumer key of its Connected Apps, and a deployment can 
 
 ```shell
 Flow {1} calls an action (invocable Apex, prompt template, quick action...) that is not in the target org.
-- Add the called item to your sources and package.xml, so it is deployed with the flow
+- Deploy the called item with the flow: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 - Check that its name and type in the flow match the item
 ```
 
@@ -2734,7 +2964,8 @@ Flow {1} calls an action (invocable Apex, prompt template, quick action...) that
 
 ```shell
 A variable of the flow uses an Apex-defined type whose class is not in the target org, or has no property the flow can use.
-- Add the Apex class to the deployment
+- Deploy the Apex class with the flow: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 - Check that the properties the flow uses are @AuraEnabled, with types supported in flows
 ```
 
@@ -2792,9 +3023,9 @@ Field {1} is still used by a version of flow {2} in the target org, even an inac
 **Resolution**
 
 ```shell
-The schedule of the flow has <dayOfMonthToRun>, which only a monthly schedule accepts, or which the API version of the target org does not know yet.
-- Remove <dayOfMonthToRun> from the <schedule> of the flow, or set its <frequency> to a monthly schedule
-- If the source org runs a newer Salesforce release than the target org, wait for the target org upgrade
+The schedule of the flow has <dayOfMonthToRun>, which the API version of the target org does not accept.
+- sfdx-hardis removes it before each deployment with the built-in replacement rule builtin-flow-schedule-day-of-month: check it is on in .sfdx-hardis.yml (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules-builtin/)
+- Once the target org runs the release that accepts it, the rule removes nothing anymore
 ```
 
 ---
@@ -2849,7 +3080,7 @@ In flow {1}, a screen component of type {4} has property {3}, which this type do
 ```shell
 Translation {1} translates {3}, which flow {2} does not have anymore.
 - Remove the block of {3} from the translation files of {2}
-- Or retrieve the translations of {2} again from the source org
+- Or retrieve the translations of {2} again with the Metadata Retriever of VS Code, and commit them
 ```
 
 ---
@@ -2885,9 +3116,21 @@ In flow {1}, an input of the Send Email action {2} needs exactly one value.
 
 ```shell
 The approval process is deployed active without any step, often because its steps changed while it was active.
-- Deploy it with <active>false</active>, then activate it in the target org
+- Deploy it with <active>false</active>, then activate it in each org after the deployment: the manual deployment action below reminds it, with a checkbox in the Pull Request comments
 - To change the steps of an active process, clone it into a new process, and deactivate the old one
 ```
+
+**Deployment action**
+
+A deployment action can solve this error. Create it on the Pull Request of the current branch:
+
+```shell
+sf hardis:project:action:create --agent --scope pr --pr-id current --when post-deploy --type manual --label "Activate the approval process" --instructions "1. Open Setup, type Approval Processes in the Quick Find box, and open Approval Processes
+2. Select the object, then click Activate next to the approval process of the Pull Request
+3. If it is already active, there is nothing to do"
+```
+
+Documentation: https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-manual/
 
 ---
 ## [Approval process steps can not change](sf-deployment-assistant/Approval-process-steps-can-not-change.md)
@@ -2923,9 +3166,21 @@ An approval process that has been active keeps its steps forever.
 
 ```shell
 Records are still waiting in this approval process in the target org.
-- Approve, reject or recall the pending records in the target org
-- Then deploy the deletion again
+- Approve, reject or recall the pending records in the target org, then run the job again
+- The manual deployment action below reminds to do it in each org of the pipeline, with a checkbox in the Pull Request comments
 ```
+
+**Deployment action**
+
+A deployment action can solve this error. Create it on the Pull Request of the current branch:
+
+```shell
+sf hardis:project:action:create --agent --scope pr --pr-id current --when pre-deploy --type manual --label "Close the pending requests of the approval process" --instructions "1. In the target org, open the Items to Approve list, or a report on Process Instances, filtered on this approval process
+2. Approve, reject or recall each pending request
+3. If no request is pending, there is nothing to do"
+```
+
+Documentation: https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-manual/
 
 ---
 ## [Approval process previous approver type](sf-deployment-assistant/Approval-process-previous-approver-type.md)
@@ -2943,8 +3198,20 @@ Records are still waiting in this approval process in the target org.
 ```shell
 A step of the approval process uses the approver type PreviousApprover, which the Metadata API can not deploy.
 - Change the <type> of that approver in the approval process file (queue, user, relatedUserField...)
-- Or remove it, deploy, then set the approver manually in the target org
+- Or remove it, deploy, then set the approver in each org after the deployment: the manual deployment action below reminds it
 ```
+
+**Deployment action**
+
+A deployment action can solve this error. Create it on the Pull Request of the current branch:
+
+```shell
+sf hardis:project:action:create --agent --scope pr --pr-id current --when post-deploy --type manual --label "Set the previous approver of the approval process" --instructions "1. Open Setup, type Approval Processes in the Quick Find box, and open the approval process
+2. Edit the step, and set its approver to the previous approver
+3. If it is already set, there is nothing to do"
+```
+
+Documentation: https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-manual/
 
 ---
 ## [Can not create an active component](sf-deployment-assistant/Can-not-create-an-active-component.md)
@@ -2961,9 +3228,21 @@ A step of the approval process uses the approver type PreviousApprover, which th
 
 ```shell
 {1} is a new {2}, and Salesforce does not create it already active.
-- Deploy {1} inactive first, then activate it in the target org
+- Deploy {1} inactive first, then activate it in each org after the deployment: the manual deployment action below reminds it
 - Next deployments can keep it active, once it exists in the target org
 ```
+
+**Deployment action**
+
+A deployment action can solve this error. Create it on the Pull Request of the current branch:
+
+```shell
+sf hardis:project:action:create --agent --scope pr --pr-id current --when post-deploy --type manual --label "Activate {2} {1}" --instructions "1. In Setup, open the page of the {2} items, and open {1}
+2. Activate it
+3. If it is already active, there is nothing to do"
+```
+
+Documentation: https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-manual/
 
 ---
 ## [No such column on entity](sf-deployment-assistant/No-such-column-on-entity.md)
@@ -2980,9 +3259,9 @@ A step of the approval process uses the approver type PreviousApprover, which th
 
 ```shell
 Apex {1} queries field {2} of {3}, which the target org does not have.
-- Add field {3}.{2} to your sources and package.xml
-- Check the API name: __c suffix, namespace prefix
-- If {2} is a standard field, enable the feature that brings it in the target org
+- Deploy field {3}.{2}: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- Check the API name (__c suffix, namespace prefix). If {2} is a standard field, enable its feature in the target org
 ```
 
 ---
@@ -3000,9 +3279,9 @@ Apex {1} queries field {2} of {3}, which the target org does not have.
 
 ```shell
 Apex {1} uses object {2}, which the target org does not have, or that the deployment user can not access.
-- Add the object {2} to your sources and package.xml
-- Check the API name: __c suffix, namespace prefix
-- If {2} is a standard object, enable the feature that brings it in the target org
+- Deploy the object {2}: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- Check the API name (__c suffix, namespace prefix). If {2} is a standard object, enable its feature in the target org
 ```
 
 ---
@@ -3020,7 +3299,7 @@ Apex {1} uses object {2}, which the target org does not have, or that the deploy
 
 ```shell
 {1} calls {2}, which does not exist with these parameter types in the target org.
-- Add the Apex class that holds the method to the deployment, so its new version is deployed with {1}
+- Deploy the new version of the class that holds the method with {1}: With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 - Check the parameter types and the visibility (public, global) of the method
 ```
 
@@ -3058,7 +3337,8 @@ Apex {1} uses object {2}, which the target org does not have, or that the deploy
 
 ```shell
 {1} refers to site {2}, which is not in the target org.
-- Deploy the CustomSite {2} with the Network and the ExperienceBundle (or DigitalExperienceBundle) of the site
+- Deploy the CustomSite {2} with the Network and the ExperienceBundle (or DigitalExperienceBundle) of the site: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 - Check <urlPathPrefix> of the site: only letters and digits
 ```
 
@@ -3077,8 +3357,9 @@ Apex {1} uses object {2}, which the target org does not have, or that the deploy
 
 ```shell
 {1} refers to the Experience Cloud site {2}, which is not in the target org.
-- Deploy the Network {2} with its CustomSite and ExperienceBundle (or DigitalExperienceBundle)
-- Or create the site in the target org first, with the same name and URL
+- Deploy the Network {2} with its CustomSite and ExperienceBundle (or DigitalExperienceBundle): retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- After the first deployment of a site, publish it with a deployment action of type publish-community (https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-publish-community/)
 ```
 
 ---
@@ -3115,7 +3396,8 @@ The URL of the Experience Cloud site holds other characters than letters and dig
 ```shell
 The URL path prefix of site {1} in {2} is not accepted by the target org: wrong characters, or already used by another site.
 - Use a prefix made of letters and digits, unique in the target org
-- If the package holds Site.com items (SiteDotCom) of the site, remove them from the deployment
+- If the prefix must differ between orgs, write the value of each org with an xml-value replacement rule (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules/)
+- If the deployment holds Site.com items (SiteDotCom) of the site, remove them from your sources
 ```
 
 ---
@@ -3133,9 +3415,21 @@ The URL path prefix of site {1} in {2} is not accepted by the target org: wrong 
 
 ```shell
 The ExperienceBundle Metadata API is not enabled for Aura sites in the target org.
-- In the target org (and in the source org before retrieving), go to Setup -> Digital Experiences -> Settings and check "Enable ExperienceBundle Metadata API"
-- Then run the job again
+- Enable it in the target org (and in the source org before retrieving): Setup -> Digital Experiences -> Settings -> "Enable ExperienceBundle Metadata API"
+- The manual deployment action below reminds to do it in each org of the pipeline, with a checkbox in the Pull Request comments
 ```
+
+**Deployment action**
+
+A deployment action can solve this error. Create it on the Pull Request of the current branch:
+
+```shell
+sf hardis:project:action:create --agent --scope pr --pr-id current --when pre-deploy --type manual --label "Enable ExperienceBundle Metadata API" --instructions "1. Open Setup, type Digital Experiences in the Quick Find box, and open Settings
+2. Check \"Enable ExperienceBundle Metadata API\", then Save
+3. If it is already checked, there is nothing to do"
+```
+
+Documentation: https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-manual/
 
 ---
 ## [Experience site theme not found](sf-deployment-assistant/Experience-site-theme-not-found.md)
@@ -3153,7 +3447,7 @@ The ExperienceBundle Metadata API is not enabled for Aura sites in the target or
 ```shell
 File {2} of site {1} refers to a theme that is not in the deployment.
 - Set currentThemeId in {2} to the id of a theme of the site, from the themes folder of the bundle
-- Or retrieve the whole site again from the source org
+- Or retrieve the whole site again with the Metadata Retriever of VS Code, and commit it
 ```
 
 ---
@@ -3170,9 +3464,9 @@ File {2} of site {1} refers to a theme that is not in the deployment.
 **Resolution**
 
 ```shell
-Site {1} uses navigation menu {2}, whose name is not the same in the target org (the developer names of menus get a suffix in each org).
+Site {1} uses navigation menu {2}, whose developer name is not the same in the target org (navigation menus get a suffix in each org).
 - Query NavigationLinkSet in the target org to find the developer name of the menu
-- Update the navigation menu name in the files of site {1}, or deploy the NavigationMenu {2} with the site
+- Write the name of each org with a text replacement rule (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules/), or deploy the NavigationMenu {2} with the site
 ```
 
 ---
@@ -3190,8 +3484,9 @@ Site {1} uses navigation menu {2}, whose name is not the same in the target org 
 
 ```shell
 Property {2} of component {4} in {3} is not accepted by the target org, often because it points to an item of the source org (navigation menu, record, page).
-- Remove or fix the line of {2} in {3}, deploy, then set the value again in Experience Builder of the target org
-- Check that the items the component uses are deployed with the site
+- If the value differs between orgs, write the value of each org with a text replacement rule (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules/)
+- Or remove the line of {2} from {3}, deploy, then set the value again in Experience Builder of each org
+- Check that the items the component uses are deployed with the site: With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 ```
 
 ---
@@ -3264,8 +3559,8 @@ Agent {1} is already in the target org with another type, or its committed versi
 
 ```shell
 {1} has a metadata type that this API version can not deploy anymore (for example GenAiPlanner, replaced by GenAiPlannerBundle from API 64).
-- Retrieve {1} again with its new type, and remove the files and package.xml entries of the old type
-- Or deploy with an API version that still supports the old type
+- Retrieve {1} again with the Metadata Retriever of VS Code, with its new type, and remove the files of the old type: saving your User Story updates manifest/package.xml
+- Agentforce agents: see https://sfdx-hardis.cloudity.com/salesforce-ci-cd-agentforce-agents/
 ```
 
 ---
@@ -3283,8 +3578,9 @@ Agent {1} is already in the target org with another type, or its committed versi
 
 ```shell
 The prompt template uses a data provider (Flow, Apex, related list...) that the target org does not have, or that the deployment user can not run.
-- Deploy the Flow or Apex class of the data provider before the prompt template
-- Give the deployment user access to it
+- Deploy the Flow or the Apex class of the data provider with the prompt template: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- Give the user of the CI/CD deployments access to it
 ```
 
 ---
@@ -3323,7 +3619,7 @@ The translation {2} of a standard object can not be deleted.
 ```shell
 Salesforce failed internally: the message does not say what is wrong.
 - Run the job again, it is sometimes temporary
-- Deploy the failing items alone, or split the deployment by metadata type, to find which item causes it
+- Find the item that causes it: with delta deployments, the deployment holds only the items of the Pull Request (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 - If it goes on, open a Salesforce support case with the ErrorId
 ```
 
@@ -3342,8 +3638,9 @@ Salesforce failed internally: the message does not say what is wrong.
 **Resolution**
 
 ```shell
-Another deployment or setup change is running in the target org.
+Another deployment or setup change is running in the target org, often the deployment simulation of an older job of the same Pull Request.
 - Wait for it to finish (Setup -> Deployment Status), then run the job again
+- Call sf hardis:project:deploy:cancel from the cancellation hook of your CI jobs: when a new commit cancels a job, its deployment simulation is cancelled in the org too (https://sfdx-hardis.cloudity.com/hardis/project/deploy/cancel/)
 ```
 
 ---
@@ -3362,9 +3659,10 @@ Another deployment or setup change is running in the target org.
 **Resolution**
 
 ```shell
-The deployment is larger than what the Metadata API accepts (about 39 MB zipped).
-- Check that no unwanted files are deployed (.forceignore, large static resources, documents)
-- Split the deployment in smaller ones
+The deployment is larger than what the Metadata API accepts (about 39 MB zipped). Without delta deployments, each job deploys the full content of manifest/package.xml.
+- Turn on delta deployments (useDeltaDeployment: true), so a Pull Request deploys only its own items (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- List the large items that are maintained in the org, or never change (static resources, documents, reports...), in manifest/package-no-overwrite.xml: CI/CD deploys them only once (https://sfdx-hardis.cloudity.com/salesforce-devops-config-overwrite/)
+- Check that .forceignore excludes the files that must not be deployed
 ```
 
 ---
@@ -3384,7 +3682,7 @@ The deployment is larger than what the Metadata API accepts (about 39 MB zipped)
 ```shell
 Several deployments or validations ran against the target org at the same time.
 - Run them one after the other, then run the job again
-- If it goes on, contact Salesforce support
+- Call sf hardis:project:deploy:cancel from the cancellation hook of your CI jobs, so a cancelled job does not leave its deployment simulation running (https://sfdx-hardis.cloudity.com/hardis/project/deploy/cancel/)
 ```
 
 ---
@@ -3403,7 +3701,7 @@ Several deployments or validations ran against the target org at the same time.
 
 ```shell
 A deployment to a production org always runs Apex tests.
-- Use test level RunLocalTests (the default) or RunSpecifiedTests: check testLevel in the .sfdx-hardis.yml of the branch
+- Remove testLevel NoTestRun from the config of the production branch (config/branches/.sfdx-hardis.<branch>.yml): sfdx-hardis uses RunLocalTests by default
 ```
 
 ---
@@ -3422,8 +3720,8 @@ A deployment to a production org always runs Apex tests.
 
 ```shell
 The session to the target org expired or was revoked.
-- Locally, authenticate again with "Select another org" from the Status panel (or sf hardis:org:select)
-- In CI/CD, check the authentication variables of the branch (SFDX_CLIENT_ID_<branch>, SFDX_CLIENT_KEY_<branch>), and that the deployment user is still active
+- Locally, run "Select another org" from the Status panel of VS Code (or sf hardis:org:select)
+- In CI/CD, configure the authentication of the branch again with sf hardis:project:configure:auth, and check that the deployment user is still active
 ```
 
 ---
@@ -3505,6 +3803,7 @@ The tested code runs more than 100 SOQL queries in one transaction, usually a qu
 A validation rule of the target org refuses the test data: {1}
 - Fill the test data so it passes the validation rule
 - Create the test data with a test data factory shared by the test classes, so one fix covers them all
+- Run the test class on your org before publishing: sf hardis:org:test:apex
 ```
 
 ---
@@ -3524,6 +3823,7 @@ A validation rule of the target org refuses the test data: {1}
 ```shell
 The test data misses fields required in the target org: {1}
 - Set {1} in the test data
+- Run the test class on your org before publishing: sf hardis:org:test:apex
 ```
 
 ---

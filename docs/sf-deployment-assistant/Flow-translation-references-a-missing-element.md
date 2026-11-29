@@ -18,5 +18,5 @@ description: "How to solve Salesforce deployment error \"Error fr The translatio
 ```shell
 Translation {1} translates {3}, which flow {2} does not have anymore.
 - Remove the block of {3} from the translation files of {2}
-- Or retrieve the translations of {2} again from the source org
+- Or retrieve the translations of {2} again with the Metadata Retriever of VS Code, and commit them
 ```

@@ -21,6 +21,7 @@ description: "How to solve Salesforce deployment error \"Error Admin In field: f
 
 ```shell
 Chat (formerly Live Agent) must be activated in the target org.
-- Org: Setup -> Chat Settings -> Enable Chat
+- Turn it on from git: commit force-app/main/default/settings/LiveAgent.settings-meta.xml with <enableLiveAgent>true</enableLiveAgent> (retrieve it with the Metadata Retriever of VS Code), and deploy it in a Pull Request merged before this one
+- Or in Setup -> Chat Settings -> Enable Chat
 - Scratch org feature: LiveAgent
 ```

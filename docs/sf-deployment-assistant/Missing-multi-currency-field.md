@@ -18,5 +18,8 @@ description: "How to solve Salesforce deployment error \"Error Admin In field: f
 ## Resolution
 
 ```shell
-You probably need to activate MultiCurrency (from Setup -> Company information)
+Multiple currencies are not activated in the target org.
+- Activate them in Setup -> Company Information -> Currency Setup: this can not be undone, so check it with the owner of the org
+- In a scratch org, add MultiCurrency to the features of project-scratch-def.json
+- If the target org must stay single currency, remove the CurrencyIsoCode references from your sources: list the items in a destructiveChanges.xml file, then sf hardis:project:clean:references --config <that file> removes every reference to them from your sources
 ```

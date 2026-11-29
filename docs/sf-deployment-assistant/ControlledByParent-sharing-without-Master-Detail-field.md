@@ -17,6 +17,6 @@ description: "How to solve Salesforce deployment error \"Error Invoice_Line__c C
 
 ```shell
 {1} is deployed with sharing model ControlledByParent, but its Master-Detail field is not in the deployment.
-- Add the Master-Detail field of {1} to your sources and package.xml, even if it did not change
-- Or deploy the Master-Detail field first, then {1}
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- Or deploy the Master-Detail field in an earlier Pull Request, then {1}
 ```

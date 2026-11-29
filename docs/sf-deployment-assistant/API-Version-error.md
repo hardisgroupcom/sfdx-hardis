@@ -16,8 +16,8 @@ description: "How to solve Salesforce deployment error \"Error Account_Record_Pa
 ## Resolution
 
 ```shell
-{1} metadata has probably been created/updated in a sandbox already upgraded to next platform version (ex: Sandbox in Summer'23 and Production in Spring'23)
-- First, try to update the api version in the XML of {1} metadata file (decrement the number in <apiVersion>{3}.0</apiVersion>)
-- If it still doesn't work because the metadata structure has changed between version, you may try a sf project:retrieve:start of the metadata by forcing --api-version at the end of the command.
-      
+{1} was saved in an org that already runs the next Salesforce release (API version {3}), that the target org does not know yet.
+- Lower <apiVersion>{3}.0</apiVersion> in the file of {1} to the API version of the target org
+- Keep sourceApiVersion of sfdx-project.json at the version of the production org: sfdx-hardis deploys with the lowest of this version and the one of the target org
+- The built-in replacement rules remove the XML elements a target org does not know yet: if one is missing, see https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules-builtin/
 ```

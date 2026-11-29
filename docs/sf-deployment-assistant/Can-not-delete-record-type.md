@@ -16,9 +16,9 @@ description: "How to solve Salesforce deployment error \"Error Account.Old_Type 
 ## Resolution
 
 ```shell
-You need to manually delete record type {1} in target org
-- Edit record type {1}, uncheck "Active"
-- Delete record type {1}
+Record types can not be deleted by a deployment.
+- The deployment action below deactivates and deletes record type {1} in the target org before the deployment
+- Or do it manually in the target org: edit record type {1}, uncheck "Active", then delete it
 ```
 
 ## Deployment action

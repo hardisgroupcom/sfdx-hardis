@@ -16,8 +16,8 @@ description: "How to solve Salesforce deployment error \"Error Admin In field: r
 ## Resolution
 
 ```shell
-An unknown record type {2} is referenced in {1}
-- If record type {2} is not supposed to exist, perform a search in all files of {1}, then remove matching XML elements referring to this record type
-- If record type {2} is supposed to exist, you may have to create it manually in the target org to make the deployment pass
-
+{1} refers to record type {2}, which is not in the target org.
+- If {2} must exist: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml. Record types are often missed by a pull: add RecordType to autoRetrieveWhenPull in .sfdx-hardis.yml (https://sfdx-hardis.cloudity.com/salesforce-devops-retrieve/)
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- If {2} must not exist: list the items in a destructiveChanges.xml file, then sf hardis:project:clean:references --config <that file> removes every reference to them from your sources
 ```

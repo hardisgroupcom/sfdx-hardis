@@ -17,5 +17,7 @@ description: "How to solve Salesforce deployment error \"Error authenticating wi
 ## Resolution
 
 ```shell
-Run command "Select another org" from Status panel (or sf hardis:org:select) to authenticate again to your org
+The authentication to the org expired.
+- Locally, run "Select another org" from the Status panel of VS Code (or sf hardis:org:select) to authenticate again
+- In CI/CD, configure the authentication of the branch again with sf hardis:project:configure:auth
 ```

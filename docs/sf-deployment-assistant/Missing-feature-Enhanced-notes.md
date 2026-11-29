@@ -18,9 +18,10 @@ description: "How to solve Salesforce deployment error \"Error Account-Account L
 
 ```shell
 Enhanced Notes must be activated in the target org.
-- Org: Setup -> Notes settings -> Enable Notes
+- Turn it on from git: commit force-app/main/default/settings/EnhancedNotes.settings-meta.xml with <enableEnhancedNotes>true</enableEnhancedNotes> (retrieve it with the Metadata Retriever of VS Code), and deploy it in a Pull Request merged before this one
+- Or in Setup -> Notes Settings -> Enable Notes
 - Scratch org setting:
 "enhancedNotesSettings": {
   "enableEnhancedNotes": true
-},
+}
 ```

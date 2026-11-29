@@ -16,6 +16,6 @@ description: "How to solve Salesforce deployment error \"Error Invoice__c.Accoun
 ## Resolution
 
 ```shell
-THIS IS A FALSE POSITIVE
-When effective deployment will happen, it should pass
+THIS IS A FALSE POSITIVE of the deployment check
+A validation (check only deployment) can not make this change: the real deployment, after the merge of the Pull Request, will pass
 ```

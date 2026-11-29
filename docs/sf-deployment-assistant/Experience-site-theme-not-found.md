@@ -18,5 +18,5 @@ description: "How to solve Salesforce deployment error \"Error Partners1 The cur
 ```shell
 File {2} of site {1} refers to a theme that is not in the deployment.
 - Set currentThemeId in {2} to the id of a theme of the site, from the themes folder of the bundle
-- Or retrieve the whole site again from the source org
+- Or retrieve the whole site again with the Metadata Retriever of VS Code, and commit it
 ```

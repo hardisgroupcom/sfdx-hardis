@@ -18,7 +18,8 @@ description: "How to solve Salesforce deployment error \"Error Account-Account L
 
 ```shell
 Account Teams must be activated in the target org.
-- Org: Setup -> Account Teams -> Enable
+- Turn it on from git: commit force-app/main/default/settings/Account.settings-meta.xml with <enableAccountTeams>true</enableAccountTeams> (retrieve it with the Metadata Retriever of VS Code), and deploy it in a Pull Request merged before this one
+- Or in Setup -> Account Teams -> Enable
 - Scratch org setting:
 "accountSettings": {
   "enableAccountTeams": true

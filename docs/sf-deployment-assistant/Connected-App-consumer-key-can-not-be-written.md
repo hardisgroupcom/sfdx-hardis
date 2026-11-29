@@ -18,5 +18,5 @@ description: "How to solve Salesforce deployment error \"Error My_Integration Co
 ```shell
 Each org generates the consumer key of its Connected Apps, and a deployment can not overwrite it.
 - Remove <consumerKey> from the .connectedApp-meta.xml file
-- A new Connected App gets a key in the target org, an existing one keeps its own
+- List the Connected Apps in manifest/package-no-overwrite.xml: CI/CD creates them once, then never overwrites the ones that exist (https://sfdx-hardis.cloudity.com/salesforce-devops-config-overwrite/)
 ```

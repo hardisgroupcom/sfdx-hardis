@@ -17,6 +17,7 @@ description: "How to solve Salesforce deployment error \"Error Invoice_Flow Send
 
 ```shell
 Flow {1} calls an action (invocable Apex, prompt template, quick action...) that is not in the target org.
-- Add the called item to your sources and package.xml, so it is deployed with the flow
+- Deploy the called item with the flow: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 - Check that its name and type in the flow match the item
 ```

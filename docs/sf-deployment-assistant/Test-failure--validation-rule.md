@@ -20,4 +20,5 @@ description: "How to solve Salesforce deployment error \"System.DmlException: In
 A validation rule of the target org refuses the test data: {1}
 - Fill the test data so it passes the validation rule
 - Create the test data with a test data factory shared by the test classes, so one fix covers them all
+- Run the test class on your org before publishing: sf hardis:org:test:apex
 ```

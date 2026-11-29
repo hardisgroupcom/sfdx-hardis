@@ -16,8 +16,7 @@ description: "How to solve Salesforce deployment error \"Error Account_Rules In 
 ## Resolution
 
 ```shell
-A reference to a custom metadata {3} of type {2} is not found in {1}:
-- Are you sure you deployed {3} ?
-- If you use a package.xml, is {3} present within type CustomMetadata ?
-
+{1} refers to custom metadata record {3} of type {2}, which is not in the target org.
+- Deploy the record {3}: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 ```

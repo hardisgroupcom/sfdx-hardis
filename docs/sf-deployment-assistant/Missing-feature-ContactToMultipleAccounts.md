@@ -19,7 +19,8 @@ description: "How to solve Salesforce deployment error \"Error Admin In field: f
 ## Resolution
 
 ```shell
-Contacts to multiple accounts be activated in the target org.
+Contacts to Multiple Accounts must be activated in the target org.
+- The deployment action below activates it in the target org before the deployment (Browserforce)
 - Help: https://help.salesforce.com/articleView?id=sf.shared_contacts_set_up.htm&type=5
 - Scratch org setting:
 "features": ["ContactsToMultipleAccounts"]

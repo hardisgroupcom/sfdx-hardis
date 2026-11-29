@@ -16,10 +16,9 @@ description: "How to solve Salesforce deployment error \"Error Admin In field: f
 ## Resolution
 
 ```shell
-A reference to a custom object {2} is not found in {1}:
-- If you renamed the custom object, do a search/replace in sources with previous object name and new object name
-- If you deleted the custom object, or if you don't want to deploy it, do a search on the custom object name, and remove XML elements referencing it
-- If the object should exist, make sure it is in force-app/main/default/objects and that the object name is in manifest/package.xml in CustomObject section
-You may also have a look to command sf hardis:project:clean:references
-
+{1} refers to custom object {2}, which is not in the target org.
+- If you renamed {2}, search and replace its old name in your sources
+- If you deleted {2}, or do not want to deploy it: list the items in a destructiveChanges.xml file, then sf hardis:project:clean:references --config <that file> removes every reference to them from your sources
+- If {2} must exist: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 ```

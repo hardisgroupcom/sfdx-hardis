@@ -17,6 +17,6 @@ description: "How to solve Salesforce deployment error \"Error Customer_Agent No
 
 ```shell
 {1} has a metadata type that this API version can not deploy anymore (for example GenAiPlanner, replaced by GenAiPlannerBundle from API 64).
-- Retrieve {1} again with its new type, and remove the files and package.xml entries of the old type
-- Or deploy with an API version that still supports the old type
+- Retrieve {1} again with the Metadata Retriever of VS Code, with its new type, and remove the files of the old type: saving your User Story updates manifest/package.xml
+- Agentforce agents: see https://sfdx-hardis.cloudity.com/salesforce-ci-cd-agentforce-agents/
 ```

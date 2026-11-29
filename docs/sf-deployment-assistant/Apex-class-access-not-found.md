@@ -17,6 +17,7 @@ description: "How to solve Salesforce deployment error \"Error Admin In field: a
 
 ```shell
 {1} gives access to Apex class {2}, which is not in the target org.
-- Add the ApexClass {2} to your sources and package.xml
-- Or remove the <classAccesses> block of {2} from {1}
+- Deploy {2}: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- Apex class accesses belong in permission sets: the minimizeProfiles cleaning moves them out of profiles (https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-profiles/)
 ```

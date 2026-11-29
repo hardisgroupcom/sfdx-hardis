@@ -18,7 +18,9 @@ description: "How to solve Salesforce deployment error \"Error Admin Unknown use
 ## Resolution
 
 ```shell
-Go to Email -> Deliverability -> Select value "All emails"
+Email deliverability of the target org does not allow all emails.
+- The deployment action below sets it to "All email" before the deployment (Browserforce)
+- Or do it manually: Setup -> Deliverability -> Access level "All email"
 ```
 
 ## Deployment action

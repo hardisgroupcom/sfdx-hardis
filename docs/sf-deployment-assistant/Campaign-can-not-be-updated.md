@@ -16,6 +16,7 @@ description: "How to solve Salesforce deployment error \"Error Spring_Campaign T
 ## Resolution
 
 ```shell
-Add "MarketingUser" in project-scratch-def.json features
-If it is already done, you may manually check "MarketingUser" field on the scratch org user
+Campaigns need the Marketing User checkbox on the user.
+- In the target org, check Marketing User on the user of the CI/CD deployments (Setup -> Users)
+- In a scratch org, add MarketingUser to the features of project-scratch-def.json
 ```

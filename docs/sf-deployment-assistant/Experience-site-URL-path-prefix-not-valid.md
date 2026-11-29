@@ -18,5 +18,6 @@ description: "How to solve Salesforce deployment error \"Error Partners The valu
 ```shell
 The URL path prefix of site {1} in {2} is not accepted by the target org: wrong characters, or already used by another site.
 - Use a prefix made of letters and digits, unique in the target org
-- If the package holds Site.com items (SiteDotCom) of the site, remove them from the deployment
+- If the prefix must differ between orgs, write the value of each org with an xml-value replacement rule (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules/)
+- If the deployment holds Site.com items (SiteDotCom) of the site, remove them from your sources
 ```

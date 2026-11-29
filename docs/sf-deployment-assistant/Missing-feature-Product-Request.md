@@ -17,7 +17,7 @@ description: "How to solve Salesforce deployment error \"Error Admin In field: f
 ## Resolution
 
 ```shell
-ProductRequest object is not available in the target org.
-Maybe you would like to clean its references within Profiles / PS using the following command ?
-sf hardis:project:clean:references , then select "ProductRequest references"
+The ProductRequest object is not available in the target org.
+- Remove its references from profiles and permission sets: sf hardis:project:clean:references --type productrequest
+- Add productrequest to autoCleanTypes in .sfdx-hardis.yml, so sfdx-hardis removes them each time a User Story is saved (https://sfdx-hardis.cloudity.com/salesforce-devops-config-cleaning/)
 ```

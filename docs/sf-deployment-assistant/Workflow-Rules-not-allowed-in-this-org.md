@@ -19,7 +19,7 @@ description: "How to solve Salesforce deployment error \"INVALID_TYPE: Cannot us
 ```shell
 The edition of the target org does not allow Workflow Rules.
 - Migrate the Workflow Rules to Flows (Setup -> Migrate to Flow)
-- Meanwhile, remove the WorkflowRule items from package.xml, or let a deployment action do it before each deployment
+- Meanwhile, let the deployment action below remove them from package.xml before each deployment to this org
 ```
 
 ## Deployment action

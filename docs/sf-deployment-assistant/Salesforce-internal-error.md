@@ -19,6 +19,6 @@ description: "How to solve Salesforce deployment error \"UNKNOWN_EXCEPTION: An u
 ```shell
 Salesforce failed internally: the message does not say what is wrong.
 - Run the job again, it is sometimes temporary
-- Deploy the failing items alone, or split the deployment by metadata type, to find which item causes it
+- Find the item that causes it: with delta deployments, the deployment holds only the items of the Pull Request (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 - If it goes on, open a Salesforce support case with the ErrorId
 ```

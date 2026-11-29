@@ -19,4 +19,5 @@ description: "How to solve Salesforce deployment error \"System.DmlException: In
 ```shell
 The test data misses fields required in the target org: {1}
 - Set {1} in the test data
+- Run the test class on your org before publishing: sf hardis:org:test:apex
 ```

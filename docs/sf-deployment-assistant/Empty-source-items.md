@@ -18,6 +18,7 @@ description: "How to solve Salesforce deployment error \"Error Account Required 
 ## Resolution
 
 ```shell
-You probably retrieved empty items, that must not be included within the SFDX project
-To remove them, please run sf hardis:project:clean:emptyitems
+You probably retrieved empty items, that must not be in the SFDX project.
+- Remove them with sf hardis:project:clean:emptyitems
+- Add emptyItems to autoCleanTypes in .sfdx-hardis.yml, so sfdx-hardis removes them each time a User Story is saved (https://sfdx-hardis.cloudity.com/salesforce-devops-config-cleaning/)
 ```

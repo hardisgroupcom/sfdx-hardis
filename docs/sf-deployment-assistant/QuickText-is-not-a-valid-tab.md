@@ -18,5 +18,6 @@ description: "How to solve Salesforce deployment error \"Error Admin QuickText i
 ```shell
 Quick Text is not enabled in the target org.
 - Enable Quick Text in the target org (Setup -> Quick Text Settings)
-- Or remove the <tabVisibilities> block of standard-QuickText from the profile
+- Or, to keep it for the orgs that have it, add a replacement rule that removes it before each deployment to the orgs that refuse it (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules/):
+  sf hardis:project:replacement:create --agent --layer project --id remove-quick-text-tab --type xml-remove --files "**/profiles/*.profile-meta.xml" --xml-path "Profile/tabVisibilities[tab=standard-QuickText]" --include-branches TARGET_BRANCH
 ```

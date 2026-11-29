@@ -17,6 +17,7 @@ description: "How to solve Salesforce deployment error \"Error Invoice_Summary F
 
 ```shell
 The prompt template uses a data provider (Flow, Apex, related list...) that the target org does not have, or that the deployment user can not run.
-- Deploy the Flow or Apex class of the data provider before the prompt template
-- Give the deployment user access to it
+- Deploy the Flow or the Apex class of the data provider with the prompt template: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- Give the user of the CI/CD deployments access to it
 ```

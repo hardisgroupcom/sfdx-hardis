@@ -17,9 +17,9 @@ description: "How to solve Salesforce deployment error \"Error acme__Admin Canno
 
 ```shell
 {1} belongs to a managed package installed in the target org: only the vendor of the package can change it.
-- Remove {1} from your sources and from package.xml
-- Or let a deployment action remove it from package.xml before each deployment
-- Use the same package version in the source and target orgs, so the retrieved item matches the installed one
+- Remove the items of the package from your sources: sf hardis:project:clean:manageditems --namespace <namespace>
+- Or let the deployment action below remove {1} from package.xml before each deployment
+- Install the same package version in every org, from the Installed Packages panel of VS Code (https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-install-packages/)
 ```
 
 ## Deployment action

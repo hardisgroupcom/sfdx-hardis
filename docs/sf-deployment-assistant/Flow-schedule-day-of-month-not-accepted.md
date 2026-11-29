@@ -17,7 +17,7 @@ description: "How to solve Salesforce deployment error \"Error Invoice_Reminder 
 ## Resolution
 
 ```shell
-The schedule of the flow has <dayOfMonthToRun>, which only a monthly schedule accepts, or which the API version of the target org does not know yet.
-- Remove <dayOfMonthToRun> from the <schedule> of the flow, or set its <frequency> to a monthly schedule
-- If the source org runs a newer Salesforce release than the target org, wait for the target org upgrade
+The schedule of the flow has <dayOfMonthToRun>, which the API version of the target org does not accept.
+- sfdx-hardis removes it before each deployment with the built-in replacement rule builtin-flow-schedule-day-of-month: check it is on in .sfdx-hardis.yml (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules-builtin/)
+- Once the target org runs the release that accepts it, the rule removes nothing anymore
 ```

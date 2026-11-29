@@ -16,7 +16,7 @@ description: "How to solve Salesforce deployment error \"Error Partners1 The nav
 ## Resolution
 
 ```shell
-Site {1} uses navigation menu {2}, whose name is not the same in the target org (the developer names of menus get a suffix in each org).
+Site {1} uses navigation menu {2}, whose developer name is not the same in the target org (navigation menus get a suffix in each org).
 - Query NavigationLinkSet in the target org to find the developer name of the menu
-- Update the navigation menu name in the files of site {1}, or deploy the NavigationMenu {2} with the site
+- Write the name of each org with a text replacement rule (https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules/), or deploy the NavigationMenu {2} with the site
 ```

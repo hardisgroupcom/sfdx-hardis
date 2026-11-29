@@ -16,9 +16,8 @@ description: "How to solve Salesforce deployment error \"Error Account_Import In
 ## Resolution
 
 ```shell
-You tried to use field {2} for an upsert call in {1}.
-- Is it declared as externalId ?
-- Is the customIndex source file present in the deployment ?
-- If it is declared as externalId and customIndex is present, you may have to go manually define the field as externalId in the target org
-
+{1} uses field {2} for an upsert, but it is not an External Id in the target org.
+- Check that {2} is declared as externalId in its field file
+- With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
+- If it is declared as externalId and deployed, set it manually as External Id in the target org
 ```

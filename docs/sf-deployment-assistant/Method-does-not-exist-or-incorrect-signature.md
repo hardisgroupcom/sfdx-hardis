@@ -17,6 +17,6 @@ description: "How to solve Salesforce deployment error \"Error InvoiceService Me
 
 ```shell
 {1} calls {2}, which does not exist with these parameter types in the target org.
-- Add the Apex class that holds the method to the deployment, so its new version is deployed with {1}
+- Deploy the new version of the class that holds the method with {1}: With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 - Check the parameter types and the visibility (public, global) of the method
 ```
