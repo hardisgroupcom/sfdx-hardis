@@ -97,7 +97,7 @@ sf plugins install sfdx-hardis
 <h3>Publish your work with clicks</h3>
 <p>Admins configure in Setup as usual, then publish from the VS Code extension. No Git command, no XML to edit.</p>
 <ul class="hd-checks">
-<li>Start a User Story and get a sandbox or scratch org</li>
+<li>Start a User Story in a sandbox or a scratch org</li>
 <li>Retrieve, pick and commit with the Metadata Retriever</li>
 <li>Read the Pull Request results in plain words</li>
 </ul>
@@ -110,7 +110,7 @@ sf plugins install sfdx-hardis
 <h3>Same workflow, with the commands visible</h3>
 <p>Developers use the same buttons, or the 200+ commands behind them, from the terminal.</p>
 <ul class="hd-checks">
-<li>Advanced mode shows each Salesforce CLI command</li>
+<li>Advanced details show the sub-commands and the logs of each step</li>
 <li>Deployment actions declared on the Pull Request</li>
 <li>Apex tests, code quality and Flow diffs on every Pull Request</li>
 </ul>
@@ -239,7 +239,7 @@ sf plugins install sfdx-hardis
 
 ## Not using sfdx-hardis for CI/CD? Install the extension anyway
 
-<p class="hd-lead">Its workbenches save admins and developers hours every week, with any pipeline or none.</p>
+<p class="hd-lead">Its workbenches work with any pipeline, or none.</p>
 </div>
 
 [All the workbenches](vscode-extension.md){ .hd-more }
@@ -255,10 +255,10 @@ sf plugins install sfdx-hardis
 </div>
 </a>
 <div class="hd-cards">
-<a class="hd-card" href="vscode-extension-orgs-manager/"><strong>Orgs Manager</strong><span>Connect, reconnect, pick the default org, clean up expired ones.</span></a>
+<a class="hd-card" href="vscode-extension-orgs-manager/"><strong>Orgs Manager</strong><span>Connect, reconnect an expired session, pick the default org, forget the orgs you no longer need.</span></a>
 <a class="hd-card" href="vscode-extension-metadata-dependencies/"><strong>Metadata Dependencies</strong><span>What uses this field, or what this Flow uses, before you change it.</span></a>
 <a class="hd-card" href="vscode-extension-data-workbench/"><strong>Data and Files Workbenches</strong><span>Move records with SFDMU, and files and attachments, between orgs.</span></a>
-<a class="hd-card" href="commands/"><strong>200+ commands from menus</strong><span>Clean profiles, purge Apex logs and old Flow versions, find unused metadata, export files.</span></a>
+<a class="hd-card" href="commands/"><strong>200+ commands</strong><span>From the extension menus or the terminal: clean profiles, purge Apex logs and old Flow versions, find unused metadata, export files.</span></a>
 </div>
 </div>
 
@@ -403,7 +403,7 @@ Yes. 170+ commands run without prompts with `--agent`, and base [skills](salesfo
 <details markdown>
 <summary>Which Git platforms and CI tools are supported?</summary>
 
-GitHub, GitLab, Azure DevOps and Bitbucket, hosted or self-hosted, and Jenkins. Tickets from Jira, Azure Boards and Aha!, notifications to Slack, Microsoft Teams, Google Chat and email.
+GitHub, GitLab, Azure DevOps and Bitbucket, hosted or self-hosted, and Jenkins. Tickets from Jira, Azure Boards, ServiceNow and Aha!, notifications to Slack, Microsoft Teams, Google Chat and email.
 
 </details>
 
@@ -441,7 +441,7 @@ Yes. It is open source under the [AGPL-3.0 license](license.md). You pay only if
 <details markdown>
 <summary>Who maintains it, and for how long?</summary>
 
-[Cloudity and 71 contributors](contributors.md), since 2021. More than 700 releases so far, several each month.
+[Cloudity and 71 contributors](contributors.md), since 2021. Almost 700 releases since January 2021, several each month.
 
 </details>
 
@@ -462,7 +462,7 @@ With a [Cloudity support subscription](salesforce-professional-services.md#suppo
 <div markdown>
 <p class="hd-eyebrow">Free course</p>
 
-## Build a real pipeline in an afternoon
+## Your first badge on a real pipeline in about 2 hours
 
 <p class="hd-lead">Salesforce DevOps with sfdx-hardis: hands-on labs on free orgs, one click at a time, and a badge per level to share on LinkedIn.</p>
 
@@ -470,9 +470,9 @@ With a [Cloudity support subscription](salesforce-professional-services.md#suppo
 
 </div>
 <div class="hd-levels" markdown="0">
-<a href="https://sfdx-hardis-training.cloudity.com/" target="_blank" rel="noopener"><strong>Level 1</strong><span>Contributor basics</span></a>
-<a href="https://sfdx-hardis-training.cloudity.com/" target="_blank" rel="noopener"><strong>Level 2</strong><span>Contributor advanced</span></a>
-<a href="https://sfdx-hardis-training.cloudity.com/" target="_blank" rel="noopener"><strong>Level 3</strong><span>Release manager</span></a>
+<a href="https://sfdx-hardis-training.cloudity.com/" target="_blank" rel="noopener"><img class="off-glb" src="assets/images/training/badge-level-1.svg" alt="sfdx-hardis Contributor Basics badge" loading="lazy"><strong>Level 1</strong><span>Contributor Basics</span></a>
+<a href="https://sfdx-hardis-training.cloudity.com/" target="_blank" rel="noopener"><img class="off-glb" src="assets/images/training/badge-level-2.svg" alt="sfdx-hardis Contributor Advanced badge" loading="lazy"><strong>Level 2</strong><span>Contributor Advanced</span></a>
+<a href="https://sfdx-hardis-training.cloudity.com/" target="_blank" rel="noopener"><img class="off-glb" src="assets/images/training/badge-level-3.svg" alt="sfdx-hardis Release Manager badge" loading="lazy"><strong>Level 3</strong><span>Release Manager</span></a>
 </div>
 </div>
 </div>
@@ -481,9 +481,9 @@ With a [Cloudity support subscription](salesforce-professional-services.md#suppo
 <div class="hd-split" markdown>
 <div markdown>
 
-## Your first Pull Request in 15 minutes
+## Ready to try it?
 
-Install VS Code and the SFDX Hardis extension, connect your org, follow the Welcome page.
+Install VS Code and the SFDX Hardis extension: plan about 15 minutes, mostly waiting for downloads. Then connect your org and follow the Welcome page.
 
 </div>
 <div class="hd-actions" markdown>
