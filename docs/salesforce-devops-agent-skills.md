@@ -821,7 +821,7 @@ These have their own `--agent` mode and their own guide. They are listed here so
 
 - [Create New User Story](salesforce-devops-create-new-user-story.md): interactive guide
 - [Publish a User Story](salesforce-devops-publish-user-story.md): interactive guide
-- [Coding Agent Auto-Fix](salesforce-deployment-agent-autofix.md): auto-fix deployment errors with coding agents
+- [Coding Agent Auto-Fix (Beta)](salesforce-deployment-agent-autofix.md): auto-fix deployment errors with coding agents
 - [`hardis:work:new` command reference](hardis/work/new.md)
 - [`hardis:work:save` command reference](hardis/work/save.md)
 - [`hardis:project:deploy:smart` command reference](hardis/project/deploy/smart.md)

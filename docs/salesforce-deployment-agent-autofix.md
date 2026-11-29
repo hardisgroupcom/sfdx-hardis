@@ -1,13 +1,13 @@
 ---
-title: Coding Agent Auto-Fix
+title: Coding Agent Auto-Fix (Beta)
 description: With sfdx-hardis, automatically fix deployment errors using AI coding agents
 ---
 
 <!-- markdownlint-disable MD013 -->
 
-# Coding Agent Auto-Fix
+# Coding Agent Auto-Fix (Beta)
 
-> **Review every change:** AI coding agents can make mistakes, so **all proposed changes must be carefully reviewed by an expert** before merging. Never blindly accept auto-fix Pull Requests.
+> **Beta feature:** this feature is currently in **beta**. AI coding agents can make mistakes, so **all proposed changes must be carefully reviewed by an expert** before merging. Never blindly accept auto-fix Pull Requests.
 
 ## Overview
 

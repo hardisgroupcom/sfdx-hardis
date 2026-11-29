@@ -143,7 +143,7 @@ More rows appear depending on the other settings of the tab:
 
 | | Setting | Key | What it does |
 |:-:|---------|-----|--------------|
-| **(1)** | Enable coding agent auto-fix | `codingAgentAutoFix` | Set to true to enable automatic fixing of deployment errors using a coding agent CLI. Equivalent to SFDX_HARDIS_CODING_AGENT_AUTO_FIX env var. Default: `false`. |
+| **(1)** | Enable coding agent auto-fix (beta) | `codingAgentAutoFix` | Set to true to enable automatic fixing of deployment errors using a coding agent CLI (beta). Equivalent to SFDX_HARDIS_CODING_AGENT_AUTO_FIX env var. Default: `false`. |
 | **(2)** | Coding agent | `codingAgent` | Coding agent CLI to use for features that invoke coding agents (auto-fix, monitoring reports, etc.). Must be set to enable coding agent features. Locally, agents authenticate via their own login (e.g. claude login); in CI, provide the matching API key env var. Equivalent to SFDX_HARDIS_CODING_AGENT env var. |
 | **(3)** | Coding agent model | `codingAgentModel` | Override the model used by the coding agent CLI (e.g. sonnet, o3, gemini-2.5-pro). Equivalent to SFDX_HARDIS_CODING_AGENT_MODEL env var. |
 | **(4)** | Coding agent max turns | `codingAgentMaxTurns` | Maximum number of agentic turns / iterations the coding agent CLI is allowed to perform. Equivalent to SFDX_HARDIS_CODING_AGENT_MAX_TURNS env var. |
@@ -247,7 +247,7 @@ The tab shows these settings once you click **Edit**:
 
 | | Setting | Key | What it does |
 |:-:|---------|-----|--------------|
-| **(1)** | Enable coding agent auto-fix | `codingAgentAutoFix` | Set to true to enable automatic fixing of deployment errors using a coding agent CLI. Equivalent to SFDX_HARDIS_CODING_AGENT_AUTO_FIX env var. Default: `false`. |
+| **(1)** | Enable coding agent auto-fix (beta) | `codingAgentAutoFix` | Set to true to enable automatic fixing of deployment errors using a coding agent CLI (beta). Equivalent to SFDX_HARDIS_CODING_AGENT_AUTO_FIX env var. Default: `false`. |
 | **(2)** | Coding agent | `codingAgent` | Coding agent CLI to use for features that invoke coding agents (auto-fix, monitoring reports, etc.). Must be set to enable coding agent features. Locally, agents authenticate via their own login (e.g. claude login); in CI, provide the matching API key env var. Equivalent to SFDX_HARDIS_CODING_AGENT env var. |
 | **(3)** | Coding agent model | `codingAgentModel` | Override the model used by the coding agent CLI (e.g. sonnet, o3, gemini-2.5-pro). Equivalent to SFDX_HARDIS_CODING_AGENT_MODEL env var. |
 | **(4)** | Coding agent max turns | `codingAgentMaxTurns` | Maximum number of agentic turns / iterations the coding agent CLI is allowed to perform. Equivalent to SFDX_HARDIS_CODING_AGENT_MAX_TURNS env var. |

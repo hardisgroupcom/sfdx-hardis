@@ -279,7 +279,7 @@ nav:
       - Deployment Agent:
           - Overview: salesforce-deployment-agent-home.md
           - Agent deployment Hints: salesforce-deployment-agent-hints.md
-          - Coding Agent Auto-Fix: salesforce-deployment-agent-autofix.md
+          - Coding Agent Auto-Fix (Beta): salesforce-deployment-agent-autofix.md
           - Flow Visual Git Diff: salesforce-deployment-agent-flow-visual-git-diff.md
           - Setup Deployment Agent: salesforce-deployment-agent-setup.md
           - Deployment errors list: salesforce-deployment-agent-error-list.md
