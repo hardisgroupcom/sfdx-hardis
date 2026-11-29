@@ -1523,3 +1523,8 @@
   font-size: 0.72rem;
   line-height: 1.45;
 }
+
+/* Agentic Engineering page (docs/salesforce-agentic-automation.md) */
+.md-typeset .hd-ps > .hd-terminal {
+  margin: -1rem 0 1.6rem;
+}

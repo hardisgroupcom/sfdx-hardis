@@ -2,26 +2,47 @@
 title: sfdx-hardis with AI Coding Agents
 description: With sfdx-hardis, how to drive Salesforce DevOps tasks non-interactively with Claude Code, GitHub Copilot, Gemini CLI, Cursor, and other AI coding agents using the --agent flag
 ---
-<!-- markdownlint-disable MD013 -->
+<!-- markdownlint-disable MD013 MD033 MD025 -->
 
-# sfdx-hardis with AI Coding Agents
+<div class="hd-ps" markdown>
 
-sfdx-hardis is built to work with **AI coding agents** such as [Claude Code](https://docs.anthropic.com/en/docs/claude-code), [GitHub Copilot](https://github.com/features/copilot), [Gemini CLI](https://github.com/google-gemini/gemini-cli), [Cursor](https://www.cursor.com/), [OpenAI Codex](https://openai.com/codex), and any other agent that can run shell commands and understands skills.
+<div class="hd-page-hero hd-ps-hero" markdown>
 
-Over **170 commands** expose an `--agent` flag that switches to a fully **non-interactive, automation-safe** execution mode: no prompts, no blocking, predictable outputs.
+<p class="hd-eyebrow">Agentic Engineering</p>
 
----
+# Your coding agent works in the same pipeline as your team
 
-## Why sfdx-hardis + AI Agents?
+Claude Code, GitHub Copilot, Codex, Gemini CLI, Cursor: any agent that runs shell commands drives sfdx-hardis. It starts the User Story, commits the work and opens the Pull Request, and **the CI checks it like any other one**. No new platform, no extra license.
 
-Salesforce DevOps involves many repetitive, multi-step operations: creating feature branches, cleaning metadata, deploying sources, diagnosing orgs, managing users and licenses... These tasks are ideal for AI agents:
+<div class="hd-actions" markdown="0">
+<a class="hd-btn hd-btn--light" href="#quick-start-register-sfdx-hardis-as-agent-skills">Set up the base skills</a>
+<a class="hd-btn hd-btn--ghost" href="#all-agent-ready-commands">All agent-ready commands</a>
+</div>
 
-- **Save tokens and time**: agents read clean terminal output instead of navigating verbose interactive UIs.
-- **Zero prompt interruptions**: the `--agent` flag disables every interactive prompt, applying sensible defaults.
-- **Fail fast**: if a required parameter is missing, the command exits immediately with a descriptive error listing available options.
-- **Composable**: commands can be chained as agent tool calls or shell scripts.
-- **Works everywhere**: any agent that understands skills and can run shell commands can drive sfdx-hardis: Claude Code, Copilot, Gemini, Cursor, Codex, or your own automation.
-- **Answers about your orgs**: a monitoring repository explains itself to agents, so they can answer what changed in an org, when, and through which Pull Request. See [below](#ask-questions-about-your-org-history-and-deployments).
+</div>
+
+<div class="hd-ps-why" markdown="0">
+<div class="hd-card"><i class="hd-card-icon"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13 19v-3h8v3zm-4.5-6L2.47 7h4.24l4.96 4.95c.58.59.58 1.55 0 2.12L6.74 19H2.5z"/></svg></i><strong>170+ commands with --agent</strong><span>No prompt, nothing that waits for a human. A missing flag fails fast and names the accepted values, and outputs stay short to save tokens.</span></div>
+<div class="hd-card"><i class="hd-card-icon"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M22 13.5c0 1.76-1.3 3.22-3 3.46V20a2 2 0 0 1-2 2h-3.8v-.3a2.7 2.7 0 0 0-2.7-2.7c-1.5 0-2.7 1.21-2.7 2.7v.3H4a2 2 0 0 1-2-2v-3.8h.3C3.79 16.2 5 15 5 13.5s-1.21-2.7-2.7-2.7H2V7a2 2 0 0 1 2-2h3.04c.24-1.7 1.7-3 3.46-3s3.22 1.3 3.46 3H17a2 2 0 0 1 2 2v3.04c1.7.24 3 1.7 3 3.46M17 15h1.5a1.5 1.5 0 0 0 1.5-1.5 1.5 1.5 0 0 0-1.5-1.5H17V7h-5V5.5A1.5 1.5 0 0 0 10.5 4 1.5 1.5 0 0 0 9 5.5V7H4v2.12c1.76.68 3 2.38 3 4.38s-1.25 3.7-3 4.38V20h2.12a4.7 4.7 0 0 1 4.38-3c2 0 3.7 1.25 4.38 3H17z"/></svg></i><strong>Base skills in minutes</strong><span>Two small skill files, and your agent starts a User Story and publishes it, in Claude Code, GitHub Copilot, Codex, Gemini or Cursor.</span></div>
+<div class="hd-card"><i class="hd-card-icon"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M13.5 8H12v5l4.28 2.54.72-1.21-3.5-2.08zM13 3a9 9 0 0 0-9 9H1l3.96 4.03L9 12H6a7 7 0 0 1 7-7 7 7 0 0 1 7 7 7 7 0 0 1-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42A8.9 8.9 0 0 0 13 21a9 9 0 0 0 9-9 9 9 0 0 0-9-9"/></svg></i><strong>Ask your org history</strong><span>A monitoring repository explains itself to agents: what changed in production, when, and through which Pull Request.</span></div>
+<div class="hd-card"><i class="hd-card-icon"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M21.81 10.25c-.06-.04-.56-.43-1.64-.43-.28 0-.56.03-.84.08-.21-1.4-1.38-2.11-1.43-2.14l-.29-.17-.18.27c-.24.36-.43.77-.51 1.19-.2.8-.08 1.56.33 2.21-.49.28-1.29.35-1.46.35H2.62c-.34 0-.62.28-.62.63 0 1.15.18 2.3.58 3.38.45 1.19 1.13 2.07 2 2.61.98.6 2.59.94 4.42.94.79 0 1.61-.07 2.42-.22 1.12-.2 2.2-.59 3.19-1.16A8.3 8.3 0 0 0 16.78 16c1.05-1.17 1.67-2.5 2.12-3.65h.19c1.14 0 1.85-.46 2.24-.85.26-.24.45-.53.59-.87l.08-.24zm-17.96.99h1.76c.08 0 .16-.07.16-.16V9.5c0-.08-.07-.16-.16-.16H3.85c-.09 0-.16.07-.16.16v1.58c.01.09.07.16.16.16m2.43 0h1.76c.08 0 .16-.07.16-.16V9.5c0-.08-.07-.16-.16-.16H6.28c-.09 0-.16.07-.16.16v1.58c.01.09.07.16.16.16m2.47 0h1.75c.1 0 .17-.07.17-.16V9.5c0-.08-.06-.16-.17-.16H8.75c-.08 0-.15.07-.15.16v1.58c0 .09.06.16.15.16m2.44 0h1.77c.08 0 .15-.07.15-.16V9.5c0-.08-.06-.16-.15-.16h-1.77c-.08 0-.15.07-.15.16v1.58c0 .09.07.16.15.16M6.28 9h1.76c.08 0 .16-.09.16-.18V7.25c0-.09-.07-.16-.16-.16H6.28c-.09 0-.16.06-.16.16v1.57c.01.09.07.18.16.18m2.47 0h1.75c.1 0 .17-.09.17-.18V7.25c0-.09-.06-.16-.17-.16H8.75c-.08 0-.15.06-.15.16v1.57c0 .09.06.18.15.18m2.44 0h1.77c.08 0 .15-.09.15-.18V7.25c0-.09-.07-.16-.15-.16h-1.77c-.08 0-.15.06-.15.16v1.57c0 .09.07.18.15.18m0-2.28h1.77c.08 0 .15-.07.15-.16V5c0-.1-.07-.17-.15-.17h-1.77c-.08 0-.15.06-.15.17v1.56c0 .08.07.16.15.16m2.46 4.52h1.76c.09 0 .16-.07.16-.16V9.5c0-.08-.07-.16-.16-.16h-1.76c-.08 0-.15.07-.15.16v1.58c0 .09.07.16.15.16"/></svg></i><strong>Agents in your CI</strong><span>Docker images ship Claude Code, Codex, Gemini CLI, GitHub Copilot and Cursor next to sfdx-hardis, ready for your pipelines.</span></div>
+</div>
+
+<div class="hd-terminal" markdown="0">
+<div class="hd-window-bar"><i></i><i></i><i></i><span>my-salesforce-project - terminal</span></div>
+<pre><b>$</b> claude "start PROJ-123, add the Score field to Account, publish it"
+
+<i>  sf hardis:work:new --agent --task-name "PROJ-123 Account score" \
+      --target-branch integration --branch-prefix feature</i>
+<ins>  Branch feature/PROJ-123-account-score created</ins>
+<i>  ... field and Permission Set updated in force-app/</i>
+<i>  sf hardis:work:save --agent</i>
+<ins>  Sources cleaned, commit pushed, Pull Request created</ins>
+
+<em>  The CI checks the Pull Request like any other one.</em></pre>
+</div>
+
+</div>
 
 ---
 
@@ -105,7 +126,13 @@ GitHub Copilot also reads `.claude/skills/` and `.agents/skills/`, so one folder
 
 See [Using AI Coding Agents](salesforce-devops-agent-skills.md) for the `--agent` mode of each command, and one more skill example for package configuration.
 
-**Cloudity Agentic Factory**, a separate Cloudity offer coming soon, will change how a whole Salesforce project is delivered: coding agents with ready-to-use skills, from business requirements and specifications to implementation, documentation, testing and QA, and go live, distributed as private plugins of your coding agent. sfdx-hardis is already fully compatible with it: [contact Cloudity](https://cloudity.com/contact-us/) to be the first to know.
+<div class="hd-ps" markdown="0">
+<div class="hd-factory">
+<p class="hd-factory-title">Cloudity Agentic Factory <span class="hd-soon">Coming soon</span></p>
+<p>A separate Cloudity offer that changes how a whole Salesforce project is delivered: coding agents with ready-to-use skills, from business requirements and specifications to implementation, documentation, testing and QA, and go live, distributed as private plugins of your coding agent. sfdx-hardis is already fully compatible with it.</p>
+<a class="hd-btn hd-btn--light" href="https://cloudity.com/contact-us/" target="_blank" rel="noopener">Be the first to know</a>
+</div>
+</div>
 
 ---
 
