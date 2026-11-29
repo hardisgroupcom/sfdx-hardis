@@ -7,7 +7,7 @@ description: "How to solve Salesforce deployment error \"Error Account.Old_Field
 
 ## Detection
 
-- RegExp: `This (.*) is referenced elsewhere in salesforce.com`
+- RegExp: `Error (.*?) This .* is referenced elsewhere in salesforce.com`
 - RegExp: `Le champ personnalisé (.*) est utilisé dans (.*)`
 
 ## Examples

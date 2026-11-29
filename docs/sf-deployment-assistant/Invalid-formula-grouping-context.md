@@ -7,7 +7,7 @@ description: "How to solve Salesforce deployment error \"Error Pipeline_Report I
 
 ## Detection
 
-- String: `Invalid custom summary formula definition: You must select a grouping context to use any report summary function`
+- RegExp: `Error (.*) Invalid custom summary formula definition: You must select a grouping context`
 
 ## Examples
 

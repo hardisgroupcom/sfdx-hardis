@@ -6,7 +6,10 @@ import { stripAnsi } from "./index.js";
 import { DeployTipDefinition, DeployTipScope, getAllTips } from "./deployTipsList.js";
 import { buildTipDeploymentAction, DeployTipActionHint } from "./deployTipActions.js";
 
-/** A tip whose expression matched a message: groups holds the regex match, empty for a string tip */
+/**
+ * A tip whose expression matched a message: groups holds the regex match, empty for a string tip.
+ * A group that took no part in the match stays undefined, so its placeholder is left as it is.
+ */
 export interface MatchedTip {
   definition: DeployTipDefinition;
   groups: string[];
@@ -19,6 +22,18 @@ export interface DeployTipFound {
   message: string;
   messageConsole: string;
   deploymentAction?: DeployTipActionHint;
+}
+
+/** Adds to each failed Apex test the first tip its message matches */
+export async function addTipsToFailedTests(failedTests: any[]): Promise<any[]> {
+  const tips = getAllTips();
+  for (const failedTest of failedTests) {
+    const [match] = findTipsForMessage(String(failedTest?.error || ""), "test", tips);
+    if (match) {
+      failedTest.tip = await buildTipFromMatch(match);
+    }
+  }
+  return failedTests;
 }
 
 /**
@@ -48,7 +63,7 @@ export async function buildTipFromMatch(match: MatchedTip): Promise<DeployTipFou
   if (groups.length === 0) {
     return { label: definition.label, docUrl: definition.docUrl, message: definition.tip, messageConsole: definition.tip, ...actionPart };
   }
-  const replacements = groups.map((str) => c.bold(cleanGroup(str)));
+  const replacements = groups.map((str) => (str == null ? str : c.bold(cleanGroup(str))));
   return {
     label: definition.label,
     docUrl: definition.docUrl,
@@ -66,18 +81,6 @@ export function formatMatchedMessage(message: string, groups: string[]): string 
   return stripAnsi(format(message, markdownReplacements(groups))).replace(/\*\*.\*\*/gm, ".");
 }
 
-/** Adds to each failed Apex test the first tip its message matches */
-export async function addTipsToFailedTests(failedTests: any[]): Promise<any[]> {
-  const tips = getAllTips();
-  for (const failedTest of failedTests) {
-    const [match] = findTipsForMessage(String(failedTest?.error || ""), "test", tips);
-    if (match) {
-      failedTest.tip = await buildTipFromMatch(match);
-    }
-  }
-  return failedTests;
-}
-
 function matchTip(definition: DeployTipDefinition, message: string): MatchedTip[] {
   if ((definition.expressionString || []).some((expressionString) => message.includes(expressionString))) {
     return [{ definition, groups: [] }];
@@ -91,7 +94,7 @@ function matchTip(definition: DeployTipDefinition, message: string): MatchedTip[
   }
   regex.lastIndex = 0;
   const flags = regex.flags.includes("g") ? regex.flags : regex.flags + "g";
-  return [...message.matchAll(new RegExp(regex.source, flags))].map((m) => ({ definition, groups: [...m].map((group) => group ?? "") }));
+  return [...message.matchAll(new RegExp(regex.source, flags))].map((m) => ({ definition, groups: [...m] }));
 }
 
 // A specific tip hides the generic tips it names, when both match the same message
@@ -101,7 +104,7 @@ function applyReplacements(matched: MatchedTip[]): MatchedTip[] {
 }
 
 function markdownReplacements(groups: string[]): string[] {
-  return groups.map((str) => `**${cleanGroup(str)}**`);
+  return groups.map((str) => (str == null ? str : `**${cleanGroup(str)}**`));
 }
 
 function cleanGroup(str: string): string {

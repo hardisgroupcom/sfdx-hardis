@@ -2,7 +2,7 @@ import { expect } from 'chai';
 import * as fs from 'fs';
 import * as path from 'path';
 import { DeployTipDefinition, getAllTips } from '../../../src/common/utils/deployTipsList.js';
-import { findTipsForMessage, getTipScopes } from '../../../src/common/utils/deployTipMatch.js';
+import { buildTipFromMatch, findTipsForMessage, getTipScopes } from '../../../src/common/utils/deployTipMatch.js';
 
 const SCRATCH_DEF_SCHEMA_DIR = path.join(process.cwd(), 'node_modules', '@salesforce', 'core', 'lib', 'schema', 'project-scratch-def');
 
@@ -47,6 +47,17 @@ describe('Deployment tips list', () => {
       for (const example of tip.examples) {
         const found = getTipScopes(tip).some((scope) => findTipsForMessage(example, scope, tips).some((match) => match.definition.name === tip.name));
         expect(found, `${tip.name}: ${example}`).to.equal(true);
+      }
+    }
+  });
+
+  it('Fills every placeholder of a tip on its own examples', async () => {
+    for (const tip of tips) {
+      for (const example of tip.examples) {
+        for (const match of findTipsForMessage(example, getTipScopes(tip)[0], tips).filter((m) => m.definition.name === tip.name)) {
+          const found = await buildTipFromMatch(match);
+          expect(/\{\d+\}/.test(found.message), `${tip.name}: ${found.message}`).to.equal(false);
+        }
       }
     }
   });

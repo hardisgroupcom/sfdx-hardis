@@ -98,10 +98,10 @@ export async function analyzeDeployErrorLogsJson(resultJson: any, log: string, i
         message: t('pleaseFixUnknownErrors'),
       },
     })
-    detailedErrorLines.push(...["", "⛔ " + c.red(c.bold(t('unknownDeploymentIssue', { message: resultJson.result.errorMessage }))), ""]);
-    if (deploymentTip) {
-      detailedErrorLines.push(...tipConsoleLines(deploymentTip.tip));
-    }
+    // An error with a tip is not unknown
+    detailedErrorLines.push(...(deploymentTip
+      ? ["", "⛔ " + c.red(c.bold(resultJson.result.errorMessage)), "", ...tipConsoleLines(deploymentTip.tip)]
+      : ["", "⛔ " + c.red(c.bold(t('unknownDeploymentIssue', { message: resultJson.result.errorMessage }))), ""]));
   }
 
   // Fallback: the command died before Salesforce returned a result (lost connection, CLI error...):
@@ -113,10 +113,9 @@ export async function analyzeDeployErrorLogsJson(resultJson: any, log: string, i
     errorsAndTips.push(topLevelError);
     detailedErrorLines.push(...(topLevelError.tip.label === "NetworkError"
       ? ["", "⛔ " + c.red(c.bold(topLevelError.error.message)), c.yellow(topLevelError.tip.message), ""]
-      : ["", "⛔ " + c.red(c.bold(t('unknownDeploymentIssue', { message: topLevelError.error.message }))), ""]));
-    if (deploymentTip) {
-      detailedErrorLines.push(...tipConsoleLines(deploymentTip.tip));
-    }
+      : deploymentTip
+        ? ["", "⛔ " + c.red(c.bold(topLevelError.error.message)), "", ...tipConsoleLines(deploymentTip.tip)]
+        : ["", "⛔ " + c.red(c.bold(t('unknownDeploymentIssue', { message: topLevelError.error.message }))), ""]));
   }
 
   // Fallback : declare an error if we have not been able to identify errors

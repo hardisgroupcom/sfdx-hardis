@@ -240,6 +240,11 @@ Dry-run complete.`;
       expect(errLog).to.contain('RunLocalTests');
    });
 
+   it('Gives its tip to a deployment level error of a text log', async () => {
+      const { errorsAndTips } = await analyzeDeployErrorLogs('Deploying metadata...\nError (1): Deployment failed (ALREADY_IN_PROCESS)\n', true, { check: true });
+      expect(errorsAndTips.map((err: any) => err.tip?.label)).to.deep.equal(['Another deployment is in progress']);
+   });
+
    it('Shows only the specific tip of an error that also matches a generic tip', async () => {
       const failures = [{ success: false, problemType: 'Error', componentType: 'Profile', fullName: 'Admin', problem: 'Unknown user permission: Packaging2PromoteVersion' }];
       const json = { status: 1, result: { status: 'Failed', details: { componentFailures: failures } } };

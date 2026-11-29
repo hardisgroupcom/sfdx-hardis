@@ -1,5 +1,6 @@
 // Analyze deployment errors to provide tips to user 😊
 import c from "chalk";
+import { getAllTips } from "./deployTipsList.js";
 import { addTipsToFailedTests, buildTipFromMatch, findTipsForMessage, formatMatchedMessage } from "./deployTipMatch.js";
 import { deployErrorsToMarkdown, testFailuresToMarkdown } from "../gitProvider/utils/utilsMarkdown.js";
 import { findJsonInString, stripAnsi, uxLog } from "./index.js";
@@ -177,11 +178,16 @@ function extractFailedTestsInfoForSfCommand(logRaw: string, failedTests: any[]) 
 // Finds the tips of each error line of the log, and adds them under the line if includeInLog is true.
 // Returns the definitions of the tips found.
 async function addTipsUnderErrorLines(includeInLog = true): Promise<any[]> {
+  const allTips = getAllTips();
   const tips: any[] = [];
   const newLogLines: string[] = [];
   for (const line of returnErrorLines(logRes)) {
     newLogLines.push(line);
-    const matches = isErrorLine(line) ? findTipsForMessage(line, "component") : [];
+    // A colored line starts with its color code. A text log mixes component errors and deployment
+    // level errors (ALREADY_IN_PROCESS...): the tips of the deployment are looked for when no
+    // component tip matches the line.
+    const componentMatches = isErrorLine(stripAnsi(line)) ? findTipsForMessage(line, "component", allTips) : null;
+    const matches = !componentMatches ? [] : componentMatches.length > 0 ? componentMatches : findTipsForMessage(line, "deployment", allTips);
     for (const match of matches) {
       if (!tips.includes(match.definition)) {
         tips.push(match.definition);

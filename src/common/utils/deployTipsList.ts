@@ -128,7 +128,7 @@ function listAllTips(): DeployTipDefinition[] {
       label: "Can not delete custom field",
       examples: ["Error Account.Old_Field__c This custom field is referenced elsewhere in salesforce.com. : Apex Class - AccountService"],
       context: "destructiveChange",
-      expressionRegex: [/This (.*) is referenced elsewhere in salesforce.com/gm, /Le champ personnalisé (.*) est utilisé dans (.*)/gm],
+      expressionRegex: [/Error (.*?) This .* is referenced elsewhere in salesforce.com/gm, /Le champ personnalisé (.*) est utilisé dans (.*)/gm],
       tip: `Custom field {1} can not be deleted while other items use it.
 - Remove its references from your sources: sf hardis:project:clean:references --config manifest/destructiveChanges.xml removes every reference to the items listed there
 - Items of the target org that are not in git (reports, list views...) must be updated in the org
@@ -450,7 +450,7 @@ More details at https://help.salesforce.com/articleView?id=sf.tips_on_building_f
       name: "invalid-formula-grouping-context",
       label: "Invalid formula grouping context",
       examples: ["Error Pipeline_Report Invalid custom summary formula definition: You must select a grouping context to use any report summary function."],
-      expressionString: ["Invalid custom summary formula definition: You must select a grouping context to use any report summary function"],
+      expressionRegex: [/Error (.*) Invalid custom summary formula definition: You must select a grouping context/gm],
       tip: `A summary formula of report {1} uses a summary function (PREVGROUPVAL, PARENTGROUPVAL...) without its grouping context.
 - Update the report definition, see -> https://salesforce.stackexchange.com/questions/294850/grouping-error-with-prevgroupval-function
 - If business users maintain this report in the org, list it in manifest/package-no-overwrite.xml, so CI/CD deploys it only once (${docRoot}/salesforce-devops-config-overwrite/)`,
@@ -1011,8 +1011,10 @@ Ref: https://developer.salesforce.com/forums/?id=9060G000000I6SoQAK`,
       label: "Async exception in test class",
       examples: ["Error AccountTest System.AsyncException: Database.executeBatch cannot be called from a batch start, batch execute, or future method. Apex"],
       expressionRegex: [/System.AsyncException: (.*) Apex/gm],
-      tip: `This may be a test class implementation issue in {1}.
-Please check https://developer.salesforce.com/forums/?id=9060G0000005kVLQAY`,
+      tip: `An asynchronous Apex call failed in a test: {1}
+- Check the asynchronous calls of the tested code (batch, future, queueable): a batch or a future method can not start another one
+- Run the test class on your org before publishing: sf hardis:org:test:apex
+- See https://developer.salesforce.com/forums/?id=9060G0000005kVLQAY`,
     },
     {
       name: "test-coverage-0-percent",
@@ -1077,7 +1079,7 @@ A validation (check only deployment) can not make this change: the real deployme
       name: "visibility-not-allowed-for-type",
       label: "Visibility is not allowed for type",
       examples: ["Error Config__mdt Cannot set the visibility for a CustomMetadata to Protected unless you are in a developer organization with a namespace"],
-      expressionRegex: [/Error (.*) set the visibility for a (.*) to Protected unless you are in a developer/gm],
+      expressionRegex: [/Error (.*?) (?:[Cc]annot )?set the visibility for a (.*) to Protected unless you are in a developer/gm],
       tip: `Update the visibility of {1} to "Public"`,
     },
     {
@@ -1571,7 +1573,7 @@ A validation (check only deployment) can not make this change: the real deployme
       name: "flow-send-email-value",
       label: "Flow Send Email action value missing",
       examples: ["Error Invoice_Flow Flow Action Error: The value in Send_Invoice_Email is either missing or contains multiple fields"],
-      expressionRegex: [/Error (.*) The value in (\S+) is either missing or contains multiple fields/gm],
+      expressionRegex: [/Error (.*?) (?:Flow Action Error: )?The value in (\S+) is either missing or contains multiple fields/gm],
       tip: `In flow {1}, an input of the Send Email action {2} needs exactly one value.
 - Fix the inputs of {2} in the flow so each one gets a single value`,
     },

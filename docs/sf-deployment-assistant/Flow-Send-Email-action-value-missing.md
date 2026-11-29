@@ -7,7 +7,7 @@ description: "How to solve Salesforce deployment error \"Error Invoice_Flow Flow
 
 ## Detection
 
-- RegExp: `Error (.*) The value in (\S+) is either missing or contains multiple fields`
+- RegExp: `Error (.*?) (?:Flow Action Error: )?The value in (\S+) is either missing or contains multiple fields`
 
 ## Examples
 

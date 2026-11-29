@@ -186,7 +186,7 @@ Documentation: https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-s
 
 **Detection**
 
-- RegExp: `This (.*) is referenced elsewhere in salesforce.com`
+- RegExp: `Error (.*?) This .* is referenced elsewhere in salesforce.com`
 - RegExp: `Le champ personnalisé (.*) est utilisé dans (.*)`
 
 **Examples**
@@ -836,7 +836,7 @@ Flow {1} can not be deleted by a metadata deployment: every version must be inac
 
 **Detection**
 
-- String: `Invalid custom summary formula definition: You must select a grouping context to use any report summary function`
+- RegExp: `Error (.*) Invalid custom summary formula definition: You must select a grouping context`
 
 **Examples**
 
@@ -1918,8 +1918,10 @@ Ref: https://developer.salesforce.com/forums/?id=9060G000000I6SoQAK
 **Resolution**
 
 ```shell
-This may be a test class implementation issue in {1}.
-Please check https://developer.salesforce.com/forums/?id=9060G0000005kVLQAY
+An asynchronous Apex call failed in a test: {1}
+- Check the asynchronous calls of the tested code (batch, future, queueable): a batch or a future method can not start another one
+- Run the test class on your org before publishing: sf hardis:org:test:apex
+- See https://developer.salesforce.com/forums/?id=9060G0000005kVLQAY
 ```
 
 ---
@@ -2057,7 +2059,7 @@ Apex {1} uses {2} (position {3}), unknown in the target org.
 
 **Detection**
 
-- RegExp: `Error (.*) set the visibility for a (.*) to Protected unless you are in a developer`
+- RegExp: `Error (.*?) (?:[Cc]annot )?set the visibility for a (.*) to Protected unless you are in a developer`
 
 **Examples**
 
@@ -3088,7 +3090,7 @@ Translation {1} translates {3}, which flow {2} does not have anymore.
 
 **Detection**
 
-- RegExp: `Error (.*) The value in (\S+) is either missing or contains multiple fields`
+- RegExp: `Error (.*?) (?:Flow Action Error: )?The value in (\S+) is either missing or contains multiple fields`
 
 **Examples**
 
