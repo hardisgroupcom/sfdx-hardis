@@ -1,6 +1,6 @@
 ---
 title: "Invalid field for upsert (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) Invalid field for upsert, must be an External Id custom or standard indexed field: (.*) \\((.*)\\)\""
+description: "How to solve Salesforce deployment error \"Error Account_Import Invalid field for upsert, must be an External Id custom or standard indexed field: Code__c (12:34)\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Invalid field for upsert
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Error (.*) Invalid fiel
 ## Detection
 
 - RegExp: `Error (.*) Invalid field for upsert, must be an External Id custom or standard indexed field: (.*) \((.*)\)`
+
+## Examples
+
+- `Error Account_Import Invalid field for upsert, must be an External Id custom or standard indexed field: Code__c (12:34)`
 
 ## Resolution
 

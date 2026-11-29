@@ -1,6 +1,6 @@
 ---
 title: "Campaign can not be updated (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"The object \"Campaign\" can't be updated\""
+description: "How to solve Salesforce deployment error \"Error Spring_Campaign The object \"Campaign\" can't be updated\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Campaign can not be updated
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"The object \"Campaign\"
 ## Detection
 
 - String: `The object "Campaign" can't be updated`
+
+## Examples
+
+- `Error Spring_Campaign The object "Campaign" can't be updated`
 
 ## Resolution
 

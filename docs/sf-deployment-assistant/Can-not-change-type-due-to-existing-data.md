@@ -1,6 +1,6 @@
 ---
 title: "Can not change type due to existing data (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) Cannot change type due to existing data\""
+description: "How to solve Salesforce deployment error \"Error Account.Status__c Cannot change type due to existing data\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Can not change type due to existing data
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Error (.*) Cannot chang
 ## Detection
 
 - RegExp: `Error (.*) Cannot change type due to existing data`
+
+## Examples
+
+- `Error Account.Status__c Cannot change type due to existing data`
 
 ## Resolution
 

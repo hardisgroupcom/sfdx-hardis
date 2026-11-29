@@ -202,4 +202,52 @@ Dry-run complete.`;
       expect(getPullRequestData().networkErrorsCount).to.equal(1);
    });
 
+   it('Adds its tip to a failed Apex test, in the result and in the Pull Request comment', async () => {
+      const json = {
+         status: 1,
+         result: {
+            status: 'Failed',
+            details: {
+               componentFailures: [],
+               runTestResult: {
+                  failures: [{
+                     name: 'InvoiceTest',
+                     methodName: 'testCreate',
+                     message: 'System.DmlException: Insert failed. First exception on row 0; first error: MIXED_DML_OPERATION, DML operation on setup object is not permitted after you have updated a non-setup object (or vice versa): User, original object: Account: []',
+                     stackTrace: 'Class.InvoiceTest.testCreate: line 12, column 1',
+                  }],
+               },
+            },
+         },
+      };
+      const { failedTests, errLog } = await analyzeDeployErrorLogs(JSON.stringify(json, null, 2), true, { check: true });
+      expect(failedTests).to.have.length(1);
+      expect(failedTests[0].tip.label).to.equal('Test failure: mixed DML operation');
+      expect(failedTests[0].tip.docUrl).to.contain('/sf-deployment-assistant/Test-failure--mixed-DML-operation/');
+      expect(errLog).to.contain('Test failure: mixed DML operation');
+      const prData = getPullRequestData();
+      expect(prData.failedTestsCount).to.equal(1);
+      expect(prData.deployErrorsMarkdownBody).to.contain('✏️ Test failure: mixed DML operation');
+      expect(prData.deployErrorsMarkdownBody).to.contain('System.runAs');
+   });
+
+   it('Gives its tip to a deployment level error', async () => {
+      const json = { status: 1, result: { status: 'Failed', errorMessage: 'INVALID_OPERATION: testLevel of NoTestRun cannot be used in production organizations', errorStatusCode: 'INVALID_OPERATION' } };
+      const { errorsAndTips, errLog } = await analyzeDeployErrorLogs(JSON.stringify(json), true, { check: true });
+      expect(errorsAndTips).to.have.length(1);
+      expect(errorsAndTips[0].tip.label).to.equal('NoTestRun not allowed in production');
+      expect(errorsAndTips[0].error.message).to.equal('INVALID_OPERATION: testLevel of NoTestRun cannot be used in production organizations');
+      expect(errLog).to.contain('RunLocalTests');
+   });
+
+   it('Shows only the specific tip of an error that also matches a generic tip', async () => {
+      const failures = [{ success: false, problemType: 'Error', componentType: 'Profile', fullName: 'Admin', problem: 'Unknown user permission: Packaging2PromoteVersion' }];
+      const json = { status: 1, result: { status: 'Failed', details: { componentFailures: failures } } };
+      const fromJson = await analyzeDeployErrorLogs(JSON.stringify(json, null, 2), true, { check: true });
+      expect(fromJson.errorsAndTips.map((err: any) => err.tip.label)).to.deep.equal(['Unknown user permission: Dev Hub permissions']);
+      // The text log of a command run without --json
+      const fromText = await analyzeDeployErrorLogs('Deploying metadata...\nError Admin Unknown user permission: Packaging2PromoteVersion\n', true, { check: true });
+      expect(fromText.errorsAndTips.map((err: any) => err.tip.label)).to.deep.equal(['Unknown user permission: Dev Hub permissions']);
+   });
+
 });

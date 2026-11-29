@@ -256,6 +256,9 @@ function formatFailedTestsForPrompt(failedTests: any[]): string {
     if (test.stack) {
       lines.push(`Stack: ${test.stack}`);
     }
+    if (test.tip?.message) {
+      lines.push(`Tip: ${test.tip.message}`);
+    }
     lines.push("");
   }
   return lines.join("\n");
@@ -308,6 +311,9 @@ function buildErrorsDescription(errorsAndTips: any[], failedTests: any[]): strin
     lines.push("");
     for (const test of failedTests) {
       lines.push(`- **${test.class}.${test.method}**: ${test.error}`);
+      if (test.tip?.message) {
+        lines.push(`  - **Tip**: ${test.tip.message}`);
+      }
     }
     lines.push("");
   }

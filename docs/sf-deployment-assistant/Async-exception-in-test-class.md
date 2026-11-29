@@ -1,6 +1,6 @@
 ---
 title: "Async exception in test class (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"/System.AsyncException: (.*) Apex\""
+description: "How to solve Salesforce deployment error \"Error AccountTest System.AsyncException: Database.executeBatch cannot be called from a batch start, batch execute, or future method. Apex\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Async exception in test class
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"/System.AsyncException:
 ## Detection
 
 - RegExp: `System.AsyncException: (.*) Apex`
+
+## Examples
+
+- `Error AccountTest System.AsyncException: Database.executeBatch cannot be called from a batch start, batch execute, or future method. Apex`
 
 ## Resolution
 

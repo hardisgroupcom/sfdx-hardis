@@ -1,6 +1,6 @@
 ---
 title: "Send email is disabled (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Send Email is disabled or activities are not allowed\""
+description: "How to solve Salesforce deployment error \"Error Admin Unknown user permission: SendExternalEmailAvailable\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Send email is disabled
@@ -9,6 +9,11 @@ description: "How to solve Salesforce deployment error \"Send Email is disabled 
 
 - String: `Send Email is disabled or activities are not allowed`
 - String: `Unknown user permission: SendExternalEmailAvailable`
+- Replaces: [Unknown user permission](../sf-deployment-assistant/Unknown-user-permission.md)
+
+## Examples
+
+- `Error Admin Unknown user permission: SendExternalEmailAvailable`
 
 ## Resolution
 

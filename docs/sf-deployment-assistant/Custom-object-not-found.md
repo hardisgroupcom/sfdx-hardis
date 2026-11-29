@@ -1,6 +1,6 @@
 ---
 title: "Custom object not found (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) In field: field - no CustomObject named (.*) found\""
+description: "How to solve Salesforce deployment error \"Error Admin In field: field - no CustomObject named Invoice__c found\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Custom object not found
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Error (.*) In field: fi
 ## Detection
 
 - RegExp: `Error (.*) In field: field - no CustomObject named (.*) found`
+
+## Examples
+
+- `Error Admin In field: field - no CustomObject named Invoice__c found`
 
 ## Resolution
 

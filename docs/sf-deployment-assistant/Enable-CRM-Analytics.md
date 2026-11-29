@@ -1,6 +1,6 @@
 ---
 title: "Enable CRM Analytics (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"It should be created by enabling the CRM Analytics Cloud preference\""
+description: "How to solve Salesforce deployment error \"Error Sales_Analytics The Analytics Cloud Integration User does not exist. It should be created by enabling the CRM Analytics Cloud preference\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Enable CRM Analytics
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"It should be created by
 ## Detection
 
 - String: `It should be created by enabling the CRM Analytics Cloud preference`
+
+## Examples
+
+- `Error Sales_Analytics The Analytics Cloud Integration User does not exist. It should be created by enabling the CRM Analytics Cloud preference`
 
 ## Resolution
 

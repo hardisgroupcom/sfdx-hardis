@@ -1,6 +1,6 @@
 ---
 title: "Can not find folder (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) Cannot find folder:(.*)\""
+description: "How to solve Salesforce deployment error \"Error Sales/Pipeline_Report Cannot find folder:Sales\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Can not find folder
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Error (.*) Cannot find 
 ## Detection
 
 - RegExp: `Error (.*) Cannot find folder:(.*)`
+
+## Examples
+
+- `Error Sales/Pipeline_Report Cannot find folder:Sales`
 
 ## Resolution
 

@@ -1,6 +1,6 @@
 ---
 title: "A sharing rule may be useless (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Required field is missing: sharingCriteriaRules\""
+description: "How to solve Salesforce deployment error \"Error Account Required field is missing: sharingCriteriaRules\""
 ---
 <!-- markdownlint-disable MD013 -->
 # A sharing rule may be useless
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Required field is missi
 ## Detection
 
 - String: `Required field is missing: sharingCriteriaRules`
+
+## Examples
+
+- `Error Account Required field is missing: sharingCriteriaRules`
 
 ## Resolution
 

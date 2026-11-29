@@ -1,6 +1,6 @@
 ---
 title: "Picklist sharing is not supported (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Picklist sharing is not supported\""
+description: "How to solve Salesforce deployment error \"Error Account.Type__c Picklist sharing is not supported\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Picklist sharing is not supported
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Picklist sharing is not
 ## Detection
 
 - String: `Picklist sharing is not supported`
+
+## Examples
+
+- `Error Account.Type__c Picklist sharing is not supported`
 
 ## Resolution
 

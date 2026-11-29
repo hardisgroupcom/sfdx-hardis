@@ -1,6 +1,6 @@
 ---
 title: "Invalid type (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) Invalid type: (.*) \\((.*)\\)\""
+description: "How to solve Salesforce deployment error \"Error AccountService Invalid type: AccountHelper (12:8)\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Invalid type
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Error (.*) Invalid type
 ## Detection
 
 - RegExp: `Error (.*) Invalid type: (.*) \((.*)\)`
+
+## Examples
+
+- `Error AccountService Invalid type: AccountHelper (12:8)`
 
 ## Resolution
 

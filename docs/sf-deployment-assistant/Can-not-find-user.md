@@ -1,6 +1,6 @@
 ---
 title: "Can not find user (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) Cannot find a user that matches any of the following usernames\""
+description: "How to solve Salesforce deployment error \"Error Shared_Reports Cannot find a user that matches any of the following usernames: john.doe@acme.com.dev; remove the user from the component and try deploying again.\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Can not find user
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Error (.*) Cannot find 
 ## Detection
 
 - RegExp: `Error (.*) Cannot find a user that matches any of the following usernames`
+
+## Examples
+
+- `Error Shared_Reports Cannot find a user that matches any of the following usernames: john.doe@acme.com.dev; remove the user from the component and try deploying again.`
 
 ## Resolution
 

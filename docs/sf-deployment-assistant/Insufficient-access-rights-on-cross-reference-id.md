@@ -1,6 +1,6 @@
 ---
 title: "Insufficient access rights on cross-reference id (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) insufficient access rights on cross-reference id\""
+description: "How to solve Salesforce deployment error \"Error My_Flow insufficient access rights on cross-reference id\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Insufficient access rights on cross-reference id
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Error (.*) insufficient
 ## Detection
 
 - RegExp: `Error (.*) insufficient access rights on cross-reference id`
+
+## Examples
+
+- `Error My_Flow insufficient access rights on cross-reference id`
 
 ## Resolution
 

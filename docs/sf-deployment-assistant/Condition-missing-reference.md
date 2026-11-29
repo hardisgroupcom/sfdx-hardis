@@ -1,6 +1,6 @@
 ---
 title: "Condition missing reference (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) field integrity exception: unknown \\(A condition has a reference to (.*), which doesn't exist.\\)\""
+description: "How to solve Salesforce deployment error \"Error Account_Flow field integrity exception: unknown (A condition has a reference to Account.Old__c, which doesn't exist.)\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Condition missing reference
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Error (.*) field integr
 ## Detection
 
 - RegExp: `Error (.*) field integrity exception: unknown \(A condition has a reference to (.*), which doesn't exist.\)`
+
+## Examples
+
+- `Error Account_Flow field integrity exception: unknown (A condition has a reference to Account.Old__c, which doesn't exist.)`
 
 ## Resolution
 

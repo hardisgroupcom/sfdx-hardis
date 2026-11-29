@@ -1,6 +1,6 @@
 ---
 title: "Invalid field in related list (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) Invalid field:(.*) in related list:(.*)\""
+description: "How to solve Salesforce deployment error \"Error Account-Account Layout Invalid field:SOLUTION.ISSUE in related list:RelatedSolutionList\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Invalid field in related list
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Error (.*) Invalid fiel
 ## Detection
 
 - RegExp: `Error (.*) Invalid field:(.*) in related list:(.*)`
+
+## Examples
+
+- `Error Account-Account Layout Invalid field:SOLUTION.ISSUE in related list:RelatedSolutionList`
 
 ## Resolution
 

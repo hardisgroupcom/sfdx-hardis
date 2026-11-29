@@ -1,6 +1,6 @@
 ---
 title: "API Version error (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) The (.*) apiVersion can't be \"([0-9]+)\"\""
+description: "How to solve Salesforce deployment error \"Error Account_Record_Page The FlexiPage apiVersion can't be \"66\"\""
 ---
 <!-- markdownlint-disable MD013 -->
 # API Version error
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Error (.*) The (.*) api
 ## Detection
 
 - RegExp: `Error (.*) The (.*) apiVersion can't be "([0-9]+)"`
+
+## Examples
+
+- `Error Account_Record_Page The FlexiPage apiVersion can't be "66"`
 
 ## Resolution
 

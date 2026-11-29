@@ -1,6 +1,6 @@
 ---
 title: "Can not change field type to a formula field (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) Cannot update a field from a Formula to something else\""
+description: "How to solve Salesforce deployment error \"Error Account.Score__c Cannot update a field from a Formula to something else\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Can not change field type to a formula field
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Error (.*) Cannot updat
 ## Detection
 
 - RegExp: `Error (.*) Cannot update a field from a Formula to something else`
+
+## Examples
+
+- `Error Account.Score__c Cannot update a field from a Formula to something else`
 
 ## Resolution
 

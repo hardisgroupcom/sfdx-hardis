@@ -1,6 +1,6 @@
 ---
 title: "Missing feature Translation Workbench (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"/report-meta.xml(.*)filterlanguage\""
+description: "How to solve Salesforce deployment error \"Error force-app/main/default/reports/Sales/Pipeline.report-meta.xml Sales/Pipeline Invalid value for filterlanguage\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Missing feature Translation Workbench
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"/report-meta.xml(.*)fil
 ## Detection
 
 - RegExp: `report-meta.xml(.*)filterlanguage`
+
+## Examples
+
+- `Error force-app/main/default/reports/Sales/Pipeline.report-meta.xml Sales/Pipeline Invalid value for filterlanguage`
 
 ## Resolution
 

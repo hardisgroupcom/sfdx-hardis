@@ -1,6 +1,6 @@
 ---
 title: "Duplicate label (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) Duplicate label: (.*)\""
+description: "How to solve Salesforce deployment error \"Error Account.Status__c Duplicate label: Closed\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Duplicate label
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Error (.*) Duplicate la
 ## Detection
 
 - RegExp: `Error (.*) Duplicate label: (.*)`
+
+## Examples
+
+- `Error Account.Status__c Duplicate label: Closed`
 
 ## Resolution
 

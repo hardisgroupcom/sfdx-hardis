@@ -1,6 +1,6 @@
 ---
 title: "Dependent class is invalid and needs recompilation (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) Dependent class is invalid and needs recompilation\""
+description: "How to solve Salesforce deployment error \"Error AccountService Dependent class is invalid and needs recompilation: Class AccountHelper : Invalid type: Foo\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Dependent class is invalid and needs recompilation
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Error (.*) Dependent cl
 ## Detection
 
 - RegExp: `Error (.*) Dependent class is invalid and needs recompilation`
+
+## Examples
+
+- `Error AccountService Dependent class is invalid and needs recompilation: Class AccountHelper : Invalid type: Foo`
 
 ## Resolution
 

@@ -1,6 +1,6 @@
 ---
 title: "Missing Feature Work.Com (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"WorkBadgeDefinition\""
+description: "How to solve Salesforce deployment error \"Error Admin In field: field - no CustomObject named WorkBadgeDefinition found\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Missing Feature Work.Com
@@ -8,6 +8,11 @@ description: "How to solve Salesforce deployment error \"WorkBadgeDefinition\""
 ## Detection
 
 - String: `WorkBadgeDefinition`
+- Replaces: [Custom object not found](../sf-deployment-assistant/Custom-object-not-found.md)
+
+## Examples
+
+- `Error Admin In field: field - no CustomObject named WorkBadgeDefinition found`
 
 ## Resolution
 

@@ -1,6 +1,6 @@
 ---
 title: "Unknown user permission: CreateAuditFields (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Unknown user permission: CreateAuditFields\""
+description: "How to solve Salesforce deployment error \"Error Admin Unknown user permission: CreateAuditFields\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Unknown user permission: CreateAuditFields
@@ -8,6 +8,11 @@ description: "How to solve Salesforce deployment error \"Unknown user permission
 ## Detection
 
 - String: `Unknown user permission: CreateAuditFields`
+- Replaces: [Unknown user permission](../sf-deployment-assistant/Unknown-user-permission.md)
+
+## Examples
+
+- `Error Admin Unknown user permission: CreateAuditFields`
 
 ## Resolution
 

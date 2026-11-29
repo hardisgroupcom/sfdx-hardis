@@ -1,6 +1,6 @@
 ---
 title: "Flow must be deleted manually (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"/.flow (.*) insufficient access rights on cross-reference id\""
+description: "How to solve Salesforce deployment error \"Error force-app/main/default/flows/My_Flow.flow My_Flow insufficient access rights on cross-reference id\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Flow must be deleted manually
@@ -8,6 +8,11 @@ description: "How to solve Salesforce deployment error \"/.flow (.*) insufficien
 ## Detection
 
 - RegExp: `.flow (.*) insufficient access rights on cross-reference id`
+- Replaces: [Insufficient access rights on cross-reference id](../sf-deployment-assistant/Insufficient-access-rights-on-cross-reference-id.md)
+
+## Examples
+
+- `Error force-app/main/default/flows/My_Flow.flow My_Flow insufficient access rights on cross-reference id`
 
 ## Resolution
 

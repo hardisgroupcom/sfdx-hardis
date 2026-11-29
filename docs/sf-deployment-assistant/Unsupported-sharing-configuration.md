@@ -1,6 +1,6 @@
 ---
 title: "Unsupported sharing configuration (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"/not supported for (.*) since it's org wide default is\""
+description: "How to solve Salesforce deployment error \"Error Contact Sharing rules are not supported for Contact since it's org wide default is Controlled by Parent\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Unsupported sharing configuration
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"/not supported for (.*)
 ## Detection
 
 - RegExp: `not supported for (.*) since it's org wide default is`
+
+## Examples
+
+- `Error Contact Sharing rules are not supported for Contact since it's org wide default is Controlled by Parent`
 
 ## Resolution
 

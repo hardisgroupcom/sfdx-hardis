@@ -1,6 +1,6 @@
 ---
 title: "Error parsing file (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) Error parsing file: (.*)\""
+description: "How to solve Salesforce deployment error \"Error Account.Status__c Error parsing file: Element {http://soap.sforce.com/2006/04/metadata}valueSet invalid at this location\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Error parsing file
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Error (.*) Error parsin
 ## Detection
 
 - RegExp: `Error (.*) Error parsing file: (.*)`
+
+## Examples
+
+- `Error Account.Status__c Error parsing file: Element {http://soap.sforce.com/2006/04/metadata}valueSet invalid at this location`
 
 ## Resolution
 

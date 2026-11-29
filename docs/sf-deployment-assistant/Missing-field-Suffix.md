@@ -1,6 +1,6 @@
 ---
 title: "Missing field Suffix (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"field Suffix\""
+description: "How to solve Salesforce deployment error \"Error Contact_Form Invalid field Suffix for SObject Contact\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Missing field Suffix
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"field Suffix\""
 ## Detection
 
 - String: `field Suffix`
+
+## Examples
+
+- `Error Contact_Form Invalid field Suffix for SObject Contact`
 
 ## Resolution
 

@@ -1,6 +1,6 @@
 ---
 title: "Missing field SyncedQuoteId (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"field SyncedQuoteId\""
+description: "How to solve Salesforce deployment error \"Error Opportunity_Form Invalid field SyncedQuoteId for SObject Opportunity\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Missing field SyncedQuoteId
@@ -10,6 +10,10 @@ description: "How to solve Salesforce deployment error \"field SyncedQuoteId\""
 - String: `field SyncedQuoteId`
 - String: `Error  force-app/main/default/objects/Quote/Quote.object-meta.xml`
 - String: `Error  force-app/main/default/objects/Opportunity/fields/SyncedQuoteId.field-meta.xml`
+
+## Examples
+
+- `Error Opportunity_Form Invalid field SyncedQuoteId for SObject Opportunity`
 
 ## Resolution
 

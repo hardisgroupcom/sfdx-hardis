@@ -1,6 +1,6 @@
 ---
 title: "Missing field MiddleName (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"field MiddleName\""
+description: "How to solve Salesforce deployment error \"Error ContactService Variable does not exist: MiddleName (8:20)\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Missing field MiddleName
@@ -9,6 +9,11 @@ description: "How to solve Salesforce deployment error \"field MiddleName\""
 
 - String: `field MiddleName`
 - String: `Variable does not exist: MiddleName`
+- Replaces: [Variable does not exist](../sf-deployment-assistant/Variable-does-not-exist.md)
+
+## Examples
+
+- `Error ContactService Variable does not exist: MiddleName (8:20)`
 
 ## Resolution
 

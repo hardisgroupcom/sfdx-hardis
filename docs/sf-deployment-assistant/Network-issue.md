@@ -1,6 +1,6 @@
 ---
 title: "Network issue (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"ECONNABORTED\""
+description: "How to solve Salesforce deployment error \"Error (1): read ECONNRESET\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Network issue
@@ -9,6 +9,10 @@ description: "How to solve Salesforce deployment error \"ECONNABORTED\""
 
 - String: `ECONNABORTED`
 - String: `ECONNRESET`
+
+## Examples
+
+- `Error (1): read ECONNRESET`
 
 ## Resolution
 

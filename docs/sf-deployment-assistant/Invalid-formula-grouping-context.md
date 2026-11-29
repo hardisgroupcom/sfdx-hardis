@@ -1,6 +1,6 @@
 ---
 title: "Invalid formula grouping context (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Invalid custom summary formula definition: You must select a grouping context to use any report summary function\""
+description: "How to solve Salesforce deployment error \"Error Pipeline_Report Invalid custom summary formula definition: You must select a grouping context to use any report summary function.\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Invalid formula grouping context
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Invalid custom summary 
 ## Detection
 
 - String: `Invalid custom summary formula definition: You must select a grouping context to use any report summary function`
+
+## Examples
+
+- `Error Pipeline_Report Invalid custom summary formula definition: You must select a grouping context to use any report summary function.`
 
 ## Resolution
 

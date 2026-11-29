@@ -1,6 +1,6 @@
 ---
 title: "Unknown user permission: FieldServiceAccess (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Unknown user permission: FieldServiceAccess\""
+description: "How to solve Salesforce deployment error \"Error Admin Unknown user permission: FieldServiceAccess\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Unknown user permission: FieldServiceAccess
@@ -8,6 +8,11 @@ description: "How to solve Salesforce deployment error \"Unknown user permission
 ## Detection
 
 - String: `Unknown user permission: FieldServiceAccess`
+- Replaces: [Unknown user permission](../sf-deployment-assistant/Unknown-user-permission.md)
+
+## Examples
+
+- `Error Admin Unknown user permission: FieldServiceAccess`
 
 ## Resolution
 

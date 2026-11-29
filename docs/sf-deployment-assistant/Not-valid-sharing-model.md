@@ -1,6 +1,6 @@
 ---
 title: "Not valid sharing model (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) (.*) is not a valid sharing model for (.*) when (.*) sharing model is (.*)\""
+description: "How to solve Salesforce deployment error \"Error Invoice__c ReadWrite is not a valid sharing model for Invoice__c when Account sharing model is Private\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Not valid sharing model
@@ -8,6 +8,11 @@ description: "How to solve Salesforce deployment error \"Error (.*) (.*) is not 
 ## Detection
 
 - RegExp: `Error (.*) (.*) is not a valid sharing model for (.*) when (.*) sharing model is (.*)`
+- Replaces: [Invalid sharing model for object](../sf-deployment-assistant/Invalid-sharing-model-for-object.md)
+
+## Examples
+
+- `Error Invoice__c ReadWrite is not a valid sharing model for Invoice__c when Account sharing model is Private`
 
 ## Resolution
 

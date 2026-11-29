@@ -1,6 +1,6 @@
 ---
 title: "Flow Interviews block Flow deletion (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Flow Interview - \""
+description: "How to solve Salesforce deployment error \"Error My_Flow This flow version is referenced elsewhere in salesforce.com. : Flow Interview - 0FoAa000000AbCdEFG\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Flow Interviews block Flow deletion
@@ -8,6 +8,11 @@ description: "How to solve Salesforce deployment error \"Flow Interview - \""
 ## Detection
 
 - String: `Flow Interview - `
+- Replaces: [Can not delete custom field](../sf-deployment-assistant/Can-not-delete-custom-field.md)
+
+## Examples
+
+- `Error My_Flow This flow version is referenced elsewhere in salesforce.com. : Flow Interview - 0FoAa000000AbCdEFG`
 
 ## Resolution
 

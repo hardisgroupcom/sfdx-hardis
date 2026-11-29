@@ -1,6 +1,6 @@
 ---
 title: "Sort order must be in sequential order (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) SortOrder must be in sequential order from\""
+description: "How to solve Salesforce deployment error \"Error Account.Standard_Account_Duplicate_Rule SortOrder must be in sequential order from 1. (Duplicate Rule)\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Sort order must be in sequential order
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Error (.*) SortOrder mu
 ## Detection
 
 - RegExp: `Error (.*) SortOrder must be in sequential order from`
+
+## Examples
+
+- `Error Account.Standard_Account_Duplicate_Rule SortOrder must be in sequential order from 1. (Duplicate Rule)`
 
 ## Resolution
 

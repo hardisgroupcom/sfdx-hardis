@@ -239,8 +239,8 @@ class SfdxHardisBuilder {
   async buildDeployTipsDoc() {
     console.log("Building salesforce-deployment-agent-error-list.md doc...");
     const deployTipsDocFile = "./docs/salesforce-deployment-agent-error-list.md";
-    const { getAllTips } = await import("./lib/common/utils/deployTipsList.js");
-    const deployTips = getAllTips();
+    this.deployTipsModule = await import("./lib/common/utils/deployTipsList.js");
+    const deployTips = this.deployTipsModule.getAllTips();
     const deployTipsMd = [
       "---",
       "title: Sfdx-hardis deployment assistant list of errors",
@@ -264,7 +264,7 @@ class SfdxHardisBuilder {
     reinitI18n();
     const { buildTipDeploymentAction, formatDeploymentActionHint } = await import("./lib/common/utils/deployTipActions.js");
     for (const tip of deployTips) {
-      const linkName = `sf-deployment-assistant/${tip.label.replace(/[^a-zA-Z0-9 -]|\s/g, '-')}.md`
+      const linkName = `sf-deployment-assistant/${this.toTipSlug(tip.label)}.md`
       const tipFile = `./docs/` + linkName;
       // The placeholders ({1}...) stay as they are: the page describes every occurrence of the error
       const deploymentAction = await buildTipDeploymentAction(tip, []);
@@ -287,16 +287,10 @@ class SfdxHardisBuilder {
       throw new Error(`Missing label for ${JSON.stringify(tip)}`);
     }
     deployTipsMd.push(`## [${tip.label}](${linkName})`);
-    deployTipsMd.push(...["", "**Detection**", ""]);
-    if (tip.expressionRegex) {
-      deployTipsMd.push(...tip.expressionRegex.map((regEx) => "- RegExp: `" + regEx.toString().slice(1).replace("/gm", "") + "`"));
-    }
-    if (tip.expressionString) {
-      deployTipsMd.push(...tip.expressionString.map((str) => "- String: `" + str + "`"));
-    }
+    deployTipsMd.push(...["", "**Detection**", "", ...this.buildTipDetectionLines(tip, "")]);
     if (tip.examples) {
       deployTipsMd.push(...["", "**Examples**", ""]);
-      deployTipsMd.push(...tip.examples.map((str) => "- `" + str + "`"));
+      deployTipsMd.push(...tip.examples.map((str) => "- " + this.toInlineCode(str)));
     }
     deployTipsMd.push(...["", "**Resolution**", ""]);
     if (!tip.tip) {
@@ -312,6 +306,36 @@ class SfdxHardisBuilder {
     deployTipsMd.push("---");
   }
 
+  // What a tip matches, where it applies, and the generic tips it replaces
+  buildTipDetectionLines(tip, pathToDocsRoot) {
+    const lines = [];
+    lines.push(...(tip.expressionRegex || []).map((regEx) => "- RegExp: " + this.toInlineCode(regEx.source)));
+    lines.push(...(tip.expressionString || []).map((str) => "- String: " + this.toInlineCode(str)));
+    const scopes = tip.appliesTo && tip.appliesTo.length > 0 ? tip.appliesTo : ["component"];
+    if (scopes.join(",") !== "component") {
+      const scopeLabels = { component: "component errors", deployment: "deployment errors", test: "Apex test failures" };
+      lines.push(`- Applies to: ${scopes.map((scope) => scopeLabels[scope] || scope).join(", ")}`);
+    }
+    if (tip.replaces && tip.replaces.length > 0) {
+      const { getAllTips } = this.deployTipsModule;
+      const replacedLinks = tip.replaces.map((name) => {
+        const replaced = getAllTips().find((other) => other.name === name);
+        return replaced ? `[${replaced.label}](${pathToDocsRoot}sf-deployment-assistant/${this.toTipSlug(replaced.label)}.md)` : name;
+      });
+      lines.push(`- Replaces: ${replacedLinks.join(", ")}`);
+    }
+    return lines;
+  }
+
+  // Inline code that may itself hold backticks
+  toInlineCode(str) {
+    return str.includes("`") ? "`` " + str + " ``" : "`" + str + "`";
+  }
+
+  toTipSlug(label) {
+    return label.replace(/[^a-zA-Z0-9 -]|\s/g, '-');
+  }
+
   buildIndividualMarkdownPageForTip(tip, tipFile, actionMd = []) {
     const errorDescription = tip?.examples?.length > 0 ? tip.examples[0] :
       tip?.expressionString?.length > 0 ? tip?.expressionString[0] :
@@ -324,16 +348,10 @@ class SfdxHardisBuilder {
       "<!-- markdownlint-disable MD013 -->"
     ];
     tipFileMd.push(`# ${tip.label}`);
-    tipFileMd.push(...["", "## Detection", ""]);
-    if (tip.expressionRegex) {
-      tipFileMd.push(...tip.expressionRegex.map((regEx) => "- RegExp: `" + regEx.toString().slice(1).replace("/gm", "") + "`"));
-    }
-    if (tip.expressionString) {
-      tipFileMd.push(...tip.expressionString.map((str) => "- String: `" + str + "`"));
-    }
+    tipFileMd.push(...["", "## Detection", "", ...this.buildTipDetectionLines(tip, "../")]);
     if (tip.examples) {
       tipFileMd.push(...["", "## Examples", ""]);
-      tipFileMd.push(...tip.examples.map((str) => "- `" + str + "`"));
+      tipFileMd.push(...tip.examples.map((str) => "- " + this.toInlineCode(str)));
     }
     tipFileMd.push(...["", "## Resolution", ""]);
     if (!tip.tip) {

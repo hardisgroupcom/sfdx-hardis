@@ -1,6 +1,6 @@
 ---
 title: "Can not delete record type (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) Cannot delete record type through API\""
+description: "How to solve Salesforce deployment error \"Error Account.Old_Type Cannot delete record type through API\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Can not delete record type
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Error (.*) Cannot delet
 ## Detection
 
 - RegExp: `Error (.*) Cannot delete record type through API`
+
+## Examples
+
+- `Error Account.Old_Type Cannot delete record type through API`
 
 ## Resolution
 

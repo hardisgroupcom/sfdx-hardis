@@ -1,13 +1,18 @@
 ---
 title: "Formula picklist field issue (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Les champs de liste de sélection sont pris en charge uniquement dans certaines fonctions.\""
+description: "How to solve Salesforce deployment error \"Error Account.Is_Hot__c Picklist fields are only supported in certain functions.\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Formula picklist field issue
 
 ## Detection
 
+- String: `Picklist fields are only supported in certain functions.`
 - String: `Les champs de liste de sélection sont pris en charge uniquement dans certaines fonctions.`
+
+## Examples
+
+- `Error Account.Is_Hot__c Picklist fields are only supported in certain functions.`
 
 ## Resolution
 

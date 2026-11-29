@@ -109,6 +109,8 @@ describe('Deployment actions suggested by deployment error tips', () => {
       'history-tracking-not-enabled',
       'duplicate-label',
       'einstein-conversation-insights-not-enabled',
+      'cannot-modify-managed-object',
+      'workflow-rule-not-allowed',
     ]);
     for (const tip of tipsWithAction) {
       const definition = (tip as any).deploymentAction;

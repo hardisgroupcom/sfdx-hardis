@@ -1,6 +1,6 @@
 ---
 title: "Shared Activities can not be deployed (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"You can't use the Tooling API or Metadata API to enable or disable Shared Activities\""
+description: "How to solve Salesforce deployment error \"Error Activity You can't use the Tooling API or Metadata API to enable or disable Shared Activities. To enable this feature, visit the Activity Settings page in Setup.\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Shared Activities can not be deployed
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"You can't use the Tooli
 ## Detection
 
 - String: `You can't use the Tooling API or Metadata API to enable or disable Shared Activities`
+
+## Examples
+
+- `Error Activity You can't use the Tooling API or Metadata API to enable or disable Shared Activities. To enable this feature, visit the Activity Settings page in Setup.`
 
 ## Resolution
 

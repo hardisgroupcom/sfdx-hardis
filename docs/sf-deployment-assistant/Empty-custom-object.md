@@ -1,6 +1,6 @@
 ---
 title: "Empty custom object (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) Must specify a non-empty label for the CustomObject\""
+description: "How to solve Salesforce deployment error \"Error Invoice__c Must specify a non-empty label for the CustomObject\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Empty custom object
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Error (.*) Must specify
 ## Detection
 
 - RegExp: `Error (.*) Must specify a non-empty label for the CustomObject`
+
+## Examples
+
+- `Error Invoice__c Must specify a non-empty label for the CustomObject`
 
 ## Resolution
 

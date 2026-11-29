@@ -1,6 +1,6 @@
 ---
 title: "Missing profile default application (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"You can't remove the only default app from the profile.\""
+description: "How to solve Salesforce deployment error \"Error Sales You can't remove the only default app from the profile.\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Missing profile default application
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"You can't remove the on
 ## Detection
 
 - String: `You can't remove the only default app from the profile.`
+
+## Examples
+
+- `Error Sales You can't remove the only default app from the profile.`
 
 ## Resolution
 

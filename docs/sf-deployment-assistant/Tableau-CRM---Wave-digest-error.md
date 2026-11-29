@@ -1,6 +1,6 @@
 ---
 title: "Tableau CRM / Wave digest error (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Fix the sfdcDigest node errors and then upload the file again\""
+description: "How to solve Salesforce deployment error \"Error Sales_Dataflow Fix the sfdcDigest node errors and then upload the file again\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Tableau CRM / Wave digest error
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Fix the sfdcDigest node
 ## Detection
 
 - String: `Fix the sfdcDigest node errors and then upload the file again`
+
+## Examples
+
+- `Error Sales_Dataflow Fix the sfdcDigest node errors and then upload the file again`
 
 ## Resolution
 

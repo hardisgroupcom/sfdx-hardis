@@ -1,0 +1,23 @@
+---
+title: "Deployment retry limit exceeded (Deployment assistant)"
+description: "How to solve Salesforce deployment error \"LIMIT_EXCEEDED: Try deploying again. Your deployment exceeded its maximum retry limit. If you keep seeing this error, please contact Salesforce Customer Support.\""
+---
+<!-- markdownlint-disable MD013 -->
+# Deployment retry limit exceeded
+
+## Detection
+
+- String: `Your deployment exceeded its maximum retry limit`
+- Applies to: deployment errors
+
+## Examples
+
+- `LIMIT_EXCEEDED: Try deploying again. Your deployment exceeded its maximum retry limit. If you keep seeing this error, please contact Salesforce Customer Support.`
+
+## Resolution
+
+```shell
+Several deployments or validations ran against the target org at the same time.
+- Run them one after the other, then run the job again
+- If it goes on, contact Salesforce support
+```

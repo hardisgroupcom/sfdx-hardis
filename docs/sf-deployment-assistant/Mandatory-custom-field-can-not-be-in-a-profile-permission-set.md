@@ -1,6 +1,6 @@
 ---
 title: "Mandatory custom field can not be in a profile/permission set (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) You cannot deploy to a required field: (.*)\""
+description: "How to solve Salesforce deployment error \"Error Admin You cannot deploy to a required field: Account.Code__c\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Mandatory custom field can not be in a profile/permission set
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Error (.*) You cannot d
 ## Detection
 
 - RegExp: `Error (.*) You cannot deploy to a required field: (.*)`
+
+## Examples
+
+- `Error Admin You cannot deploy to a required field: Account.Code__c`
 
 ## Resolution
 

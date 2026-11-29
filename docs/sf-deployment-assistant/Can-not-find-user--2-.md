@@ -1,6 +1,6 @@
 ---
 title: "Can not find user (2) (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) In field: (.*) - no User named (.*) found\""
+description: "How to solve Salesforce deployment error \"Error Case_Assignment In field: assignedTo - no User named john.doe@acme.com.dev found\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Can not find user (2)
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Error (.*) In field: (.
 ## Detection
 
 - RegExp: `Error (.*) In field: (.*) - no User named (.*) found`
+
+## Examples
+
+- `Error Case_Assignment In field: assignedTo - no User named john.doe@acme.com.dev found`
 
 ## Resolution
 

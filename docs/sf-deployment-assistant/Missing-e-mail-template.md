@@ -1,6 +1,6 @@
 ---
 title: "Missing e-mail template (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"/In field: template - no EmailTemplate named (.*) found\""
+description: "How to solve Salesforce deployment error \"Error Case_Alert In field: template - no EmailTemplate named Support/Case_Created found\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Missing e-mail template
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"/In field: template - n
 ## Detection
 
 - RegExp: `In field: template - no EmailTemplate named (.*) found`
+
+## Examples
+
+- `Error Case_Alert In field: template - no EmailTemplate named Support/Case_Created found`
 
 ## Resolution
 

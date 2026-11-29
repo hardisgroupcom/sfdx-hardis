@@ -1,6 +1,6 @@
 ---
 title: "History tracking not enabled on object (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"/The entity: (.*) does not have history tracking enabled\""
+description: "How to solve Salesforce deployment error \"Error Account.Code__c The entity: Account does not have history tracking enabled\""
 ---
 <!-- markdownlint-disable MD013 -->
 # History tracking not enabled on object
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"/The entity: (.*) does 
 ## Detection
 
 - RegExp: `The entity: (.*) does not have history tracking enabled`
+
+## Examples
+
+- `Error Account.Code__c The entity: Account does not have history tracking enabled`
 
 ## Resolution
 

@@ -1,6 +1,6 @@
 ---
 title: "Visibility is not allowed for type (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) set the visibility for a (.*) to Protected unless you are in a developer\""
+description: "How to solve Salesforce deployment error \"Error Config__mdt Cannot set the visibility for a CustomMetadata to Protected unless you are in a developer organization with a namespace\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Visibility is not allowed for type
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Error (.*) set the visi
 ## Detection
 
 - RegExp: `Error (.*) set the visibility for a (.*) to Protected unless you are in a developer`
+
+## Examples
+
+- `Error Config__mdt Cannot set the visibility for a CustomMetadata to Protected unless you are in a developer organization with a namespace`
 
 ## Resolution
 

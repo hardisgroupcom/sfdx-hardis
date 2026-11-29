@@ -1,6 +1,6 @@
 ---
 title: "Lightning Experience theme not found (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"/no LightningExperienceTheme named (.*) found\""
+description: "How to solve Salesforce deployment error \"Error LightningExperience In field: activeThemeName - no LightningExperienceTheme named Lightning found\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Lightning Experience theme not found
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"/no LightningExperience
 ## Detection
 
 - RegExp: `no LightningExperienceTheme named (.*) found`
+
+## Examples
+
+- `Error LightningExperience In field: activeThemeName - no LightningExperienceTheme named Lightning found`
 
 ## Resolution
 

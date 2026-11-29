@@ -1,6 +1,6 @@
 ---
 title: "Missing feature Ideas notes (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Idea.InternalIdeasIdeaRecordType\""
+description: "How to solve Salesforce deployment error \"Error Admin In field: recordType - no RecordType named Idea.InternalIdeasIdeaRecordType found\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Missing feature Ideas notes
@@ -8,6 +8,11 @@ description: "How to solve Salesforce deployment error \"Idea.InternalIdeasIdeaR
 ## Detection
 
 - String: `Idea.InternalIdeasIdeaRecordType`
+- Replaces: [Record Type not found](../sf-deployment-assistant/Record-Type-not-found.md)
+
+## Examples
+
+- `Error Admin In field: recordType - no RecordType named Idea.InternalIdeasIdeaRecordType found`
 
 ## Resolution
 

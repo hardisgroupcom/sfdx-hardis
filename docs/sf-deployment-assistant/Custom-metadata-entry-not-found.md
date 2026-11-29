@@ -1,6 +1,6 @@
 ---
 title: "Custom metadata entry not found (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) In field: (.*) - no CustomMetadata named (.*) found\""
+description: "How to solve Salesforce deployment error \"Error Account_Rules In field: field - no CustomMetadata named Setting__mdt.Default found\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Custom metadata entry not found
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Error (.*) In field: (.
 ## Detection
 
 - RegExp: `Error (.*) In field: (.*) - no CustomMetadata named (.*) found`
+
+## Examples
+
+- `Error Account_Rules In field: field - no CustomMetadata named Setting__mdt.Default found`
 
 ## Resolution
 

@@ -1,6 +1,6 @@
 ---
 title: "Missing Quick Action (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"Error (.*) In field: QuickAction - no QuickAction named (.*) found\""
+description: "How to solve Salesforce deployment error \"Error Account-Account Layout In field: QuickAction - no QuickAction named Account.New_Case found\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Missing Quick Action
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"Error (.*) In field: Qu
 ## Detection
 
 - RegExp: `Error (.*) In field: QuickAction - no QuickAction named (.*) found`
+
+## Examples
+
+- `Error Account-Account Layout In field: QuickAction - no QuickAction named Account.New_Case found`
 
 ## Resolution
 

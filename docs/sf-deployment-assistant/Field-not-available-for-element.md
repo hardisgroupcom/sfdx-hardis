@@ -1,6 +1,6 @@
 ---
 title: "Field not available for element (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"/Field (.*) is not available for\""
+description: "How to solve Salesforce deployment error \"Error Account-Account Layout Field Code__c is not available for this element\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Field not available for element
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"/Field (.*) is not avai
 ## Detection
 
 - RegExp: `Field (.*) is not available for`
+
+## Examples
+
+- `Error Account-Account Layout Field Code__c is not available for this element`
 
 ## Resolution
 

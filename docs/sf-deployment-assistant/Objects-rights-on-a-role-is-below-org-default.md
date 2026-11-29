@@ -1,6 +1,6 @@
 ---
 title: "Objects rights on a role is below org default (Deployment assistant)"
-description: "How to solve Salesforce deployment error \"access level below organization default\""
+description: "How to solve Salesforce deployment error \"Error Sales_Manager access level below organization default\""
 ---
 <!-- markdownlint-disable MD013 -->
 # Objects rights on a role is below org default
@@ -8,6 +8,10 @@ description: "How to solve Salesforce deployment error \"access level below orga
 ## Detection
 
 - String: `access level below organization default`
+
+## Examples
+
+- `Error Sales_Manager access level below organization default`
 
 ## Resolution
 
