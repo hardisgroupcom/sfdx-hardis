@@ -1,0 +1,1530 @@
+/*
+  Home page (docs/index.md) and the blocks it shares with the feature home pages.
+  Every rule is scoped to .hd-home, .hd-services or .hd-header-links, so the other pages keep the theme as is.
+  The theme styles every list, link, figure and details of a page: selectors also name the element
+  (a.hd-btn, ul.hd-checks) to win over it.
+*/
+
+/* Links of the header (docs/overrides/partials/header.html), where the header has room */
+.hd-header-links {
+  display: none;
+}
+
+@media screen and (min-width: 76.25em) {
+  .hd-header-links {
+    display: flex;
+    flex-shrink: 0;
+    gap: 1.1rem;
+    margin: 0 0.8rem 0 auto;
+  }
+
+  /* The links replace the title: the header is never wide enough for both */
+  .md-header__inner:has(.hd-header-links) .md-header__title {
+    display: none;
+  }
+
+  .md-header .hd-header-link {
+    color: #ffffff;
+    font-size: 0.72rem;
+    font-weight: 600;
+    opacity: 0.88;
+    white-space: nowrap;
+  }
+
+  .md-header .hd-header-link:hover,
+  .md-header .hd-header-link:focus-visible {
+    color: #ffffff;
+    opacity: 1;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  /* The repository block keeps its natural width, so the version number is never cut to "v..." */
+  .md-header__inner:has(.hd-header-links) .md-header__source {
+    flex-shrink: 0;
+    max-width: none;
+    width: auto;
+  }
+
+  .md-header__inner:has(.hd-header-links) .md-source__repository {
+    max-width: none;
+  }
+
+  .md-header__inner:has(.hd-header-links) .md-source__fact {
+    flex-shrink: 0;
+  }
+}
+
+/* The links and the search field are kept close and narrow to leave room for the repository block */
+@media screen and (min-width: 76.25em) {
+  .hd-header-links {
+    gap: 0.75rem;
+    margin-right: 0.5rem;
+  }
+
+  .md-header .hd-header-link {
+    font-size: 0.68rem;
+  }
+
+  .md-header__inner:has(.hd-header-links) .md-search__inner {
+    width: 7.5rem;
+  }
+}
+
+
+/* Colors of the home page: the Cloudity palette of extra.css, so the home page and the rest of
+   the site look the same. The hero uses the blue to purple gradient of the cloudity.com hero. */
+.hd-home,
+.hd-services,
+.hd-page-hero,
+.hd-ps {
+  --hd-navy: var(--cloudity-navy);
+  --hd-blue: var(--cloudity-blue);
+  --hd-blue-dark: var(--md-primary-fg-color--dark);
+  --hd-purple: var(--cloudity-purple);
+  --hd-text: var(--cloudity-navy);
+  --hd-muted: var(--cloudity-grey);
+  --hd-soft: var(--cloudity-surface);
+  --hd-card: #ffffff;
+  --hd-border: #e3e3e3;
+  --hd-on-dark: rgb(255 255 255 / 82%);
+  --hd-on-dark-muted: rgb(255 255 255 / 62%);
+  --hd-gradient: linear-gradient(120deg, var(--cloudity-blue) 0%, var(--cloudity-blue) 30%, var(--cloudity-purple) 100%);
+}
+
+[data-md-color-scheme="slate"] .hd-home,
+[data-md-color-scheme="slate"] .hd-services,
+[data-md-color-scheme="slate"] .hd-page-hero,
+[data-md-color-scheme="slate"] .hd-ps {
+  --hd-text: #ffffff;
+  --hd-muted: var(--md-default-fg-color--light);
+  --hd-soft: var(--md-code-bg-color);
+  --hd-card: #0d1a36;
+  --hd-border: rgb(255 255 255 / 12%);
+  --hd-purple: var(--md-accent-fg-color);
+  --hd-blue: var(--md-primary-fg-color);
+  --hd-gradient: linear-gradient(120deg, var(--cloudity-navy) 0%, var(--cloudity-navy) 30%, #2a0c66 100%);
+}
+
+/* The page around the bands of the home page */
+.md-main:has(.hd-home) {
+  overflow-x: clip;
+}
+
+.md-content:has(.hd-home) .md-content__button {
+  display: none;
+}
+
+.md-typeset .hd-home {
+  color: var(--hd-text);
+  font-size: 0.8rem;
+}
+
+.md-typeset .hd-home h2 {
+  color: var(--hd-text);
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  margin: 0 0 0.8rem;
+}
+
+.md-typeset .hd-home h3 {
+  color: var(--hd-text);
+  font-size: 1.1rem;
+  font-weight: 800;
+  line-height: 1.25;
+  margin: 0 0 0.5rem;
+}
+
+.md-typeset .hd-home p {
+  margin: 0 0 0.8rem;
+}
+
+.md-typeset .hd-eyebrow {
+  color: var(--hd-purple);
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  margin: 0 0 0.4rem;
+  text-transform: uppercase;
+}
+
+.md-typeset .hd-lead {
+  color: var(--hd-muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  max-width: 40rem;
+}
+
+/* A section of the page: plain, or a band that spans the window */
+.md-typeset .hd-section {
+  padding: 3.6rem 0 0;
+}
+
+.md-typeset .hd-band {
+  background: var(--hd-soft);
+  border-bottom: 1px solid var(--hd-border);
+  border-top: 1px solid var(--hd-border);
+  margin: 3.6rem calc(50% - 50vw) 0;
+  padding: 3.6rem calc(50vw - 50%);
+}
+
+.md-typeset .hd-band--dark {
+  background: var(--hd-navy);
+  border: 0;
+  color: #ffffff;
+}
+
+.md-typeset .hd-band--dark h2,
+.md-typeset .hd-band--dark h3 {
+  color: #ffffff;
+}
+
+.md-typeset .hd-band--dark .hd-lead,
+.md-typeset .hd-band--dark p {
+  color: var(--hd-on-dark);
+}
+
+.md-typeset .hd-band--dark .hd-eyebrow {
+  color: #9b6bff;
+}
+
+.md-typeset .hd-band--dark a:not(.hd-btn) {
+  color: #ffffff;
+}
+
+.md-typeset .hd-split {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2.4rem;
+}
+
+.md-typeset .hd-split > * {
+  flex: 1 1 22rem;
+  min-width: 0;
+}
+
+.md-typeset .hd-split > .hd-wide {
+  flex: 1.3 1 26rem;
+}
+
+.md-typeset .hd-head {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 2rem;
+  justify-content: space-between;
+  margin-bottom: 1.6rem;
+}
+
+.md-typeset .hd-head > div {
+  max-width: 40rem;
+}
+
+.md-typeset .hd-more {
+  font-weight: 700;
+}
+
+/* Buttons */
+.md-typeset .hd-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1.2rem 0;
+}
+
+.md-typeset a.hd-btn {
+  border: 1px solid transparent;
+  border-radius: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+  min-height: 2.2rem;
+  padding: 0.6rem 1.2rem;
+  text-decoration: none;
+}
+
+.md-typeset a.hd-btn--primary {
+  background: var(--cloudity-blue);
+  color: #ffffff;
+}
+
+.md-typeset a.hd-btn--primary:hover,
+.md-typeset a.hd-btn--primary:focus-visible {
+  background: var(--md-primary-fg-color--dark);
+  color: #ffffff;
+}
+
+.md-typeset a.hd-btn--ghost {
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+}
+
+.md-typeset a.hd-btn--ghost:hover,
+.md-typeset a.hd-btn--ghost:focus-visible {
+  background: rgba(255, 255, 255, 0.12);
+  color: #ffffff;
+}
+
+.md-typeset a.hd-btn--light {
+  background: #ffffff;
+  color: var(--cloudity-blue);
+}
+
+.md-typeset a.hd-btn--light:hover,
+.md-typeset a.hd-btn--light:focus-visible {
+  background: #e8efff;
+  color: var(--cloudity-navy);
+}
+
+/* Hero */
+.md-typeset .hd-hero {
+  background: var(--hd-gradient);
+  color: #ffffff;
+  margin: -2.6rem calc(50% - 50vw) 0;
+  padding: 3.2rem calc(50vw - 50%) 4rem;
+}
+
+.md-typeset .hd-hero .hd-split {
+  gap: 2.8rem;
+}
+
+.md-typeset .hd-hero-text {
+  flex: 1.15 1 24rem;
+}
+
+.md-typeset .hd-hero-visual {
+  flex: 1 1 22rem;
+}
+
+.md-typeset a.hd-pill {
+  align-items: center;
+  background: rgb(255 255 255 / 14%);
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 999px;
+  color: var(--hd-on-dark);
+  display: inline-flex;
+  font-size: 0.65rem;
+  font-weight: 600;
+  gap: 0.5rem;
+  padding: 0.25rem 0.75rem 0.25rem 0.25rem;
+  text-decoration: none;
+}
+
+.md-typeset a.hd-pill:hover,
+.md-typeset a.hd-pill:focus-visible {
+  background: rgb(255 255 255 / 24%);
+  color: #ffffff;
+}
+
+.md-typeset a.hd-pill span {
+  background: #ffffff;
+  border-radius: 999px;
+  color: var(--cloudity-blue);
+  font-size: 0.55rem;
+  font-weight: 800;
+  padding: 0.1rem 0.5rem;
+}
+
+.md-typeset .hd-hero .hd-eyebrow {
+  color: var(--hd-on-dark);
+  margin-top: 1.2rem;
+}
+
+.md-typeset .hd-hero h1 {
+  color: #ffffff;
+  font-size: clamp(1.9rem, 4vw, 2.6rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.06;
+  margin: 0 0 1rem;
+}
+
+.md-typeset .hd-hero-lead {
+  color: var(--hd-on-dark);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  max-width: 30rem;
+}
+
+.md-typeset .hd-hero .hd-command {
+  max-width: 24rem;
+}
+
+.md-typeset .hd-hero .hd-command pre {
+  margin: 0;
+}
+
+.md-typeset .hd-hero .hd-command code {
+  background: rgb(0 17 53 / 55%);
+  border: 1px solid rgb(255 255 255 / 22%);
+  border-radius: 0.5rem;
+  color: #e6ecff;
+}
+
+.md-typeset .hd-hero-note {
+  color: var(--hd-on-dark-muted);
+  font-size: 0.7rem;
+}
+
+.md-typeset .hd-hero-note a {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* A screenshot in a window frame */
+.md-typeset .hd-window {
+  background: #1e1e1e;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.6rem;
+  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+
+.md-typeset .hd-window-bar {
+  align-items: center;
+  background: #2d2d2d;
+  color: #b9b9b9;
+  display: flex;
+  font-size: 0.6rem;
+  gap: 0.4rem;
+  padding: 0.5rem 0.7rem;
+}
+
+.md-typeset .hd-window-bar i {
+  border-radius: 50%;
+  display: block;
+  height: 0.55rem;
+  width: 0.55rem;
+}
+
+.md-typeset .hd-window-bar i:nth-child(1) {
+  background: #ff5f57;
+}
+
+.md-typeset .hd-window-bar i:nth-child(2) {
+  background: #febc2e;
+}
+
+.md-typeset .hd-window-bar i:nth-child(3) {
+  background: #28c840;
+}
+
+.md-typeset .hd-window-bar span {
+  margin-left: 0.5rem;
+}
+
+.md-typeset .hd-window img {
+  display: block;
+  height: auto;
+  width: 100%;
+}
+
+/* Numbers under the hero */
+.md-typeset .hd-stats {
+  background: var(--hd-soft);
+  border-bottom: 1px solid var(--hd-border);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  margin: 0 calc(50% - 50vw);
+  padding: 1.4rem calc(50vw - 50%);
+}
+
+.md-typeset .hd-stat {
+  display: flex;
+  flex: 1 1 6.5rem;
+  flex-direction: column;
+}
+
+.md-typeset .hd-stat strong {
+  color: var(--hd-blue);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.md-typeset .hd-stat span {
+  color: var(--hd-muted);
+  font-size: 0.7rem;
+}
+
+/* Trusted by: the block of docs/stylesheets/trusted-by.css, only spaced here */
+.md-typeset .hd-trusted:has(.trusted-by, .tb-carousel) {
+  padding-top: 3.2rem;
+}
+
+/* Cards */
+.md-typeset .hd-cards {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.md-typeset .hd-card,
+.md-typeset a.hd-card {
+  background: var(--hd-card);
+  color: var(--hd-text);
+  text-decoration: none;
+  border: 1px solid var(--hd-border);
+  border-radius: 0.7rem;
+  display: flex;
+  flex: 1 1 13rem;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+  padding: 1rem 1.1rem;
+}
+
+.md-typeset a.hd-card:hover,
+.md-typeset a.hd-card:focus-visible,
+.md-typeset a.hd-feature:hover,
+.md-typeset a.hd-feature:focus-visible {
+  border-color: var(--hd-blue);
+  color: var(--hd-text);
+}
+
+.md-typeset a.hd-feature {
+  color: var(--hd-text);
+  text-decoration: none;
+}
+
+.md-typeset .hd-card strong {
+  font-size: 0.85rem;
+}
+
+.md-typeset .hd-card span {
+  color: var(--hd-muted);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.md-typeset .hd-band--dark .hd-card {
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.md-typeset .hd-band--dark .hd-card span {
+  color: var(--hd-on-dark);
+}
+
+/* A feature with a screenshot on top */
+.md-typeset .hd-feature {
+  background: var(--hd-card);
+  border: 1px solid var(--hd-border);
+  border-radius: 0.8rem;
+  display: flex;
+  flex: 1 1 22rem;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.md-typeset .hd-feature img {
+  display: block;
+  height: 13rem;
+  object-fit: cover;
+  object-position: top left;
+  width: 100%;
+}
+
+.md-typeset .hd-feature--tall img {
+  height: 18rem;
+}
+
+.md-typeset .hd-feature > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 1.2rem;
+}
+
+.md-typeset .hd-feature p {
+  color: var(--hd-muted);
+  line-height: 1.6;
+}
+
+.md-typeset .hd-feature-row {
+  align-items: stretch;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.2rem;
+}
+
+.md-typeset .hd-feature-row > .hd-feature--tall {
+  flex: 2 1 28rem;
+}
+
+.md-typeset .hd-feature-row > .hd-cards {
+  align-content: flex-start;
+  flex: 1 1 17rem;
+  flex-direction: column;
+}
+
+.md-typeset .hd-feature-row > .hd-cards .hd-card {
+  flex: 0 0 auto;
+}
+
+/* Lists with check marks */
+.md-typeset ul.hd-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  list-style: none;
+  margin: 0 0 1.2rem;
+  padding: 0;
+}
+
+.md-typeset ul.hd-checks > li {
+  line-height: 1.55;
+  margin: 0;
+  padding-left: 1.6rem;
+  position: relative;
+}
+
+.md-typeset ul.hd-checks > li::before {
+  background-color: var(--hd-blue);
+  content: "";
+  height: 1rem;
+  left: 0;
+  -webkit-mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>') center / contain no-repeat;
+  mask: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>') center / contain no-repeat;
+  position: absolute;
+  top: 0.2rem;
+  width: 1rem;
+}
+
+.md-typeset .hd-band--dark ul.hd-checks > li::before {
+  background-color: #4d8bff;
+}
+
+/* Roles: radio buttons and their labels, shown as pills. The inputs stay focusable for the keyboard. */
+.md-typeset .hd-tabs > input {
+  height: 1px;
+  opacity: 0;
+  overflow: hidden;
+  position: absolute;
+  width: 1px;
+}
+
+.md-typeset .hd-tab-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.md-typeset .hd-tab-labels > label {
+  border: 1px solid var(--hd-border);
+  border-radius: 999px;
+  color: var(--hd-text);
+  cursor: pointer;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  padding: 0.6rem 1.1rem;
+}
+
+.md-typeset .hd-tab-labels > label:hover {
+  border-color: var(--hd-blue);
+}
+
+.md-typeset .hd-tabs > input:nth-of-type(1):checked ~ .hd-tab-labels > label:nth-child(1),
+.md-typeset .hd-tabs > input:nth-of-type(2):checked ~ .hd-tab-labels > label:nth-child(2),
+.md-typeset .hd-tabs > input:nth-of-type(3):checked ~ .hd-tab-labels > label:nth-child(3),
+.md-typeset .hd-tabs > input:nth-of-type(4):checked ~ .hd-tab-labels > label:nth-child(4) {
+  background: var(--cloudity-blue);
+  border-color: var(--cloudity-blue);
+  color: #ffffff;
+}
+
+.md-typeset .hd-tabs > input:nth-of-type(1):focus-visible ~ .hd-tab-labels > label:nth-child(1),
+.md-typeset .hd-tabs > input:nth-of-type(2):focus-visible ~ .hd-tab-labels > label:nth-child(2),
+.md-typeset .hd-tabs > input:nth-of-type(3):focus-visible ~ .hd-tab-labels > label:nth-child(3),
+.md-typeset .hd-tabs > input:nth-of-type(4):focus-visible ~ .hd-tab-labels > label:nth-child(4) {
+  outline: 2px solid var(--hd-blue);
+  outline-offset: 2px;
+}
+
+.md-typeset .hd-tab-panels > .hd-role {
+  background: var(--hd-card);
+  border: 1px solid var(--hd-border);
+  border-radius: 0.9rem;
+  display: none;
+  padding: 1.4rem;
+}
+
+.md-typeset .hd-tabs > input:nth-of-type(1):checked ~ .hd-tab-panels > .hd-role:nth-child(1),
+.md-typeset .hd-tabs > input:nth-of-type(2):checked ~ .hd-tab-panels > .hd-role:nth-child(2),
+.md-typeset .hd-tabs > input:nth-of-type(3):checked ~ .hd-tab-panels > .hd-role:nth-child(3),
+.md-typeset .hd-tabs > input:nth-of-type(4):checked ~ .hd-tab-panels > .hd-role:nth-child(4) {
+  display: flex;
+}
+
+.md-typeset .hd-role {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1.6rem;
+}
+
+.md-typeset .hd-role > div {
+  flex: 1 1 17rem;
+  min-width: 0;
+}
+
+.md-typeset .hd-role > figure {
+  border: 1px solid var(--hd-border);
+  border-radius: 0.6rem;
+  flex: 1.5 1 24rem;
+  margin: 0;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.md-typeset .hd-role > figure img {
+  display: block;
+  max-height: 19rem;
+  object-fit: cover;
+  object-position: top left;
+  width: 100%;
+}
+
+.md-typeset .hd-role p {
+  color: var(--hd-muted);
+  line-height: 1.6;
+}
+
+/* A terminal */
+.md-typeset .hd-terminal {
+  background: #050b1f;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.7rem;
+  box-shadow: 0 1.5rem 4rem rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+
+.md-typeset .hd-terminal .hd-window-bar {
+  background: #0a162e;
+  color: var(--hd-on-dark-muted);
+}
+
+.md-typeset .hd-terminal pre {
+  color: #e6ecff;
+  font-family: var(--md-code-font-family);
+  font-size: 0.66rem;
+  line-height: 1.75;
+  margin: 0;
+  padding: 1.1rem;
+  white-space: pre-wrap;
+}
+
+.md-typeset .hd-terminal b {
+  color: #4d8bff;
+  font-weight: 400;
+}
+
+.md-typeset .hd-terminal i {
+  color: #9fb0d9;
+  font-style: normal;
+}
+
+.md-typeset .hd-terminal ins {
+  color: #7ee2a8;
+  text-decoration: none;
+}
+
+.md-typeset .hd-terminal em {
+  color: #c9a6ff;
+  font-style: normal;
+}
+
+/* Comparison table */
+.md-typeset .hd-compare {
+  border: 1px solid var(--hd-border);
+  border-radius: 0.8rem;
+  overflow-x: auto;
+}
+
+.md-typeset .hd-compare table {
+  border: 0;
+  border-collapse: collapse;
+  display: table;
+  font-size: 0.75rem;
+  margin: 0;
+  min-width: 34rem;
+  width: 100%;
+}
+
+.md-typeset .hd-compare th,
+.md-typeset .hd-compare td {
+  border-top: 1px solid var(--hd-border);
+  padding: 0.8rem 1rem;
+  vertical-align: top;
+}
+
+.md-typeset .hd-compare thead th {
+  background: var(--hd-soft);
+  border-top: 0;
+  color: var(--hd-muted);
+}
+
+.md-typeset .hd-compare thead th:last-child {
+  color: var(--hd-blue);
+}
+
+.md-typeset .hd-compare tbody th {
+  background: transparent;
+  text-align: left;
+}
+
+.md-typeset .hd-compare tbody tr,
+.md-typeset .hd-compare tbody tr:nth-child(2n),
+.md-typeset .hd-compare tbody tr:hover {
+  background: transparent;
+  box-shadow: none;
+}
+
+.md-typeset .hd-compare td:nth-child(2) {
+  color: var(--hd-muted);
+}
+
+.md-typeset .hd-compare td:last-child {
+  font-weight: 700;
+}
+
+/* Cloudity professional services, also at the end of the feature home pages */
+.md-typeset .hd-services {
+  margin: 3.6rem 0 0;
+}
+
+.md-typeset .hd-services-box {
+  align-items: center;
+  background: var(--cloudity-navy);
+  border-radius: 1.1rem;
+  color: #ffffff;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2rem;
+  padding: 2.2rem;
+}
+
+.md-typeset .hd-services-box > div {
+  flex: 1 1 18rem;
+  min-width: 0;
+}
+
+.md-typeset .hd-services-box h2 {
+  color: #ffffff;
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.15;
+  margin: 0.8rem 0;
+}
+
+.md-typeset .hd-services-box p {
+  color: var(--hd-on-dark);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.md-typeset .hd-services-box img.hd-logo {
+  display: block;
+  height: 1.3rem;
+  width: auto;
+}
+
+.md-typeset ol.hd-steps {
+  display: flex;
+  flex: 1.2 1 22rem;
+  flex-direction: column;
+  gap: 0.6rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.md-typeset ol.hd-steps > li {
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.7rem;
+  display: flex;
+  gap: 0.9rem;
+  margin: 0;
+  padding: 0.9rem 1rem;
+}
+
+.md-typeset ol.hd-steps > li > b {
+  color: #4d8bff;
+  font-size: 1.1rem;
+}
+
+.md-typeset ol.hd-steps strong {
+  color: #ffffff;
+  display: block;
+  font-size: 0.85rem;
+}
+
+.md-typeset ol.hd-steps .hd-step {
+  color: var(--hd-on-dark);
+  font-size: 0.72rem;
+  line-height: 1.55;
+}
+
+/* FAQ */
+.md-typeset .hd-faq {
+  align-items: flex-start;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+}
+
+.md-typeset .hd-faq > div {
+  flex: 1 1 22rem;
+  min-width: 0;
+}
+
+.md-typeset .hd-faq details {
+  background: var(--hd-card);
+  border: 1px solid var(--hd-border);
+  border-radius: 0.6rem;
+  box-shadow: none;
+  font-size: 0.78rem;
+  margin: 0 0 0.6rem;
+  padding: 0;
+}
+
+.md-typeset .hd-faq details > summary {
+  background: transparent;
+  border: 0;
+  font-weight: 700;
+  line-height: 1.4;
+  margin: 0;
+  min-height: 0;
+  padding: 0.8rem 2.4rem 0.8rem 1rem;
+}
+
+.md-typeset .hd-faq details > summary::after {
+  top: 0.85rem;
+}
+
+.md-typeset .hd-faq details > summary::before {
+  display: none;
+}
+
+.md-typeset .hd-faq details > p {
+  color: var(--hd-muted);
+  line-height: 1.6;
+  margin: 0;
+  padding: 0 1rem 0.9rem;
+}
+
+/* Free course and the last call to action */
+.md-typeset .hd-levels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.md-typeset .hd-levels > a {
+  text-decoration: none;
+  background: var(--hd-card);
+  border: 1px solid var(--hd-border);
+  border-radius: 0.6rem;
+  color: var(--hd-text);
+  flex: 1 1 7rem;
+  padding: 0.9rem;
+  text-align: center;
+}
+
+.md-typeset .hd-levels > a:hover {
+  border-color: var(--hd-blue);
+  color: var(--hd-text);
+}
+
+.md-typeset .hd-levels strong {
+  display: block;
+  font-size: 0.8rem;
+}
+
+.md-typeset .hd-levels span {
+  color: var(--hd-muted);
+  font-size: 0.65rem;
+}
+
+.md-typeset .hd-cta {
+  background: var(--hd-gradient);
+  color: #ffffff;
+  margin: 3.6rem calc(50% - 50vw) 0;
+  padding: 3rem calc(50vw - 50%);
+}
+
+.md-typeset .hd-band + .hd-cta {
+  margin-top: 0;
+}
+
+.md-typeset .hd-cta h2 {
+  color: #ffffff;
+}
+
+.md-typeset .hd-cta p {
+  color: #dce6ff;
+}
+
+.md-typeset .hd-cta .hd-split {
+  gap: 1.2rem 2rem;
+}
+
+.md-typeset .hd-cta .hd-actions {
+  flex: 0 1 auto;
+  margin: 0;
+}
+
+.md-typeset .hd-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0 0 1rem;
+}
+
+.md-typeset .hd-chips span {
+  border: 1px solid var(--hd-border);
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  padding: 0.25rem 0.65rem;
+}
+
+.md-typeset .hd-band--dark .hd-chips span {
+  border-color: rgba(255, 255, 255, 0.25);
+}
+
+/* The last band of the home page touches the footer */
+.md-content:has(.hd-home) .md-content__inner {
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+/* The theme wraps every table in a scrolling box with its own margins */
+.md-typeset .hd-compare .md-typeset__scrollwrap {
+  margin: 0;
+}
+
+.md-typeset .hd-compare .md-typeset__table {
+  display: block;
+  padding: 0;
+}
+
+/* Opening box of the feature home pages (CI/CD, monitoring, documentation), in the column of the page */
+.md-typeset .hd-page-hero {
+  background: var(--hd-gradient);
+  border-radius: 1rem;
+  color: var(--hd-on-dark);
+  margin: 0 0 1.6rem;
+  padding: 1.6rem 1.8rem 1.2rem;
+}
+
+.md-typeset .hd-page-hero .hd-eyebrow {
+  color: var(--hd-on-dark);
+}
+
+.md-typeset .hd-page-hero h2 {
+  border: 0;
+  color: #ffffff;
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.15;
+  margin: 0 0 0.8rem;
+}
+
+.md-typeset .hd-page-hero p {
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.md-typeset .hd-page-hero strong {
+  color: #ffffff;
+}
+
+/* Icon at the top of a card */
+.md-typeset .hd-card-icon {
+  align-items: center;
+  background: rgb(0 83 255 / 9%);
+  border-radius: 0.5rem;
+  color: var(--hd-blue);
+  display: inline-flex;
+  height: 2rem;
+  justify-content: center;
+  margin-bottom: 0.4rem;
+  width: 2rem;
+}
+
+.md-typeset .hd-card-icon svg {
+  fill: currentColor;
+  height: 1.2rem;
+  width: 1.2rem;
+}
+
+[data-md-color-scheme="slate"] .md-typeset .hd-card-icon {
+  background: rgb(77 139 255 / 16%);
+}
+
+/* Cloudity Agentic Factory, inside the dark Agentic Engineering band */
+.md-typeset .hd-factory {
+  align-items: center;
+  background: var(--hd-gradient);
+  border-radius: 0.8rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.2rem;
+  margin-top: 1.4rem;
+  padding: 1.1rem 1.2rem;
+}
+
+.md-typeset .hd-factory p {
+  color: var(--hd-on-dark);
+  flex: 1 1 100%;
+  font-size: 0.75rem;
+  line-height: 1.55;
+  margin: 0;
+}
+
+.md-typeset .hd-factory p.hd-factory-title {
+  color: #ffffff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.md-typeset .hd-factory a.hd-btn {
+  min-height: 1.9rem;
+  padding: 0.45rem 1rem;
+}
+
+/* Integrations: everything runs on the tools of the customer */
+.md-typeset .hd-tools {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+}
+
+.md-typeset .hd-tools-group {
+  background: var(--hd-card);
+  border: 1px solid var(--hd-border);
+  border-radius: 0.7rem;
+  padding: 1rem 1rem 0.8rem;
+}
+
+.md-typeset .hd-tools-group h3 {
+  color: var(--hd-muted);
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin: 0 0 0.7rem;
+  text-transform: uppercase;
+}
+
+.md-typeset .hd-tools-group ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.md-typeset .hd-tools-group li {
+  margin: 0;
+}
+
+.md-typeset .hd-tools-group a {
+  align-items: center;
+  border-radius: 0.4rem;
+  color: var(--hd-text);
+  display: flex;
+  font-size: 0.75rem;
+  font-weight: 600;
+  gap: 0.6rem;
+  padding: 0.3rem 0.35rem;
+  text-decoration: none;
+}
+
+.md-typeset .hd-tools-group a:hover,
+.md-typeset .hd-tools-group a:focus-visible {
+  background: var(--hd-soft);
+  color: var(--hd-blue);
+}
+
+.md-typeset .hd-logo {
+  align-items: center;
+  display: inline-flex;
+  flex: 0 0 1.3rem;
+  height: 1.3rem;
+  justify-content: center;
+}
+
+.md-typeset .hd-logo svg {
+  fill: var(--hd-logo, var(--hd-text));
+  height: 1.15rem;
+  width: 1.15rem;
+}
+
+/* Dark brand colors vanish on the dark page: those logos turn white */
+[data-md-color-scheme="slate"] .md-typeset .hd-tools-group a[style*="#4A154B"] .hd-logo svg,
+[data-md-color-scheme="slate"] .md-typeset .hd-tools-group a[style*="#0B5CAD"] .hd-logo svg {
+  fill: #ffffff;
+}
+
+/* Professional services page (docs/salesforce-professional-services.md) */
+.md-typeset .hd-ps {
+  color: var(--hd-text);
+}
+
+.md-typeset .hd-ps-hero {
+  padding: 2.2rem 2.2rem 1.6rem;
+}
+
+.md-typeset .hd-ps-hero h1 {
+  color: #ffffff;
+  font-size: clamp(1.7rem, 3.4vw, 2.4rem);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+  margin: 0 0 1rem;
+}
+
+.md-typeset .hd-ps-hero p {
+  font-size: 0.9rem;
+  max-width: 38rem;
+}
+
+.md-typeset .hd-ps-why,
+.md-typeset .hd-ps-more {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  margin: 0 0 2.4rem;
+}
+
+.md-typeset .hd-ps-head {
+  margin: 3rem 0 1.4rem;
+  max-width: 42rem;
+}
+
+.md-typeset .hd-ps-head h2 {
+  border: 0;
+  color: var(--hd-text);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.15;
+  margin: 0 0 0.6rem;
+}
+
+.md-typeset .hd-ps-head p:not(.hd-eyebrow) {
+  color: var(--hd-muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.md-typeset .hd-tiers {
+  display: grid;
+  gap: 1.2rem;
+  grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+  margin: 0 0 2.4rem;
+}
+
+.md-typeset .hd-tier {
+  background: var(--hd-card);
+  border: 1px solid var(--hd-border);
+  border-radius: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  padding: 1.4rem 1.4rem 1.2rem;
+  position: relative;
+  scroll-margin-top: 4rem;
+}
+
+.md-typeset .hd-tier--strong {
+  border: 2px solid var(--hd-blue);
+  box-shadow: 0 0.8rem 2rem rgb(0 83 255 / 12%);
+}
+
+.md-typeset .hd-tier:target {
+  outline: 3px solid var(--hd-purple);
+  outline-offset: 2px;
+}
+
+.md-typeset p.hd-tier-tag {
+  background: rgb(0 83 255 / 9%);
+  border-radius: 999px;
+  color: var(--hd-blue);
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  margin: 0;
+  padding: 0.15rem 0.6rem;
+  position: absolute;
+  right: 1.2rem;
+  text-transform: uppercase;
+  top: 1.2rem;
+}
+
+.md-typeset p.hd-tier-tag--option {
+  background: rgb(102 15 242 / 10%);
+  color: var(--hd-purple);
+}
+
+.md-typeset .hd-tier h3 {
+  color: var(--hd-text);
+  font-size: 1.15rem;
+  font-weight: 800;
+  margin: 0 0 0.3rem;
+}
+
+.md-typeset .hd-tier p {
+  margin: 0 0 0.8rem;
+}
+
+.md-typeset p.hd-tier-pitch {
+  color: var(--hd-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.md-typeset p.hd-tier-for {
+  background: var(--hd-soft);
+  border-radius: 0.5rem;
+  color: var(--hd-muted);
+  font-size: 0.72rem;
+  line-height: 1.5;
+  padding: 0.6rem 0.75rem;
+}
+
+.md-typeset p.hd-tier-for b {
+  color: var(--hd-text);
+}
+
+.md-typeset .hd-tier ul.hd-checks {
+  flex: 1 1 auto;
+  font-size: 0.75rem;
+  margin-bottom: 0.8rem;
+}
+
+.md-typeset p.hd-tier-note {
+  border-top: 1px solid var(--hd-border);
+  color: var(--hd-muted);
+  font-size: 0.7rem;
+  font-style: italic;
+  margin: 0;
+  padding-top: 0.7rem;
+}
+
+.md-typeset .hd-ps-more .hd-card span a {
+  color: var(--hd-blue);
+}
+
+.md-typeset .hd-ps-cta {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem 2rem;
+  justify-content: space-between;
+  margin: 0;
+  padding: 1.8rem 2rem;
+}
+
+.md-typeset .hd-ps-cta h2 {
+  font-size: 1.4rem;
+  margin: 0 0 0.4rem;
+}
+
+.md-typeset .hd-ps-cta p {
+  margin: 0;
+}
+
+.md-typeset .hd-ps-cta .hd-actions {
+  margin: 0;
+}
+
+[data-md-color-scheme="slate"] .md-typeset p.hd-tier-tag {
+  background: rgb(77 139 255 / 16%);
+}
+
+[data-md-color-scheme="slate"] .md-typeset p.hd-tier-tag--option {
+  background: rgb(155 107 255 / 18%);
+}
+
+/* "Coming soon" badge of an offer that is not available yet */
+.md-typeset .hd-soon {
+  background: rgb(102 15 242 / 10%);
+  border-radius: 999px;
+  color: var(--hd-purple);
+  display: inline-block;
+  font-size: 0.55rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-left: 0.4rem;
+  padding: 0.1rem 0.5rem;
+  text-transform: uppercase;
+  vertical-align: middle;
+}
+
+.md-typeset .hd-factory .hd-soon {
+  background: #ffffff;
+  color: var(--cloudity-purple);
+}
+
+[data-md-color-scheme="slate"] .md-typeset .hd-soon {
+  background: rgb(155 107 255 / 18%);
+}
+
+.md-typeset .hd-card--soon {
+  border-style: dashed;
+}
+
+.md-typeset .hd-card .hd-soon {
+  display: table;
+  margin: 0.35rem 0 0;
+}
+
+/* Cloudity partner page (docs/cloudity-consulting-partner.md) */
+.md-typeset .hd-cp-stats {
+  background: var(--hd-soft);
+  border-radius: 0.9rem;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr));
+  margin: 0 0 1.2rem;
+  padding: 1.2rem 1.4rem;
+}
+
+.md-typeset .hd-cp-stats div {
+  display: flex;
+  flex-direction: column;
+}
+
+.md-typeset .hd-cp-stats strong {
+  color: var(--hd-blue);
+  font-size: 1.6rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.md-typeset .hd-cp-stats span {
+  color: var(--hd-muted);
+  font-size: 0.72rem;
+}
+
+.md-typeset .hd-cp-summit {
+  align-items: center;
+  border: 2px solid var(--hd-blue);
+  border-radius: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  margin: 0 0 1rem;
+  padding: 1rem 1.2rem;
+}
+
+.md-typeset .hd-cp-summit .hd-card-icon {
+  margin: 0;
+}
+
+.md-typeset .hd-cp-summit > div {
+  display: flex;
+  flex: 1 1 18rem;
+  flex-direction: column;
+}
+
+.md-typeset .hd-cp-summit strong {
+  font-size: 0.9rem;
+}
+
+.md-typeset .hd-cp-summit span {
+  color: var(--hd-muted);
+  font-size: 0.75rem;
+}
+
+.md-typeset p.hd-cp-link {
+  margin: -1.4rem 0 0;
+}
+
+.md-typeset ol.hd-cp-reasons {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.md-typeset ol.hd-cp-reasons > li {
+  background: var(--hd-card);
+  border: 1px solid var(--hd-border);
+  border-radius: 0.7rem;
+  display: flex;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0.9rem 1rem;
+}
+
+.md-typeset ol.hd-cp-reasons > li > b {
+  color: var(--hd-purple);
+  font-size: 1.4rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.md-typeset ol.hd-cp-reasons span {
+  color: var(--hd-muted);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.md-typeset ol.hd-cp-reasons strong {
+  color: var(--hd-text);
+  display: block;
+  font-size: 0.82rem;
+  margin-bottom: 0.2rem;
+}
+
+.md-typeset .hd-cp-map {
+  margin: 0.4rem 0 1.2rem;
+}
+
+.md-typeset .hd-cp-map img {
+  border-radius: 0.9rem;
+  display: block;
+  width: 100%;
+}
+
+.md-typeset .hd-cp-timeline {
+  display: grid;
+  gap: 0.8rem;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  margin: 0 0 2.4rem;
+}
+
+.md-typeset .hd-cp-timeline div {
+  border-left: 3px solid var(--hd-blue);
+  display: flex;
+  flex-direction: column;
+  padding: 0.2rem 0 0.2rem 0.8rem;
+}
+
+.md-typeset .hd-cp-timeline b {
+  color: var(--hd-text);
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.md-typeset .hd-cp-timeline span {
+  color: var(--hd-muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+
+/* Agentic Engineering page (docs/salesforce-agentic-automation.md) */
+.md-typeset .hd-ps > .hd-terminal {
+  margin: -1rem 0 1.6rem;
+}

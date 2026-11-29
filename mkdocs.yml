@@ -72,9 +72,28 @@ extra_javascript:
   - https://cdnjs.cloudflare.com/ajax/libs/tablesort/5.2.1/tablesort.min.js
   - javascripts/tables.js
   - javascripts/pill-refs.js
+  - javascripts/trusted-by.js
 extra_css:
   - stylesheets/extra.css
+  - stylesheets/trusted-by.css
+  - stylesheets/home.css
 extra:
+  # Links of the header, on every page (docs/overrides/partials/header.html)
+  header_links:
+    - name: Get started
+      link: installation/
+    - name: CI/CD
+      link: salesforce-devops-home/
+    - name: Agentic Engineering
+      link: salesforce-agentic-automation/
+    - name: Monitoring
+      link: salesforce-monitoring-home/
+    - name: Documentation
+      link: salesforce-project-documentation/
+    - name: VS Code
+      link: vscode-extension/
+    - name: Services
+      link: salesforce-professional-services/
   # Google Analytics. The theme calls gtag("config") once when the page loads and
   # again on every instant navigation, so both the landing page view and the ones
   # that follow are counted. Do not replace this with a hand written gtag.js in
@@ -253,7 +272,7 @@ nav:
       - Host on Salesforce: salesforce-project-doc-host-on-salesforce.md
       - Host on Cloudflare: salesforce-project-doc-cloudflare.md
       - Publish to Confluence: salesforce-project-doc-confluence.md
-  - AI & Agents:
+  - Agentic Engineering:
       - Overview: salesforce-agentic-automation.md
       - Using Coding Agents (Skills): salesforce-devops-agent-skills.md
       - Data Workspaces (SFDMU): salesforce-devops-agent-data-workspaces.md
@@ -535,4 +554,6 @@ nav:
       - Plugins: sfdx-hardis-plugins.md
       - Changelog: CHANGELOG.md
       - License: license.md
-  - Cloudity, Consulting Partner: cloudity-consulting-partner.md
+  - Professional Services:
+      - Setup, assistance and support: salesforce-professional-services.md
+      - Cloudity, Consulting Partner: cloudity-consulting-partner.md

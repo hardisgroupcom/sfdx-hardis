@@ -5,9 +5,20 @@ description: With sfdx-hardis, learn how to generate Salesforce project document
 
 <!-- markdownlint-disable MD013 -->
 
+<div class="hd-page-hero" markdown>
+
+<p class="hd-eyebrow">Project documentation</p>
+
 ## Salesforce Project Documentation
 
 Turn your Salesforce project into a **beautiful, searchable documentation website** with a single command. Every Flow, Object, Profile, Apex class, and Lightning Page becomes browsable, AI-explained, and version-tracked.
+
+<div class="hd-actions" markdown>
+[Generate your documentation](salesforce-project-doc-generate.md){ .hd-btn .hd-btn--light }
+[Get help from Cloudity](salesforce-professional-services.md){ .hd-btn .hd-btn--ghost }
+</div>
+
+</div>
 
 ![Documentation site preview](assets/images/Screenshot-doc-flow.png)
 
@@ -91,6 +102,10 @@ The output is plain Markdown powered by [Zensical](https://zensical.org/), so yo
 - **Embed in Salesforce** with [`hardis:doc:mkdocs-to-salesforce`](hardis/doc/mkdocs-to-salesforce.md).
 
 ![Documentation hosted on Confluence](assets/images/confluence-doc-example.jpg)
+
+---
+
+--8<-- "assets/snippets/cloudity-services.html"
 
 ---
 

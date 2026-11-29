@@ -6,7 +6,12 @@
  * ghcr.io, now the primary source). The historical shields.io "docker/pulls"
  * badge only counts one image on Docker Hub, so the displayed number is way too
  * low. This script sums the pull counts of every image on both registries and
- * rewrites the badge in README.md and docs/index.md with the aggregated total.
+ * rewrites the badge in README.md with the aggregated total.
+ *
+ * It also rewrites the numbers under the hero of the home page (docs/index.md,
+ * between the home-stats markers): the Docker pulls, the npm downloads of the
+ * last month, the GitHub stars and the contributors. A number that cannot be
+ * read keeps its previous value.
  *
  * Approach mirrors MegaLinter's .automation/docker_stats.py, ported to JS:
  *   - Docker Hub: GET https://hub.docker.com/v2/repositories/<owner>/<image>/ -> pull_count
@@ -47,6 +52,12 @@ const DOCKER_HUB_API = 'https://hub.docker.com/v2/repositories';
 const GITHUB_PACKAGES_HTML_URL = `https://github.com/${GHCR_OWNER}/${GHCR_REPO}/pkgs/container`;
 
 const BADGE_LINK = 'https://hub.docker.com/r/hardisgroupcom/sfdx-hardis/tags';
+
+const NPM_LAST_MONTH_URL = 'https://api.npmjs.org/downloads/point/last-month/sfdx-hardis';
+const GITHUB_REPO_API = 'https://api.github.com/repos/hardisgroupcom/sfdx-hardis';
+const HOME_FILE = path.join('docs', 'index.md');
+const HOME_STATS_START = '<!-- home-stats:start -->';
+const HOME_STATS_END = '<!-- home-stats:end -->';
 
 const DRY_RUN = process.argv.includes('--dry-run');
 
@@ -184,13 +195,104 @@ async function main() {
   }
 
   const changedReadme = updateBadgeInFile('README.md', humanTotal);
-  const changedIndex = updateBadgeInFile(path.join('docs', 'index.md'), humanTotal);
+  const changedHome = await updateHomeStats(total);
 
   if (DRY_RUN) {
     console.log('\nDry run - no files were written.');
-  } else if (!changedReadme && !changedIndex) {
+  } else if (!changedReadme && !changedHome) {
     console.log('\nNo badge changes needed.');
   }
+}
+
+/** Rewrites the numbers under the hero of the home page. Returns true when the file changed. */
+async function updateHomeStats(dockerTotal) {
+  const filePath = path.join(repoRoot, HOME_FILE);
+  const original = fs.readFileSync(filePath, 'utf8');
+  const start = original.indexOf(HOME_STATS_START);
+  const end = original.indexOf(HOME_STATS_END);
+  if (start === -1 || end < start) {
+    console.warn(`Skipping ${HOME_FILE}: ${HOME_STATS_START} not found`);
+    return false;
+  }
+  const block = original.substring(start, end);
+  const previous = (label) => block.match(new RegExp(`<strong>([^<]+)</strong><span>${label}</span>`))?.[1] ?? '?';
+  const [npmMonth, stars, contributors] = await Promise.all([getNpmDownloadsLastMonth(), getGitHubStars(), getGitHubContributors()]);
+  const stats = [
+    [npmMonth ? numberHumanFormat(npmMonth, 0) : previous('npm downloads a month'), 'npm downloads a month'],
+    [numberHumanFormat(dockerTotal, 0), 'Docker image pulls'],
+    [stars ? String(stars) : previous('stars on GitHub'), 'stars on GitHub'],
+    [contributors ? String(contributors) : previous('contributors'), 'contributors'],
+  ];
+  const lines = [
+    HOME_STATS_START,
+    '<div class="hd-stats" markdown="0">',
+    ...stats.map(([value, label]) => `<div class="hd-stat"><strong>${value}</strong><span>${label}</span></div>`),
+    '</div>',
+    '',
+  ];
+  const updated = original.substring(0, start) + lines.join('\n') + original.substring(end);
+  if (updated === original) {
+    console.log(`${HOME_FILE}: home page numbers already up to date`);
+    return false;
+  }
+  if (!DRY_RUN) {
+    fs.writeFileSync(filePath, updated);
+  }
+  console.log(`${HOME_FILE}: home page numbers updated (${stats.map(([value, label]) => `${value} ${label}`).join(', ')})`);
+  return true;
+}
+
+async function getNpmDownloadsLastMonth() {
+  try {
+    const resp = await fetchWithRetry(NPM_LAST_MONTH_URL);
+    const data = resp.ok ? await resp.json() : null;
+    return typeof data?.downloads === 'number' ? data.downloads : 0;
+  } catch (e) {
+    console.warn(`npm: ${e.message}, keeping the previous number`);
+    return 0;
+  }
+}
+
+async function getGitHubStars() {
+  try {
+    const resp = await fetchWithRetry(GITHUB_REPO_API, { headers: githubHeaders() });
+    const data = resp.ok ? await resp.json() : null;
+    return typeof data?.stargazers_count === 'number' ? data.stargazers_count : 0;
+  } catch (e) {
+    console.warn(`GitHub stars: ${e.message}, keeping the previous number`);
+    return 0;
+  }
+}
+
+/** Counts the contributors page by page: the API returns 100 of them at most per page */
+async function getGitHubContributors() {
+  let count = 0;
+  try {
+    for (let page = 1; page <= 10; page++) {
+      const resp = await fetchWithRetry(`${GITHUB_REPO_API}/contributors?per_page=100&page=${page}`, { headers: githubHeaders() });
+      if (!resp.ok) {
+        return 0;
+      }
+      const contributors = await resp.json();
+      count += contributors.length;
+      if (contributors.length < 100) {
+        break;
+      }
+    }
+    return count;
+  } catch (e) {
+    console.warn(`GitHub contributors: ${e.message}, keeping the previous number`);
+    return 0;
+  }
+}
+
+/** The token of the workflow avoids the rate limit of anonymous calls, when there is one */
+function githubHeaders() {
+  const headers = { Accept: 'application/vnd.github+json', 'User-Agent': 'sfdx-hardis-docs' };
+  if (process.env.GITHUB_TOKEN) {
+    headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  }
+  return headers;
 }
 
 main().catch((e) => {

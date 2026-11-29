@@ -3293,13 +3293,8 @@
     "hardis:project:skills:import": {
       "shots": [
         {
-          "image": "assets/images/commands/project/skills/import-1.webp",
-          "caption": "Type the URL of the git repository that holds the skills",
-          "pills": []
-        },
-        {
           "image": "assets/images/commands/project/skills/import.webp",
-          "caption": "The Helios Energy skills, agents and rules copied into the .claude folder of the project",
+          "caption": "The import command is deprecated: Cloudity Agentic Factory now comes as private plugins of your coding agent",
           "pills": []
         }
       ],

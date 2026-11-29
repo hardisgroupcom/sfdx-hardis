@@ -5,13 +5,27 @@ description: With sfdx-hardis, run a production-grade Salesforce CI/CD pipeline 
 
 <!-- markdownlint-disable MD013 -->
 
+<div class="hd-page-hero" markdown>
+
+<p class="hd-eyebrow">Salesforce CI/CD</p>
+
 ## Salesforce CI/CD with sfdx-hardis
 
 Run a **production-grade Salesforce CI/CD pipeline** on the Git platform, runners and tools you already use. No vendor lock-in, no extra license, no data leaving your infrastructure.
 
+<div class="hd-actions" markdown>
+[Set up your pipeline](salesforce-devops-setup-home.md){ .hd-btn .hd-btn--light }
+[Get help from Cloudity](salesforce-professional-services.md){ .hd-btn .hd-btn--ghost }
+</div>
+
+</div>
+
 ![DevOps Pipeline](assets/images/sfdx-hardis-pipeline-view.gif)
 
 > Used in production by major companies worldwide. Open-source and free, with optional [Cloudity](https://cloudity.com/) Professional Services for setup, support and release management.
+
+<!-- trusted-by:start -->
+<!-- trusted-by:end -->
 
 ---
 
@@ -207,86 +221,9 @@ Open-source and free. The [**Setup Guide**](salesforce-devops-setup-home.md) wal
 
 ### Get help from Cloudity
 
-sfdx-hardis works well on its own. It works even better with the people who built it on your side: a sharper branch model, a cleaner pipeline, edge cases anticipated upfront. [**Cloudity**](https://cloudity.com/), the company behind sfdx-hardis, offers four service tiers to match every team's needs and budget.
+sfdx-hardis works well on its own. It works even better with the people who built it on your side: a sharper branch model, a cleaner pipeline, edge cases anticipated upfront. [**Cloudity**](https://cloudity.com/), the company behind sfdx-hardis, offers four service tiers to match every team's needs and budget. See the [**professional services**](salesforce-professional-services.md) page for what each one includes.
 
----
-
-#### Assisted Setup: for experienced teams
-
-> **Best for:** teams with solid Git and Salesforce CLI skills who want expert guidance without handing over the wheel.
-
-Your team drives the setup. A Cloudity expert rides along: reviewing your branch model, validating your pipeline configuration, unblocking tricky situations, and making sure you follow best practices from the start.
-
-**What's included:**
-
-- Branch and org model review and recommendations
-- Guided pipeline configuration (CI checks, deployments, notifications)
-- Review of your sfdx-hardis configuration files
-- Q&A sessions with a Cloudity expert at key milestones
-- Guidance and material to train your team on sfdx-hardis best practices
-
-The most cost-effective way to get professional assurance without a full engagement.
-
----
-
-#### Full Setup Service: end-to-end, done for you
-
-> **Best for:** teams that want a production-ready CI/CD pipeline without investing internal time in setup and configuration.
-
-Cloudity takes full ownership. You receive a fully configured CI/CD pipeline, proven on many projects and tailored to your org structure, team size and release process. Ready to go live.
-
-**What's included:**
-
-- Analysis of your existing Salesforce org and release process
-- Full pipeline setup on your Git platform (GitHub, GitLab, Azure DevOps, Bitbucket, Jenkins...)
-- Branch model and deployment strategy definition
-- Training sessions for contributors, release managers and project leads
-- Change management support to accelerate adoption across your organization
-- Handover documentation and knowledge transfer
-
----
-
-#### Option: Support Subscription, peace of mind over time
-
-> **Best for:** any team that wants guaranteed access to sfdx-hardis expertise after go-live, and wants to stay ahead of Salesforce releases.
-
-A Cloudity expert is available whenever you need them: to answer questions, resolve blockers and review changes. You also directly fund the sustainability of sfdx-hardis as an open-source project.
-
-**What's included:**
-
-- A pool of skilled Cloudity experts, reachable by your team
-- Priority response for incidents and deployment issues
-- Proactive alerts on Salesforce API changes and sfdx-hardis updates that may affect your pipelines
-- Access to new sfdx-hardis features and security patches as they ship
-- Direct influence on the sfdx-hardis roadmap through feedback and feature requests
-
----
-
-#### Option: Release Manager as a Service, your release process covered
-
-> **Best for:** teams without a dedicated release manager, or who need cover during holidays, parental leave or peak release periods.
-
-A Cloudity release manager takes the wheel, permanently or on demand. Your team keeps shipping and your release cadence stays on track.
-
-**What's included:**
-
-- Day-to-day management of Pull Requests, deployments and release branches
-- Coordination between development, QA and business teams
-- Incident response and rollback management
-- Available as a permanent service or as a temporary cover arrangement
-
----
-
-<div style="text-align:center; margin:2rem 0;">
-  <a href="https://cloudity.com/contact-us/" target="_blank" rel="noopener noreferrer">
-    <img src="../assets/images/cloudity-banner.png" alt="Cloudity" style="max-width:100%;" />
-  </a>
-  <br/>
-  <a href="https://cloudity.com/contact-us/" target="_blank" rel="noopener noreferrer" role="button" aria-label="Cloudity Professional Services"
-     style="display:inline-block; padding:0.75rem 1.25rem; background:#0070d2; color:#ffffff; text-decoration:none; border-radius:0.25rem; font-weight:600; margin-top:1rem;">
-    Talk to a Cloudity expert
-  </a>
-</div>
+--8<-- "assets/snippets/cloudity-services.html"
 
 ---
 

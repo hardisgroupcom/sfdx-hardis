@@ -80,7 +80,7 @@ Each link is the Markdown source of a page: `docs/<page>.md` is published at `ht
 - [Check the Pull Request results](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-devops-handle-merge-request-results.md): Learn how to read the validation, deployment and deployment actions comments posted by sfdx-hardis on your Pull Request, and the MegaLinter quality gate
 - [Solve Salesforce deployment errors](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-devops-solve-deployment-errors.md): With sfdx-hardis, learn how to read the deployment job log and solve the deployment, Apex test and code coverage errors reported on your Pull Request
 - [Solve Salesforce MegaLinter errors](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-devops-solve-megalinter-errors.md): With sfdx-hardis, learn how to solve the MegaLinter errors reported on the Pull Request of a Salesforce CI/CD project
-- [Using sfdx-hardis with AI Coding Agents](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-devops-agent-skills.md): Learn how to use sfdx-hardis commands as agent skills in Claude Code, GitHub Copilot, and other AI coding agents - including work:new, work:save, deployment simulation, and the deployment action commands (create, status, try, retry, mark as done)
+- [Using sfdx-hardis with AI Coding Agents](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-devops-agent-skills.md): Learn how AI coding agents such as Claude Code or GitHub Copilot drive sfdx-hardis commands with the --agent flag - work:new, work:save, deployment simulation, and the deployment action commands (create, status, try, retry, mark as done)
 
 ### Release Manager Guide
 
@@ -184,7 +184,7 @@ Each link is the Markdown source of a page: `docs/<page>.md` is published at `ht
 - [Host your AI-enhanced Salesforce Project Documentation on Cloudflare free tier](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-project-doc-cloudflare.md): With sfdx-hardis, learn how to host your project doc pages on Cloudflare free tier up to 50 users
 - [Publish Salesforce Project Documentation to Confluence](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-project-doc-confluence.md): With sfdx-hardis, learn how to automatically publish your MkDocs project documentation to Atlassian Confluence
 
-## AI & Agents
+## Agentic Engineering
 
 - [sfdx-hardis with AI Coding Agents](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-agentic-automation.md): With sfdx-hardis, how to drive Salesforce DevOps tasks non-interactively with Claude Code, GitHub Copilot, Gemini CLI, Cursor, and other AI coding agents using the --agent flag
 - [Data Workspaces with AI Coding Agents](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-devops-agent-data-workspaces.md): Use the /hardis-data Claude Code skill to create, configure, and run SFDMU data workspaces in natural language - including complex export.json generation, data import/export, anonymization, and deployment actions integration
@@ -459,7 +459,7 @@ Each link is the Markdown source of a page: `docs/<page>.md` is published at `ht
 - [hardis:project:pipeline:describe - Describe the pipeline of the project](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/hardis/project/pipeline/describe.md): Describes the pipeline of the project: its major branches, the org behind each of them, and the steps a merge can follow from one major branch to the next.
 - [hardis:project:promotion:create - Create a promotion branch (Beta)](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/hardis/project/promotion/create.md): This feature is in Beta. Promotion branches are switched off by default; their behavior may still change from feedback. Please report any issue or feedback on the sfdx-hardis GitHub repository.
 - [hardis:project:promotion:list-candidates - List the User Stories waiting for promotion (Beta)](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/hardis/project/promotion/list-candidates.md): This feature is in Beta. Promotion branches are switched off by default; their behavior may still change from feedback. Please report any issue or feedback on the sfdx-hardis GitHub repository.
-- [hardis:project:skills:import - Import Skills](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/hardis/project/skills/import.md): Imports Claude Code skills, agents, and rules from a remote git repository into the current project.
+- [hardis:project:skills:import - Import Skills](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/hardis/project/skills/import.md): This command is deprecated: it no longer imports anything and always fails.
 
 ### hardis:deploy
 
@@ -516,4 +516,5 @@ Each link is the Markdown source of a page: `docs/<page>.md` is published at `ht
 - [Creating sfdx-hardis Plugins](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/sfdx-hardis-plugins.md): Learn how to build community plugins for sfdx-hardis that integrate with the VS Code extension
 - [sfdx-hardis changelog](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/CHANGELOG.md): What changed in each version of sfdx-hardis: new commands, features, fixes and breaking changes.
 - [sfdx-hardis license](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/LICENSE): sfdx-hardis is free and open source, under the AGPL-3.0 license.
-- [Work with Cloudity](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/cloudity-consulting-partner.md): With sfdx-hardis, see how Cloudity can help you as a Salesforce Consulting Partner
+- [Professional services for sfdx-hardis, by Cloudity](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-professional-services.md): sfdx-hardis is free and open source. Cloudity, the company that builds it, sets up your Salesforce CI/CD pipeline, monitoring and documentation, assists your team and supports you with monthly or yearly subscriptions.
+- [Cloudity, Salesforce Summit Partner and the company behind sfdx-hardis](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/cloudity-consulting-partner.md): Cloudity builds sfdx-hardis, and is a European Salesforce Summit Partner for customer engagement and employee collaboration, with 350+ people, 1,200+ clients and 2,500+ projects, from advisory to design, build and run.

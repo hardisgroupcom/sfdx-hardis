@@ -4382,7 +4382,8 @@
     "skillsRepo": {
       "$id": "#/properties/skillsRepo",
       "default": "",
-      "description": "Git repository URL containing .claude/ skills, agents, and rules to import with hardis:project:skills:import",
+      "deprecated": true,
+      "description": "Deprecated, no longer used: hardis:project:skills:import no longer imports anything, Cloudity Agentic Factory is now distributed as private plugins of your coding agent. Was the git repository URL containing .claude/ skills, agents, and rules to import.",
       "examples": [
         "https://github.com/mycompany/claude-skills.git"
       ],
@@ -4392,7 +4393,8 @@
     "skillsRepoAddOns": {
       "$id": "#/properties/skillsRepoAddOns",
       "default": [],
-      "description": "Additional .claude/ skills repositories layered on top of skillsRepo when running hardis:project:skills:import. Each addon is cloned in order after the main repo, and its files override any same-named files from earlier sources.",
+      "deprecated": true,
+      "description": "Deprecated, no longer used: hardis:project:skills:import no longer imports anything, Cloudity Agentic Factory is now distributed as private plugins of your coding agent. Was the list of additional .claude/ skills repositories layered on top of skillsRepo.",
       "examples": [
         [
           "https://github.com/mycompany/claude-skills-team-billing.git",
