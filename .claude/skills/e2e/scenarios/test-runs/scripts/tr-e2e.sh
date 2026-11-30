@@ -145,7 +145,9 @@ user_story() {
   assert_contains "${ticket}-DEPLOY-TRIGGER" "$LOGS/$ticket-deploy.log" "Starting the tests of End to end tests of the deployed tickets (TestZeus) on ${PREFIX}_integration" "post-deployment TestZeus run started on the integration environment"
   assert_contains "${ticket}-DEPLOY-STARTED" "$LOGS/$ticket-deploy.log" "End to end tests of the deployed tickets (TestZeus) (${PREFIX}_integration): started" "post-deployment gate reported as started"
   pr_comments "$number" "$ticket-deploy-comments"
-  assert_contains "${ticket}-DEPLOY-COMMENT" "$LOGS/$ticket-deploy-comments.log" "🚀 1 started" "deployment comment says the run was started"
+  assert_contains "${ticket}-DEPLOY-COMMENT" "$LOGS/$ticket-deploy-comments.log" "| Test runs |" "deployment comment has its Test runs row"
+  # No emoji in a pattern: Git Bash on Windows garbles an emoji beyond the basic plane (🚀) on the way to grep
+  assert_contains "${ticket}-DEPLOY-COMMENT-STARTED" "$LOGS/$ticket-deploy-comments.log" "1 started |" "deployment comment says the run was started"
   save "STARTED_$(echo "$ticket" | tr '-' '_')" "$before"
 }
 
@@ -164,7 +166,7 @@ wait_testzeus_run() {
 if step orgs; then
   for b in integration uat; do
     if prepare_org "$b"; then
-      result "ORG-$b" OK "scratch org $ORG_PREFIX-$b ready (30 days, password kept in TR_SECRETS)"
+      result "ORG-$b" OK "scratch org $ORG_PREFIX-$b ready (30 days)"
     else
       result "ORG-$b" FAIL "scratch org $ORG_PREFIX-$b not ready, see org-create-$b.json"
       exit 1
