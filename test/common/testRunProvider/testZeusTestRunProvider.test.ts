@@ -98,6 +98,9 @@ describe('TestZeusTestRunProvider', () => {
     expect(runQuery.url).to.contain('environment = "env1"');
     expect(runQuery.url).to.contain('sort=-created');
     expect(runQuery.headers.Authorization).to.equal('Bearer tz-jwt');
+    // `tags` of a TestZeus test is a list of ids, not a relation: only "~" matches it
+    const testsQuery = requests.find((request) => request.url.includes('/collections/tests/records'))!;
+    expect(testsQuery.url).to.contain('tags ~ "tag1"');
   });
 
   it('logs in with the token alone through auth-refresh', async () => {
@@ -141,7 +144,7 @@ describe('TestZeusTestRunProvider', () => {
     ]);
     const provider = new TestZeusTestRunProvider();
     const started = await provider.startRun(scope());
-    expect(started.runs).to.deep.equal([{ id: 'group:group1', url: 'https://prod.testzeus.app/test-run-group/group1', label: '2 test(s)' }]);
+    expect(started.runs).to.deep.equal([{ id: 'group:group1', url: 'https://prod.testzeus.app/test-runs', label: '2 test(s)' }]);
     const creation = requests.find((request) => request.method === 'POST' && request.url.endsWith('/test_run_group/records'))!;
     expect(creation.body).to.include({ environment: 'env1', execution_mode: 'lenient', tenant: 'tenant1', created_by: 'user1' });
     expect(creation.body.test_ids).to.deep.equal(['t1', 't2']);
@@ -154,6 +157,8 @@ describe('TestZeusTestRunProvider', () => {
 
     const tests = await provider.waitForRuns(scope(), started.runs, 5);
     expect(tests.map((test) => `${test.name}:${test.status}`)).to.deep.equal(['Login:passed', 'quote_test:failed']);
+    // Each result keeps the ticket its test is tagged with
+    expect(tests.map((test) => test.ticket)).to.deep.equal(['PROJ-1', 'PROJ-1']);
   });
 
   it('starts a suite run, passing the test user only to the suite input the gate names', async () => {
