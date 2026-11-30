@@ -5,7 +5,7 @@ import { JsonPatchDocument } from 'azure-devops-node-api/interfaces/common/VSSIn
 import { SfError } from '@salesforce/core';
 import { TestManagementProviderRoot, ProviderRef, CarrierTicketRef } from './testManagementProviderRoot.js';
 import { NormalizedTestCase, TestCaseStep, idempotencyKey } from '../utils/testNotebookUtils.js';
-import { getEnvVar } from '../../config/index.js';
+import { AZURE_DEVOPS_TEST_REQUIRED_ENV_VARS, isAzureDevopsTestConfigured, readAzureDevopsTestSettings } from './azureDevopsTestSettings.js';
 import { t, tEn } from '../utils/i18n.js';
 /* jscpd:ignore-end */
 
@@ -68,12 +68,12 @@ export class AzureDevopsTestProvider extends TestManagementProviderRoot {
   public constructor(apiFactory?: () => Promise<IWorkItemTrackingApi>) {
     super();
     this.apiFactory = apiFactory;
-    // Same variables and priority as the Azure Boards ticket provider, organization and project
-    // being filled from the git remote before this constructor runs (see getTestManagementProvider)
-    this.serverUrl = getEnvVar('SYSTEM_COLLECTIONURI');
-    this.teamProject = getEnvVar('SYSTEM_TEAMPROJECT');
-    this.token = getEnvVar('CI_SFDX_HARDIS_AZURE_TOKEN') || getEnvVar('SYSTEM_ACCESSTOKEN') || getEnvVar('AZURE_DEVOPS_EXT_PAT');
-    this.isActive = Boolean((this.serverUrl && this.teamProject && this.token) || apiFactory);
+    // Organization and project are filled from the git remote before this constructor runs (see getTestManagementProvider)
+    const settings = readAzureDevopsTestSettings();
+    this.serverUrl = settings.serverUrl;
+    this.teamProject = settings.teamProject;
+    this.token = settings.token;
+    this.isActive = isAzureDevopsTestConfigured(settings) || Boolean(apiFactory);
   }
 
   public getLabel(): string {
@@ -81,11 +81,7 @@ export class AzureDevopsTestProvider extends TestManagementProviderRoot {
   }
 
   public getRequiredEnvVars(): string[] {
-    return [
-      'SYSTEM_COLLECTIONURI (or an Azure DevOps git remote)',
-      'SYSTEM_TEAMPROJECT (or an Azure DevOps git remote)',
-      'CI_SFDX_HARDIS_AZURE_TOKEN (or SYSTEM_ACCESSTOKEN or AZURE_DEVOPS_EXT_PAT)',
-    ];
+    return [...AZURE_DEVOPS_TEST_REQUIRED_ENV_VARS];
   }
 
   /** Patch of a new test case, inheriting area, iteration and assignee from its carrier. */

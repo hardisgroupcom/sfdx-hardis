@@ -3,6 +3,7 @@ import { expect } from 'chai';
 import {
   commitContainsDeploymentKeyword,
   containsDeploymentKeyword,
+  extractSkippedTestRunIds,
   stripMarkdownCommentsAndFences,
 } from '../../../src/common/utils/deploymentKeywordUtils.js';
 
@@ -103,5 +104,20 @@ describe('deploymentKeywordUtils', () => {
       expect(inDescription(body, 'purgeFlowVersions')).to.be.false;
       expect(inDescription(body + '\nPURGE_FLOW_VERSIONS', 'purgeFlowVersions')).to.be.true;
     });
+  });
+});
+
+describe('Test run skip keywords', () => {
+  it('finds SKIP_TEST_RUNS in any case, but not inside a longer name', () => {
+    expect(containsDeploymentKeyword('Please SKIP_TEST_RUNS for this one', 'skipTestRuns')).to.equal(true);
+    expect(containsDeploymentKeyword('skip_test_runs', 'skipTestRuns')).to.equal(true);
+    expect(containsDeploymentKeyword('MY_SKIP_TEST_RUNS', 'skipTestRuns')).to.equal(false);
+    expect(containsDeploymentKeyword('skip test runs', 'skipTestRuns')).to.equal(false);
+  });
+
+  it('reads the gate ids of SKIP_TEST_RUN:<id>, once each', () => {
+    expect(extractSkippedTestRunIds('SKIP_TEST_RUN:e2e-tickets and skip_test_run: smoke.v2, SKIP_TEST_RUN:e2e-tickets')).to.deep.equal(['e2e-tickets', 'smoke.v2']);
+    expect(extractSkippedTestRunIds('SKIP_TEST_RUNS')).to.deep.equal([]);
+    expect(extractSkippedTestRunIds(null)).to.deep.equal([]);
   });
 });

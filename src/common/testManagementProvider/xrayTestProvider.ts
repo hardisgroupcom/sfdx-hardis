@@ -2,19 +2,14 @@ import { SfError } from '@salesforce/core';
 import { TestManagementProviderRoot, ProviderRef, CarrierTicketRef } from './testManagementProviderRoot.js';
 import { NormalizedTestCase, idempotencyKey } from '../utils/testNotebookUtils.js';
 import { httpGet, httpPost, httpPut } from '../utils/httpUtils.js';
+import { XRAY_HTTP_TIMEOUT_MS, XrayClient, xrayBaseUrlFor } from './xrayClient.js';
 import { getEnvVar } from '../../config/index.js';
 import { t } from '../utils/i18n.js';
 import { JiraProvider } from '../ticketProvider/jiraProvider.js';
 
-const REGION_BASE: Record<string, string> = {
-  us: 'https://us.xray.cloud.getxray.app',
-  eu: 'https://eu.xray.cloud.getxray.app',
-  au: 'https://au.xray.cloud.getxray.app',
-};
-const DEFAULT_BASE = 'https://xray.cloud.getxray.app';
 const PRIORITY_NAME: Record<number, string> = { 1: 'Highest', 2: 'High', 3: 'Medium' };
 /** A host that never answers fails the case instead of hanging it. */
-const HTTP_TIMEOUT_MS = 60000;
+const HTTP_TIMEOUT_MS = XRAY_HTTP_TIMEOUT_MS;
 const MODULE_LABEL_PREFIX = 'MODULE:';
 
 /** One mutation creates the Jira issue and its steps. */
@@ -32,10 +27,8 @@ export interface XrayExistingIssue {
   labels?: string[];
 }
 
-/** Region to API root. An unknown region falls back to the global endpoint. */
-export function xrayBaseUrlFor(region: string | null): string {
-  return REGION_BASE[String(region ?? '').toLowerCase()] || DEFAULT_BASE;
-}
+// Kept exported from here: existing imports read it from this module
+export { xrayBaseUrlFor };
 
 /**
  * Jira / Xray Cloud adapter. Creation goes through Xray GraphQL with the Xray token; search,
@@ -45,23 +38,18 @@ export class XrayTestProvider extends TestManagementProviderRoot {
   public static readonly providerKey = 'xray';
   public static readonly providerLabel = 'Xray Cloud';
 
-  protected clientId: string | null;
-  protected clientSecret: string | null;
-  protected region: string | null;
+  protected xray: XrayClient;
   /** Host of the browse links. REST calls go to `jiraRest().baseUrl`, the API gateway for client credentials. */
   protected jiraHost: string;
   protected projectKey: string | null;
   protected jiraConfigured: boolean;
   private jira: JiraProvider;
-  private jwt: string | null = null;
   private jiraAccess: { baseUrl: string; headers: Record<string, string> } | null = null;
 
   /** `config` is the sfdx-hardis configuration, where `jiraHost` may be set instead of JIRA_HOST. */
   public constructor(config: any = {}) {
     super();
-    this.clientId = getEnvVar('XRAY_CLIENT_ID');
-    this.clientSecret = getEnvVar('XRAY_CLIENT_SECRET');
-    this.region = getEnvVar('XRAY_REGION');
+    this.xray = new XrayClient();
     // Same variables, host normalization and credentials as the Jira ticket provider, so Jira is configured once
     this.jiraHost = JiraProvider.normalizeHost(getEnvVar('JIRA_HOST') || config?.jiraHost);
     this.projectKey = getEnvVar('JIRA_PROJECT_KEY');
@@ -138,7 +126,7 @@ export class XrayTestProvider extends TestManagementProviderRoot {
     if (missing.length > 0) {
       throw new SfError(t('testCasesProviderMissingSettings', { label: this.getLabel(), settings: missing.join(', ') }));
     }
-    await this.authenticate();
+    await this.xray.authenticate();
     await this.jiraGet(`/rest/api/2/project/${encodeURIComponent(String(this.projectKey))}`, { fields: 'key' }, `read project ${this.projectKey}`);
   }
 
@@ -161,7 +149,7 @@ export class XrayTestProvider extends TestManagementProviderRoot {
   }
 
   public async create(testCase: NormalizedTestCase): Promise<ProviderRef> {
-    const data = await this.graphql({
+    const data = await this.xray.graphql({
       query: CREATE_TEST_MUTATION,
       variables: XrayTestProvider.buildVariables(testCase, String(this.projectKey)),
     });
@@ -217,37 +205,13 @@ export class XrayTestProvider extends TestManagementProviderRoot {
 
   private missingSettings(): string[] {
     const settings: Array<[string, unknown]> = [
-      ['XRAY_CLIENT_ID', this.clientId],
-      ['XRAY_CLIENT_SECRET', this.clientSecret],
+      ['XRAY_CLIENT_ID', this.xray.clientId],
+      ['XRAY_CLIENT_SECRET', this.xray.clientSecret],
       ['JIRA_HOST', this.jiraHost],
       ['JIRA_PROJECT_KEY', this.projectKey],
       ['JIRA_EMAIL + JIRA_TOKEN (or JIRA_CLIENT_ID + JIRA_CLIENT_SECRET, or JIRA_PAT)', this.jiraConfigured],
     ];
     return settings.filter(([, value]) => !value).map(([name]) => name);
-  }
-
-  /** Xray token, requested once per run: it stays valid for 24 hours. */
-  private async authenticate(): Promise<string> {
-    if (this.jwt) {
-      return this.jwt;
-    }
-    let response;
-    try {
-      response = await httpPost(
-        `${xrayBaseUrlFor(this.region)}/api/v2/authenticate`,
-        { client_id: this.clientId, client_secret: this.clientSecret },
-        { headers: { 'Content-Type': 'application/json' }, timeout: HTTP_TIMEOUT_MS }
-      );
-    } catch (e) {
-      throw new SfError(t('testCasesXrayAuthFailed', { message: TestManagementProviderRoot.describeHttpError(e) }));
-    }
-    // The raw JWT comes as a quoted JSON string, parsed or not depending on the content type
-    const token = typeof response.data === 'string' ? response.data.trim().replace(/^"|"$/g, '') : '';
-    if (!token) {
-      throw new SfError(t('testCasesXrayAuthFailed', { message: 'empty token' }));
-    }
-    this.jwt = token;
-    return token;
   }
 
   /** GET on Jira REST, any failure named with `action`. */
@@ -280,25 +244,6 @@ export class XrayTestProvider extends TestManagementProviderRoot {
 
   private browseUrl(key: string): string {
     return `${this.jiraHost}/browse/${key}`;
-  }
-
-  private async graphql(body: any): Promise<any> {
-    const jwt = await this.authenticate();
-    let response;
-    try {
-      response = await httpPost(`${xrayBaseUrlFor(this.region)}/api/v2/graphql`, body, {
-        headers: { Authorization: `Bearer ${jwt}`, 'Content-Type': 'application/json' },
-        timeout: HTTP_TIMEOUT_MS,
-      });
-    } catch (e) {
-      throw new SfError(t('testCasesXrayGraphqlError', { message: TestManagementProviderRoot.describeHttpError(e) }));
-    }
-    // GraphQL answers 200 with an errors array
-    const errors = response.data?.errors;
-    if (errors && errors.length > 0) {
-      throw new SfError(t('testCasesXrayGraphqlError', { message: errors.map((error: any) => error.message).join('; ') }));
-    }
-    return response.data?.data;
   }
 }
 

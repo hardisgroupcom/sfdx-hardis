@@ -4793,6 +4793,344 @@
       "title": "Test level for deployments",
       "type": "string"
     },
+    "testRunsPreDeploy": {
+      "$id": "#/properties/testRunsPreDeploy",
+      "description": "Test run gates checked before a deployment, on the org of the source branch of the Pull Request: the latest results in the test tool must be green (mode check), or sfdx-hardis runs the tests and waits (mode run). A gate that does not pass blocks the validation of the Pull Request, unless allowFailure is set or the Pull Request is a draft; in a deployment job it only warns. Declared in the project config, a branch config and a Pull Request config (scripts/actions/.sfdx-hardis.<PR>.yml): the three levels add up.",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-test-runs/",
+      "examples": [
+        [
+          {
+            "id": "e2e-tickets",
+            "label": "End to end tests of the tickets",
+            "provider": "testzeus",
+            "mode": "check",
+            "scope": "tickets",
+            "maxAgeDays": 7
+          }
+        ]
+      ],
+      "items": {
+        "$id": "#/properties/testRunsPreDeploy/items",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Test run gate",
+        "required": [
+          "id",
+          "provider"
+        ],
+        "properties": {
+          "id": {
+            "$id": "#/properties/testRunsPreDeploy/items/properties/id",
+            "description": "Unique id of the gate, across the project, branch and Pull Request configs. Used by SKIP_TEST_RUN:<id> and by sf hardis:project:test-run:run --gate.",
+            "title": "Id",
+            "type": "string",
+            "examples": [
+              "e2e-tickets"
+            ]
+          },
+          "label": {
+            "$id": "#/properties/testRunsPreDeploy/items/properties/label",
+            "description": "What the gate tests, shown in the Pull Request comment and the notification.",
+            "title": "Label",
+            "type": "string"
+          },
+          "provider": {
+            "$id": "#/properties/testRunsPreDeploy/items/properties/provider",
+            "description": "Test tool of the gate. Xray and Azure DevOps Test Plans only store results: they can only be used by pre-deployment gates in mode check.",
+            "title": "Provider",
+            "type": "string",
+            "enum": [
+              "testzeus",
+              "generic",
+              "xray",
+              "azure-test-plans"
+            ],
+            "enumNames": [
+              "TestZeus",
+              "Generic command",
+              "Xray",
+              "Azure DevOps Test Plans"
+            ]
+          },
+          "mode": {
+            "$id": "#/properties/testRunsPreDeploy/items/properties/mode",
+            "description": "check: the latest results in the test tool must be green. run: sfdx-hardis starts the tests on the org of the source branch and waits for their results.",
+            "title": "Mode",
+            "type": "string",
+            "default": "check",
+            "enum": [
+              "check",
+              "run"
+            ],
+            "enumNames": [
+              "Check the latest results",
+              "Run the tests and wait"
+            ]
+          },
+          "scope": {
+            "$id": "#/properties/testRunsPreDeploy/items/properties/scope",
+            "description": "tickets: the tests linked to the tickets of the Pull Requests of the deployment (or to the tickets listed in tickets). suites: the test suites listed in suites.",
+            "title": "Scope",
+            "type": "string",
+            "default": "tickets",
+            "enum": [
+              "tickets",
+              "suites"
+            ],
+            "enumNames": [
+              "Tests of the tickets",
+              "Test suites"
+            ]
+          },
+          "tickets": {
+            "$id": "#/properties/testRunsPreDeploy/items/properties/tickets",
+            "description": "Ticket keys whose tests are used, instead of the tickets of the deployment.",
+            "title": "Tickets",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "suites": {
+            "$id": "#/properties/testRunsPreDeploy/items/properties/suites",
+            "description": "Test suites, for scope suites: a TestZeus test suite name or id, an Xray Test Plan or Test Set key, an Azure DevOps <planId>/<suiteId>, or any value the generic command understands.",
+            "title": "Suites",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "environment": {
+            "$id": "#/properties/testRunsPreDeploy/items/properties/environment",
+            "description": "Name or id of the environment in the test tool. Default: testRunEnvironment of the branch config of the org, then the branch name.",
+            "title": "Environment",
+            "type": "string"
+          },
+          "testUsername": {
+            "$id": "#/properties/testRunsPreDeploy/items/properties/testUsername",
+            "description": "User the tests run as, given to the test tool as a plain value. Credentials always stay in the test tool. Default: testUsername of the Pull Request, branch or project config, then the targetUsername of the org.",
+            "title": "Test username",
+            "type": "string"
+          },
+          "maxAgeDays": {
+            "$id": "#/properties/testRunsPreDeploy/items/properties/maxAgeDays",
+            "description": "Mode check: a result older than this number of days counts as missing.",
+            "title": "Max age (days)",
+            "type": "integer",
+            "minimum": 1
+          },
+          "timeoutMinutes": {
+            "$id": "#/properties/testRunsPreDeploy/items/properties/timeoutMinutes",
+            "description": "Mode run: how long to wait for the results.",
+            "title": "Timeout (minutes)",
+            "type": "integer",
+            "default": 60,
+            "minimum": 1
+          },
+          "allowFailure": {
+            "$id": "#/properties/testRunsPreDeploy/items/properties/allowFailure",
+            "description": "A failed, missing or still running result only warns, instead of blocking the validation of the Pull Request.",
+            "title": "Allow failure",
+            "type": "boolean",
+            "default": false
+          },
+          "stopImmediatelyIfFailure": {
+            "$id": "#/properties/testRunsPreDeploy/items/properties/stopImmediatelyIfFailure",
+            "description": "When this gate does not pass, the gates after it are not evaluated.",
+            "title": "Stop immediately if failure",
+            "type": "boolean",
+            "default": false
+          },
+          "requireTestsPerTicket": {
+            "$id": "#/properties/testRunsPreDeploy/items/properties/requireTestsPerTicket",
+            "description": "A ticket of the deployment without any linked test fails the gate. By default it is only reported.",
+            "title": "Require tests for each ticket",
+            "type": "boolean",
+            "default": false
+          },
+          "includeTargetBranches": {
+            "$id": "#/properties/testRunsPreDeploy/items/properties/includeTargetBranches",
+            "description": "The gate only applies to deployments to these branches. Cannot be combined with excludeTargetBranches.",
+            "title": "Include target branches",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "excludeTargetBranches": {
+            "$id": "#/properties/testRunsPreDeploy/items/properties/excludeTargetBranches",
+            "description": "The gate does not apply to deployments to these branches. Cannot be combined with includeTargetBranches.",
+            "title": "Exclude target branches",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "parameters": {
+            "$id": "#/properties/testRunsPreDeploy/items/properties/parameters",
+            "description": "Settings of the provider. Generic command: checkCommand, runCommand, needsOrg (false when the tests run on the sources). TestZeus: usernameInput, the input of a test suite that receives testUsername.",
+            "title": "Parameters",
+            "type": "object"
+          }
+        }
+      },
+      "title": "Pre-deployment test runs",
+      "type": "array"
+    },
+    "testRunsPostDeploy": {
+      "$id": "#/properties/testRunsPostDeploy",
+      "description": "Test runs started after a deployment (never after a validation), on the org of the target branch. sfdx-hardis does not wait for them and they never block: their results stay in the test tool, where the next pre-deployment gates read them. Declared in the project config, a branch config and a Pull Request config: the three levels add up.",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-test-runs/",
+      "examples": [
+        [
+          {
+            "id": "regression",
+            "label": "Regression tests",
+            "provider": "testzeus",
+            "scope": "suites",
+            "suites": [
+              "regression_suite"
+            ]
+          }
+        ]
+      ],
+      "items": {
+        "$id": "#/properties/testRunsPostDeploy/items",
+        "type": "object",
+        "additionalProperties": false,
+        "description": "Test run gate",
+        "required": [
+          "id",
+          "provider"
+        ],
+        "properties": {
+          "id": {
+            "$id": "#/properties/testRunsPostDeploy/items/properties/id",
+            "description": "Unique id of the gate, across the project, branch and Pull Request configs. Used by SKIP_TEST_RUN:<id> and by sf hardis:project:test-run:run --gate.",
+            "title": "Id",
+            "type": "string",
+            "examples": [
+              "e2e-tickets"
+            ]
+          },
+          "label": {
+            "$id": "#/properties/testRunsPostDeploy/items/properties/label",
+            "description": "What the gate tests, shown in the Pull Request comment and the notification.",
+            "title": "Label",
+            "type": "string"
+          },
+          "provider": {
+            "$id": "#/properties/testRunsPostDeploy/items/properties/provider",
+            "description": "Test tool of the gate. Xray and Azure DevOps Test Plans only store results: they can only be used by pre-deployment gates in mode check.",
+            "title": "Provider",
+            "type": "string",
+            "enum": [
+              "testzeus",
+              "generic",
+              "xray",
+              "azure-test-plans"
+            ],
+            "enumNames": [
+              "TestZeus",
+              "Generic command",
+              "Xray",
+              "Azure DevOps Test Plans"
+            ]
+          },
+          "scope": {
+            "$id": "#/properties/testRunsPostDeploy/items/properties/scope",
+            "description": "tickets: the tests linked to the tickets of the Pull Requests of the deployment (or to the tickets listed in tickets). suites: the test suites listed in suites.",
+            "title": "Scope",
+            "type": "string",
+            "default": "tickets",
+            "enum": [
+              "tickets",
+              "suites"
+            ],
+            "enumNames": [
+              "Tests of the tickets",
+              "Test suites"
+            ]
+          },
+          "tickets": {
+            "$id": "#/properties/testRunsPostDeploy/items/properties/tickets",
+            "description": "Ticket keys whose tests are used, instead of the tickets of the deployment.",
+            "title": "Tickets",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "suites": {
+            "$id": "#/properties/testRunsPostDeploy/items/properties/suites",
+            "description": "Test suites, for scope suites: a TestZeus test suite name or id, an Xray Test Plan or Test Set key, an Azure DevOps <planId>/<suiteId>, or any value the generic command understands.",
+            "title": "Suites",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "environment": {
+            "$id": "#/properties/testRunsPostDeploy/items/properties/environment",
+            "description": "Name or id of the environment in the test tool. Default: testRunEnvironment of the branch config of the org, then the branch name.",
+            "title": "Environment",
+            "type": "string"
+          },
+          "testUsername": {
+            "$id": "#/properties/testRunsPostDeploy/items/properties/testUsername",
+            "description": "User the tests run as, given to the test tool as a plain value. Credentials always stay in the test tool. Default: testUsername of the Pull Request, branch or project config, then the targetUsername of the org.",
+            "title": "Test username",
+            "type": "string"
+          },
+          "includeTargetBranches": {
+            "$id": "#/properties/testRunsPostDeploy/items/properties/includeTargetBranches",
+            "description": "The gate only applies to deployments to these branches. Cannot be combined with excludeTargetBranches.",
+            "title": "Include target branches",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "excludeTargetBranches": {
+            "$id": "#/properties/testRunsPostDeploy/items/properties/excludeTargetBranches",
+            "description": "The gate does not apply to deployments to these branches. Cannot be combined with includeTargetBranches.",
+            "title": "Exclude target branches",
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "parameters": {
+            "$id": "#/properties/testRunsPostDeploy/items/properties/parameters",
+            "description": "Settings of the provider. Generic command: checkCommand, runCommand, needsOrg (false when the tests run on the sources). TestZeus: usernameInput, the input of a test suite that receives testUsername.",
+            "title": "Parameters",
+            "type": "object"
+          }
+        }
+      },
+      "title": "Post-deployment test runs",
+      "type": "array"
+    },
+    "testRunEnvironment": {
+      "$id": "#/properties/testRunEnvironment",
+      "description": "In a branch config: the name or id of the environment of this org in the test tools of the test run gates (TestZeus environment, Xray Test Environment, Azure DevOps test configuration). Default: the branch name.",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-test-runs/",
+      "examples": [
+        "uat_env"
+      ],
+      "title": "Test run environment",
+      "type": "string"
+    },
+    "testUsername": {
+      "$id": "#/properties/testUsername",
+      "description": "User the tests of the test run gates run as, given to the test tool as a plain value: credentials always stay in the test tool. Set it in the project config, a branch config or a Pull Request config. Default: the targetUsername of the org.",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-test-runs/",
+      "examples": [
+        "qa.user@acme.com.uat"
+      ],
+      "title": "Test username",
+      "type": "string"
+    },
     "serviceNowAddDeploymentTag": {
       "$id": "#/properties/serviceNowAddDeploymentTag",
       "default": false,

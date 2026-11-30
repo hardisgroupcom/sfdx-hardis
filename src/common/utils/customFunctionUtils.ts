@@ -328,11 +328,45 @@ export function parseCustomFunctionOutputs(
   stdout: string,
   declaredOutputs: CustomFunctionOutput[]
 ): { outputs: Record<string, any>; logOutput: string; error?: string } {
-  const rawLines = String(stdout || '').split(/\r?\n/);
   if ((declaredOutputs || []).length === 0) {
-    return { outputs: {}, logOutput: rawLines.join('\n').trim() };
+    return { outputs: {}, logOutput: String(stdout || '').split(/\r?\n/).join('\n').trim() };
   }
+  const lastLine = readLastLineJson(stdout);
+  if (lastLine.kind === 'empty') {
+    return { outputs: {}, logOutput: '', error: t('customFunctionOutputNoStdout') };
+  }
+  if (lastLine.kind === 'not-json') {
+    return { outputs: {}, logOutput: lastLine.fullOutput, error: t('customFunctionOutputNotJson', { line: truncateForMessage(lastLine.line) }) };
+  }
+  if (lastLine.kind === 'not-object') {
+    return { outputs: {}, logOutput: lastLine.fullOutput, error: t('customFunctionOutputNotAnObject', { line: truncateForMessage(lastLine.line) }) };
+  }
+  const parsed = lastLine.value;
+  const missingOutputs = declaredOutputs
+    .map((output) => output.name)
+    .filter((name) => parsed[name] === undefined);
+  if (missingOutputs.length > 0) {
+    return {
+      outputs: parsed,
+      logOutput: lastLine.logOutput,
+      error: t('customFunctionOutputMissingValues', { names: missingOutputs.join(', ') }),
+    };
+  }
+  return { outputs: parsed, logOutput: lastLine.logOutput };
+}
 
+export type LastLineJson =
+  | { kind: 'empty' }
+  | { kind: 'not-json'; line: string; fullOutput: string }
+  | { kind: 'not-object'; line: string; fullOutput: string }
+  | { kind: 'object'; value: Record<string, any>; logOutput: string };
+
+/**
+ * The JSON object a script printed on the last non-empty line of its stdout, with what it printed
+ * before it (`logOutput`). Shared by custom functions and the generic test run provider.
+ */
+export function readLastLineJson(stdout: string): LastLineJson {
+  const rawLines = String(stdout || '').split(/\r?\n/);
   let lastContentIndex = -1;
   for (let index = rawLines.length - 1; index >= 0; index--) {
     if (rawLines[index].trim() !== '') {
@@ -341,40 +375,20 @@ export function parseCustomFunctionOutputs(
     }
   }
   if (lastContentIndex === -1) {
-    return { outputs: {}, logOutput: '', error: t('customFunctionOutputNoStdout') };
+    return { kind: 'empty' };
   }
-
-  const lastLine = rawLines[lastContentIndex].trim();
+  const line = rawLines[lastContentIndex].trim();
+  const fullOutput = rawLines.join('\n').trim();
   let parsed: any;
   try {
-    parsed = JSON.parse(lastLine);
+    parsed = JSON.parse(line);
   } catch (_e) {
-    return {
-      outputs: {},
-      logOutput: rawLines.join('\n').trim(),
-      error: t('customFunctionOutputNotJson', { line: truncateForMessage(lastLine) }),
-    };
+    return { kind: 'not-json', line, fullOutput };
   }
   if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    return {
-      outputs: {},
-      logOutput: rawLines.join('\n').trim(),
-      error: t('customFunctionOutputNotAnObject', { line: truncateForMessage(lastLine) }),
-    };
+    return { kind: 'not-object', line, fullOutput };
   }
-
-  const missingOutputs = declaredOutputs
-    .map((output) => output.name)
-    .filter((name) => parsed[name] === undefined);
-  const logOutput = rawLines.slice(0, lastContentIndex).join('\n').trim();
-  if (missingOutputs.length > 0) {
-    return {
-      outputs: parsed,
-      logOutput,
-      error: t('customFunctionOutputMissingValues', { names: missingOutputs.join(', ') }),
-    };
-  }
-  return { outputs: parsed, logOutput };
+  return { kind: 'object', value: parsed, logOutput: rawLines.slice(0, lastContentIndex).join('\n').trim() };
 }
 
 function truncateForMessage(value: string): string {

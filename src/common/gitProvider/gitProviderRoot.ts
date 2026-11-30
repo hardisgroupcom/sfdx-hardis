@@ -7,7 +7,7 @@ import { extractImagesFromMarkdown, replaceImagesInMarkdown } from "./utils/util
 import { CONSTANTS, getEnvVar, getPrCommentBannerMarkdown } from "../../config/index.js";
 import { t } from '../utils/i18n.js';
 import { enforceCommentLengthLimit } from "./utils/utilsPrCommentSizeGuard.js";
-import { containsDeploymentKeyword, DEPLOYMENT_KEYWORD_LABELS, DeploymentKeyword, stripMarkdownCommentsAndFences } from "../utils/deploymentKeywordUtils.js";
+import { containsDeploymentKeyword, DEPLOYMENT_KEYWORD_LABELS, DeploymentKeyword, extractSkippedTestRunIds, stripMarkdownCommentsAndFences } from "../utils/deploymentKeywordUtils.js";
 import type { ProviderCliTokenResult, ProviderCliTokenSource } from "../utils/providerCliAuthUtils.js";
 
 // Oldest commit date of a window, minus one day of margin, used to bound merged PR listings:
@@ -434,6 +434,14 @@ export abstract class GitProviderRoot {
       || getEnvVar("FLOW_DELETE_INTERVIEWS_" + pullRequestInfo.targetBranch) === "true"
     ) {
       pullRequestInfo.customBehaviors.flowDeleteInterviews = true;
+    }
+    // Test run gates: the variables SKIP_TEST_RUNS / SKIP_TEST_RUNS_<branch> are read where the gates are evaluated
+    if (descHasKeyword('skipTestRuns')) {
+      pullRequestInfo.customBehaviors.skipTestRuns = true;
+    }
+    const skippedTestRunIds = extractSkippedTestRunIds(cleanDesc);
+    if (skippedTestRunIds.length > 0) {
+      pullRequestInfo.customBehaviors.skipTestRunIds = skippedTestRunIds;
     }
     return pullRequestInfo;
   }

@@ -176,6 +176,14 @@ Steps run before (`commandsPreDeploy`) or after (`commandsPostDeploy`) a deploym
 
 So "why is this record, schedule or setting like this in the org?" can have its answer in an action, not in the metadata.
 
+#### Test run gates
+
+Tests run by a test tool outside Salesforce (TestZeus, Xray, Azure DevOps Test Plans, or a command), declared like deployment actions in the project, branch and Pull Request configs:
+
+- `testRunsPreDeploy`: checked, or run, on the org of the source branch before a deployment. One that does not pass stops the validation of the Pull Request; in the deployment job after the merge, it only warns.
+- `testRunsPostDeploy`: tests started on the org of the target branch after a deployment. sfdx-hardis does not wait for them: their results are only in the test tool.
+- Their results are in the "Test runs" part of the Pull Request comments and of the deployment notifications. A deployment notification in warning can come from a test run gate that did not pass.
+
 #### History
 
 - Each merge into a major branch is a Pull Request, deployed to the org of that branch. The Pull Request number is in the merge commit message: `Merge pull request #12` or `(#12)` on GitHub, `See merge request group/project!12` on GitLab, `Merged PR 12` on Azure DevOps, `(pull request #12)` on Bitbucket.

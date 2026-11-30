@@ -48,6 +48,7 @@ import { listMajorOrgs } from "../utils/orgConfigUtils.js";
 import { isMajorBranchCheckMode } from "../utils/majorBranchCheckUtils.js";
 import type { PrePostCommand } from "../actionsProvider/actionsProvider.js";
 import type { Ticket } from "../ticketProvider/index.js";
+import type { TestRunGateResult } from "../testRunProvider/testRunTypes.js";
 // Enable with NODE_DEBUG=sfdxhardis
 const debug = debuglog("sfdxhardis");
 // The answer of git about the checkout, asked once per process (assertGitRepositoryNotRefused)
@@ -1381,7 +1382,11 @@ export declare type CommonPullRequestInfo = {
     noDeltaDeployment?: boolean,
     purgeFlowVersions?: boolean,
     destructiveChangesAfterDeployment?: boolean,
-    flowDeleteInterviews?: boolean
+    flowDeleteInterviews?: boolean,
+    // SKIP_TEST_RUNS in the description: no test run gate applies
+    skipTestRuns?: boolean,
+    // SKIP_TEST_RUN:<id> in the description: these gates do not apply
+    skipTestRunIds?: string[]
   }
   providerInfo: any
 }
@@ -1441,6 +1446,8 @@ export declare type PullRequestData = {
   preDeployActions?: PrCommentActionsRun;
   postDeployActions?: PrCommentActionsRun;
   tickets?: Ticket[];
+  // Test run gates evaluated or triggered by this job (testRunsPreDeploy / testRunsPostDeploy)
+  testRuns?: TestRunGateResult[];
   // LEGACY "MANUAL ACTION:" lines found in commit messages
   legacyManualActions?: string[];
   // Pull Requests whose deployment actions and test classes the job collected

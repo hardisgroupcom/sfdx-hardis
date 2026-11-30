@@ -1,0 +1,8 @@
+command: hardis:project:test-run:list
+run: sf hardis:project:test-run:list --pr 118
+mode: replay
+org: none
+caption: The test run gates of Pull Request #118 (integration to uat), from the project, the uat branch and the Pull Request
+pills:
+  - text: pull-request #118
+    legend: A gate declared in the Pull Request itself, added to the project and branch ones

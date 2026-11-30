@@ -4,6 +4,8 @@ import { getTicketCollectionIssues } from '../../ticketProvider/ticketProviderRo
 import { formatShortDate } from './utilsPrCommentDates.js';
 import { TICK_HINT_FOR_A_STEP, TICK_THEN_VALIDATE_AGAIN } from './utilsPrCommentWording.js';
 import type { PrCommentActionsRun, PullRequestData } from '../index.js';
+import type { TestRunGateResult } from '../../testRunProvider/testRunTypes.js';
+import { describeTestRunOutcome, testRunStatusIcon } from '../../testRunProvider/testRunFormat.js';
 import { PrCommentSection, SHORTENED_CODE_BLOCK_LINES, SHORTENED_LIST_ENTRIES, truncateCodeBlocks, truncateList } from './utilsPrCommentSizeGuard.js';
 
 /**
@@ -202,6 +204,7 @@ function buildReleaseVersionLine(prData: Partial<PullRequestData>): string {
 function isWaitingForManualSteps(prData: Partial<PullRequestData>, commands: PhasedCommand[]): boolean {
   return (prData.errorCount || 0) === 0 && (prData.failedTestsCount || 0) === 0 && !commands.some((c) => isBlockingFailure(c.cmd))
     && prData.coverage?.status !== 'invalid' && !prData.blockingIssueMarkdownBody
+    && blockingTestRuns(prData).length === 0
     && commands.some((c) => c.phase === 'pre-deploy' && c.cmd.result?.statusCode === 'manual');
 }
 
@@ -257,6 +260,12 @@ function describeFailure(prData: Partial<PullRequestData>, failedActions: Phased
   if (prData.coverage?.status === 'invalid') {
     return `code coverage ${prData.coverage.value}% is under the ${prData.coverage.target}% target`;
   }
+  const blockedBy = blockingTestRuns(prData);
+  if (blockedBy.length > 0) {
+    return blockedBy.length === 1
+      ? `the test run gate "${blockedBy[0].label}" did not pass`
+      : `${blockedBy.length} test run gates did not pass`;
+  }
   if (failedActions.length > 0) {
     const phase = failedActions[0].phase === 'pre-deploy' ? 'pre-deployment' : 'post-deployment';
     return failedActions.length === 1 ? `a ${phase} action failed` : `${failedActions.length} deployment actions failed`;
@@ -275,6 +284,10 @@ function buildCheckTable(prData: Partial<PullRequestData>, commands: PhasedComma
   const actions = describeActions(commands, options);
   if (actions) {
     rows.push(['Deployment actions', actions]);
+  }
+  const testRuns = describeTestRuns(prData);
+  if (testRuns) {
+    rows.push(['Test runs', testRuns]);
   }
   if (options.checkOnly && options.quickDeployReusable === true) {
     rows.push(['Quick Deploy', '✅ The merge job can reuse this validation: Apex tests will not run again']);
@@ -531,6 +544,17 @@ function buildDetailSections(prData: Partial<PullRequestData>, commands: PhasedC
       dropLabel: 'the list of the deployment actions',
     });
   }
+  const testRunsDetails = buildTestRunsDetails(prData, Number.MAX_SAFE_INTEGER);
+  if (testRunsDetails) {
+    // Kept when a gate blocks: it says which tests to fix
+    sections.push({
+      id: 'test-runs',
+      keep: blockingTestRuns(prData).length > 0,
+      markdown: testRunsDetails,
+      shortMarkdown: buildTestRunsDetails(prData, SHORTENED_LIST_ENTRIES),
+      dropLabel: 'the test runs',
+    });
+  }
   if (prData.deploymentComponentTypesMarkdownBody) {
     sections.push({ id: 'components', markdown: prData.deploymentComponentTypesMarkdownBody, dropLabel: 'the components per type' });
   }
@@ -559,6 +583,55 @@ function buildDetailSections(prData: Partial<PullRequestData>, commands: PhasedC
     sections.push({ id: 'scope', markdown: folded('ℹ️ Where the deployment actions and test classes come from', prData.deploymentScopeMarkdownBody), dropLabel: 'the scope explanation' });
   }
   return sections;
+}
+
+function blockingTestRuns(prData: Partial<PullRequestData>): TestRunGateResult[] {
+  return (prData.testRuns || []).filter((result) => result.blocking);
+}
+
+// "✅ 2 passed, 🚀 1 started, ❌ 1 failed (blocking)": the test run gates of the job in one cell
+function describeTestRuns(prData: Partial<PullRequestData>): string {
+  const results = (prData.testRuns || []).filter((result) => result.status !== 'skipped');
+  if (results.length === 0) {
+    return '';
+  }
+  const parts: string[] = [];
+  const add = (icon: string, count: number, words: string) => {
+    if (count > 0) {
+      parts.push(`${icon} ${count} ${words}`);
+    }
+  };
+  add('✅', results.filter((result) => result.status === 'passed').length, 'passed');
+  add('🚀', results.filter((result) => result.status === 'triggered').length, 'started');
+  add('❌', results.filter((result) => result.blocking).length, 'blocking');
+  add('⚠️', results.filter((result) => !result.blocking && !['passed', 'triggered'].includes(result.status)).length, 'not passed (not blocking)');
+  return parts.join(', ');
+}
+
+// Every test run gate of the job in one folded table, the tests that did not pass listed under it
+function buildTestRunsDetails(prData: Partial<PullRequestData>, maxRows: number): string {
+  const results = prData.testRuns || [];
+  if (results.length === 0) {
+    return '';
+  }
+  const rows = results.map((result) => {
+    const phase = result.when === 'pre-deploy' ? 'Before' : 'After';
+    const link = result.runs.find((run) => run.url)?.url;
+    const label = link ? `[${escapeCell(result.label)}](${link})` : escapeCell(result.label);
+    return `| ${testRunStatusIcon(result)} | ${label} | ${phase} | ${escapeCell(result.providerLabel)} | \`${escapeCell(result.environment)}\` | ${escapeCell(describeTestRunOutcome(result))} |`;
+  });
+  const failedTests = results.flatMap((result) =>
+    result.tests
+      .filter((test) => test.status !== 'passed' && test.status !== 'skipped')
+      .map((test) => {
+        const name = test.run?.url ? `[${escapeInline(test.name)}](${test.run.url})` : escapeInline(test.name);
+        return `- ${escapeInline(result.label)}: ${name}${test.ticket ? ` (${escapeInline(test.ticket)})` : ''}: ${test.status === 'missing' ? 'never ran' : test.status}`;
+      })
+  );
+  const table = ['| | Gate | When | Tool | Environment | Result |', '|---|------|------|------|-------------|--------|', ...truncateList(rows, maxRows)].join('\n');
+  const tests = failedTests.length > 0 ? `\n\n**Tests that did not pass**\n\n${truncateList(failedTests, maxRows).join('\n')}` : '';
+  const open = results.some((result) => result.blocking);
+  return `<details${open ? ' open' : ''}>\n<summary>🔍 Test runs (${results.length})</summary>\n\n${table}${tests}\n\n</details>`;
 }
 
 // Every action of the run in one folded table, the output of each one folded under it

@@ -8,13 +8,14 @@
  * A keyword inside a path or a branch name (fix/no-delta-detection, flows/Purge_Flow_Versions.flow-meta.xml)
  * does not count, neither does one inside an HTML comment or a fenced code block.
  */
-export type DeploymentKeyword = 'noDelta' | 'noSmart' | 'purgeFlowVersions' | 'destructiveChangesAfterDeployment';
+export type DeploymentKeyword = 'noDelta' | 'noSmart' | 'purgeFlowVersions' | 'destructiveChangesAfterDeployment' | 'skipTestRuns';
 
 export const DEPLOYMENT_KEYWORD_LABELS: Record<DeploymentKeyword, string> = {
   noDelta: 'NO_DELTA',
   noSmart: 'nosmart',
   purgeFlowVersions: 'PURGE_FLOW_VERSIONS',
   destructiveChangesAfterDeployment: 'DESTRUCTIVE_CHANGES_AFTER_DEPLOYMENT',
+  skipTestRuns: 'SKIP_TEST_RUNS',
 };
 
 const LOOSE_JOINER = '[ \\t_-]?';
@@ -25,6 +26,7 @@ const KEYWORD_REGEXES: Record<DeploymentKeyword, RegExp> = {
   noSmart: buildKeywordRegex(['no', 'smart'], LOOSE_JOINER),
   purgeFlowVersions: buildKeywordRegex(['purge', 'flow', 'versions'], UNDERSCORE_JOINER),
   destructiveChangesAfterDeployment: buildKeywordRegex(['destructive', 'changes', 'after', 'deployment'], UNDERSCORE_JOINER),
+  skipTestRuns: buildKeywordRegex(['skip', 'test', 'runs'], UNDERSCORE_JOINER),
 };
 
 /**
@@ -58,6 +60,20 @@ export function stripMarkdownCommentsAndFences(text: string): string {
  */
 export function containsDeploymentKeyword(text: string | null | undefined, keyword: DeploymentKeyword): boolean {
   return KEYWORD_REGEXES[keyword].test(text || '');
+}
+
+/**
+ * Ids of the test run gates a text skips one by one: SKIP_TEST_RUN:<id>, in any case for the
+ * keyword, the id kept as written. The text must already be cleaned of comments and code fences.
+ */
+export function extractSkippedTestRunIds(text: string | null | undefined): string[] {
+  const ids: string[] = [];
+  for (const match of String(text || '').matchAll(/(?<![a-z0-9_])skip_test_run:\s*([a-z0-9][a-z0-9_.-]*)/gi)) {
+    if (!ids.includes(match[1])) {
+      ids.push(match[1]);
+    }
+  }
+  return ids;
 }
 
 function buildKeywordRegex(words: string[], joiner: string): RegExp {
