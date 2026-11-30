@@ -1,0 +1,187 @@
+/* eslint-disable @typescript-eslint/no-unused-expressions */
+import { expect } from 'chai';
+import { setFetchForTests } from '../../../src/common/utils/httpUtils.js';
+import { TestZeusTestRunProvider, mapSuiteRunStatus, mapTestRunStatus } from '../../../src/common/testRunProvider/testZeusTestRunProvider.js';
+import type { TestRunScope } from '../../../src/common/testRunProvider/testRunTypes.js';
+
+const ENV_KEYS = ['TESTZEUS_TOKEN', 'TESTZEUS_EMAIL', 'TESTZEUS_PASSWORD', 'TESTZEUS_BASE_URL', 'TESTZEUS_APP_URL'];
+
+function scope(overrides: Partial<TestRunScope> = {}): TestRunScope {
+  return {
+    gate: { id: 'e2e', label: 'E2E', provider: 'testzeus' },
+    when: 'pre-deploy',
+    tickets: ['PROJ-1'],
+    suites: [],
+    environment: { branch: 'integration', name: 'integration_env', orgUrl: 'https://acme--int.sandbox.my.salesforce.com', username: 'qa@acme.com.int' },
+    wait: true,
+    checkOnly: true,
+    ...overrides,
+  };
+}
+
+describe('TestZeusTestRunProvider', () => {
+  let requests: Array<{ url: string; method: string; body: any; headers: any }> = [];
+  let savedEnv: Record<string, string | undefined> = {};
+  let savedPoll = 0;
+
+  function json(body: any, status = 200): Response {
+    return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+  }
+
+  /** Answers by URL: the first route whose pattern is in the URL wins. */
+  function mockRoutes(routes: Array<[string, (url: string, body: any) => any]>) {
+    requests = [];
+    setFetchForTests(async (url: any, init: any) => {
+      const body = init?.body ? JSON.parse(init.body) : undefined;
+      // Query strings encode a space as "+"
+      const decodedUrl = decodeURIComponent(String(url).replace(/\+/g, ' '));
+      requests.push({ url: decodedUrl, method: init?.method || 'GET', body, headers: init?.headers });
+      const route = routes.find(([pattern]) => decodedUrl.includes(pattern));
+      return route ? json(route[1](decodedUrl, body)) : json({ items: [] });
+    });
+  }
+
+  const AUTH: [string, () => any] = ['/users/auth-with-password', () => ({ token: 'tz-jwt', record: { id: 'user1', tenant: 'tenant1' } })];
+  const ENVIRONMENT: [string, () => any] = ['/collections/environment/records?', () => ({ items: [{ id: 'env1', name: 'integration_env' }] })];
+  const TAGS: [string, () => any] = ['/collections/tags/records', () => ({ items: [{ id: 'tag1', name: 'PROJ-1' }] })];
+  const TESTS: [string, () => any] = ['/collections/tests/records', () => ({ items: [{ id: 't1', name: 'login_test', display_name: 'Login' }, { id: 't2', name: 'quote_test' }] })];
+
+  beforeEach(() => {
+    savedEnv = {};
+    for (const key of ENV_KEYS) {
+      savedEnv[key] = process.env[key];
+      delete process.env[key];
+    }
+    process.env.TESTZEUS_EMAIL = 'bot@acme.test';
+    process.env.TESTZEUS_PASSWORD = 'pwd';
+    savedPoll = TestZeusTestRunProvider.pollIntervalMs;
+    TestZeusTestRunProvider.pollIntervalMs = 0;
+  });
+
+  afterEach(() => {
+    setFetchForTests(null);
+    TestZeusTestRunProvider.pollIntervalMs = savedPoll;
+    for (const key of ENV_KEYS) {
+      if (savedEnv[key] === undefined) {
+        delete process.env[key];
+      } else {
+        process.env[key] = savedEnv[key];
+      }
+    }
+  });
+
+  it('is active with a token, or with an email and a password', () => {
+    delete process.env.TESTZEUS_EMAIL;
+    delete process.env.TESTZEUS_PASSWORD;
+    expect(new TestZeusTestRunProvider().isActive).to.be.false;
+    process.env.TESTZEUS_TOKEN = 'token';
+    expect(new TestZeusTestRunProvider().isActive).to.be.true;
+  });
+
+  it('checks the latest run of each test tagged with the ticket on the environment', async () => {
+    mockRoutes([
+      AUTH,
+      ENVIRONMENT,
+      TAGS,
+      TESTS,
+      [
+        '/collections/test_runs/records',
+        (url) => (url.includes('"t1"') ? { items: [{ id: 'run1', status: 'completed', test_status: 'pass', end_time: '2026-11-29 10:00:00Z' }] } : { items: [] }),
+      ],
+    ]);
+    const results = await new TestZeusTestRunProvider().check(scope());
+    expect(results).to.deep.equal([
+      { name: 'Login', ticket: 'PROJ-1', status: 'passed', run: { id: 'run1', url: 'https://prod.testzeus.app/test-runs/run1' }, finishedAt: '2026-11-29 10:00:00Z' },
+      { name: 'quote_test', ticket: 'PROJ-1', status: 'missing' },
+    ]);
+    const runQuery = requests.find((request) => request.url.includes('/test_runs/records') && request.url.includes('"t1"'))!;
+    expect(runQuery.url).to.contain('environment = "env1"');
+    expect(runQuery.url).to.contain('sort=-created');
+    expect(runQuery.headers.Authorization).to.equal('Bearer tz-jwt');
+  });
+
+  it('logs in with the token alone through auth-refresh', async () => {
+    delete process.env.TESTZEUS_EMAIL;
+    delete process.env.TESTZEUS_PASSWORD;
+    process.env.TESTZEUS_TOKEN = 'raw-token';
+    mockRoutes([['/users/auth-refresh', () => ({ token: 'fresh', record: { id: 'u', tenant: 't' } })], ENVIRONMENT]);
+    await new TestZeusTestRunProvider().check(scope({ tickets: [] }));
+    expect(requests[0].url).to.equal('https://pb.prod.testzeus.app/api/collections/users/auth-refresh');
+    expect(requests[0].headers.Authorization).to.equal('Bearer raw-token');
+  });
+
+  it('refuses an environment the tool does not know', async () => {
+    mockRoutes([AUTH, ['/collections/environment/records?', () => ({ items: [] })]]);
+    try {
+      await new TestZeusTestRunProvider().check(scope());
+      expect.fail('should throw');
+    } catch (e) {
+      expect((e as Error).message).to.contain('integration_env');
+    }
+  });
+
+  it('starts a run group of the tests of the tickets, then waits for its runs, without sending any org credential', async () => {
+    let groupReads = 0;
+    mockRoutes([
+      AUTH,
+      ENVIRONMENT,
+      TAGS,
+      TESTS,
+      ['/collections/test_run_group/records/group1', () => ({ id: 'group1', status: ++groupReads > 1 ? 'completed' : 'running' })],
+      ['/collections/test_run_group/records', () => ({ id: 'group1' })],
+      [
+        '/collections/test_runs/records',
+        () => ({
+          items: [
+            { id: 'r1', test: 't1', status: 'completed', test_status: 'pass', expand: { test: { display_name: 'Login' } } },
+            { id: 'r2', test: 't2', status: 'completed', test_status: 'fail', expand: { test: { name: 'quote_test' } } },
+          ],
+        }),
+      ],
+    ]);
+    const provider = new TestZeusTestRunProvider();
+    const started = await provider.startRun(scope());
+    expect(started.runs).to.deep.equal([{ id: 'group:group1', url: 'https://prod.testzeus.app/test-run-group/group1', label: '2 test(s)' }]);
+    const creation = requests.find((request) => request.method === 'POST' && request.url.endsWith('/test_run_group/records'))!;
+    expect(creation.body).to.include({ environment: 'env1', execution_mode: 'lenient', tenant: 'tenant1', created_by: 'user1' });
+    expect(creation.body.test_ids).to.deep.equal(['t1', 't2']);
+    expect(creation.body.name).to.match(/^sfdx_hardis_e2e_\d+$/);
+    // Org credentials stay in TestZeus: nothing sent carries the org URL, the user or a session
+    const sent = JSON.stringify(requests.filter((request) => request.method !== 'GET').map((request) => request.body));
+    expect(sent).to.not.contain('salesforce.com');
+    expect(sent).to.not.contain('qa@acme.com.int');
+    expect(sent).to.not.contain('frontdoor');
+
+    const tests = await provider.waitForRuns(scope(), started.runs, 5);
+    expect(tests.map((test) => `${test.name}:${test.status}`)).to.deep.equal(['Login:passed', 'quote_test:failed']);
+  });
+
+  it('starts a suite run, passing the test user only to the suite input the gate names', async () => {
+    mockRoutes([
+      AUTH,
+      ENVIRONMENT,
+      ['/collections/test_suites/records', () => ({ items: [{ id: 's1', name: 'regression', workflow_definition: { nodes: [] } }] })],
+      ['/collections/test_suite_runs/records', () => ({ id: 'sr1' })],
+    ]);
+    const gate = { id: 'reg', provider: 'testzeus', scope: 'suites' as const, suites: ['regression'], parameters: { usernameInput: 'username' } };
+    const started = await new TestZeusTestRunProvider().startRun(scope({ gate, tickets: [], suites: ['regression'] }));
+    expect(started.runs[0].id).to.equal('suite-run:sr1');
+    const creation = requests.find((request) => request.method === 'POST' && request.url.endsWith('/test_suite_runs/records'))!;
+    expect(creation.body.input_values).to.deep.equal({ username: 'qa@acme.com.int' });
+    expect(creation.body.workflow_snapshot).to.deep.equal({ nodes: [] });
+  });
+
+  it('maps the statuses of TestZeus', () => {
+    expect(mapTestRunStatus('completed', 'pass')).to.equal('passed');
+    expect(mapTestRunStatus('completed', 'fail')).to.equal('failed');
+    expect(mapTestRunStatus('completed', 'error')).to.equal('failed');
+    expect(mapTestRunStatus('completed', 'skip')).to.equal('skipped');
+    expect(mapTestRunStatus('running', 'executing')).to.equal('running');
+    expect(mapTestRunStatus('pending', undefined)).to.equal('running');
+    expect(mapTestRunStatus('crashed', undefined)).to.equal('failed');
+    expect(mapTestRunStatus('completed', undefined)).to.equal('failed');
+    expect(mapSuiteRunStatus('completed')).to.equal('passed');
+    expect(mapSuiteRunStatus('cancelled')).to.equal('failed');
+    expect(mapSuiteRunStatus('paused')).to.equal('running');
+  });
+});
