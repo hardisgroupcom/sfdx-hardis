@@ -75,7 +75,7 @@ A declared tool is:
 
 - **checked before its gates**: in a validation or a deployment job, each tool the gates of the job use is checked once. When it does not accept its settings (a missing or expired token), its gates stop with one message saying what to set: blocking in a validation, a warning in a deployment.
 - **checked on demand** by [hardis:project:connection:check](hardis/project/connection/check.md) (`--type test-runs`), which tests each declared tool with a real call. A project that declares none reports nothing.
-- **shown in VS Code**: in the Test runs tab of the Pipeline Settings with its connection status, as an icon in the DevOps Pipeline header, and in the Test runs tab of a Pull Request window when it is not connected.
+- **shown in VS Code**: in the **External tests** tab of the Pipeline Settings with its connection status, as an icon in the DevOps Pipeline header, and in the Test runs tab of a Pull Request window when it is not connected.
 
 ### Where gates are declared
 
@@ -118,9 +118,9 @@ testRunsPreDeploy:
 
 All properties are described in the [configuration reference](schema/sfdx-hardis-json-schema-parameters.html).
 
-In VS Code, the project and branch gates are edited in the **Test runs** tab of the [Pipeline Settings](vscode-extension-pipeline-settings.md), and the gates of a Pull Request in the **Test runs** tab of its window.
+In VS Code, the project and branch gates are edited in the **External tests** tab of the [Pipeline Settings](vscode-extension-pipeline-settings.md), and the gates of a Pull Request in the **Test runs** tab of its window.
 
-![Test runs tab of the Pipeline Settings](assets/images/test-runs-settings.png)
+![External tests tab of the Pipeline Settings](assets/images/test-runs-settings.png)
 
 ### Which tests a gate uses
 
