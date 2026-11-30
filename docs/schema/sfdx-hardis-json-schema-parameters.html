@@ -22437,7 +22437,7 @@ If active, contributors are never offered to initialize their sandbox on New Use
             />
         </svg>
     <a href="#externalTestProviders" onclick="anchorLink('externalTestProviders')">externalTestProviders</a></div><h4>External test tools</h4><span class="badge badge-dark value-type">Type: array of object</span><br/>
-<span class="description"><p>The test tools the test run gates of the project may use, in the project config only. A gate whose provider is not declared here is refused. Each declared tool is shown in VS Code with its connection status, checked by sf hardis:project:connection:check, and checked once before its gates run in a validation or a deployment job. Secrets stay in CI/CD variables (TESTZEUS<em>TOKEN, XRAY</em>CLIENT_ID...), and a variable wins over a setting written here.</p>
+<span class="description"><p>The test tools the external tests of the project may use, in the project config only. An external test whose provider is not declared here is refused. Each declared tool is shown in VS Code with its connection status, checked by sf hardis:project:connection:check, and checked once before its external tests run in a validation or a deployment job. Secrets stay in CI/CD variables (TESTZEUS<em>TOKEN, XRAY</em>CLIENT_ID...), and a variable wins over a setting written here.</p>
 </span>
         
 
@@ -22511,7 +22511,7 @@ If active, contributors are never offered to initialize their sandbox on New Use
 <span class="description"><p>The test tool.</p>
 </span><div class="enum-value" id="externalTestProviders_items_provider_enum">
             <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"testzeus"</li><li class="list-group-item enum-item">"generic"</li><li class="list-group-item enum-item">"xray"</li><li class="list-group-item enum-item">"azure-test-plans"</li></ul>
+            <ul class="list-group"><li class="list-group-item enum-item">"testzeus"</li><li class="list-group-item enum-item">"generic"</li><li class="list-group-item enum-item">"xray"</li><li class="list-group-item enum-item">"azure-devops"</li></ul>
             </div>
         
 
@@ -22706,7 +22706,7 @@ If active, contributors are never offered to initialize their sandbox on New Use
             />
         </svg>
     <a href="#externalTestsPreDeploy" onclick="anchorLink('externalTestsPreDeploy')">externalTestsPreDeploy</a></div><h4>Pre-deployment external tests</h4><span class="badge badge-dark value-type">Type: array of object</span><br/>
-<span class="description"><p>Test run gates checked before a deployment, on the org of the source branch of the Pull Request: the latest results in the test tool must be green (mode check), or sfdx-hardis runs the tests and waits (mode run). A gate that does not pass blocks the validation of the Pull Request, unless allowFailure is set or the Pull Request is a draft; in a deployment job it only warns. Declared in the project config, a branch config and a Pull Request config (scripts/actions/.sfdx-hardis.&lt;PR&gt;.yml): the three levels add up.</p>
+<span class="description"><p>External tests checked before a deployment, on the org of the source branch of the Pull Request: the latest results in the test tool must be green (mode check), or sfdx-hardis runs the tests and waits (mode run). An external test that does not pass blocks the validation of the Pull Request, unless allowFailure is set or the Pull Request is a draft; in a deployment job it only warns. Declared in the project config, a branch config and a Pull Request config (scripts/actions/.sfdx-hardis.&lt;PR&gt;.yml): the three levels add up.</p>
 </span>
         
 
@@ -22733,7 +22733,7 @@ If active, contributors are never offered to initialize their sandbox on New Use
             />
         </svg>
     <a href="#externalTestsPreDeploy_items" onclick="anchorLink('externalTestsPreDeploy_items')">externalTestsPreDeploy items</a></div><span class="badge badge-dark value-type">Type: object</span><br/>
-<span class="description"><p>Test run gate</p>
+<span class="description"><p>External test</p>
 </span> <span class="badge badge-info no-additional">No Additional Properties</span>
         
 
@@ -22777,7 +22777,7 @@ If active, contributors are never offered to initialize their sandbox on New Use
             />
         </svg>
     <a href="#externalTestsPreDeploy_items_id" onclick="anchorLink('externalTestsPreDeploy_items_id')">id</a></div><h4>Id</h4><span class="badge badge-dark value-type">Type: string</span><br/>
-<span class="description"><p>Unique id of the gate, across the project, branch and Pull Request configs. Used by SKIP<em>TEST</em>RUN:&lt;id&gt; and by sf hardis:project:external-test:run --gate.</p>
+<span class="description"><p>Unique id of the external test, across the project, branch and Pull Request configs. Used by SKIP<em>EXTERNAL</em>TEST:&lt;id&gt; and by sf hardis:project:external-test:run --gate.</p>
 </span>
         
 
@@ -22829,7 +22829,7 @@ If active, contributors are never offered to initialize their sandbox on New Use
             />
         </svg>
     <a href="#externalTestsPreDeploy_items_label" onclick="anchorLink('externalTestsPreDeploy_items_label')">label</a></div><h4>Label</h4><span class="badge badge-dark value-type">Type: string</span><br/>
-<span class="description"><p>What the gate tests, shown in the Pull Request comment and the notification.</p>
+<span class="description"><p>What the external test checks, shown in the Pull Request comment and the notification.</p>
 </span>
         
 
@@ -22877,10 +22877,10 @@ If active, contributors are never offered to initialize their sandbox on New Use
             />
         </svg>
     <a href="#externalTestsPreDeploy_items_provider" onclick="anchorLink('externalTestsPreDeploy_items_provider')">provider</a></div><h4>Provider</h4><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
-<span class="description"><p>Test tool of the gate. Xray and Azure DevOps Test Plans only store results: they can only be used by pre-deployment gates in mode check. It must be declared in externalTestProviders.</p>
+<span class="description"><p>Test tool of the external test. Xray and Azure DevOps Test Plans only store results: they can only be used by pre-deployment external tests in mode check. It must be declared in externalTestProviders.</p>
 </span><div class="enum-value" id="externalTestsPreDeploy_items_provider_enum">
             <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"testzeus"</li><li class="list-group-item enum-item">"generic"</li><li class="list-group-item enum-item">"xray"</li><li class="list-group-item enum-item">"azure-test-plans"</li></ul>
+            <ul class="list-group"><li class="list-group-item enum-item">"testzeus"</li><li class="list-group-item enum-item">"generic"</li><li class="list-group-item enum-item">"xray"</li><li class="list-group-item enum-item">"azure-devops"</li></ul>
             </div>
         
 
@@ -23450,7 +23450,7 @@ If active, contributors are never offered to initialize their sandbox on New Use
             />
         </svg>
     <a href="#externalTestsPreDeploy_items_stopImmediatelyIfFailure" onclick="anchorLink('externalTestsPreDeploy_items_stopImmediatelyIfFailure')">stopImmediatelyIfFailure</a></div><h4>Stop immediately if failure</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: false</span><br/>
-<span class="description"><p>When this gate does not pass, the gates after it are not evaluated.</p>
+<span class="description"><p>When this external test does not pass, the external tests after it are not evaluated.</p>
 </span>
         
 
@@ -23498,7 +23498,7 @@ If active, contributors are never offered to initialize their sandbox on New Use
             />
         </svg>
     <a href="#externalTestsPreDeploy_items_requireTestsPerTicket" onclick="anchorLink('externalTestsPreDeploy_items_requireTestsPerTicket')">requireTestsPerTicket</a></div><h4>Require tests for each ticket</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: false</span><br/>
-<span class="description"><p>A ticket of the deployment without any linked test fails the gate. By default it is only reported.</p>
+<span class="description"><p>A ticket of the deployment without any linked test makes this external test fail. By default it is only reported.</p>
 </span>
         
 
@@ -23546,7 +23546,7 @@ If active, contributors are never offered to initialize their sandbox on New Use
             />
         </svg>
     <a href="#externalTestsPreDeploy_items_includeTargetBranches" onclick="anchorLink('externalTestsPreDeploy_items_includeTargetBranches')">includeTargetBranches</a></div><h4>Include target branches</h4><span class="badge badge-dark value-type">Type: array of string</span><br/>
-<span class="description"><p>The gate only applies to deployments to these branches. Cannot be combined with excludeTargetBranches.</p>
+<span class="description"><p>The external test only applies to deployments to these branches. Cannot be combined with excludeTargetBranches.</p>
 </span>
         
 
@@ -23636,7 +23636,7 @@ If active, contributors are never offered to initialize their sandbox on New Use
             />
         </svg>
     <a href="#externalTestsPreDeploy_items_excludeTargetBranches" onclick="anchorLink('externalTestsPreDeploy_items_excludeTargetBranches')">excludeTargetBranches</a></div><h4>Exclude target branches</h4><span class="badge badge-dark value-type">Type: array of string</span><br/>
-<span class="description"><p>The gate does not apply to deployments to these branches. Cannot be combined with includeTargetBranches.</p>
+<span class="description"><p>The external test does not apply to deployments to these branches. Cannot be combined with includeTargetBranches.</p>
 </span>
         
 
@@ -23779,7 +23779,7 @@ If active, contributors are never offered to initialize their sandbox on New Use
             />
         </svg>
     <a href="#externalTestsPostDeploy" onclick="anchorLink('externalTestsPostDeploy')">externalTestsPostDeploy</a></div><h4>Post-deployment external tests</h4><span class="badge badge-dark value-type">Type: array of object</span><br/>
-<span class="description"><p>Test runs started after a deployment (never after a validation), on the org of the target branch. sfdx-hardis does not wait for them and they never block: their results stay in the test tool, where the next pre-deployment gates read them. Declared in the project config, a branch config and a Pull Request config: the three levels add up.</p>
+<span class="description"><p>External tests started after a deployment (never after a validation), on the org of the target branch. sfdx-hardis does not wait for them and they never block: their results stay in the test tool, where the next pre-deployment external tests read them. Declared in the project config, a branch config and a Pull Request config: the three levels add up.</p>
 </span>
         
 
@@ -23806,7 +23806,7 @@ If active, contributors are never offered to initialize their sandbox on New Use
             />
         </svg>
     <a href="#externalTestsPostDeploy_items" onclick="anchorLink('externalTestsPostDeploy_items')">externalTestsPostDeploy items</a></div><span class="badge badge-dark value-type">Type: object</span><br/>
-<span class="description"><p>Test run gate</p>
+<span class="description"><p>External test</p>
 </span> <span class="badge badge-info no-additional">No Additional Properties</span>
         
 
@@ -23850,7 +23850,7 @@ If active, contributors are never offered to initialize their sandbox on New Use
             />
         </svg>
     <a href="#externalTestsPostDeploy_items_id" onclick="anchorLink('externalTestsPostDeploy_items_id')">id</a></div><h4>Id</h4><span class="badge badge-dark value-type">Type: string</span><br/>
-<span class="description"><p>Unique id of the gate, across the project, branch and Pull Request configs. Used by SKIP<em>TEST</em>RUN:&lt;id&gt; and by sf hardis:project:external-test:run --gate.</p>
+<span class="description"><p>Unique id of the external test, across the project, branch and Pull Request configs. Used by SKIP<em>EXTERNAL</em>TEST:&lt;id&gt; and by sf hardis:project:external-test:run --gate.</p>
 </span>
         
 
@@ -23902,7 +23902,7 @@ If active, contributors are never offered to initialize their sandbox on New Use
             />
         </svg>
     <a href="#externalTestsPostDeploy_items_label" onclick="anchorLink('externalTestsPostDeploy_items_label')">label</a></div><h4>Label</h4><span class="badge badge-dark value-type">Type: string</span><br/>
-<span class="description"><p>What the gate tests, shown in the Pull Request comment and the notification.</p>
+<span class="description"><p>What the external test checks, shown in the Pull Request comment and the notification.</p>
 </span>
         
 
@@ -23950,10 +23950,10 @@ If active, contributors are never offered to initialize their sandbox on New Use
             />
         </svg>
     <a href="#externalTestsPostDeploy_items_provider" onclick="anchorLink('externalTestsPostDeploy_items_provider')">provider</a></div><h4>Provider</h4><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
-<span class="description"><p>Test tool of the gate. Xray and Azure DevOps Test Plans only store results: they can only be used by pre-deployment gates in mode check. It must be declared in externalTestProviders.</p>
+<span class="description"><p>Test tool of the external test. Xray and Azure DevOps Test Plans only store results: they can only be used by pre-deployment external tests in mode check. It must be declared in externalTestProviders.</p>
 </span><div class="enum-value" id="externalTestsPostDeploy_items_provider_enum">
             <h4>Must be one of:</h4>
-            <ul class="list-group"><li class="list-group-item enum-item">"testzeus"</li><li class="list-group-item enum-item">"generic"</li><li class="list-group-item enum-item">"xray"</li><li class="list-group-item enum-item">"azure-test-plans"</li></ul>
+            <ul class="list-group"><li class="list-group-item enum-item">"testzeus"</li><li class="list-group-item enum-item">"generic"</li><li class="list-group-item enum-item">"xray"</li><li class="list-group-item enum-item">"azure-devops"</li></ul>
             </div>
         
 
@@ -24328,7 +24328,7 @@ If active, contributors are never offered to initialize their sandbox on New Use
             />
         </svg>
     <a href="#externalTestsPostDeploy_items_includeTargetBranches" onclick="anchorLink('externalTestsPostDeploy_items_includeTargetBranches')">includeTargetBranches</a></div><h4>Include target branches</h4><span class="badge badge-dark value-type">Type: array of string</span><br/>
-<span class="description"><p>The gate only applies to deployments to these branches. Cannot be combined with excludeTargetBranches.</p>
+<span class="description"><p>The external test only applies to deployments to these branches. Cannot be combined with excludeTargetBranches.</p>
 </span>
         
 
@@ -24418,7 +24418,7 @@ If active, contributors are never offered to initialize their sandbox on New Use
             />
         </svg>
     <a href="#externalTestsPostDeploy_items_excludeTargetBranches" onclick="anchorLink('externalTestsPostDeploy_items_excludeTargetBranches')">excludeTargetBranches</a></div><h4>Exclude target branches</h4><span class="badge badge-dark value-type">Type: array of string</span><br/>
-<span class="description"><p>The gate does not apply to deployments to these branches. Cannot be combined with includeTargetBranches.</p>
+<span class="description"><p>The external test does not apply to deployments to these branches. Cannot be combined with includeTargetBranches.</p>
 </span>
         
 
@@ -24562,7 +24562,7 @@ If active, contributors are never offered to initialize their sandbox on New Use
             />
         </svg>
     <a href="#externalTestEnvironment" onclick="anchorLink('externalTestEnvironment')">externalTestEnvironment</a></div><h4>External test environment</h4><span class="badge badge-dark value-type">Type: string</span><br/>
-<span class="description"><p>In a branch config: the name or id of the environment of this org in the test tools of the test run gates (TestZeus environment, Xray Test Environment, Azure DevOps test configuration). Default: &lt;projectName&gt;_&lt;branch&gt;, so several projects can share one account of a test tool (the branch name when projectName is not set).</p>
+<span class="description"><p>In a branch config: the name or id of the environment of this org in the test tools (TestZeus environment, Xray Test Environment, Azure DevOps test configuration). Default: &lt;projectName&gt;_&lt;branch&gt;, so several projects can share one account of a test tool (the branch name when projectName is not set).</p>
 </span>
         
 
@@ -24600,7 +24600,7 @@ If active, contributors are never offered to initialize their sandbox on New Use
             />
         </svg>
     <a href="#externalTestUsername" onclick="anchorLink('externalTestUsername')">externalTestUsername</a></div><h4>Test username</h4><span class="badge badge-dark value-type">Type: string</span><br/>
-<span class="description"><p>User the tests of the test run gates run as, given to the test tool as a plain value: credentials always stay in the test tool. Set it in the project config, a branch config or a Pull Request config. Default: the targetUsername of the org.</p>
+<span class="description"><p>User the external tests run as, given to the test tool as a plain value: credentials always stay in the test tool. Set it in the project config, a branch config or a Pull Request config. Default: the targetUsername of the org.</p>
 </span>
         
 
