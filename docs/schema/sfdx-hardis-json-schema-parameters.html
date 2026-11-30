@@ -22415,6 +22415,1938 @@ If active, contributors are never offered to initialize their sandbox on New Use
         </div>
     </div>
 </div>
+<div class="accordion" id="accordiontestRunsPreDeploy">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPreDeploy">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPreDeploy"
+                        aria-expanded="" aria-controls="testRunsPreDeploy" onclick="setAnchor('#testRunsPreDeploy')"><span class="property-name">testRunsPreDeploy</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPreDeploy"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPreDeploy"
+             data-parent="#accordiontestRunsPreDeploy">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy" onclick="anchorLink('testRunsPreDeploy')">testRunsPreDeploy</a></div><h4>Pre-deployment test runs</h4><span class="badge badge-dark value-type">Type: array of object</span><br/>
+<span class="description"><p>Test run gates checked before a deployment, on the org of the source branch of the Pull Request: the latest results in the test tool must be green (mode check), or sfdx-hardis runs the tests and waits (mode run). A gate that does not pass blocks the validation of the Pull Request, unless allowFailure is set or the Pull Request is a draft; in a deployment job it only warns. Declared in the project config, a branch config and a Pull Request config (scripts/actions/.sfdx-hardis.&lt;PR&gt;.yml): the three levels add up.</p>
+</span>
+        
+
+        
+        
+
+         <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="testRunsPreDeploy_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy" onclick="anchorLink('testRunsPreDeploy')">testRunsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items" onclick="anchorLink('testRunsPreDeploy_items')">testRunsPreDeploy items</a></div><span class="badge badge-dark value-type">Type: object</span><br/>
+<span class="description"><p>Test run gate</p>
+</span> <span class="badge badge-info no-additional">No Additional Properties</span>
+        
+
+        
+        
+
+        
+<div class="accordion" id="accordiontestRunsPreDeploy_items_id">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPreDeploy_items_id">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPreDeploy_items_id"
+                        aria-expanded="" aria-controls="testRunsPreDeploy_items_id" onclick="setAnchor('#testRunsPreDeploy_items_id')"><span class="property-name">id</span> <span class="badge badge-warning required-property">Required</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPreDeploy_items_id"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPreDeploy_items_id"
+             data-parent="#accordiontestRunsPreDeploy_items_id">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy" onclick="anchorLink('testRunsPreDeploy')">testRunsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items" onclick="anchorLink('testRunsPreDeploy_items')">testRunsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_id" onclick="anchorLink('testRunsPreDeploy_items_id')">id</a></div><h4>Id</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>Unique id of the gate, across the project, branch and Pull Request configs. Used by SKIP<em>TEST</em>RUN:&lt;id&gt; and by sf hardis:project:test-run:run --gate.</p>
+</span>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><div id="testRunsPreDeploy_items_id_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;e2e-tickets&quot;</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPreDeploy_items_label">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPreDeploy_items_label">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPreDeploy_items_label"
+                        aria-expanded="" aria-controls="testRunsPreDeploy_items_label" onclick="setAnchor('#testRunsPreDeploy_items_label')"><span class="property-name">label</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPreDeploy_items_label"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPreDeploy_items_label"
+             data-parent="#accordiontestRunsPreDeploy_items_label">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy" onclick="anchorLink('testRunsPreDeploy')">testRunsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items" onclick="anchorLink('testRunsPreDeploy_items')">testRunsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_label" onclick="anchorLink('testRunsPreDeploy_items_label')">label</a></div><h4>Label</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>What the gate tests, shown in the Pull Request comment and the notification.</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPreDeploy_items_provider">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPreDeploy_items_provider">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPreDeploy_items_provider"
+                        aria-expanded="" aria-controls="testRunsPreDeploy_items_provider" onclick="setAnchor('#testRunsPreDeploy_items_provider')"><span class="property-name">provider</span> <span class="badge badge-warning required-property">Required</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPreDeploy_items_provider"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPreDeploy_items_provider"
+             data-parent="#accordiontestRunsPreDeploy_items_provider">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy" onclick="anchorLink('testRunsPreDeploy')">testRunsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items" onclick="anchorLink('testRunsPreDeploy_items')">testRunsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_provider" onclick="anchorLink('testRunsPreDeploy_items_provider')">provider</a></div><h4>Provider</h4><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
+<span class="description"><p>Test tool of the gate. Xray and Azure DevOps Test Plans only store results: they can only be used by pre-deployment gates in mode check.</p>
+</span><div class="enum-value" id="testRunsPreDeploy_items_provider_enum">
+            <h4>Must be one of:</h4>
+            <ul class="list-group"><li class="list-group-item enum-item">"testzeus"</li><li class="list-group-item enum-item">"generic"</li><li class="list-group-item enum-item">"xray"</li><li class="list-group-item enum-item">"azure-test-plans"</li></ul>
+            </div>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPreDeploy_items_mode">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPreDeploy_items_mode">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPreDeploy_items_mode"
+                        aria-expanded="" aria-controls="testRunsPreDeploy_items_mode" onclick="setAnchor('#testRunsPreDeploy_items_mode')"><span class="property-name">mode</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPreDeploy_items_mode"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPreDeploy_items_mode"
+             data-parent="#accordiontestRunsPreDeploy_items_mode">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy" onclick="anchorLink('testRunsPreDeploy')">testRunsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items" onclick="anchorLink('testRunsPreDeploy_items')">testRunsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_mode" onclick="anchorLink('testRunsPreDeploy_items_mode')">mode</a></div><h4>Mode</h4><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "check"</span><br/>
+<span class="description"><p>check: the latest results in the test tool must be green. run: sfdx-hardis starts the tests on the org of the source branch and waits for their results.</p>
+</span><div class="enum-value" id="testRunsPreDeploy_items_mode_enum">
+            <h4>Must be one of:</h4>
+            <ul class="list-group"><li class="list-group-item enum-item">"check"</li><li class="list-group-item enum-item">"run"</li></ul>
+            </div>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPreDeploy_items_scope">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPreDeploy_items_scope">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPreDeploy_items_scope"
+                        aria-expanded="" aria-controls="testRunsPreDeploy_items_scope" onclick="setAnchor('#testRunsPreDeploy_items_scope')"><span class="property-name">scope</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPreDeploy_items_scope"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPreDeploy_items_scope"
+             data-parent="#accordiontestRunsPreDeploy_items_scope">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy" onclick="anchorLink('testRunsPreDeploy')">testRunsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items" onclick="anchorLink('testRunsPreDeploy_items')">testRunsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_scope" onclick="anchorLink('testRunsPreDeploy_items_scope')">scope</a></div><h4>Scope</h4><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "tickets"</span><br/>
+<span class="description"><p>tickets: the tests linked to the tickets of the Pull Requests of the deployment (or to the tickets listed in tickets). suites: the test suites listed in suites.</p>
+</span><div class="enum-value" id="testRunsPreDeploy_items_scope_enum">
+            <h4>Must be one of:</h4>
+            <ul class="list-group"><li class="list-group-item enum-item">"tickets"</li><li class="list-group-item enum-item">"suites"</li></ul>
+            </div>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPreDeploy_items_tickets">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPreDeploy_items_tickets">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPreDeploy_items_tickets"
+                        aria-expanded="" aria-controls="testRunsPreDeploy_items_tickets" onclick="setAnchor('#testRunsPreDeploy_items_tickets')"><span class="property-name">tickets</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPreDeploy_items_tickets"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPreDeploy_items_tickets"
+             data-parent="#accordiontestRunsPreDeploy_items_tickets">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy" onclick="anchorLink('testRunsPreDeploy')">testRunsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items" onclick="anchorLink('testRunsPreDeploy_items')">testRunsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_tickets" onclick="anchorLink('testRunsPreDeploy_items_tickets')">tickets</a></div><h4>Tickets</h4><span class="badge badge-dark value-type">Type: array of string</span><br/>
+<span class="description"><p>Ticket keys whose tests are used, instead of the tickets of the deployment.</p>
+</span>
+        
+
+        
+        
+
+         <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="testRunsPreDeploy_items_tickets_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy" onclick="anchorLink('testRunsPreDeploy')">testRunsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items" onclick="anchorLink('testRunsPreDeploy_items')">testRunsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_tickets" onclick="anchorLink('testRunsPreDeploy_items_tickets')">tickets</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_tickets_items" onclick="anchorLink('testRunsPreDeploy_items_tickets_items')">tickets items</a></div><span class="badge badge-dark value-type">Type: string</span><br/>
+
+        
+
+        
+        
+
+        
+        </div>
+    </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPreDeploy_items_suites">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPreDeploy_items_suites">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPreDeploy_items_suites"
+                        aria-expanded="" aria-controls="testRunsPreDeploy_items_suites" onclick="setAnchor('#testRunsPreDeploy_items_suites')"><span class="property-name">suites</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPreDeploy_items_suites"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPreDeploy_items_suites"
+             data-parent="#accordiontestRunsPreDeploy_items_suites">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy" onclick="anchorLink('testRunsPreDeploy')">testRunsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items" onclick="anchorLink('testRunsPreDeploy_items')">testRunsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_suites" onclick="anchorLink('testRunsPreDeploy_items_suites')">suites</a></div><h4>Suites</h4><span class="badge badge-dark value-type">Type: array of string</span><br/>
+<span class="description"><p>Test suites, for scope suites: a TestZeus test suite name or id, an Xray Test Plan or Test Set key, an Azure DevOps &lt;planId&gt;/&lt;suiteId&gt;, or any value the generic command understands.</p>
+</span>
+        
+
+        
+        
+
+         <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="testRunsPreDeploy_items_suites_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy" onclick="anchorLink('testRunsPreDeploy')">testRunsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items" onclick="anchorLink('testRunsPreDeploy_items')">testRunsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_suites" onclick="anchorLink('testRunsPreDeploy_items_suites')">suites</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_suites_items" onclick="anchorLink('testRunsPreDeploy_items_suites_items')">suites items</a></div><span class="badge badge-dark value-type">Type: string</span><br/>
+
+        
+
+        
+        
+
+        
+        </div>
+    </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPreDeploy_items_environment">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPreDeploy_items_environment">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPreDeploy_items_environment"
+                        aria-expanded="" aria-controls="testRunsPreDeploy_items_environment" onclick="setAnchor('#testRunsPreDeploy_items_environment')"><span class="property-name">environment</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPreDeploy_items_environment"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPreDeploy_items_environment"
+             data-parent="#accordiontestRunsPreDeploy_items_environment">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy" onclick="anchorLink('testRunsPreDeploy')">testRunsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items" onclick="anchorLink('testRunsPreDeploy_items')">testRunsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_environment" onclick="anchorLink('testRunsPreDeploy_items_environment')">environment</a></div><h4>Environment</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>Name or id of the environment in the test tool. Default: testRunEnvironment of the branch config of the org, then the branch name.</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPreDeploy_items_testUsername">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPreDeploy_items_testUsername">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPreDeploy_items_testUsername"
+                        aria-expanded="" aria-controls="testRunsPreDeploy_items_testUsername" onclick="setAnchor('#testRunsPreDeploy_items_testUsername')"><span class="property-name">testUsername</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPreDeploy_items_testUsername"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPreDeploy_items_testUsername"
+             data-parent="#accordiontestRunsPreDeploy_items_testUsername">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy" onclick="anchorLink('testRunsPreDeploy')">testRunsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items" onclick="anchorLink('testRunsPreDeploy_items')">testRunsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_testUsername" onclick="anchorLink('testRunsPreDeploy_items_testUsername')">testUsername</a></div><h4>Test username</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>User the tests run as, given to the test tool as a plain value. Credentials always stay in the test tool. Default: testUsername of the Pull Request, branch or project config, then the targetUsername of the org.</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPreDeploy_items_maxAgeDays">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPreDeploy_items_maxAgeDays">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPreDeploy_items_maxAgeDays"
+                        aria-expanded="" aria-controls="testRunsPreDeploy_items_maxAgeDays" onclick="setAnchor('#testRunsPreDeploy_items_maxAgeDays')"><span class="property-name">maxAgeDays</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPreDeploy_items_maxAgeDays"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPreDeploy_items_maxAgeDays"
+             data-parent="#accordiontestRunsPreDeploy_items_maxAgeDays">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy" onclick="anchorLink('testRunsPreDeploy')">testRunsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items" onclick="anchorLink('testRunsPreDeploy_items')">testRunsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_maxAgeDays" onclick="anchorLink('testRunsPreDeploy_items_maxAgeDays')">maxAgeDays</a></div><h4>Max age (days)</h4><span class="badge badge-dark value-type">Type: integer</span><br/>
+<span class="description"><p>Mode check: a result older than this number of days counts as missing.</p>
+</span>
+        
+
+        
+        <p><span class="badge badge-light restriction numeric-restriction" id="testRunsPreDeploy_items_maxAgeDays_number">Value must be greater or equal to <code>1</code></span></p>
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPreDeploy_items_timeoutMinutes">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPreDeploy_items_timeoutMinutes">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPreDeploy_items_timeoutMinutes"
+                        aria-expanded="" aria-controls="testRunsPreDeploy_items_timeoutMinutes" onclick="setAnchor('#testRunsPreDeploy_items_timeoutMinutes')"><span class="property-name">timeoutMinutes</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPreDeploy_items_timeoutMinutes"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPreDeploy_items_timeoutMinutes"
+             data-parent="#accordiontestRunsPreDeploy_items_timeoutMinutes">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy" onclick="anchorLink('testRunsPreDeploy')">testRunsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items" onclick="anchorLink('testRunsPreDeploy_items')">testRunsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_timeoutMinutes" onclick="anchorLink('testRunsPreDeploy_items_timeoutMinutes')">timeoutMinutes</a></div><h4>Timeout (minutes)</h4><span class="badge badge-dark value-type">Type: integer</span> <span class="badge badge-success default-value">Default: 60</span><br/>
+<span class="description"><p>Mode run: how long to wait for the results.</p>
+</span>
+        
+
+        
+        <p><span class="badge badge-light restriction numeric-restriction" id="testRunsPreDeploy_items_timeoutMinutes_number">Value must be greater or equal to <code>1</code></span></p>
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPreDeploy_items_allowFailure">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPreDeploy_items_allowFailure">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPreDeploy_items_allowFailure"
+                        aria-expanded="" aria-controls="testRunsPreDeploy_items_allowFailure" onclick="setAnchor('#testRunsPreDeploy_items_allowFailure')"><span class="property-name">allowFailure</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPreDeploy_items_allowFailure"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPreDeploy_items_allowFailure"
+             data-parent="#accordiontestRunsPreDeploy_items_allowFailure">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy" onclick="anchorLink('testRunsPreDeploy')">testRunsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items" onclick="anchorLink('testRunsPreDeploy_items')">testRunsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_allowFailure" onclick="anchorLink('testRunsPreDeploy_items_allowFailure')">allowFailure</a></div><h4>Allow failure</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: false</span><br/>
+<span class="description"><p>A failed, missing or still running result only warns, instead of blocking the validation of the Pull Request.</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPreDeploy_items_stopImmediatelyIfFailure">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPreDeploy_items_stopImmediatelyIfFailure">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPreDeploy_items_stopImmediatelyIfFailure"
+                        aria-expanded="" aria-controls="testRunsPreDeploy_items_stopImmediatelyIfFailure" onclick="setAnchor('#testRunsPreDeploy_items_stopImmediatelyIfFailure')"><span class="property-name">stopImmediatelyIfFailure</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPreDeploy_items_stopImmediatelyIfFailure"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPreDeploy_items_stopImmediatelyIfFailure"
+             data-parent="#accordiontestRunsPreDeploy_items_stopImmediatelyIfFailure">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy" onclick="anchorLink('testRunsPreDeploy')">testRunsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items" onclick="anchorLink('testRunsPreDeploy_items')">testRunsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_stopImmediatelyIfFailure" onclick="anchorLink('testRunsPreDeploy_items_stopImmediatelyIfFailure')">stopImmediatelyIfFailure</a></div><h4>Stop immediately if failure</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: false</span><br/>
+<span class="description"><p>When this gate does not pass, the gates after it are not evaluated.</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPreDeploy_items_requireTestsPerTicket">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPreDeploy_items_requireTestsPerTicket">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPreDeploy_items_requireTestsPerTicket"
+                        aria-expanded="" aria-controls="testRunsPreDeploy_items_requireTestsPerTicket" onclick="setAnchor('#testRunsPreDeploy_items_requireTestsPerTicket')"><span class="property-name">requireTestsPerTicket</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPreDeploy_items_requireTestsPerTicket"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPreDeploy_items_requireTestsPerTicket"
+             data-parent="#accordiontestRunsPreDeploy_items_requireTestsPerTicket">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy" onclick="anchorLink('testRunsPreDeploy')">testRunsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items" onclick="anchorLink('testRunsPreDeploy_items')">testRunsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_requireTestsPerTicket" onclick="anchorLink('testRunsPreDeploy_items_requireTestsPerTicket')">requireTestsPerTicket</a></div><h4>Require tests for each ticket</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: false</span><br/>
+<span class="description"><p>A ticket of the deployment without any linked test fails the gate. By default it is only reported.</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPreDeploy_items_includeTargetBranches">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPreDeploy_items_includeTargetBranches">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPreDeploy_items_includeTargetBranches"
+                        aria-expanded="" aria-controls="testRunsPreDeploy_items_includeTargetBranches" onclick="setAnchor('#testRunsPreDeploy_items_includeTargetBranches')"><span class="property-name">includeTargetBranches</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPreDeploy_items_includeTargetBranches"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPreDeploy_items_includeTargetBranches"
+             data-parent="#accordiontestRunsPreDeploy_items_includeTargetBranches">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy" onclick="anchorLink('testRunsPreDeploy')">testRunsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items" onclick="anchorLink('testRunsPreDeploy_items')">testRunsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_includeTargetBranches" onclick="anchorLink('testRunsPreDeploy_items_includeTargetBranches')">includeTargetBranches</a></div><h4>Include target branches</h4><span class="badge badge-dark value-type">Type: array of string</span><br/>
+<span class="description"><p>The gate only applies to deployments to these branches. Cannot be combined with excludeTargetBranches.</p>
+</span>
+        
+
+        
+        
+
+         <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="testRunsPreDeploy_items_includeTargetBranches_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy" onclick="anchorLink('testRunsPreDeploy')">testRunsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items" onclick="anchorLink('testRunsPreDeploy_items')">testRunsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_includeTargetBranches" onclick="anchorLink('testRunsPreDeploy_items_includeTargetBranches')">includeTargetBranches</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_includeTargetBranches_items" onclick="anchorLink('testRunsPreDeploy_items_includeTargetBranches_items')">includeTargetBranches items</a></div><span class="badge badge-dark value-type">Type: string</span><br/>
+
+        
+
+        
+        
+
+        
+        </div>
+    </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPreDeploy_items_excludeTargetBranches">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPreDeploy_items_excludeTargetBranches">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPreDeploy_items_excludeTargetBranches"
+                        aria-expanded="" aria-controls="testRunsPreDeploy_items_excludeTargetBranches" onclick="setAnchor('#testRunsPreDeploy_items_excludeTargetBranches')"><span class="property-name">excludeTargetBranches</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPreDeploy_items_excludeTargetBranches"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPreDeploy_items_excludeTargetBranches"
+             data-parent="#accordiontestRunsPreDeploy_items_excludeTargetBranches">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy" onclick="anchorLink('testRunsPreDeploy')">testRunsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items" onclick="anchorLink('testRunsPreDeploy_items')">testRunsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_excludeTargetBranches" onclick="anchorLink('testRunsPreDeploy_items_excludeTargetBranches')">excludeTargetBranches</a></div><h4>Exclude target branches</h4><span class="badge badge-dark value-type">Type: array of string</span><br/>
+<span class="description"><p>The gate does not apply to deployments to these branches. Cannot be combined with includeTargetBranches.</p>
+</span>
+        
+
+        
+        
+
+         <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="testRunsPreDeploy_items_excludeTargetBranches_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy" onclick="anchorLink('testRunsPreDeploy')">testRunsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items" onclick="anchorLink('testRunsPreDeploy_items')">testRunsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_excludeTargetBranches" onclick="anchorLink('testRunsPreDeploy_items_excludeTargetBranches')">excludeTargetBranches</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_excludeTargetBranches_items" onclick="anchorLink('testRunsPreDeploy_items_excludeTargetBranches_items')">excludeTargetBranches items</a></div><span class="badge badge-dark value-type">Type: string</span><br/>
+
+        
+
+        
+        
+
+        
+        </div>
+    </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPreDeploy_items_parameters">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPreDeploy_items_parameters">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPreDeploy_items_parameters"
+                        aria-expanded="" aria-controls="testRunsPreDeploy_items_parameters" onclick="setAnchor('#testRunsPreDeploy_items_parameters')"><span class="property-name">parameters</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPreDeploy_items_parameters"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPreDeploy_items_parameters"
+             data-parent="#accordiontestRunsPreDeploy_items_parameters">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy" onclick="anchorLink('testRunsPreDeploy')">testRunsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items" onclick="anchorLink('testRunsPreDeploy_items')">testRunsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPreDeploy_items_parameters" onclick="anchorLink('testRunsPreDeploy_items_parameters')">parameters</a></div><h4>Parameters</h4><span class="badge badge-dark value-type">Type: object</span><br/>
+<span class="description"><p>Settings of the provider. Generic command: checkCommand, runCommand, needsOrg (false when the tests run on the sources). TestZeus: usernameInput, the input of a test suite that receives testUsername.</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+        </div>
+    </div><br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><button class="btn btn-light example-show collapsed" data-toggle="collapse" data-target="#testRunsPreDeploy_ex1" aria-controls="testRunsPreDeploy_ex1"></button><div id="testRunsPreDeploy_ex1" class="collapse jumbotron examples"><div class="highlight"><pre><span></span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="s2">&quot;id&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;e2e-tickets&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;label&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;End to end tests of the tickets&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;provider&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;testzeus&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;mode&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;check&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;scope&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;tickets&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;maxAgeDays&quot;</span><span class="o">:</span><span class="w"> </span><span class="mf">7</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPostDeploy">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPostDeploy">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPostDeploy"
+                        aria-expanded="" aria-controls="testRunsPostDeploy" onclick="setAnchor('#testRunsPostDeploy')"><span class="property-name">testRunsPostDeploy</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPostDeploy"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPostDeploy"
+             data-parent="#accordiontestRunsPostDeploy">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy" onclick="anchorLink('testRunsPostDeploy')">testRunsPostDeploy</a></div><h4>Post-deployment test runs</h4><span class="badge badge-dark value-type">Type: array of object</span><br/>
+<span class="description"><p>Test runs started after a deployment (never after a validation), on the org of the target branch. sfdx-hardis does not wait for them and they never block: their results stay in the test tool, where the next pre-deployment gates read them. Declared in the project config, a branch config and a Pull Request config: the three levels add up.</p>
+</span>
+        
+
+        
+        
+
+         <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="testRunsPostDeploy_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy" onclick="anchorLink('testRunsPostDeploy')">testRunsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items" onclick="anchorLink('testRunsPostDeploy_items')">testRunsPostDeploy items</a></div><span class="badge badge-dark value-type">Type: object</span><br/>
+<span class="description"><p>Test run gate</p>
+</span> <span class="badge badge-info no-additional">No Additional Properties</span>
+        
+
+        
+        
+
+        
+<div class="accordion" id="accordiontestRunsPostDeploy_items_id">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPostDeploy_items_id">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPostDeploy_items_id"
+                        aria-expanded="" aria-controls="testRunsPostDeploy_items_id" onclick="setAnchor('#testRunsPostDeploy_items_id')"><span class="property-name">id</span> <span class="badge badge-warning required-property">Required</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPostDeploy_items_id"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPostDeploy_items_id"
+             data-parent="#accordiontestRunsPostDeploy_items_id">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy" onclick="anchorLink('testRunsPostDeploy')">testRunsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items" onclick="anchorLink('testRunsPostDeploy_items')">testRunsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items_id" onclick="anchorLink('testRunsPostDeploy_items_id')">id</a></div><h4>Id</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>Unique id of the gate, across the project, branch and Pull Request configs. Used by SKIP<em>TEST</em>RUN:&lt;id&gt; and by sf hardis:project:test-run:run --gate.</p>
+</span>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><div id="testRunsPostDeploy_items_id_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;e2e-tickets&quot;</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPostDeploy_items_label">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPostDeploy_items_label">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPostDeploy_items_label"
+                        aria-expanded="" aria-controls="testRunsPostDeploy_items_label" onclick="setAnchor('#testRunsPostDeploy_items_label')"><span class="property-name">label</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPostDeploy_items_label"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPostDeploy_items_label"
+             data-parent="#accordiontestRunsPostDeploy_items_label">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy" onclick="anchorLink('testRunsPostDeploy')">testRunsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items" onclick="anchorLink('testRunsPostDeploy_items')">testRunsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items_label" onclick="anchorLink('testRunsPostDeploy_items_label')">label</a></div><h4>Label</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>What the gate tests, shown in the Pull Request comment and the notification.</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPostDeploy_items_provider">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPostDeploy_items_provider">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPostDeploy_items_provider"
+                        aria-expanded="" aria-controls="testRunsPostDeploy_items_provider" onclick="setAnchor('#testRunsPostDeploy_items_provider')"><span class="property-name">provider</span> <span class="badge badge-warning required-property">Required</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPostDeploy_items_provider"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPostDeploy_items_provider"
+             data-parent="#accordiontestRunsPostDeploy_items_provider">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy" onclick="anchorLink('testRunsPostDeploy')">testRunsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items" onclick="anchorLink('testRunsPostDeploy_items')">testRunsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items_provider" onclick="anchorLink('testRunsPostDeploy_items_provider')">provider</a></div><h4>Provider</h4><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
+<span class="description"><p>Test tool of the gate. Xray and Azure DevOps Test Plans only store results: they can only be used by pre-deployment gates in mode check.</p>
+</span><div class="enum-value" id="testRunsPostDeploy_items_provider_enum">
+            <h4>Must be one of:</h4>
+            <ul class="list-group"><li class="list-group-item enum-item">"testzeus"</li><li class="list-group-item enum-item">"generic"</li><li class="list-group-item enum-item">"xray"</li><li class="list-group-item enum-item">"azure-test-plans"</li></ul>
+            </div>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPostDeploy_items_scope">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPostDeploy_items_scope">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPostDeploy_items_scope"
+                        aria-expanded="" aria-controls="testRunsPostDeploy_items_scope" onclick="setAnchor('#testRunsPostDeploy_items_scope')"><span class="property-name">scope</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPostDeploy_items_scope"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPostDeploy_items_scope"
+             data-parent="#accordiontestRunsPostDeploy_items_scope">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy" onclick="anchorLink('testRunsPostDeploy')">testRunsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items" onclick="anchorLink('testRunsPostDeploy_items')">testRunsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items_scope" onclick="anchorLink('testRunsPostDeploy_items_scope')">scope</a></div><h4>Scope</h4><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "tickets"</span><br/>
+<span class="description"><p>tickets: the tests linked to the tickets of the Pull Requests of the deployment (or to the tickets listed in tickets). suites: the test suites listed in suites.</p>
+</span><div class="enum-value" id="testRunsPostDeploy_items_scope_enum">
+            <h4>Must be one of:</h4>
+            <ul class="list-group"><li class="list-group-item enum-item">"tickets"</li><li class="list-group-item enum-item">"suites"</li></ul>
+            </div>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPostDeploy_items_tickets">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPostDeploy_items_tickets">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPostDeploy_items_tickets"
+                        aria-expanded="" aria-controls="testRunsPostDeploy_items_tickets" onclick="setAnchor('#testRunsPostDeploy_items_tickets')"><span class="property-name">tickets</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPostDeploy_items_tickets"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPostDeploy_items_tickets"
+             data-parent="#accordiontestRunsPostDeploy_items_tickets">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy" onclick="anchorLink('testRunsPostDeploy')">testRunsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items" onclick="anchorLink('testRunsPostDeploy_items')">testRunsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items_tickets" onclick="anchorLink('testRunsPostDeploy_items_tickets')">tickets</a></div><h4>Tickets</h4><span class="badge badge-dark value-type">Type: array of string</span><br/>
+<span class="description"><p>Ticket keys whose tests are used, instead of the tickets of the deployment.</p>
+</span>
+        
+
+        
+        
+
+         <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="testRunsPostDeploy_items_tickets_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy" onclick="anchorLink('testRunsPostDeploy')">testRunsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items" onclick="anchorLink('testRunsPostDeploy_items')">testRunsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items_tickets" onclick="anchorLink('testRunsPostDeploy_items_tickets')">tickets</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items_tickets_items" onclick="anchorLink('testRunsPostDeploy_items_tickets_items')">tickets items</a></div><span class="badge badge-dark value-type">Type: string</span><br/>
+
+        
+
+        
+        
+
+        
+        </div>
+    </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPostDeploy_items_suites">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPostDeploy_items_suites">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPostDeploy_items_suites"
+                        aria-expanded="" aria-controls="testRunsPostDeploy_items_suites" onclick="setAnchor('#testRunsPostDeploy_items_suites')"><span class="property-name">suites</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPostDeploy_items_suites"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPostDeploy_items_suites"
+             data-parent="#accordiontestRunsPostDeploy_items_suites">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy" onclick="anchorLink('testRunsPostDeploy')">testRunsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items" onclick="anchorLink('testRunsPostDeploy_items')">testRunsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items_suites" onclick="anchorLink('testRunsPostDeploy_items_suites')">suites</a></div><h4>Suites</h4><span class="badge badge-dark value-type">Type: array of string</span><br/>
+<span class="description"><p>Test suites, for scope suites: a TestZeus test suite name or id, an Xray Test Plan or Test Set key, an Azure DevOps &lt;planId&gt;/&lt;suiteId&gt;, or any value the generic command understands.</p>
+</span>
+        
+
+        
+        
+
+         <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="testRunsPostDeploy_items_suites_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy" onclick="anchorLink('testRunsPostDeploy')">testRunsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items" onclick="anchorLink('testRunsPostDeploy_items')">testRunsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items_suites" onclick="anchorLink('testRunsPostDeploy_items_suites')">suites</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items_suites_items" onclick="anchorLink('testRunsPostDeploy_items_suites_items')">suites items</a></div><span class="badge badge-dark value-type">Type: string</span><br/>
+
+        
+
+        
+        
+
+        
+        </div>
+    </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPostDeploy_items_environment">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPostDeploy_items_environment">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPostDeploy_items_environment"
+                        aria-expanded="" aria-controls="testRunsPostDeploy_items_environment" onclick="setAnchor('#testRunsPostDeploy_items_environment')"><span class="property-name">environment</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPostDeploy_items_environment"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPostDeploy_items_environment"
+             data-parent="#accordiontestRunsPostDeploy_items_environment">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy" onclick="anchorLink('testRunsPostDeploy')">testRunsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items" onclick="anchorLink('testRunsPostDeploy_items')">testRunsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items_environment" onclick="anchorLink('testRunsPostDeploy_items_environment')">environment</a></div><h4>Environment</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>Name or id of the environment in the test tool. Default: testRunEnvironment of the branch config of the org, then the branch name.</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPostDeploy_items_testUsername">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPostDeploy_items_testUsername">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPostDeploy_items_testUsername"
+                        aria-expanded="" aria-controls="testRunsPostDeploy_items_testUsername" onclick="setAnchor('#testRunsPostDeploy_items_testUsername')"><span class="property-name">testUsername</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPostDeploy_items_testUsername"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPostDeploy_items_testUsername"
+             data-parent="#accordiontestRunsPostDeploy_items_testUsername">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy" onclick="anchorLink('testRunsPostDeploy')">testRunsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items" onclick="anchorLink('testRunsPostDeploy_items')">testRunsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items_testUsername" onclick="anchorLink('testRunsPostDeploy_items_testUsername')">testUsername</a></div><h4>Test username</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>User the tests run as, given to the test tool as a plain value. Credentials always stay in the test tool. Default: testUsername of the Pull Request, branch or project config, then the targetUsername of the org.</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPostDeploy_items_includeTargetBranches">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPostDeploy_items_includeTargetBranches">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPostDeploy_items_includeTargetBranches"
+                        aria-expanded="" aria-controls="testRunsPostDeploy_items_includeTargetBranches" onclick="setAnchor('#testRunsPostDeploy_items_includeTargetBranches')"><span class="property-name">includeTargetBranches</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPostDeploy_items_includeTargetBranches"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPostDeploy_items_includeTargetBranches"
+             data-parent="#accordiontestRunsPostDeploy_items_includeTargetBranches">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy" onclick="anchorLink('testRunsPostDeploy')">testRunsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items" onclick="anchorLink('testRunsPostDeploy_items')">testRunsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items_includeTargetBranches" onclick="anchorLink('testRunsPostDeploy_items_includeTargetBranches')">includeTargetBranches</a></div><h4>Include target branches</h4><span class="badge badge-dark value-type">Type: array of string</span><br/>
+<span class="description"><p>The gate only applies to deployments to these branches. Cannot be combined with excludeTargetBranches.</p>
+</span>
+        
+
+        
+        
+
+         <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="testRunsPostDeploy_items_includeTargetBranches_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy" onclick="anchorLink('testRunsPostDeploy')">testRunsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items" onclick="anchorLink('testRunsPostDeploy_items')">testRunsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items_includeTargetBranches" onclick="anchorLink('testRunsPostDeploy_items_includeTargetBranches')">includeTargetBranches</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items_includeTargetBranches_items" onclick="anchorLink('testRunsPostDeploy_items_includeTargetBranches_items')">includeTargetBranches items</a></div><span class="badge badge-dark value-type">Type: string</span><br/>
+
+        
+
+        
+        
+
+        
+        </div>
+    </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPostDeploy_items_excludeTargetBranches">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPostDeploy_items_excludeTargetBranches">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPostDeploy_items_excludeTargetBranches"
+                        aria-expanded="" aria-controls="testRunsPostDeploy_items_excludeTargetBranches" onclick="setAnchor('#testRunsPostDeploy_items_excludeTargetBranches')"><span class="property-name">excludeTargetBranches</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPostDeploy_items_excludeTargetBranches"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPostDeploy_items_excludeTargetBranches"
+             data-parent="#accordiontestRunsPostDeploy_items_excludeTargetBranches">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy" onclick="anchorLink('testRunsPostDeploy')">testRunsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items" onclick="anchorLink('testRunsPostDeploy_items')">testRunsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items_excludeTargetBranches" onclick="anchorLink('testRunsPostDeploy_items_excludeTargetBranches')">excludeTargetBranches</a></div><h4>Exclude target branches</h4><span class="badge badge-dark value-type">Type: array of string</span><br/>
+<span class="description"><p>The gate does not apply to deployments to these branches. Cannot be combined with includeTargetBranches.</p>
+</span>
+        
+
+        
+        
+
+         <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="testRunsPostDeploy_items_excludeTargetBranches_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy" onclick="anchorLink('testRunsPostDeploy')">testRunsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items" onclick="anchorLink('testRunsPostDeploy_items')">testRunsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items_excludeTargetBranches" onclick="anchorLink('testRunsPostDeploy_items_excludeTargetBranches')">excludeTargetBranches</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items_excludeTargetBranches_items" onclick="anchorLink('testRunsPostDeploy_items_excludeTargetBranches_items')">excludeTargetBranches items</a></div><span class="badge badge-dark value-type">Type: string</span><br/>
+
+        
+
+        
+        
+
+        
+        </div>
+    </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunsPostDeploy_items_parameters">
+    <div class="card">
+        <div class="card-header" id="headingtestRunsPostDeploy_items_parameters">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunsPostDeploy_items_parameters"
+                        aria-expanded="" aria-controls="testRunsPostDeploy_items_parameters" onclick="setAnchor('#testRunsPostDeploy_items_parameters')"><span class="property-name">parameters</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunsPostDeploy_items_parameters"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunsPostDeploy_items_parameters"
+             data-parent="#accordiontestRunsPostDeploy_items_parameters">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy" onclick="anchorLink('testRunsPostDeploy')">testRunsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items" onclick="anchorLink('testRunsPostDeploy_items')">testRunsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunsPostDeploy_items_parameters" onclick="anchorLink('testRunsPostDeploy_items_parameters')">parameters</a></div><h4>Parameters</h4><span class="badge badge-dark value-type">Type: object</span><br/>
+<span class="description"><p>Settings of the provider. Generic command: checkCommand, runCommand, needsOrg (false when the tests run on the sources). TestZeus: usernameInput, the input of a test suite that receives testUsername.</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+        </div>
+    </div><br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><button class="btn btn-light example-show collapsed" data-toggle="collapse" data-target="#testRunsPostDeploy_ex1" aria-controls="testRunsPostDeploy_ex1"></button><div id="testRunsPostDeploy_ex1" class="collapse jumbotron examples"><div class="highlight"><pre><span></span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="s2">&quot;id&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;regression&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;label&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;Regression tests&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;provider&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;testzeus&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;scope&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;suites&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;suites&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">            </span><span class="s2">&quot;regression_suite&quot;</span>
+<span class="w">        </span><span class="p">]</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestRunEnvironment">
+    <div class="card">
+        <div class="card-header" id="headingtestRunEnvironment">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testRunEnvironment"
+                        aria-expanded="" aria-controls="testRunEnvironment" onclick="setAnchor('#testRunEnvironment')"><span class="property-name">testRunEnvironment</span></button>
+            </h2>
+        </div>
+
+        <div id="testRunEnvironment"
+             class="collapse property-definition-div" aria-labelledby="headingtestRunEnvironment"
+             data-parent="#accordiontestRunEnvironment">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testRunEnvironment" onclick="anchorLink('testRunEnvironment')">testRunEnvironment</a></div><h4>Test run environment</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>In a branch config: the name or id of the environment of this org in the test tools of the test run gates (TestZeus environment, Xray Test Environment, Azure DevOps test configuration). Default: the branch name.</p>
+</span>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><div id="testRunEnvironment_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;uat_env&quot;</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiontestUsername">
+    <div class="card">
+        <div class="card-header" id="headingtestUsername">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#testUsername"
+                        aria-expanded="" aria-controls="testUsername" onclick="setAnchor('#testUsername')"><span class="property-name">testUsername</span></button>
+            </h2>
+        </div>
+
+        <div id="testUsername"
+             class="collapse property-definition-div" aria-labelledby="headingtestUsername"
+             data-parent="#accordiontestUsername">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#testUsername" onclick="anchorLink('testUsername')">testUsername</a></div><h4>Test username</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>User the tests of the test run gates run as, given to the test tool as a plain value: credentials always stay in the test tool. Set it in the project config, a branch config or a Pull Request config. Default: the targetUsername of the org.</p>
+</span>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><div id="testUsername_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;qa.user@acme.com.uat&quot;</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="accordion" id="accordionserviceNowAddDeploymentTag">
     <div class="card">
         <div class="card-header" id="headingserviceNowAddDeploymentTag">
