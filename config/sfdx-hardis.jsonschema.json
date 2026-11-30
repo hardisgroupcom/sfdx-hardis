@@ -4854,7 +4854,7 @@
           }
         }
       },
-      "title": "Test run providers",
+      "title": "External test tools",
       "type": "array"
     },
     "testRunsPreDeploy": {
@@ -5038,7 +5038,7 @@
           }
         }
       },
-      "title": "Pre-deployment test runs",
+      "title": "Pre-deployment external tests",
       "type": "array"
     },
     "testRunsPostDeploy": {
@@ -5172,7 +5172,7 @@
           }
         }
       },
-      "title": "Post-deployment test runs",
+      "title": "Post-deployment external tests",
       "type": "array"
     },
     "testRunEnvironment": {
@@ -5182,7 +5182,7 @@
       "examples": [
         "uat_env"
       ],
-      "title": "Test run environment",
+      "title": "External test environment",
       "type": "string"
     },
     "testUsername": {
