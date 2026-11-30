@@ -83,19 +83,18 @@
       }
     },
     {
-      "delay": 100,
-      "message": {
-        "event": "commandLogLine",
-        "logType": "success",
-        "message": "Quote regression suite (integration_env): 1 passed"
-      }
-    },
-    {
       "delay": 50,
       "message": {
         "event": "commandLogLine",
         "logType": "log",
         "message": "- quote_regression: https://app.testzeus.demo/test-suite-runs/q9w3e5"
+      }
+    },
+    {
+      "delay": 200,
+      "message": {
+        "event": "closeClient",
+        "status": "success"
       }
     }
   ]

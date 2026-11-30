@@ -136,9 +136,19 @@ testUsername: qa.user@acme.com.integration
 
 - The tests of a ticket are the tests carrying a tag whose name or value is the ticket key (for example `PROJ-123`).
 - A suite is a TestZeus test suite, by name or id.
-- The environment is a TestZeus environment, by name or id. It holds the URL and the credentials of the org: create one per org in TestZeus.
+- The environment is a TestZeus environment, by name or id, linked to the Salesforce connection of the org.
 - To give `testUsername` to a test suite, name its input in `parameters.usernameInput`.
 - `TESTZEUS_BASE_URL` changes the API URL (default `https://pb.prod.testzeus.app`).
+
+TestZeus signs in to the org with its own managed package and certificate: no password and no session of the org leaves Salesforce. Once per org:
+
+1. In TestZeus, **Integrations** > **Connect** > **Salesforce & Agentforce**: give the My Domain URL of the org and the username the tests run as. TestZeus then lists the steps to do in Salesforce:
+    - trust its source IP addresses (Network Access, or the Login IP Ranges of the user);
+    - install the TestZeus package, for admins only;
+    - create a permission set, assign it to that user, and pre-authorize it on the TestZeus external client app;
+    - on the policies of that app: refresh token valid until revoked, IP restrictions relaxed.
+2. Choose **Verified, I have changed the settings**: the connection becomes **Active**.
+3. In **Environments** > **New Environment** > **Browser**, name the environment (the `testRunEnvironment` of the branch) and select that connection as **User Integration**.
 
 #### Generic command
 
@@ -207,6 +217,11 @@ A keyword inside an HTML comment or a code block of the description does not cou
 ### Where results show
 
 - **Pull Request comment**: a "Test runs" row in the table of checks, and the list of the gates with their results, links to the runs and the tests that did not pass.
+
+    ![Deployment comment with its test runs: a pre-deployment gate that did not pass only warns, the post-deployment tests are started](assets/images/test-runs-pr-comment-deployment.webp)
+
 - **Deployment notification** (Slack, Microsoft Teams, email): the results of the gates, with links. A pre-deployment gate that did not pass turns the notification into a warning.
 - **VS Code**: the **Test runs** tab of the Pull Request window shows the latest results and runs a gate on demand, and the DevOps Pipeline shows their status on the Pull Requests and the branches.
 - **Commands**: [hardis:project:test-run:list](hardis/project/test-run/list.md), [hardis:project:test-run:check](hardis/project/test-run/check.md) and [hardis:project:test-run:run](hardis/project/test-run/run.md).
+
+The Test runs tab, the DevOps Pipeline status and `test-run:check` only read the latest results: they never start a test. A gate whose results only come from running its tests (a generic command with no `checkCommand`, like aer) shows as skipped there. Use **Run** to run it.
