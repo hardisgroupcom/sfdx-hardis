@@ -189,4 +189,22 @@ describe('TestZeusTestRunProvider', () => {
     expect(mapSuiteRunStatus('cancelled')).to.equal('failed');
     expect(mapSuiteRunStatus('paused')).to.equal('running');
   });
+
+  it('reads its URLs from its declaration, a CI/CD variable winning', async () => {
+    mockRoutes([['/users/auth-with-password', () => ({ token: 't', record: { id: 'u', tenant: 'x' } })]]);
+    await new TestZeusTestRunProvider({ provider: 'testzeus', baseUrl: 'https://tz.declared.demo/' }).checkPrerequisites();
+    expect(requests[0].url).to.equal('https://tz.declared.demo/api/collections/users/auth-with-password');
+    process.env.TESTZEUS_BASE_URL = 'https://tz.variable.demo';
+    await new TestZeusTestRunProvider({ provider: 'testzeus', baseUrl: 'https://tz.declared.demo' }).checkPrerequisites();
+    expect(requests[1].url).to.equal('https://tz.variable.demo/api/collections/users/auth-with-password');
+  });
+
+  it('says it is not connected, with what to set, when its credentials are missing', async () => {
+    delete process.env.TESTZEUS_EMAIL;
+    delete process.env.TESTZEUS_PASSWORD;
+    const connection = await new TestZeusTestRunProvider().checkConnection();
+    expect(connection.connected).to.be.false;
+    expect(connection.detail).to.contain('TESTZEUS_TOKEN');
+    expect(connection.tokenSource).to.be.null;
+  });
 });

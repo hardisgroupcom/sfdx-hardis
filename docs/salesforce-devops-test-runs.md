@@ -10,6 +10,7 @@ description: With sfdx-hardis, block the merge of a Pull Request until its tests
 - [What are test run gates?](#what-are-test-run-gates)
 - [Before a deployment](#before-a-deployment)
 - [After a deployment](#after-a-deployment)
+- [Declare the test tools](#declare-the-test-tools)
 - [Where gates are declared](#where-gates-are-declared)
 - [Which tests a gate uses](#which-tests-a-gate-uses)
 - [Environment and test user](#environment-and-test-user)
@@ -58,6 +59,24 @@ With `stopImmediatelyIfFailure: true`, the gates after a gate that does not pass
 
 Post-deployment gates start their tests once the post-deployment actions are done, after a real deployment only: never after a validation, nor after a failed deployment. They never wait and never block. Use a test tool that can start tests: TestZeus, or the generic command.
 
+### Declare the test tools
+
+The test tools of the project are declared once, in `testRunProviders` of `config/.sfdx-hardis.yml`. A gate whose `provider` is not declared there is refused.
+
+```yaml
+testRunProviders:
+  - provider: testzeus
+  - provider: generic
+```
+
+Each entry can hold the non-secret settings of its tool (see [Test tools](#test-tools)). Secrets stay in CI/CD variables, and a variable wins over a setting written here. A branch config cannot change this list.
+
+A declared tool is:
+
+- **checked before its gates**: in a validation or a deployment job, each tool the gates of the job use is checked once. When it does not accept its settings (a missing or expired token), its gates stop with one message saying what to set: blocking in a validation, a warning in a deployment.
+- **checked on demand** by [hardis:project:connection:check](hardis/project/connection/check.md) (`--type test-runs`), which tests each declared tool with a real call. A project that declares none reports nothing.
+- **shown in VS Code**: in the Test runs tab of the Pipeline Settings with its connection status, as an icon in the DevOps Pipeline header, and in the Test runs tab of a Pull Request window when it is not connected.
+
 ### Where gates are declared
 
 Gates are declared at three levels, and they add up:
@@ -99,6 +118,10 @@ testRunsPreDeploy:
 
 All properties are described in the [configuration reference](schema/sfdx-hardis-json-schema-parameters.html).
 
+In VS Code, the project and branch gates are edited in the **Test runs** tab of the [Pipeline Settings](vscode-extension-pipeline-settings.md), and the gates of a Pull Request in the **Test runs** tab of its window.
+
+![Test runs tab of the Pipeline Settings](assets/images/test-runs-settings.png)
+
 ### Which tests a gate uses
 
 | `scope`             | Tests                                                                                                                                                                                              |
@@ -123,12 +146,12 @@ testUsername: qa.user@acme.com.integration
 
 ### Test tools
 
-| `provider`         | Check | Run | Settings                                                                                      |
-|--------------------|-------|-----|-----------------------------------------------------------------------------------------------|
-| `testzeus`         | Yes   | Yes | `TESTZEUS_TOKEN`, or `TESTZEUS_EMAIL` and `TESTZEUS_PASSWORD`                                 |
-| `generic`          | Yes   | Yes | The commands of the gate                                                                      |
-| `xray`             | Yes   | No  | `XRAY_CLIENT_ID`, `XRAY_CLIENT_SECRET`, optional `XRAY_REGION`, and `JIRA_HOST` for the links |
-| `azure-test-plans` | Yes   | No  | The Azure DevOps token used for the Azure Boards tickets                                      |
+| `provider`         | Check | Run | Settings                                                                                                                  |
+|--------------------|-------|-----|---------------------------------------------------------------------------------------------------------------------------|
+| `testzeus`         | Yes   | Yes | `TESTZEUS_TOKEN`, or `TESTZEUS_EMAIL` and `TESTZEUS_PASSWORD`. In `testRunProviders`: `baseUrl`, `appUrl`                 |
+| `generic`          | Yes   | Yes | The commands of the gate                                                                                                  |
+| `xray`             | Yes   | No  | `XRAY_CLIENT_ID`, `XRAY_CLIENT_SECRET`, and `JIRA_HOST` for the links. In `testRunProviders`: `region` (or `XRAY_REGION`) |
+| `azure-test-plans` | Yes   | No  | The Azure DevOps token used for the Azure Boards tickets                                                                  |
 
 #### TestZeus
 
@@ -138,7 +161,7 @@ testUsername: qa.user@acme.com.integration
 - A suite is a TestZeus test suite, by name or id.
 - The environment is a TestZeus environment, by name or id, linked to the Salesforce connection of the org.
 - To give `testUsername` to a test suite, name its input in `parameters.usernameInput`.
-- `TESTZEUS_BASE_URL` changes the API URL (default `https://pb.prod.testzeus.app`).
+- `baseUrl` in `testRunProviders`, or `TESTZEUS_BASE_URL`, changes the API URL (default `https://pb.prod.testzeus.app`).
 
 TestZeus signs in to the org with its own managed package and certificate: no password and no session of the org leaves Salesforce. Once per org:
 
@@ -222,6 +245,9 @@ A keyword inside an HTML comment or a code block of the description does not cou
 
 - **Deployment notification** (Slack, Microsoft Teams, email): the results of the gates, with links. A pre-deployment gate that did not pass turns the notification into a warning.
 - **VS Code**: the **Test runs** tab of the Pull Request window shows the latest results and runs a gate on demand, and the DevOps Pipeline shows their status on the Pull Requests and the branches.
+
+    ![Test runs tab of the Pull Request window: a blocking gate, the test that did not pass, and a Run button per gate](assets/images/screenshot-pr-test-runs.jpg)
+
 - **Commands**: [hardis:project:test-run:list](hardis/project/test-run/list.md), [hardis:project:test-run:check](hardis/project/test-run/check.md) and [hardis:project:test-run:run](hardis/project/test-run/run.md).
 
 The Test runs tab, the DevOps Pipeline status and `test-run:check` only read the latest results: they never start a test. A gate whose results only come from running its tests (a generic command with no `checkCommand`, like aer) shows as skipped there. Use **Run** to run it.

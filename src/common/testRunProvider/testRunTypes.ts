@@ -5,6 +5,30 @@ import type { CommonPullRequestInfo } from '../gitProvider/index.js';
 /** Config keys of the two gate lists. */
 export const TEST_RUNS_PRE_DEPLOY_KEY = 'testRunsPreDeploy';
 export const TEST_RUNS_POST_DEPLOY_KEY = 'testRunsPostDeploy';
+/** Config key of the test tools a project uses: a gate may only use a declared one. Project config only. */
+export const TEST_RUN_PROVIDERS_KEY = 'testRunProviders';
+
+/**
+ * One test tool declared in testRunProviders, with its non-secret settings. Secrets stay in CI/CD
+ * variables, and a variable wins over a setting written here.
+ */
+export interface TestRunProviderDeclaration {
+  provider: string;
+  // TestZeus: API and application URLs
+  baseUrl?: string;
+  appUrl?: string;
+  // Xray: region of the Xray Cloud API
+  region?: string;
+}
+
+/** Whether a declared test tool accepts the settings sfdx-hardis has for it. */
+export interface TestRunProviderConnection {
+  connected: boolean;
+  // What to do when it is not connected
+  detail: string | null;
+  // 'env' when its credentials come from CI/CD variables, null when it needs none
+  tokenSource: string | null;
+}
 
 export type TestRunWhen = 'pre-deploy' | 'post-deploy';
 
@@ -140,6 +164,8 @@ export interface TestRunGateResult {
   skippedCode?: TestRunSkippedCode;
   skippedReason?: string;
   message?: string;
+  // Why the status is error, for the UIs: the gate is wrong, its tool is not declared, or not connected
+  errorCode?: 'invalid-definition' | 'provider-not-declared' | 'provider-not-connected';
   origin?: TestRunGateOrigin;
   pullRequestId?: number;
 }

@@ -1,6 +1,6 @@
 import { SfError } from '@salesforce/core';
 import { t } from '../utils/i18n.js';
-import type { TestRunGate, TestRunRef, TestRunScope, TestRunStartResult, TestRunTestResult, TestRunWhen } from './testRunTypes.js';
+import type { TestRunGate, TestRunProviderConnection, TestRunRef, TestRunScope, TestRunStartResult, TestRunTestResult, TestRunWhen } from './testRunTypes.js';
 
 /** An operation the provider of a gate cannot do. */
 export class TestRunProviderNotSupported extends SfError {
@@ -58,6 +58,21 @@ export abstract class TestRunProviderRoot {
   /** Probe the tool before reading or starting anything. Must throw with an actionable reason. */
   public async checkPrerequisites(): Promise<void> {
     return;
+  }
+
+  /** Where the credentials come from: 'env' for CI/CD variables, null when the tool needs none. */
+  public getTokenSource(): string | null {
+    return null;
+  }
+
+  /** Whether the tool accepts the settings sfdx-hardis has for it: the probe of checkPrerequisites. */
+  public async checkConnection(): Promise<TestRunProviderConnection> {
+    try {
+      await this.checkPrerequisites();
+      return { connected: true, detail: null, tokenSource: this.getTokenSource() };
+    } catch (e) {
+      return { connected: false, detail: (e as Error)?.message || String(e), tokenSource: this.getTokenSource() };
+    }
   }
 
   /** Latest result of every test of the scope on its environment. A test that never ran there is missing. */

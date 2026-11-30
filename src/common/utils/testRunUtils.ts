@@ -10,7 +10,7 @@ import { getPullRequestScopedSfdxHardisConfig, listAllPullRequestsForCurrentScop
 import { buildActionTargetBranchCandidates, DEV_SANDBOXES_BRANCH_NAME, evaluateActionBranchFilter } from './actionUtils.js';
 import { computeCommitsSummary, getPullRequestData, setPullRequestData } from './gitUtils.js';
 import { isDeploymentActionsDisabled, isDraftPullRequest } from './prePostCommandUtils.js';
-import { getTestRunProvider, isKnownTestRunProvider, TEST_RUN_PROVIDER_KEYS } from '../testRunProvider/index.js';
+import { getTestRunProvider, isDeclaredTestRunProvider, isKnownTestRunProvider, TEST_RUN_PROVIDER_KEYS } from '../testRunProvider/index.js';
 import { describeTestRunOutcome, isTestRunFailureStatus } from '../testRunProvider/testRunFormat.js';
 import type { TestRunProviderRoot } from '../testRunProvider/testRunProviderRoot.js';
 import {
@@ -21,6 +21,7 @@ import {
   TestRunGate,
   TestRunGateResult,
   TestRunGateStatus,
+  TestRunProviderConnection,
   TestRunScope,
   TestRunSkippedCode,
   TestRunTestResult,
@@ -189,6 +190,8 @@ export async function evaluateTestRunGates(
   const results: TestRunGateResult[] = [];
   const majorBranchNames = (await listMajorOrgs()).map((majorOrg: any) => majorOrg.branchName).filter(Boolean);
   const seenIds = new Set<string>();
+  // Each test tool is checked once per evaluation, before its first gate
+  const connections = new Map<string, Promise<TestRunProviderConnection>>();
   let stoppedBy: string | null = null;
   for (const gate of gates) {
     if (options.gateIds && options.gateIds.length > 0 && !options.gateIds.includes(gate.id)) {
@@ -200,7 +203,7 @@ export async function evaluateTestRunGates(
     if (stoppedBy) {
       result = buildSkippedResult(gate, context, 'stopped-by-failure', t('testRunStoppedByFailure', { label: stoppedBy }));
     } else {
-      result = await evaluateOneGate(gate, context, options, { majorBranchNames, duplicate: Boolean(duplicate) });
+      result = await evaluateOneGate(gate, context, options, { majorBranchNames, duplicate: Boolean(duplicate), connections });
     }
     results.push(result);
     logGateResult(result, options.readOnly === true);
@@ -239,7 +242,7 @@ async function evaluateOneGate(
   gate: TestRunGate,
   context: TestRunContext,
   options: TestRunEvaluationOptions,
-  facts: { majorBranchNames: string[]; duplicate: boolean }
+  facts: { majorBranchNames: string[]; duplicate: boolean; connections: Map<string, Promise<TestRunProviderConnection>> }
 ): Promise<TestRunGateResult> {
   // SKIP_TEST_RUNS (variable or keyword) also lets a validation through an invalid gate
   const overrideSkip = getOverrideSkip(gate, context);
@@ -248,10 +251,17 @@ async function evaluateOneGate(
   }
 
   // Definition
+  const projectConfig = await getConfig('project');
   const definitionErrors = getGateDefinitionErrors(gate, context.when, facts.duplicate);
+  let errorCode: TestRunGateResult['errorCode'] = definitionErrors.length > 0 ? 'invalid-definition' : undefined;
+  // A gate may only use a test tool the project declares in testRunProviders
+  if (definitionErrors.length === 0 && !isDeclaredTestRunProvider(gate.provider, projectConfig)) {
+    definitionErrors.push(t('testRunProviderNotDeclared', { id: gate.id, provider: gate.provider }));
+    errorCode = 'provider-not-declared';
+  }
   let provider: TestRunProviderRoot | null = null;
   if (definitionErrors.length === 0) {
-    provider = await getTestRunProvider(gate.provider, await getConfig('project'));
+    provider = await getTestRunProvider(gate.provider, projectConfig);
     definitionErrors.push(...provider.getDefinitionErrors(gate, context.when));
     const runs = context.when === 'post-deploy' || (gate.mode === 'run' && !options.readOnly) || options.forceRun === true;
     if (runs && !options.readOnly && !provider.supportsRun()) {
@@ -260,7 +270,7 @@ async function evaluateOneGate(
   }
   if (definitionErrors.length > 0) {
     const result = buildSkippedResult(gate, context, 'invalid-definition', definitionErrors.join(' '));
-    return { ...result, status: 'error', message: definitionErrors.join(' '), blocking: isBlocking('error', gate, context) };
+    return { ...result, status: 'error', message: definitionErrors.join(' '), errorCode: errorCode || 'invalid-definition', blocking: isBlocking('error', gate, context) };
   }
 
   // Applicability
@@ -272,11 +282,17 @@ async function evaluateOneGate(
   if (getEffectiveMode(gate, context, options) === 'check' && !provider!.canCheck(gate)) {
     return buildSkippedResult(gate, context, 'not-checkable', t('testRunSkippedNotCheckable'), provider!.getLabel());
   }
+  // The tool accepts its settings: checked once for all its gates
+  const connection = await getProviderConnection(provider!, facts.connections);
+  if (!connection.connected) {
+    const message = t('testRunProviderNotConnected', { label: provider!.getLabel(), detail: connection.detail || '' });
+    const result = buildSkippedResult(gate, context, undefined, undefined, provider!.getLabel());
+    return { ...result, status: 'error', message, errorCode: 'provider-not-connected', blocking: isBlocking('error', gate, context) };
+  }
 
   // Scope
   const environmentBranch = (context.when === 'pre-deploy' ? context.sourceBranch : context.targetBranch) || context.targetBranch;
   const environmentConfig = await readBranchConfig(environmentBranch);
-  const projectConfig = await getConfig('project');
   const scopeKind = gate.scope || 'tickets';
   const tickets = scopeKind === 'tickets' ? (gate.tickets && gate.tickets.length > 0 ? gate.tickets.map(String) : await context.getTickets()) : [];
   const scope: TestRunScope = {
@@ -300,7 +316,6 @@ async function evaluateOneGate(
 
   // Evaluation
   try {
-    await provider!.checkPrerequisites();
     let tests: TestRunTestResult[] = [];
     const runs: TestRunResultRuns = [];
     const mode = getEffectiveMode(gate, context, options);
@@ -336,6 +351,23 @@ async function evaluateOneGate(
 }
 
 type TestRunResultRuns = TestRunGateResult['runs'];
+
+/** Connection of a test tool, probed once per evaluation; a failure is logged once. */
+function getProviderConnection(provider: TestRunProviderRoot, connections: Map<string, Promise<TestRunProviderConnection>>): Promise<TestRunProviderConnection> {
+  const key = provider.getLabel();
+  if (!connections.has(key)) {
+    connections.set(
+      key,
+      provider.checkConnection().then((connection) => {
+        if (!connection.connected) {
+          uxLog('warning', this, c.yellow(`${LOG_PREFIX} ${t('testRunProviderNotConnected', { label: key, detail: connection.detail || '' })}`));
+        }
+        return connection;
+      })
+    );
+  }
+  return connections.get(key)!;
+}
 
 function getEffectiveMode(gate: TestRunGate, context: TestRunContext, options: TestRunEvaluationOptions): TestRunGateResult['mode'] {
   if (options.readOnly) {

@@ -54,6 +54,20 @@ export class AzureTestPlansTestRunProvider extends TestRunProviderRoot {
     return [...AZURE_DEVOPS_TEST_REQUIRED_ENV_VARS];
   }
 
+  public getTokenSource(): string | null {
+    return this.settings.token ? 'env' : null;
+  }
+
+  /** Settings present, then one cheap read of the test runs of the project. */
+  public async checkPrerequisites(): Promise<void> {
+    const apis = await this.getApis();
+    try {
+      await apis.test.getTestRuns(String(this.settings.teamProject || ''), undefined, undefined, undefined, undefined, undefined, undefined, undefined, 1);
+    } catch (e) {
+      throw new SfError(t('testRunProviderCallFailed', { label: this.getLabel(), action: `read the test runs of ${this.settings.teamProject}`, message: (e as Error)?.message || String(e) }));
+    }
+  }
+
   public getDefinitionErrors(gate: { id: string; suites?: string[] }): string[] {
     return (gate.suites || [])
       .filter((suite) => !/^\d+\/\d+$/.test(String(suite).trim()))

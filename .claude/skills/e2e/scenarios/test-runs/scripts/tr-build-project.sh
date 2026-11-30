@@ -91,6 +91,9 @@ useDeltaDeployment: false
 testLevel: NoTestRun
 genericTicketingProviderRegex: "(HEL-[0-9]+)"
 genericTicketingProviderUrlBuilder: "https://tickets.helios-solar.demo/browse/{REF}"
+testRunProviders:
+  - provider: testzeus
+  - provider: generic
 testRunsPreDeploy:
   - id: apex-aer
     label: Apex tests on the sources (aer)

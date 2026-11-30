@@ -4,17 +4,20 @@ import * as os from 'os';
 import * as path from 'path';
 import fs from '../../../src/common/utils/fsUtils.js';
 import { clearListMajorOrgsCache } from '../../../src/common/utils/orgConfigUtils.js';
-import { allTestRunProviders, resetTestRunProviders } from '../../../src/common/testRunProvider/index.js';
+import { allTestRunProviders, checkTestRunProviderConnections, resetTestRunProviders } from '../../../src/common/testRunProvider/index.js';
 import { TestRunProviderRoot } from '../../../src/common/testRunProvider/testRunProviderRoot.js';
 import type { TestRunGate, TestRunScope, TestRunStartResult, TestRunTestResult } from '../../../src/common/testRunProvider/testRunTypes.js';
 import { buildBranchStatusTestRunContexts, buildPullRequestTestRunContext, evaluateTestRunGates, loadTestRunGates, TestRunContext } from '../../../src/common/utils/testRunUtils.js';
 import { GitProvider } from '../../../src/common/gitProvider/index.js';
 import { restoreProcessEnv } from './envTestHelper.js';
+import { checkProviderConnections } from '../../../src/common/utils/connectionCheckUtils.js';
 
 /** Results per gate id, scopes received, and whether it needs an org: set by each test. */
 const fake = {
   results: {} as Record<string, TestRunTestResult[]>,
   scopes: [] as Array<{ action: string; scope: TestRunScope }>,
+  unreachable: false,
+  probes: 0,
 };
 
 class FakeTestRunProvider extends TestRunProviderRoot {
@@ -33,6 +36,12 @@ class FakeTestRunProvider extends TestRunProviderRoot {
   }
   public canCheck(gate: TestRunGate): boolean {
     return gate.parameters?.checkable !== false;
+  }
+  public async checkPrerequisites(): Promise<void> {
+    fake.probes++;
+    if (fake.unreachable) {
+      throw new Error('set FAKE_TOKEN');
+    }
   }
   public async check(scope: TestRunScope): Promise<TestRunTestResult[]> {
     fake.scopes.push({ action: 'check', scope });
@@ -93,7 +102,7 @@ describe('Test run gates', () => {
     await fs.ensureDir(path.join(tmpDir, 'scripts', 'actions'));
     await fs.writeFile(
       path.join(tmpDir, 'config', '.sfdx-hardis.yml'),
-      ['testUsername: project.user@acme.com', 'testRunsPreDeploy:', '  - id: project-gate', '    provider: fake', 'testRunsPostDeploy:', '  - id: regression', '    provider: fake', '    scope: suites', '    suites: [regression]', ''].join('\n')
+      ['testUsername: project.user@acme.com', 'testRunProviders:', '  - provider: fake', 'testRunsPreDeploy:', '  - id: project-gate', '    provider: fake', 'testRunsPostDeploy:', '  - id: regression', '    provider: fake', '    scope: suites', '    suites: [regression]', ''].join('\n')
     );
     await fs.writeFile(
       path.join(tmpDir, 'config', 'branches', '.sfdx-hardis.integration.yml'),
@@ -114,6 +123,8 @@ describe('Test run gates', () => {
     resetTestRunProviders();
     fake.results = {};
     fake.scopes = [];
+    fake.unreachable = false;
+    fake.probes = 0;
     for (const key of Object.keys(process.env).filter((name) => name.startsWith('SKIP_TEST_RUNS'))) {
       delete process.env[key];
     }
@@ -296,5 +307,41 @@ describe('Test run gates', () => {
       'pre-deploy:integration->uat',
       'post-deploy:integration->integration',
     ]);
+  });
+
+  it('refuses a gate whose test tool the project does not declare', async () => {
+    const [result] = await evaluateTestRunGates([gate({ id: 'tz', provider: 'testzeus' })], context());
+    expect(result).to.include({ status: 'error', errorCode: 'provider-not-declared', blocking: true });
+    expect(result.message).to.contain('testRunProviders');
+  });
+
+  it('checks a test tool once, and stops all its gates when it is not connected', async () => {
+    fake.unreachable = true;
+    const results = await evaluateTestRunGates([gate({ id: 'a' }), gate({ id: 'b' })], context());
+    expect(results.map((result) => `${result.status}:${result.errorCode}`)).to.deep.equal(['error:provider-not-connected', 'error:provider-not-connected']);
+    expect(results[0].message).to.contain('set FAKE_TOKEN');
+    expect(results.every((result) => result.blocking)).to.be.true;
+    expect(fake.probes).to.equal(1);
+    expect(fake.scopes).to.have.lengthOf(0);
+    // A deployment job only warns
+    const [deployment] = await evaluateTestRunGates([gate({ id: 'c' })], context({ checkOnly: false }));
+    expect(deployment).to.include({ errorCode: 'provider-not-connected', blocking: false });
+  });
+
+  it('reports the connection of each declared test tool, and an unknown one', async () => {
+    const statuses = await checkTestRunProviderConnections({ testRunProviders: [{ provider: 'fake' }, { provider: 'nope' }] });
+    expect(statuses.map((status) => `${status.type}:${status.provider}:${status.connected}`)).to.deep.equal(['test-runs:fake:true', 'test-runs:nope:false']);
+    expect(statuses[1].detail).to.contain('nope');
+    fake.unreachable = true;
+    resetTestRunProviders();
+    const [down] = await checkTestRunProviderConnections({ testRunProviders: [{ provider: 'fake' }] });
+    expect(down).to.include({ connected: false, detail: 'set FAKE_TOKEN' });
+    expect(await checkTestRunProviderConnections({})).to.deep.equal([]);
+  });
+
+  it('adds the declared test tools to the connection check of the project', async () => {
+    const result = await checkProviderConnections(['test-runs']);
+    expect(result.providers.map((status) => `${status.type}:${status.provider}:${status.connected}`)).to.deep.equal(['test-runs:fake:true']);
+    expect(result.connected).to.be.true;
   });
 });

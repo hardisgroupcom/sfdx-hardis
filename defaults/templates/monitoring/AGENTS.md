@@ -178,7 +178,7 @@ So "why is this record, schedule or setting like this in the org?" can have its 
 
 #### Test run gates
 
-Tests run by a test tool outside Salesforce (TestZeus, Xray, Azure DevOps Test Plans, or a command), declared like deployment actions in the project, branch and Pull Request configs:
+Tests run by a test tool outside Salesforce (TestZeus, Xray, Azure DevOps Test Plans, or a command). The tools are declared in `testRunProviders` of `config/.sfdx-hardis.yml`; the gates are declared like deployment actions in the project, branch and Pull Request configs:
 
 - `testRunsPreDeploy`: checked, or run, on the org of the source branch before a deployment. One that does not pass stops the validation of the Pull Request; in the deployment job after the merge, it only warns.
 - `testRunsPostDeploy`: tests started on the org of the target branch after a deployment. sfdx-hardis does not wait for them: their results are only in the test tool.

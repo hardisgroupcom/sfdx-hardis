@@ -17,6 +17,7 @@ Test run gates check that external tests are green before a deployment (`testRun
 - With `--pr`, the gates of the project, of the target branch of the Pull Request and of the Pull Request itself.
 - With `--target-branch` and no Pull Request, the gates of the project and of that branch.
 - Without either, the Pull Request of the current branch, or the gates of the current branch.
+- A gate may only use a test tool declared in `testRunProviders` of the project config: `--json` returns them in `providers`.
 - Nothing is read from the test tools: see [hardis:project:test-run:check](https://sfdx-hardis.cloudity.com/hardis/project/test-run/check/) for the results.
 
 See [Test run gates](https://sfdx-hardis.cloudity.com/salesforce-devops-test-runs/).

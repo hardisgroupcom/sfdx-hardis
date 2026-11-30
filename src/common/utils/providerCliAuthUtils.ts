@@ -41,7 +41,7 @@ export interface ProviderTokenInfo {
 
 /** Whether one git or ticketing provider accepts the credentials sfdx-hardis has for it */
 export interface ProviderConnectionStatus {
-  type: 'git' | 'ticketing';
+  type: 'git' | 'ticketing' | 'test-runs';
   /** Key of the provider (github, jira...), null when none could be determined */
   provider: string | null;
   label: string | null;

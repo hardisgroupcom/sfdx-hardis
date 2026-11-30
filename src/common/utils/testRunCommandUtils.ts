@@ -12,7 +12,9 @@ import {
   loadTestRunGates,
 } from './testRunUtils.js';
 import { describeTestRunOutcome } from '../testRunProvider/testRunFormat.js';
-import type { TestRunGate, TestRunGateResult, TestRunWhen } from '../testRunProvider/testRunTypes.js';
+import type { TestRunGate, TestRunGateResult, TestRunProviderDeclaration, TestRunWhen } from '../testRunProvider/testRunTypes.js';
+import { allTestRunProviders, getDeclaredTestRunProviders } from '../testRunProvider/index.js';
+import { getConfig } from '../../config/index.js';
 
 /** A gate as the commands return it: the definition, its phase and where it was declared. */
 export type SerializedTestRunGate = Omit<TestRunGate, 'pullRequest'> & { pullRequestId?: number };
@@ -51,6 +53,14 @@ export async function resolveTestRunPullRequest(prFlag: string | undefined, head
     throw new SfError(t('testRunPullRequestNotFound', { pr: prNumber }));
   }
   return pullRequest;
+}
+
+/** The test tools the project declares, with their label and whether sfdx-hardis knows them. No call to the tools. */
+export async function listDeclaredTestRunProviders(): Promise<Array<TestRunProviderDeclaration & { label: string; known: boolean }>> {
+  return getDeclaredTestRunProviders(await getConfig('project')).map((declaration) => {
+    const descriptor = allTestRunProviders.find((candidate) => candidate.key === declaration.provider);
+    return { ...declaration, label: descriptor?.label || declaration.provider, known: Boolean(descriptor) };
+  });
 }
 
 /** The gates of both phases that apply to a Pull Request, or to a target branch when there is none. */
