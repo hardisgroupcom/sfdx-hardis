@@ -2,6 +2,8 @@
 
 ## [beta] (main)
 
+- Doc: the npm downloads, GitHub stars and contributors numbers of the [home page](https://sfdx-hardis.cloudity.com/) link to their pages.
+
 ## [8.28.0] 2026-11-29
 
 - No longer in Beta: [promotion branches](https://sfdx-hardis.cloudity.com/salesforce-devops-promotion-branches/), [backpromote](https://sfdx-hardis.cloudity.com/salesforce-devops-backpromote/), [replacement rules](https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules/), [org initialization](https://sfdx-hardis.cloudity.com/salesforce-devops-org-initialization/), [delta deployment with dependencies](https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/), custom Apex test classes during deployments and [hardis:org:diagnose:unusedlicenses](https://sfdx-hardis.cloudity.com/hardis/org/diagnose/unusedlicenses/).
