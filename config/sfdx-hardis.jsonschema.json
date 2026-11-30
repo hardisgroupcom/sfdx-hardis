@@ -4966,7 +4966,7 @@
           },
           "environment": {
             "$id": "#/properties/testRunsPreDeploy/items/properties/environment",
-            "description": "Name or id of the environment in the test tool. Default: testRunEnvironment of the branch config of the org, then the branch name.",
+            "description": "Name or id of the environment in the test tool. Default: testRunEnvironment of the branch config of the org, then <projectName>_<branch> (the branch name when projectName is not set).",
             "title": "Environment",
             "type": "string"
           },
@@ -5136,7 +5136,7 @@
           },
           "environment": {
             "$id": "#/properties/testRunsPostDeploy/items/properties/environment",
-            "description": "Name or id of the environment in the test tool. Default: testRunEnvironment of the branch config of the org, then the branch name.",
+            "description": "Name or id of the environment in the test tool. Default: testRunEnvironment of the branch config of the org, then <projectName>_<branch> (the branch name when projectName is not set).",
             "title": "Environment",
             "type": "string"
           },
@@ -5177,7 +5177,7 @@
     },
     "testRunEnvironment": {
       "$id": "#/properties/testRunEnvironment",
-      "description": "In a branch config: the name or id of the environment of this org in the test tools of the test run gates (TestZeus environment, Xray Test Environment, Azure DevOps test configuration). Default: the branch name.",
+      "description": "In a branch config: the name or id of the environment of this org in the test tools of the test run gates (TestZeus environment, Xray Test Environment, Azure DevOps test configuration). Default: <projectName>_<branch>, so several projects can share one account of a test tool (the branch name when projectName is not set).",
       "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-test-runs/",
       "examples": [
         "uat_env"

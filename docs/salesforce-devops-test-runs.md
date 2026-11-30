@@ -135,7 +135,7 @@ How each tool links a test to a ticket is described in [Test tools](#test-tools)
 
 Each gate works on one environment of its test tool: the org of the source branch before a deployment, the org of the target branch after it.
 
-- The environment is the `testRunEnvironment` written in the branch config of that org, or the `environment` of the gate. By default, the branch name.
+- The environment is the `testRunEnvironment` written in the branch config of that org, or the `environment` of the gate. By default, `<projectName>_<branch>` (for example `helios_uat`), so several projects can share one account of a test tool. With no `projectName` in the project config, the branch name. TestZeus names only hold lowercase letters, digits and underscores: the default name is written that way (`Helios-CRM` and `release/uat` give `helios_crm_release_uat`).
 - `testUsername` names the user the tests should run as. It is a plain value given to the tool, which keeps the credentials. It can be written in the project config, a branch config, a Pull Request config (for the gates of that Pull Request) or a gate. By default, the `targetUsername` of the org.
 
 ```yaml
@@ -171,7 +171,7 @@ TestZeus signs in to the org with its own managed package and certificate: no pa
     - create a permission set, assign it to that user, and pre-authorize it on the TestZeus external client app;
     - on the policies of that app: refresh token valid until revoked, IP restrictions relaxed.
 2. Choose **Verified, I have changed the settings**: the connection becomes **Active**.
-3. In **Environments** > **New Environment** > **Browser**, name the environment (the `testRunEnvironment` of the branch) and select that connection as **User Integration**.
+3. In **Environments** > **New Environment** > **Browser**, name the environment `<projectName>_<branch>` in lowercase (for example `helios_uat`), or the `testRunEnvironment` of the branch, and select that connection as **User Integration**.
 
 #### Generic command
 

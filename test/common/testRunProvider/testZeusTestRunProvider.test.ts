@@ -207,4 +207,12 @@ describe('TestZeusTestRunProvider', () => {
     expect(connection.detail).to.contain('TESTZEUS_TOKEN');
     expect(connection.tokenSource).to.be.null;
   });
+
+  it('names its default environment <projectName>_<branch> the TestZeus way', () => {
+    const provider = new TestZeusTestRunProvider();
+    expect(provider.getDefaultEnvironmentName('helios', 'uat')).to.equal('helios_uat');
+    expect(provider.getDefaultEnvironmentName('Helios-CRM', 'release/uat')).to.equal('helios_crm_release_uat');
+    expect(provider.getDefaultEnvironmentName('2026-crm', 'uat')).to.equal('env_2026_crm_uat');
+    expect(provider.getDefaultEnvironmentName(undefined, 'integration')).to.equal('integration');
+  });
 });
