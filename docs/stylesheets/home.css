@@ -456,6 +456,24 @@
   font-size: 0.7rem;
 }
 
+.md-typeset a.hd-stat {
+  color: inherit;
+  text-decoration: none;
+}
+
+.md-typeset a.hd-stat:hover span,
+.md-typeset a.hd-stat:focus-visible span {
+  text-decoration: underline;
+}
+
+.md-typeset .hd-stat svg {
+  fill: currentColor;
+  height: 0.85rem;
+  margin-right: 0.25rem;
+  vertical-align: -0.15rem;
+  width: 0.85rem;
+}
+
 /* Trusted by: the block of docs/stylesheets/trusted-by.css, only spaced here */
 .md-typeset .hd-trusted:has(.trusted-by, .tb-carousel) {
   padding-top: 3.2rem;
