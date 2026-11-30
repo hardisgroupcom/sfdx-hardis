@@ -53,7 +53,8 @@ export async function renderImages(repoRoot, items) {
     return;
   }
   const annotate = await import(pathToFileURL(path.join(repoRoot, "scripts", "annotate-doc-images.mjs")).href);
-  const browser = await annotate.launchBrowser();
+  const { launchHeadlessChrome } = await import(pathToFileURL(path.join(repoRoot, "scripts", "headless-chrome.mjs")).href);
+  const browser = await launchHeadlessChrome();
   try {
     const page = await browser.newPage();
     for (const item of items) {

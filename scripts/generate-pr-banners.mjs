@@ -2,9 +2,7 @@
 // One image per comment type and status, so a reader identifies a comment while scrolling a Pull Request:
 // the background palette says which comment it is, the status color and badge say how it went.
 //
-// Rendered with headless Chrome through puppeteer-core (already a dependency of the project).
-// Chrome is located the same way as the runtime commands: PUPPETEER_EXECUTABLE_PATH, then the
-// installations found by chrome-launcher.
+// Rendered with the headless Chrome of scripts/headless-chrome.mjs.
 //
 // Run from the repository root:
 //   node scripts/generate-pr-banners.mjs
@@ -13,8 +11,7 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import puppeteer from 'puppeteer-core';
-import { Launcher } from 'chrome-launcher';
+import { launchHeadlessChrome } from './headless-chrome.mjs';
 
 const rootDir = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const imagesDir = path.join(rootDir, 'docs/assets/images');
@@ -107,21 +104,7 @@ body{background:transparent;font-family:Poppins,sans-serif;-webkit-font-smoothin
 </div></body></html>`;
 }
 
-function getChromeExecutablePath() {
-  const fromEnv = process.env.PUPPETEER_EXECUTABLE_PATH || '';
-  if (fromEnv !== '' && fs.existsSync(fromEnv)) {
-    return fromEnv;
-  }
-  const installations = Launcher.getInstallations();
-  if (installations && installations.length > 0) {
-    return installations[0];
-  }
-  throw new Error('No Chrome installation found. Install Chrome or set PUPPETEER_EXECUTABLE_PATH.');
-}
-
-const browser = await puppeteer.launch({
-  executablePath: getChromeExecutablePath(),
-  headless: true,
+const browser = await launchHeadlessChrome({
   args: ['--no-sandbox', '--disable-setuid-sandbox', '--font-render-hinting=none'],
 });
 try {
