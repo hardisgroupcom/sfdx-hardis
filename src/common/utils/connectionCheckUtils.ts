@@ -1,10 +1,12 @@
 import { GitProvider } from '../gitProvider/index.js';
 import { TicketProvider } from '../ticketProvider/index.js';
+import { checkTestRunProviderConnections } from '../testRunProvider/index.js';
+import { getConfig } from '../../config/index.js';
 import { ProviderConnectionStatus } from './providerCliAuthUtils.js';
 
-export type ConnectionCheckType = 'git' | 'ticketing';
+export type ConnectionCheckType = 'git' | 'ticketing' | 'test-runs';
 
-export const CONNECTION_CHECK_TYPES: ConnectionCheckType[] = ['git', 'ticketing'];
+export const CONNECTION_CHECK_TYPES: ConnectionCheckType[] = ['git', 'ticketing', 'test-runs'];
 
 export interface ConnectionCheckResult {
   /** True when every provider checked is connected */
@@ -20,6 +22,9 @@ export async function checkProviderConnections(types: ConnectionCheckType[] = CO
   }
   if (types.includes('ticketing')) {
     providers.push(...(await TicketProvider.checkConnections()));
+  }
+  if (types.includes('test-runs')) {
+    providers.push(...(await checkTestRunProviderConnections(await getConfig('project'))));
   }
   return { connected: providers.length > 0 && providers.every((provider) => provider.connected), providers };
 }

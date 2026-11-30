@@ -3,6 +3,7 @@
 ## [beta] (main)
 
 - **Test run gates** ([doc](https://sfdx-hardis.cloudity.com/salesforce-devops-test-runs/)): block the merge of a Pull Request until its tests are green in TestZeus, Xray, Azure DevOps Test Plans or any test command, and start external tests after each deployment.
+  - Declare the test tools of the project once: their connection is checked before their gates run and by [hardis:project:connection:check](https://sfdx-hardis.cloudity.com/hardis/project/connection/check/).
   - New [hardis:project:test-run:list](https://sfdx-hardis.cloudity.com/hardis/project/test-run/list/), [hardis:project:test-run:check](https://sfdx-hardis.cloudity.com/hardis/project/test-run/check/) and [hardis:project:test-run:run](https://sfdx-hardis.cloudity.com/hardis/project/test-run/run/) commands.
 - Doc: the npm downloads, GitHub stars and contributors numbers of the [home page](https://sfdx-hardis.cloudity.com/) link to their pages.
 

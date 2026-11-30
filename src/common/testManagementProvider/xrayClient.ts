@@ -28,10 +28,11 @@ export class XrayClient {
   public readonly region: string | null;
   private jwt: string | null = null;
 
-  public constructor() {
+  /** `options.region`: the region written in the project config, used when XRAY_REGION is not set. */
+  public constructor(options: { region?: string | null } = {}) {
     this.clientId = getEnvVar('XRAY_CLIENT_ID');
     this.clientSecret = getEnvVar('XRAY_CLIENT_SECRET');
-    this.region = getEnvVar('XRAY_REGION');
+    this.region = getEnvVar('XRAY_REGION') || options.region || null;
   }
 
   public isConfigured(): boolean {

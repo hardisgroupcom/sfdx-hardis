@@ -7,7 +7,7 @@ import { t } from '../../../../common/utils/i18n.js';
 import { CONSTANTS } from '../../../../config/index.js';
 import { uxLogTableWithReport } from '../../../../common/utils/filesUtils.js';
 import type { CommandReport } from '../../../../common/docBuilder/commandScreenshots.js';
-import { listTestRunGatesForCommand, logNoTestRunGates, resolveTestRunPullRequest } from '../../../../common/utils/testRunCommandUtils.js';
+import { listDeclaredTestRunProviders, listTestRunGatesForCommand, logNoTestRunGates, resolveTestRunPullRequest } from '../../../../common/utils/testRunCommandUtils.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('sfdx-hardis', 'org');
@@ -25,6 +25,7 @@ Test run gates check that external tests are green before a deployment (\`testRu
 - With \`--pr\`, the gates of the project, of the target branch of the Pull Request and of the Pull Request itself.
 - With \`--target-branch\` and no Pull Request, the gates of the project and of that branch.
 - Without either, the Pull Request of the current branch, or the gates of the current branch.
+- A gate may only use a test tool declared in \`testRunProviders\` of the project config: \`--json\` returns them in \`providers\`.
 - Nothing is read from the test tools: see [hardis:project:test-run:check](${CONSTANTS.DOC_URL_ROOT}/hardis/project/test-run/check/) for the results.
 
 See [Test run gates](${CONSTANTS.DOC_URL_ROOT}/salesforce-devops-test-runs/).
@@ -113,6 +114,7 @@ No flag is required: without \`--pr\` the command uses the Pull Request of the c
     return {
       status: 0,
       pullRequest: pullRequest ? { id: pullRequest.idNumber, sourceBranch: pullRequest.sourceBranch, targetBranch: pullRequest.targetBranch } : null,
+      providers: await listDeclaredTestRunProviders(),
       preDeploy,
       postDeploy,
     } as unknown as AnyJson;

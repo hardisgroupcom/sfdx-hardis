@@ -4,7 +4,7 @@ import { httpGet, httpPost } from '../utils/httpUtils.js';
 import { t } from '../utils/i18n.js';
 import { TestManagementProviderRoot } from '../testManagementProvider/testManagementProviderRoot.js';
 import { TestRunProviderRoot } from './testRunProviderRoot.js';
-import type { TestRunRef, TestRunScope, TestRunStartResult, TestRunTestResult, TestRunTestStatus } from './testRunTypes.js';
+import type { TestRunProviderDeclaration, TestRunRef, TestRunScope, TestRunStartResult, TestRunTestResult, TestRunTestStatus } from './testRunTypes.js';
 
 const DEFAULT_BASE_URL = 'https://pb.prod.testzeus.app';
 const DEFAULT_APP_URL = 'https://prod.testzeus.app';
@@ -50,10 +50,11 @@ export class TestZeusTestRunProvider extends TestRunProviderRoot {
   private session: TestZeusSession | null = null;
   private environmentIds = new Map<string, string>();
 
-  public constructor() {
+  /** `declaration`: its entry of testRunProviders. A CI/CD variable wins over a setting written there. */
+  public constructor(declaration: Partial<TestRunProviderDeclaration> = {}) {
     super();
-    this.baseUrl = (getEnvVar('TESTZEUS_BASE_URL') || DEFAULT_BASE_URL).replace(/\/+$/, '');
-    this.appUrl = (getEnvVar('TESTZEUS_APP_URL') || DEFAULT_APP_URL).replace(/\/+$/, '');
+    this.baseUrl = (getEnvVar('TESTZEUS_BASE_URL') || declaration.baseUrl || DEFAULT_BASE_URL).replace(/\/+$/, '');
+    this.appUrl = (getEnvVar('TESTZEUS_APP_URL') || declaration.appUrl || DEFAULT_APP_URL).replace(/\/+$/, '');
     this.token = getEnvVar('TESTZEUS_TOKEN');
     this.email = getEnvVar('TESTZEUS_EMAIL');
     this.password = getEnvVar('TESTZEUS_PASSWORD');
@@ -70,6 +71,10 @@ export class TestZeusTestRunProvider extends TestRunProviderRoot {
 
   public supportsRun(): boolean {
     return true;
+  }
+
+  public getTokenSource(): string | null {
+    return this.isActive ? 'env' : null;
   }
 
   public async checkPrerequisites(): Promise<void> {

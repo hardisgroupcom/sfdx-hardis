@@ -2,7 +2,7 @@ import { getEnvVar } from '../../config/index.js';
 import { XrayClient } from '../testManagementProvider/xrayClient.js';
 import { JiraProvider } from '../ticketProvider/jiraProvider.js';
 import { TestRunProviderRoot } from './testRunProviderRoot.js';
-import type { TestRunScope, TestRunTestResult, TestRunTestStatus } from './testRunTypes.js';
+import type { TestRunProviderDeclaration, TestRunScope, TestRunTestResult, TestRunTestStatus } from './testRunTypes.js';
 
 const MAX_TESTS = 100;
 const MAX_RUNS = 100;
@@ -32,9 +32,10 @@ export class XrayTestRunProvider extends TestRunProviderRoot {
   private xray: XrayClient;
   private jiraHost: string;
 
-  public constructor(config: any = {}) {
+  /** `declaration`: its entry of testRunProviders (region). `config`: the project config (jiraHost). */
+  public constructor(config: any = {}, declaration: Partial<TestRunProviderDeclaration> = {}) {
     super();
-    this.xray = new XrayClient();
+    this.xray = new XrayClient({ region: declaration.region });
     this.jiraHost = JiraProvider.normalizeHost(getEnvVar('JIRA_HOST') || config?.jiraHost);
     this.isActive = this.xray.isConfigured();
   }
@@ -45,6 +46,10 @@ export class XrayTestRunProvider extends TestRunProviderRoot {
 
   public getRequiredEnvVars(): string[] {
     return ['XRAY_CLIENT_ID', 'XRAY_CLIENT_SECRET', 'XRAY_REGION (optional)', 'JIRA_HOST (or jiraHost config, for the links)'];
+  }
+
+  public getTokenSource(): string | null {
+    return this.isActive ? 'env' : null;
   }
 
   public async checkPrerequisites(): Promise<void> {
