@@ -203,7 +203,7 @@ export async function evaluateTestRunGates(
       result = await evaluateOneGate(gate, context, options, { majorBranchNames, duplicate: Boolean(duplicate) });
     }
     results.push(result);
-    logGateResult(result);
+    logGateResult(result, options.readOnly === true);
     if (isTestRunFailureStatus(result.status) && gate.stopImmediatelyIfFailure === true && !stoppedBy) {
       stoppedBy = result.label;
     }
@@ -521,13 +521,15 @@ function buildSkippedResult(
   };
 }
 
-function logGateResult(result: TestRunGateResult): void {
+// A read only check reports what a validation would decide: a blocking gate is a warning there, as
+// nothing failed in the command itself (the VS Code runner shows any error line as a failed command)
+function logGateResult(result: TestRunGateResult, readOnly: boolean): void {
   const text = `${LOG_PREFIX} ${result.label} (${result.environment}): ${describeTestRunOutcome(result)}`;
   if (result.status === 'passed' || result.status === 'triggered') {
     uxLog('success', this, c.green(text));
   } else if (result.status === 'skipped') {
     uxLog('log', this, c.grey(text));
-  } else if (result.blocking) {
+  } else if (result.blocking && !readOnly) {
     uxLog('error', this, c.red(text));
   } else {
     uxLog('warning', this, c.yellow(text));

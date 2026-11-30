@@ -5,7 +5,6 @@ import c from 'chalk';
 import { isCI, uxLog } from '../../../../common/utils/index.js';
 import { t } from '../../../../common/utils/i18n.js';
 import { CONSTANTS } from '../../../../config/index.js';
-import { describeTestRunOutcome } from '../../../../common/testRunProvider/testRunFormat.js';
 import { promptTestRunGate, resolveTestRunPullRequest, runTestRunOfPullRequest } from '../../../../common/utils/testRunCommandUtils.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
@@ -93,13 +92,8 @@ Required in agent mode: \`--gate\`. Without \`--pr\`, the Pull Request of the cu
       gateId = await promptTestRunGate(pullRequest);
     }
     uxLog('action', this, c.cyan(t('testRunRunningGate', { id: gateId, pr: pullRequest.idStr })));
+    // The evaluation already logged the result of the gate: only its runs are added here
     const result = await runTestRunOfPullRequest(pullRequest, gateId);
-    const summary = `${result.label} (${result.environment}): ${describeTestRunOutcome(result)}`;
-    if (result.status === 'passed' || result.status === 'triggered') {
-      uxLog('success', this, c.green(summary));
-    } else {
-      uxLog('warning', this, c.yellow(summary));
-    }
     for (const run of result.runs.filter((candidate) => candidate.url)) {
       uxLog('log', this, c.grey(`- ${run.label || run.id}: ${run.url}`));
     }
