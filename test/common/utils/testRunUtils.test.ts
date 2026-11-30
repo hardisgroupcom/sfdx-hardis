@@ -102,7 +102,7 @@ describe('Test run gates', () => {
     await fs.ensureDir(path.join(tmpDir, 'scripts', 'actions'));
     await fs.writeFile(
       path.join(tmpDir, 'config', '.sfdx-hardis.yml'),
-      ['testUsername: project.user@acme.com', 'testRunProviders:', '  - provider: fake', 'testRunsPreDeploy:', '  - id: project-gate', '    provider: fake', 'testRunsPostDeploy:', '  - id: regression', '    provider: fake', '    scope: suites', '    suites: [regression]', ''].join('\n')
+      ['projectName: helios', 'testUsername: project.user@acme.com', 'testRunProviders:', '  - provider: fake', 'testRunsPreDeploy:', '  - id: project-gate', '    provider: fake', 'testRunsPostDeploy:', '  - id: regression', '    provider: fake', '    scope: suites', '    suites: [regression]', ''].join('\n')
     );
     await fs.writeFile(
       path.join(tmpDir, 'config', 'branches', '.sfdx-hardis.integration.yml'),
@@ -263,7 +263,8 @@ describe('Test run gates', () => {
     fake.results.regression = FAILED;
     const post = context({ when: 'post-deploy', checkOnly: false });
     const [result] = await evaluateTestRunGates([gate({ id: 'regression', when: 'post-deploy', scope: 'suites', suites: ['regression'] })], post);
-    expect(result).to.include({ status: 'triggered', blocking: false, mode: 'trigger', environment: 'uat', branch: 'uat' });
+    // No testRunEnvironment for uat: <projectName>_<branch>, so projects can share one account of the tool
+    expect(result).to.include({ status: 'triggered', blocking: false, mode: 'trigger', environment: 'helios_uat', branch: 'uat' });
     expect(fake.scopes.map((entry) => entry.action)).to.deep.equal(['start']);
     expect(fake.scopes[0].scope.suites).to.deep.equal(['regression']);
   });

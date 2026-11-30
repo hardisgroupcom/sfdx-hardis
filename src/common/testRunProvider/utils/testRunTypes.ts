@@ -59,7 +59,7 @@ export interface TestRunGate {
   // Replaces the tickets of the Pull Requests of the deployment
   tickets?: string[];
   suites?: string[];
-  // Name or id of the environment in the test tool. Default: testRunEnvironment of the branch config, then the branch name
+  // Name or id of the environment in the test tool. Default: testRunEnvironment of the branch config, then <projectName>_<branch>
   environment?: string;
   // User the tests run as, a plain value: credentials always stay in the test tool
   testUsername?: string;

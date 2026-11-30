@@ -77,6 +77,17 @@ export class TestZeusTestRunProvider extends TestRunProviderRoot {
     return this.isActive ? 'env' : null;
   }
 
+  /** TestZeus names: lowercase letters, digits and underscores, starting with a letter (Helios-CRM, release/uat: helios_crm_release_uat). */
+  public getDefaultEnvironmentName(projectName: string | undefined | null, branch: string): string {
+    const name = super
+      .getDefaultEnvironmentName(projectName, branch)
+      .toLowerCase()
+      .replace(/[^a-z0-9_]+/g, '_')
+      .replace(/_+/g, '_')
+      .replace(/^_+|_+$/g, '');
+    return /^[a-z]/.test(name) ? name : `env_${name}`;
+  }
+
   public async checkPrerequisites(): Promise<void> {
     await this.getSession();
   }

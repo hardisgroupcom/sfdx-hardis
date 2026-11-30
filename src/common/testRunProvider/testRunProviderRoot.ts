@@ -60,6 +60,15 @@ export abstract class TestRunProviderRoot {
     return;
   }
 
+  /**
+   * Environment of the tool for the org of `branch` when neither the gate nor the branch config names
+   * one: <projectName>_<branch>, so several projects can share one account of the tool. The branch
+   * name alone when the project has no projectName. A tool with naming rules overrides it.
+   */
+  public getDefaultEnvironmentName(projectName: string | undefined | null, branch: string): string {
+    return projectName ? `${projectName}_${branch}` : branch;
+  }
+
   /** Where the credentials come from: 'env' for CI/CD variables, null when the tool needs none. */
   public getTokenSource(): string | null {
     return null;

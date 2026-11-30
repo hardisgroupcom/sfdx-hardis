@@ -302,7 +302,8 @@ async function evaluateOneGate(
     suites: scopeKind === 'suites' ? (gate.suites || []).map(String) : [],
     environment: {
       branch: environmentBranch,
-      name: gate.environment || environmentConfig?.testRunEnvironment || environmentBranch,
+      // Default <projectName>_<branch>: several projects can share one account of the tool
+      name: gate.environment || environmentConfig?.testRunEnvironment || provider!.getDefaultEnvironmentName(projectConfig?.projectName, environmentBranch),
       orgUrl: environmentConfig?.instanceUrl || undefined,
       username: gate.testUsername || environmentConfig?.testUsername || projectConfig?.testUsername || environmentConfig?.targetUsername || undefined,
     },
