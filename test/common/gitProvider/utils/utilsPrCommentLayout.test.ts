@@ -414,7 +414,7 @@ describe('Manual actions already done', () => {
   });
 });
 
-describe('Test run gates in the comment', () => {
+describe('External tests in the comment', () => {
   function gateResult(overrides: Record<string, any>): any {
     return {
       id: 'e2e',
@@ -439,7 +439,7 @@ describe('Test run gates in the comment', () => {
     const body = render(
       {
         status: 'invalid',
-        testRuns: [
+        externalTests: [
           gateResult({
             status: 'failed',
             blocking: true,
@@ -452,9 +452,9 @@ describe('Test run gates in the comment', () => {
       },
       true
     );
-    expect(body).to.contain('### ❌ Cannot merge into `integration`: the test run gate "E2E tests" did not pass');
-    expect(body).to.contain('| Test runs | ❌ 1 blocking |');
-    expect(body).to.contain('<details open>\n<summary>🔍 Test runs (1)</summary>');
+    expect(body).to.contain('### ❌ Cannot merge into `integration`: the external test "E2E tests" did not pass');
+    expect(body).to.contain('| External tests | ❌ 1 blocking |');
+    expect(body).to.contain('<details open>\n<summary>🔍 External tests (1)</summary>');
     expect(body).to.contain('- E2E tests: [Login](https://prod.testzeus.app/test-runs/r2) (PROJ-1): failed');
     expect(body).to.contain('- E2E tests: Quote (PROJ-2): never ran');
   });
@@ -463,11 +463,11 @@ describe('Test run gates in the comment', () => {
     const body = render(
       {
         status: 'valid',
-        testRuns: [gateResult({}), gateResult({ id: 'reg', label: 'Regression', when: 'post-deploy', mode: 'trigger', status: 'triggered', tests: [], environment: 'uat' })],
+        externalTests: [gateResult({}), gateResult({ id: 'reg', label: 'Regression', when: 'post-deploy', mode: 'trigger', status: 'triggered', tests: [], environment: 'uat' })],
       },
       false
     );
-    expect(body).to.contain('| Test runs | ✅ 1 passed, 🚀 1 started |');
+    expect(body).to.contain('| External tests | ✅ 1 passed, 🚀 1 started |');
     expect(body).to.contain('| 🚀 | [Regression](https://prod.testzeus.app/test-runs/r1) | After | TestZeus | `uat` | started |');
   });
 });

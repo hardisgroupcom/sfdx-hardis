@@ -1,0 +1,5 @@
+command: hardis:project:external-test:list
+run: sf hardis:project:external-test:list --pr 118
+mode: replay
+org: none
+caption: The external tests of Pull Request #118 (integration to uat), from the project, the uat branch and the Pull Request

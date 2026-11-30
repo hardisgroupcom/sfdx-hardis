@@ -1,0 +1,51 @@
+{
+  "mode": "replace",
+  "title": "External tests",
+  "columns": [
+    "id",
+    "label",
+    "when",
+    "provider",
+    "mode",
+    "tests",
+    "origin"
+  ],
+  "rows": [
+    {
+      "id": "e2e-tickets",
+      "label": "End to end tests of the tickets",
+      "when": "pre-deploy",
+      "provider": "testzeus",
+      "mode": "check",
+      "tests": "tickets of the deployment",
+      "origin": "project"
+    },
+    {
+      "id": "xray-uat",
+      "label": "UAT acceptance tests",
+      "when": "pre-deploy",
+      "provider": "xray",
+      "mode": "check",
+      "tests": "tickets of the deployment",
+      "origin": "branch"
+    },
+    {
+      "id": "pr-118-quotes",
+      "label": "Quote regression suite",
+      "when": "pre-deploy",
+      "provider": "testzeus",
+      "mode": "run",
+      "tests": "quote_regression",
+      "origin": "pull-request #118"
+    },
+    {
+      "id": "regression",
+      "label": "Installation regression suite",
+      "when": "post-deploy",
+      "provider": "testzeus",
+      "mode": "trigger",
+      "tests": "installation_regression",
+      "origin": "project"
+    }
+  ]
+}

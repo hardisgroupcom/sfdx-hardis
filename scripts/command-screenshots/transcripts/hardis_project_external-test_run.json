@@ -1,0 +1,101 @@
+{
+  "command": "hardis:project:external-test:run",
+  "exitCode": 0,
+  "events": [
+    {
+      "delay": 0,
+      "message": {
+        "event": "initClient"
+      }
+    },
+    {
+      "delay": 400,
+      "message": {
+        "event": "commandLogLine",
+        "logType": "action",
+        "message": "🦙 Which external test do you want to run?"
+      }
+    },
+    {
+      "delay": 50,
+      "message": {
+        "event": "prompts",
+        "prompts": [
+          {
+            "type": "select",
+            "name": "value",
+            "message": "🦙 Which external test do you want to run?",
+            "description": "A pre-deployment gate runs its tests on the org of the source branch and waits for them. A post-deployment gate starts its tests on the org of the target branch.",
+            "choices": [
+              {
+                "title": "End to end tests of the tickets (Pre-deployment external tests)",
+                "value": "e2e-tickets"
+              },
+              {
+                "title": "UAT acceptance tests (Pre-deployment external tests)",
+                "value": "xray-uat"
+              },
+              {
+                "title": "Quote regression suite (Pre-deployment external tests)",
+                "value": "pr-118-quotes"
+              },
+              {
+                "title": "Installation regression suite (Post-deployment external tests)",
+                "value": "regression"
+              }
+            ],
+            "initial": 0,
+            "optionsPerPage": 9999
+          }
+        ]
+      }
+    },
+    {
+      "delay": 100,
+      "message": {
+        "event": "commandLogLine",
+        "logType": "action",
+        "message": "Running external test pr-118-quotes of Pull Request #118..."
+      }
+    },
+    {
+      "delay": 500,
+      "message": {
+        "event": "commandLogLine",
+        "logType": "log",
+        "message": "[ExternalTests] Starting the tests of Quote regression suite on integration_env..."
+      }
+    },
+    {
+      "delay": 300,
+      "message": {
+        "event": "commandLogLine",
+        "logType": "log",
+        "message": "[ExternalTests] Waiting for the results of Quote regression suite..."
+      }
+    },
+    {
+      "delay": 2500,
+      "message": {
+        "event": "commandLogLine",
+        "logType": "success",
+        "message": "[ExternalTests] Quote regression suite (integration_env): 1 passed"
+      }
+    },
+    {
+      "delay": 50,
+      "message": {
+        "event": "commandLogLine",
+        "logType": "log",
+        "message": "- quote_regression: https://app.testzeus.demo/test-suite-runs/q9w3e5"
+      }
+    },
+    {
+      "delay": 200,
+      "message": {
+        "event": "closeClient",
+        "status": "success"
+      }
+    }
+  ]
+}

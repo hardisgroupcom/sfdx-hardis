@@ -1,0 +1,51 @@
+{
+  "mode": "replace",
+  "title": "External test results",
+  "columns": [
+    "gate",
+    "when",
+    "provider",
+    "environment",
+    "status",
+    "result",
+    "link"
+  ],
+  "rows": [
+    {
+      "gate": "End to end tests of the tickets",
+      "when": "pre-deploy",
+      "provider": "TestZeus",
+      "environment": "integration_env",
+      "status": "failed (blocking)",
+      "result": "3 passed, 1 failed",
+      "link": "https://app.testzeus.demo/test-runs/r7k2p9"
+    },
+    {
+      "gate": "UAT acceptance tests",
+      "when": "pre-deploy",
+      "provider": "Xray",
+      "environment": "INTEGRATION",
+      "status": "passed",
+      "result": "5 passed",
+      "link": "https://helios-solar.atlassian.demo/browse/HEL-412"
+    },
+    {
+      "gate": "Quote regression suite",
+      "when": "pre-deploy",
+      "provider": "TestZeus",
+      "environment": "integration_env",
+      "status": "missing (blocking)",
+      "result": "1 never ran",
+      "link": ""
+    },
+    {
+      "gate": "Installation regression suite",
+      "when": "post-deploy",
+      "provider": "TestZeus",
+      "environment": "uat_env",
+      "status": "passed",
+      "result": "1 passed",
+      "link": "https://app.testzeus.demo/test-suite-runs/s4m8q1"
+    }
+  ]
+}

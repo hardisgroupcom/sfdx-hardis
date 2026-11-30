@@ -3,7 +3,7 @@
  * readers turning a markdown, CSV, xlsx or JSON notebook into that contract.
  *
  * Writing a notebook lives in testNotebookRender.ts. Sending it to a tracker lives in
- * src/common/testManagementProvider.
+ * src/common/externalTestProvider.
  */
 
 import ExcelJS from 'exceljs';

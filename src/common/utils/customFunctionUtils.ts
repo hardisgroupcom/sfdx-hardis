@@ -363,7 +363,7 @@ export type LastLineJson =
 
 /**
  * The JSON object a script printed on the last non-empty line of its stdout, with what it printed
- * before it (`logOutput`). Shared by custom functions and the generic test run provider.
+ * before it (`logOutput`). Shared by custom functions and the generic external test provider.
  */
 export function readLastLineJson(stdout: string): LastLineJson {
   const rawLines = String(stdout || '').split(/\r?\n/);

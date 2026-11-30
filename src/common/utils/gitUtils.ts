@@ -32,8 +32,8 @@ import { setConnectionVariables } from './orgUtils.js';
 import { WebSocketClient } from '../websocketClient.js';
 import { countPackageXmlItems } from './xmlUtils.js';
 import type { DeploymentMetrics } from './deployUtils.js';
-import type { TestRunGateResult } from '../testRunProvider/utils/testRunTypes.js';
-import { buildTestRunsNotificationText, isTestRunFailureStatus } from '../testRunProvider/utils/testRunFormat.js';
+import type { ExternalTestGateResult } from '../externalTestProvider/utils/externalTestTypes.js';
+import { buildExternalTestsNotificationText, isExternalTestFailureStatus } from '../externalTestProvider/utils/externalTestFormat.js';
 import { t, tMaybe } from './i18n.js';
 import { buildDeploymentActionsAttachmentText } from './deploymentActionsRegistry.js';
 import { isComponentChangeDetailComplete } from './deployResultSummary.js';
@@ -612,12 +612,12 @@ export async function handlePostDeploymentNotifications(
     );
   }
 
-  // Test run gates of this job: pre-deployment ones only warn here, post-deployment ones were started
-  const testRuns: TestRunGateResult[] = getPullRequestData()?.testRuns || [];
-  const testRunsText = buildTestRunsNotificationText(testRuns, tMaybe(translateNotif, 'notifAttachmentTestRuns'));
-  const testRunsNotPassed = testRuns.some((result) => isTestRunFailureStatus(result.status));
+  // External tests of this job: pre-deployment ones only warn here, post-deployment ones were started
+  const externalTests: ExternalTestGateResult[] = getPullRequestData()?.externalTests || [];
+  const externalTestsText = buildExternalTestsNotificationText(externalTests, tMaybe(translateNotif, 'notifAttachmentExternalTests'));
+  const externalTestsNotPassed = externalTests.some((result) => isExternalTestFailureStatus(result.status));
 
-  // Section order: Flows not deleted, tickets, deployment actions, test runs, manual actions, commits.
+  // Section order: Flows not deleted, tickets, deployment actions, external tests, manual actions, commits.
   // The Flows not deleted come first, as they are what a reader has to act on.
   // Commits stay last because the size guard trims from the last attachment backwards, and the
   // commit list is both the longest and the least actionable section.
@@ -632,7 +632,7 @@ export async function handlePostDeploymentNotifications(
       : undefined,
     commitAttachments.tickets,
     deploymentActionsText ? { text: deploymentActionsText } : undefined,
-    testRunsText ? { text: testRunsText } : undefined,
+    externalTestsText ? { text: externalTestsText } : undefined,
     commitAttachments.manualActions,
     commitAttachments.commits,
   ].filter((attachment): attachment is MessageAttachment => attachment !== undefined);
@@ -674,7 +674,7 @@ export async function handlePostDeploymentNotifications(
     pullRequestUrl: pullRequestInfo?.webUrl,
     translateMessages: translateNotif,
     // The metadata deployment succeeded either way, so DeploymentSuccess below stays 1
-    severity: flowsNotDeleted.length > 0 || testRunsNotPassed ? 'warning' : 'success',
+    severity: flowsNotDeleted.length > 0 || externalTestsNotPassed ? 'warning' : 'success',
     attachments: attachments,
     logElements: [],
     data: { metric: deploymentMetrics?.componentsDeployed ?? 0 },

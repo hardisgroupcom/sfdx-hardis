@@ -48,7 +48,7 @@ import { listMajorOrgs } from "../utils/orgConfigUtils.js";
 import { isMajorBranchCheckMode } from "../utils/majorBranchCheckUtils.js";
 import type { PrePostCommand } from "../actionsProvider/actionsProvider.js";
 import type { Ticket } from "../ticketProvider/index.js";
-import type { TestRunGateResult } from "../testRunProvider/utils/testRunTypes.js";
+import type { ExternalTestGateResult } from "../externalTestProvider/utils/externalTestTypes.js";
 // Enable with NODE_DEBUG=sfdxhardis
 const debug = debuglog("sfdxhardis");
 // The answer of git about the checkout, asked once per process (assertGitRepositoryNotRefused)
@@ -1383,10 +1383,10 @@ export declare type CommonPullRequestInfo = {
     purgeFlowVersions?: boolean,
     destructiveChangesAfterDeployment?: boolean,
     flowDeleteInterviews?: boolean,
-    // SKIP_TEST_RUNS in the description: no test run gate applies
-    skipTestRuns?: boolean,
-    // SKIP_TEST_RUN:<id> in the description: these gates do not apply
-    skipTestRunIds?: string[]
+    // SKIP_EXTERNAL_TESTS in the description: no external test applies
+    skipExternalTests?: boolean,
+    // SKIP_EXTERNAL_TEST:<id> in the description: these gates do not apply
+    skipExternalTestIds?: string[]
   }
   providerInfo: any
 }
@@ -1446,8 +1446,8 @@ export declare type PullRequestData = {
   preDeployActions?: PrCommentActionsRun;
   postDeployActions?: PrCommentActionsRun;
   tickets?: Ticket[];
-  // Test run gates evaluated or triggered by this job (testRunsPreDeploy / testRunsPostDeploy)
-  testRuns?: TestRunGateResult[];
+  // External tests evaluated or triggered by this job (externalTestsPreDeploy / externalTestsPostDeploy)
+  externalTests?: ExternalTestGateResult[];
   // LEGACY "MANUAL ACTION:" lines found in commit messages
   legacyManualActions?: string[];
   // Pull Requests whose deployment actions and test classes the job collected

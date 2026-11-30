@@ -94,16 +94,16 @@ export async function executePrePostCommands(property: 'commandsPreDeploy' | 'co
   }
   // The Pull Requests whose actions run are read from git: a checkout git refuses would skip them
   await GitProvider.assertGitRepositoryNotRefused();
-  // Dynamic import: testRunUtils reads isDraftPullRequest from this module
-  const { executeTestRunGates } = await import('./testRunUtils.js');
-  // Pre-deployment test run gates come first: a validation they block stops before any action runs
+  // Dynamic import: externalTestUtils reads isDraftPullRequest from this module
+  const { executeExternalTestGates } = await import('./externalTestUtils.js');
+  // Pre-deployment external tests come first: a validation they block stops before any action runs
   if (property === 'commandsPreDeploy') {
-    await executeTestRunGates('pre-deploy', options);
+    await executeExternalTestGates('pre-deploy', options);
   }
   await executeDeploymentActionsOfPhase(property, options);
-  // Post-deployment test runs are started once the post-deployment actions are done
+  // Post-deployment external tests are started once the post-deployment actions are done
   if (property === 'commandsPostDeploy') {
-    await executeTestRunGates('post-deploy', options);
+    await executeExternalTestGates('post-deploy', options);
   }
   // A validation job stops right after its pre-deployment actions while one of its pre-deployment
   // manual actions is not done: no point checking a deployment that cannot be merged yet

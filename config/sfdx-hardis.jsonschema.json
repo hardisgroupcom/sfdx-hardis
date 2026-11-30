@@ -4793,10 +4793,10 @@
       "title": "Test level for deployments",
       "type": "string"
     },
-    "testRunProviders": {
-      "$id": "#/properties/testRunProviders",
-      "description": "The test tools the test run gates of the project may use, in the project config only. A gate whose provider is not declared here is refused. Each declared tool is shown in VS Code with its connection status, checked by sf hardis:project:connection:check, and checked once before its gates run in a validation or a deployment job. Secrets stay in CI/CD variables (TESTZEUS_TOKEN, XRAY_CLIENT_ID...), and a variable wins over a setting written here.",
-      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-test-runs/#declare-the-test-tools",
+    "externalTestProviders": {
+      "$id": "#/properties/externalTestProviders",
+      "description": "The test tools the external tests of the project may use, in the project config only. An external test whose provider is not declared here is refused. Each declared tool is shown in VS Code with its connection status, checked by sf hardis:project:connection:check, and checked once before its external tests run in a validation or a deployment job. Secrets stay in CI/CD variables (TESTZEUS_TOKEN, XRAY_CLIENT_ID...), and a variable wins over a setting written here.",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-external-tests/#declare-the-test-tools",
       "examples": [
         [
           {
@@ -4808,7 +4808,7 @@
         ]
       ],
       "items": {
-        "$id": "#/properties/testRunProviders/items",
+        "$id": "#/properties/externalTestProviders/items",
         "type": "object",
         "additionalProperties": false,
         "description": "Test tool",
@@ -4817,7 +4817,7 @@
         ],
         "properties": {
           "provider": {
-            "$id": "#/properties/testRunProviders/items/properties/provider",
+            "$id": "#/properties/externalTestProviders/items/properties/provider",
             "description": "The test tool.",
             "title": "Provider",
             "type": "string",
@@ -4825,7 +4825,7 @@
               "testzeus",
               "generic",
               "xray",
-              "azure-test-plans"
+              "azure-devops"
             ],
             "enumNames": [
               "TestZeus",
@@ -4835,19 +4835,19 @@
             ]
           },
           "baseUrl": {
-            "$id": "#/properties/testRunProviders/items/properties/baseUrl",
+            "$id": "#/properties/externalTestProviders/items/properties/baseUrl",
             "description": "TestZeus only: URL of its API. TESTZEUS_BASE_URL wins. Default: https://pb.prod.testzeus.app",
             "title": "API URL",
             "type": "string"
           },
           "appUrl": {
-            "$id": "#/properties/testRunProviders/items/properties/appUrl",
+            "$id": "#/properties/externalTestProviders/items/properties/appUrl",
             "description": "TestZeus only: URL of its application, for the links to the runs. TESTZEUS_APP_URL wins. Default: https://prod.testzeus.app",
             "title": "Application URL",
             "type": "string"
           },
           "region": {
-            "$id": "#/properties/testRunProviders/items/properties/region",
+            "$id": "#/properties/externalTestProviders/items/properties/region",
             "description": "Xray only: region of the Xray Cloud API (us, eu, au). XRAY_REGION wins. Default: the global endpoint.",
             "title": "Region",
             "type": "string"
@@ -4857,10 +4857,10 @@
       "title": "External test tools",
       "type": "array"
     },
-    "testRunsPreDeploy": {
-      "$id": "#/properties/testRunsPreDeploy",
-      "description": "Test run gates checked before a deployment, on the org of the source branch of the Pull Request: the latest results in the test tool must be green (mode check), or sfdx-hardis runs the tests and waits (mode run). A gate that does not pass blocks the validation of the Pull Request, unless allowFailure is set or the Pull Request is a draft; in a deployment job it only warns. Declared in the project config, a branch config and a Pull Request config (scripts/actions/.sfdx-hardis.<PR>.yml): the three levels add up.",
-      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-test-runs/",
+    "externalTestsPreDeploy": {
+      "$id": "#/properties/externalTestsPreDeploy",
+      "description": "External tests checked before a deployment, on the org of the source branch of the Pull Request: the latest results in the test tool must be green (mode check), or sfdx-hardis runs the tests and waits (mode run). An external test that does not pass blocks the validation of the Pull Request, unless allowFailure is set or the Pull Request is a draft; in a deployment job it only warns. Declared in the project config, a branch config and a Pull Request config (scripts/actions/.sfdx-hardis.<PR>.yml): the three levels add up.",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-external-tests/",
       "examples": [
         [
           {
@@ -4874,18 +4874,18 @@
         ]
       ],
       "items": {
-        "$id": "#/properties/testRunsPreDeploy/items",
+        "$id": "#/properties/externalTestsPreDeploy/items",
         "type": "object",
         "additionalProperties": false,
-        "description": "Test run gate",
+        "description": "External test",
         "required": [
           "id",
           "provider"
         ],
         "properties": {
           "id": {
-            "$id": "#/properties/testRunsPreDeploy/items/properties/id",
-            "description": "Unique id of the gate, across the project, branch and Pull Request configs. Used by SKIP_TEST_RUN:<id> and by sf hardis:project:test-run:run --gate.",
+            "$id": "#/properties/externalTestsPreDeploy/items/properties/id",
+            "description": "Unique id of the external test, across the project, branch and Pull Request configs. Used by SKIP_EXTERNAL_TEST:<id> and by sf hardis:project:external-test:run --gate.",
             "title": "Id",
             "type": "string",
             "examples": [
@@ -4893,21 +4893,21 @@
             ]
           },
           "label": {
-            "$id": "#/properties/testRunsPreDeploy/items/properties/label",
-            "description": "What the gate tests, shown in the Pull Request comment and the notification.",
+            "$id": "#/properties/externalTestsPreDeploy/items/properties/label",
+            "description": "What the external test checks, shown in the Pull Request comment and the notification.",
             "title": "Label",
             "type": "string"
           },
           "provider": {
-            "$id": "#/properties/testRunsPreDeploy/items/properties/provider",
-            "description": "Test tool of the gate. Xray and Azure DevOps Test Plans only store results: they can only be used by pre-deployment gates in mode check. It must be declared in testRunProviders.",
+            "$id": "#/properties/externalTestsPreDeploy/items/properties/provider",
+            "description": "Test tool of the external test. Xray and Azure DevOps Test Plans only store results: they can only be used by pre-deployment external tests in mode check. It must be declared in externalTestProviders.",
             "title": "Provider",
             "type": "string",
             "enum": [
               "testzeus",
               "generic",
               "xray",
-              "azure-test-plans"
+              "azure-devops"
             ],
             "enumNames": [
               "TestZeus",
@@ -4917,7 +4917,7 @@
             ]
           },
           "mode": {
-            "$id": "#/properties/testRunsPreDeploy/items/properties/mode",
+            "$id": "#/properties/externalTestsPreDeploy/items/properties/mode",
             "description": "check: the latest results in the test tool must be green. run: sfdx-hardis starts the tests on the org of the source branch and waits for their results.",
             "title": "Mode",
             "type": "string",
@@ -4932,7 +4932,7 @@
             ]
           },
           "scope": {
-            "$id": "#/properties/testRunsPreDeploy/items/properties/scope",
+            "$id": "#/properties/externalTestsPreDeploy/items/properties/scope",
             "description": "tickets: the tests linked to the tickets of the Pull Requests of the deployment (or to the tickets listed in tickets). suites: the test suites listed in suites.",
             "title": "Scope",
             "type": "string",
@@ -4947,7 +4947,7 @@
             ]
           },
           "tickets": {
-            "$id": "#/properties/testRunsPreDeploy/items/properties/tickets",
+            "$id": "#/properties/externalTestsPreDeploy/items/properties/tickets",
             "description": "Ticket keys whose tests are used, instead of the tickets of the deployment.",
             "title": "Tickets",
             "type": "array",
@@ -4956,7 +4956,7 @@
             }
           },
           "suites": {
-            "$id": "#/properties/testRunsPreDeploy/items/properties/suites",
+            "$id": "#/properties/externalTestsPreDeploy/items/properties/suites",
             "description": "Test suites, for scope suites: a TestZeus test suite name or id, an Xray Test Plan or Test Set key, an Azure DevOps <planId>/<suiteId>, or any value the generic command understands.",
             "title": "Suites",
             "type": "array",
@@ -4965,26 +4965,26 @@
             }
           },
           "environment": {
-            "$id": "#/properties/testRunsPreDeploy/items/properties/environment",
-            "description": "Name or id of the environment in the test tool. Default: testRunEnvironment of the branch config of the org, then <projectName>_<branch> (the branch name when projectName is not set).",
+            "$id": "#/properties/externalTestsPreDeploy/items/properties/environment",
+            "description": "Name or id of the environment in the test tool. Default: externalTestEnvironment of the branch config of the org, then <projectName>_<branch> (the branch name when projectName is not set).",
             "title": "Environment",
             "type": "string"
           },
-          "testUsername": {
-            "$id": "#/properties/testRunsPreDeploy/items/properties/testUsername",
-            "description": "User the tests run as, given to the test tool as a plain value. Credentials always stay in the test tool. Default: testUsername of the Pull Request, branch or project config, then the targetUsername of the org.",
+          "externalTestUsername": {
+            "$id": "#/properties/externalTestsPreDeploy/items/properties/externalTestUsername",
+            "description": "User the tests run as, given to the test tool as a plain value. Credentials always stay in the test tool. Default: externalTestUsername of the Pull Request, branch or project config, then the targetUsername of the org.",
             "title": "Test username",
             "type": "string"
           },
           "maxAgeDays": {
-            "$id": "#/properties/testRunsPreDeploy/items/properties/maxAgeDays",
+            "$id": "#/properties/externalTestsPreDeploy/items/properties/maxAgeDays",
             "description": "Mode check: a result older than this number of days counts as missing.",
             "title": "Max age (days)",
             "type": "integer",
             "minimum": 1
           },
           "timeoutMinutes": {
-            "$id": "#/properties/testRunsPreDeploy/items/properties/timeoutMinutes",
+            "$id": "#/properties/externalTestsPreDeploy/items/properties/timeoutMinutes",
             "description": "Mode run: how long to wait for the results.",
             "title": "Timeout (minutes)",
             "type": "integer",
@@ -4992,29 +4992,29 @@
             "minimum": 1
           },
           "allowFailure": {
-            "$id": "#/properties/testRunsPreDeploy/items/properties/allowFailure",
+            "$id": "#/properties/externalTestsPreDeploy/items/properties/allowFailure",
             "description": "A failed, missing or still running result only warns, instead of blocking the validation of the Pull Request.",
             "title": "Allow failure",
             "type": "boolean",
             "default": false
           },
           "stopImmediatelyIfFailure": {
-            "$id": "#/properties/testRunsPreDeploy/items/properties/stopImmediatelyIfFailure",
-            "description": "When this gate does not pass, the gates after it are not evaluated.",
+            "$id": "#/properties/externalTestsPreDeploy/items/properties/stopImmediatelyIfFailure",
+            "description": "When this external test does not pass, the external tests after it are not evaluated.",
             "title": "Stop immediately if failure",
             "type": "boolean",
             "default": false
           },
           "requireTestsPerTicket": {
-            "$id": "#/properties/testRunsPreDeploy/items/properties/requireTestsPerTicket",
-            "description": "A ticket of the deployment without any linked test fails the gate. By default it is only reported.",
+            "$id": "#/properties/externalTestsPreDeploy/items/properties/requireTestsPerTicket",
+            "description": "A ticket of the deployment without any linked test makes this external test fail. By default it is only reported.",
             "title": "Require tests for each ticket",
             "type": "boolean",
             "default": false
           },
           "includeTargetBranches": {
-            "$id": "#/properties/testRunsPreDeploy/items/properties/includeTargetBranches",
-            "description": "The gate only applies to deployments to these branches. Cannot be combined with excludeTargetBranches.",
+            "$id": "#/properties/externalTestsPreDeploy/items/properties/includeTargetBranches",
+            "description": "The external test only applies to deployments to these branches. Cannot be combined with excludeTargetBranches.",
             "title": "Include target branches",
             "type": "array",
             "items": {
@@ -5022,8 +5022,8 @@
             }
           },
           "excludeTargetBranches": {
-            "$id": "#/properties/testRunsPreDeploy/items/properties/excludeTargetBranches",
-            "description": "The gate does not apply to deployments to these branches. Cannot be combined with includeTargetBranches.",
+            "$id": "#/properties/externalTestsPreDeploy/items/properties/excludeTargetBranches",
+            "description": "The external test does not apply to deployments to these branches. Cannot be combined with includeTargetBranches.",
             "title": "Exclude target branches",
             "type": "array",
             "items": {
@@ -5031,8 +5031,8 @@
             }
           },
           "parameters": {
-            "$id": "#/properties/testRunsPreDeploy/items/properties/parameters",
-            "description": "Settings of the provider. Generic command: checkCommand, runCommand, needsOrg (false when the tests run on the sources). TestZeus: usernameInput, the input of a test suite that receives testUsername.",
+            "$id": "#/properties/externalTestsPreDeploy/items/properties/parameters",
+            "description": "Settings of the provider. Generic command: checkCommand, runCommand, needsOrg (false when the tests run on the sources). TestZeus: usernameInput, the input of a test suite that receives externalTestUsername.",
             "title": "Parameters",
             "type": "object"
           }
@@ -5041,10 +5041,10 @@
       "title": "Pre-deployment external tests",
       "type": "array"
     },
-    "testRunsPostDeploy": {
-      "$id": "#/properties/testRunsPostDeploy",
-      "description": "Test runs started after a deployment (never after a validation), on the org of the target branch. sfdx-hardis does not wait for them and they never block: their results stay in the test tool, where the next pre-deployment gates read them. Declared in the project config, a branch config and a Pull Request config: the three levels add up.",
-      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-test-runs/",
+    "externalTestsPostDeploy": {
+      "$id": "#/properties/externalTestsPostDeploy",
+      "description": "External tests started after a deployment (never after a validation), on the org of the target branch. sfdx-hardis does not wait for them and they never block: their results stay in the test tool, where the next pre-deployment external tests read them. Declared in the project config, a branch config and a Pull Request config: the three levels add up.",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-external-tests/",
       "examples": [
         [
           {
@@ -5059,18 +5059,18 @@
         ]
       ],
       "items": {
-        "$id": "#/properties/testRunsPostDeploy/items",
+        "$id": "#/properties/externalTestsPostDeploy/items",
         "type": "object",
         "additionalProperties": false,
-        "description": "Test run gate",
+        "description": "External test",
         "required": [
           "id",
           "provider"
         ],
         "properties": {
           "id": {
-            "$id": "#/properties/testRunsPostDeploy/items/properties/id",
-            "description": "Unique id of the gate, across the project, branch and Pull Request configs. Used by SKIP_TEST_RUN:<id> and by sf hardis:project:test-run:run --gate.",
+            "$id": "#/properties/externalTestsPostDeploy/items/properties/id",
+            "description": "Unique id of the external test, across the project, branch and Pull Request configs. Used by SKIP_EXTERNAL_TEST:<id> and by sf hardis:project:external-test:run --gate.",
             "title": "Id",
             "type": "string",
             "examples": [
@@ -5078,21 +5078,21 @@
             ]
           },
           "label": {
-            "$id": "#/properties/testRunsPostDeploy/items/properties/label",
-            "description": "What the gate tests, shown in the Pull Request comment and the notification.",
+            "$id": "#/properties/externalTestsPostDeploy/items/properties/label",
+            "description": "What the external test checks, shown in the Pull Request comment and the notification.",
             "title": "Label",
             "type": "string"
           },
           "provider": {
-            "$id": "#/properties/testRunsPostDeploy/items/properties/provider",
-            "description": "Test tool of the gate. Xray and Azure DevOps Test Plans only store results: they can only be used by pre-deployment gates in mode check. It must be declared in testRunProviders.",
+            "$id": "#/properties/externalTestsPostDeploy/items/properties/provider",
+            "description": "Test tool of the external test. Xray and Azure DevOps Test Plans only store results: they can only be used by pre-deployment external tests in mode check. It must be declared in externalTestProviders.",
             "title": "Provider",
             "type": "string",
             "enum": [
               "testzeus",
               "generic",
               "xray",
-              "azure-test-plans"
+              "azure-devops"
             ],
             "enumNames": [
               "TestZeus",
@@ -5102,7 +5102,7 @@
             ]
           },
           "scope": {
-            "$id": "#/properties/testRunsPostDeploy/items/properties/scope",
+            "$id": "#/properties/externalTestsPostDeploy/items/properties/scope",
             "description": "tickets: the tests linked to the tickets of the Pull Requests of the deployment (or to the tickets listed in tickets). suites: the test suites listed in suites.",
             "title": "Scope",
             "type": "string",
@@ -5117,7 +5117,7 @@
             ]
           },
           "tickets": {
-            "$id": "#/properties/testRunsPostDeploy/items/properties/tickets",
+            "$id": "#/properties/externalTestsPostDeploy/items/properties/tickets",
             "description": "Ticket keys whose tests are used, instead of the tickets of the deployment.",
             "title": "Tickets",
             "type": "array",
@@ -5126,7 +5126,7 @@
             }
           },
           "suites": {
-            "$id": "#/properties/testRunsPostDeploy/items/properties/suites",
+            "$id": "#/properties/externalTestsPostDeploy/items/properties/suites",
             "description": "Test suites, for scope suites: a TestZeus test suite name or id, an Xray Test Plan or Test Set key, an Azure DevOps <planId>/<suiteId>, or any value the generic command understands.",
             "title": "Suites",
             "type": "array",
@@ -5135,20 +5135,20 @@
             }
           },
           "environment": {
-            "$id": "#/properties/testRunsPostDeploy/items/properties/environment",
-            "description": "Name or id of the environment in the test tool. Default: testRunEnvironment of the branch config of the org, then <projectName>_<branch> (the branch name when projectName is not set).",
+            "$id": "#/properties/externalTestsPostDeploy/items/properties/environment",
+            "description": "Name or id of the environment in the test tool. Default: externalTestEnvironment of the branch config of the org, then <projectName>_<branch> (the branch name when projectName is not set).",
             "title": "Environment",
             "type": "string"
           },
-          "testUsername": {
-            "$id": "#/properties/testRunsPostDeploy/items/properties/testUsername",
-            "description": "User the tests run as, given to the test tool as a plain value. Credentials always stay in the test tool. Default: testUsername of the Pull Request, branch or project config, then the targetUsername of the org.",
+          "externalTestUsername": {
+            "$id": "#/properties/externalTestsPostDeploy/items/properties/externalTestUsername",
+            "description": "User the tests run as, given to the test tool as a plain value. Credentials always stay in the test tool. Default: externalTestUsername of the Pull Request, branch or project config, then the targetUsername of the org.",
             "title": "Test username",
             "type": "string"
           },
           "includeTargetBranches": {
-            "$id": "#/properties/testRunsPostDeploy/items/properties/includeTargetBranches",
-            "description": "The gate only applies to deployments to these branches. Cannot be combined with excludeTargetBranches.",
+            "$id": "#/properties/externalTestsPostDeploy/items/properties/includeTargetBranches",
+            "description": "The external test only applies to deployments to these branches. Cannot be combined with excludeTargetBranches.",
             "title": "Include target branches",
             "type": "array",
             "items": {
@@ -5156,8 +5156,8 @@
             }
           },
           "excludeTargetBranches": {
-            "$id": "#/properties/testRunsPostDeploy/items/properties/excludeTargetBranches",
-            "description": "The gate does not apply to deployments to these branches. Cannot be combined with includeTargetBranches.",
+            "$id": "#/properties/externalTestsPostDeploy/items/properties/excludeTargetBranches",
+            "description": "The external test does not apply to deployments to these branches. Cannot be combined with includeTargetBranches.",
             "title": "Exclude target branches",
             "type": "array",
             "items": {
@@ -5165,8 +5165,8 @@
             }
           },
           "parameters": {
-            "$id": "#/properties/testRunsPostDeploy/items/properties/parameters",
-            "description": "Settings of the provider. Generic command: checkCommand, runCommand, needsOrg (false when the tests run on the sources). TestZeus: usernameInput, the input of a test suite that receives testUsername.",
+            "$id": "#/properties/externalTestsPostDeploy/items/properties/parameters",
+            "description": "Settings of the provider. Generic command: checkCommand, runCommand, needsOrg (false when the tests run on the sources). TestZeus: usernameInput, the input of a test suite that receives externalTestUsername.",
             "title": "Parameters",
             "type": "object"
           }
@@ -5175,20 +5175,20 @@
       "title": "Post-deployment external tests",
       "type": "array"
     },
-    "testRunEnvironment": {
-      "$id": "#/properties/testRunEnvironment",
-      "description": "In a branch config: the name or id of the environment of this org in the test tools of the test run gates (TestZeus environment, Xray Test Environment, Azure DevOps test configuration). Default: <projectName>_<branch>, so several projects can share one account of a test tool (the branch name when projectName is not set).",
-      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-test-runs/",
+    "externalTestEnvironment": {
+      "$id": "#/properties/externalTestEnvironment",
+      "description": "In a branch config: the name or id of the environment of this org in the test tools (TestZeus environment, Xray Test Environment, Azure DevOps test configuration). Default: <projectName>_<branch>, so several projects can share one account of a test tool (the branch name when projectName is not set).",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-external-tests/",
       "examples": [
         "uat_env"
       ],
       "title": "External test environment",
       "type": "string"
     },
-    "testUsername": {
-      "$id": "#/properties/testUsername",
-      "description": "User the tests of the test run gates run as, given to the test tool as a plain value: credentials always stay in the test tool. Set it in the project config, a branch config or a Pull Request config. Default: the targetUsername of the org.",
-      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-test-runs/",
+    "externalTestUsername": {
+      "$id": "#/properties/externalTestUsername",
+      "description": "User the external tests run as, given to the test tool as a plain value: credentials always stay in the test tool. Set it in the project config, a branch config or a Pull Request config. Default: the targetUsername of the org.",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-external-tests/",
       "examples": [
         "qa.user@acme.com.uat"
       ],

@@ -198,7 +198,7 @@ nav:
               - Replacement rules:
                   - Overview: salesforce-devops-config-replacement-rules.md
                   - Built-in rules: salesforce-devops-config-replacement-rules-builtin.md
-              - Test run gates: salesforce-devops-test-runs.md
+              - External tests: salesforce-devops-external-tests.md
               - Source retrieve issues: salesforce-devops-retrieve.md
               - Repository clean up: salesforce-devops-manual-repo-clean.md
               - Environment variables: all-env-variables.md
@@ -508,9 +508,9 @@ nav:
           - promotion create: hardis/project/promotion/create.md
           - promotion list-candidates: hardis/project/promotion/list-candidates.md
           - skills import: hardis/project/skills/import.md
-          - test-run check: hardis/project/test-run/check.md
-          - test-run list: hardis/project/test-run/list.md
-          - test-run run: hardis/project/test-run/run.md
+          - external-test check: hardis/project/external-test/check.md
+          - external-test list: hardis/project/external-test/list.md
+          - external-test run: hardis/project/external-test/run.md
       - hardis:deploy:
           - quick: hardis/deploy/quick.md
           - start: hardis/deploy/start.md

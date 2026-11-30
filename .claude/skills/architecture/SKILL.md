@@ -76,12 +76,13 @@ External integrations use a root class + concrete implementations:
 - **ticketProvider**: Jira, Azure Boards, ServiceNow, Aha!, generic
 - **aiProvider**: LangChain-based (Anthropic, Google GenAI, Ollama, OpenAI) + Codex + Agentforce
 - **actionsProvider**: Deployment actions and org initialization steps (command, Apex, data, manual, community publish, schedule batch, run batch, package.xml items removal, user access policies...)
+- **externalTestProvider**: one class per test tool (TestZeus, generic command, Xray Cloud, Azure DevOps Test Plans, ServiceNow). The root has two capability groups: test results and runs (external tests: `isActive`, `check`, `startRun`...) and test cases (`hardis:ticket:test-cases:upsert`: `testCasesActive`, `createTestCase`...). Each descriptor of `allExternalTestProviders` lists its `capabilities`; what a tool cannot do throws `ExternalTestProviderNotSupported` from the root
 - **keyValueProviders**: Salesforce org, local test
 - **docBuilder**: Documentation generation
 
 ### Folder layout of a provider family
 
-The root of a provider folder only holds its root class, its provider classes and its `index.ts` (the entry point: the provider list and the factory). Every other module (shared types, API clients, settings readers, formatters, helpers) goes in its `utils/` subfolder: `ticketProvider/utils/`, `testManagementProvider/utils/`, `testRunProvider/utils/`.
+The root of a provider folder only holds its root class, its provider classes and its `index.ts` (the entry point: the provider list and the factory). Every other module (shared types, API clients, settings readers, formatters, helpers) goes in its `utils/` subfolder: `ticketProvider/utils/`, `externalTestProvider/utils/`.
 
 ### Rule for every provider family: generic code is agnostic
 

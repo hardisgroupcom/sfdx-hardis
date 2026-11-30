@@ -1,0 +1,177 @@
+// Provider-neutral types of the external tests (externalTestsPreDeploy / externalTestsPostDeploy).
+// Every provider converts these to and from its own API inside its class.
+import type { CommonPullRequestInfo } from '../../gitProvider/index.js';
+
+/** Config keys of the two gate lists. */
+export const EXTERNAL_TESTS_PRE_DEPLOY_KEY = 'externalTestsPreDeploy';
+export const EXTERNAL_TESTS_POST_DEPLOY_KEY = 'externalTestsPostDeploy';
+/** Config key of the test tools a project uses: a gate may only use a declared one. Project config only. */
+export const EXTERNAL_TEST_PROVIDERS_KEY = 'externalTestProviders';
+
+/**
+ * What a test tool can do. tests: read and run tests (external tests, gates). test-cases: write test
+ * cases (hardis:ticket:test-cases:upsert).
+ */
+export type ExternalTestProviderCapability = 'tests' | 'test-cases';
+
+/**
+ * One test tool declared in externalTestProviders, with its non-secret settings. Secrets stay in CI/CD
+ * variables, and a variable wins over a setting written here.
+ */
+export interface ExternalTestProviderDeclaration {
+  provider: string;
+  // TestZeus: API and application URLs
+  baseUrl?: string;
+  appUrl?: string;
+  // Xray: region of the Xray Cloud API
+  region?: string;
+}
+
+/** Whether a declared test tool accepts the settings sfdx-hardis has for it. */
+export interface ExternalTestProviderConnection {
+  connected: boolean;
+  // What to do when it is not connected
+  detail: string | null;
+  // 'env' when its credentials come from CI/CD variables, null when it needs none
+  tokenSource: string | null;
+}
+
+export type ExternalTestWhen = 'pre-deploy' | 'post-deploy';
+
+/**
+ * check: read the latest results the test tool already has.
+ * run: start the tests and wait for their results (pre-deploy only).
+ * Post-deployment gates always start their tests without waiting.
+ */
+export type ExternalTestMode = 'check' | 'run';
+export const EXTERNAL_TEST_MODES: ExternalTestMode[] = ['check', 'run'];
+
+/** tickets: the tests linked to tickets. suites: named test suites. */
+export type ExternalTestScopeKind = 'tickets' | 'suites';
+export const EXTERNAL_TEST_SCOPES: ExternalTestScopeKind[] = ['tickets', 'suites'];
+
+/** Level a gate was declared at. */
+export type ExternalTestGateOrigin = 'project' | 'branch' | 'pull-request';
+
+/** One gate, as written in .sfdx-hardis.yml, a branch config or a Pull Request config. */
+export interface ExternalTestGate {
+  id: string;
+  label?: string;
+  provider: string;
+  // Pre-deployment gates only. Default: check
+  mode?: ExternalTestMode;
+  // Default: tickets
+  scope?: ExternalTestScopeKind;
+  // Replaces the tickets of the Pull Requests of the deployment
+  tickets?: string[];
+  suites?: string[];
+  // Name or id of the environment in the test tool. Default: externalTestEnvironment of the branch config, then <projectName>_<branch>
+  environment?: string;
+  // User the tests run as, a plain value: credentials always stay in the test tool
+  externalTestUsername?: string;
+  // check: a result older than this counts as missing
+  maxAgeDays?: number;
+  // run: how long to wait for the results. Default: 60
+  timeoutMinutes?: number;
+  allowFailure?: boolean;
+  stopImmediatelyIfFailure?: boolean;
+  // A ticket without any linked test fails the gate
+  requireTestsPerTicket?: boolean;
+  includeTargetBranches?: string[];
+  excludeTargetBranches?: string[];
+  // Provider specific settings
+  parameters?: Record<string, any>;
+  // Attached when the gates are loaded
+  when?: ExternalTestWhen;
+  origin?: ExternalTestGateOrigin;
+  pullRequest?: CommonPullRequestInfo;
+}
+
+/** Org a gate tests, as the test tool knows it. Never carries a credential. */
+export interface ExternalTestEnvironment {
+  // Git branch of the org
+  branch: string;
+  // Name or id of the environment in the test tool
+  name: string;
+  // Plain values given to tools that run in the CI job
+  orgUrl?: string;
+  username?: string;
+}
+
+/** What a provider is asked to check or run. */
+export interface ExternalTestScope {
+  gate: ExternalTestGate;
+  when: ExternalTestWhen;
+  tickets: string[];
+  suites: string[];
+  environment: ExternalTestEnvironment;
+  maxAgeDays?: number;
+  // run mode: the caller waits for the results
+  wait: boolean;
+  // The job is a validation (deployment simulation), not a deployment
+  checkOnly: boolean;
+}
+
+/** A run started in the test tool. */
+export interface ExternalTestRunRef {
+  id: string;
+  url?: string;
+  label?: string;
+}
+
+export type ExternalTestStatus = 'passed' | 'failed' | 'skipped' | 'missing' | 'running';
+
+export interface ExternalTestResult {
+  name: string;
+  status: ExternalTestStatus;
+  ticket?: string;
+  suite?: string;
+  run?: ExternalTestRunRef;
+  finishedAt?: string;
+  message?: string;
+}
+
+/** What startRun returns: the runs it started, and the results when it already has them. */
+export interface ExternalTestStartResult {
+  runs: ExternalTestRunRef[];
+  tests?: ExternalTestResult[];
+}
+
+export type ExternalTestGateStatus = 'passed' | 'failed' | 'missing' | 'running' | 'triggered' | 'skipped' | 'error';
+
+export type ExternalTestSkippedCode =
+  | 'branch-not-targeted'
+  | 'feature-branch'
+  | 'skip-keyword'
+  | 'skip-env-var'
+  | 'stopped-by-failure'
+  | 'no-source-branch'
+  | 'invalid-definition'
+  | 'not-checkable';
+
+/** Outcome of one gate in this job: shown in the PR comment, the notification and the extension. */
+export interface ExternalTestGateResult {
+  id: string;
+  label: string;
+  provider: string;
+  providerLabel: string;
+  when: ExternalTestWhen;
+  mode: ExternalTestMode | 'trigger';
+  environment: string;
+  branch: string;
+  status: ExternalTestGateStatus;
+  // The failure stops this job
+  blocking: boolean;
+  allowFailure: boolean;
+  tests: ExternalTestResult[];
+  runs: ExternalTestRunRef[];
+  // Tickets of the scope without any linked test
+  ticketsWithoutTests: string[];
+  skippedCode?: ExternalTestSkippedCode;
+  skippedReason?: string;
+  message?: string;
+  // Why the status is error, for the UIs: the gate is wrong, its tool is not declared, or not connected
+  errorCode?: 'invalid-definition' | 'provider-not-declared' | 'provider-not-connected';
+  origin?: ExternalTestGateOrigin;
+  pullRequestId?: number;
+}
