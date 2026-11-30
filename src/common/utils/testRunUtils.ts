@@ -106,7 +106,13 @@ export async function buildPullRequestTestRunContext(
     pullRequests: [pullRequest],
     getTickets: memoize(async () => {
       const { TicketProvider } = await import('../ticketProvider/index.js');
-      const text = [pullRequest.title, pullRequest.description, pullRequest.sourceBranch].filter(Boolean).join('\n');
+      // The commits carry the tickets of the User Stories a promotion (integration -> uat) brings
+      const commits = await GitProvider.getInstance()
+        .then((gitProvider) => gitProvider?.listPullRequestCommits(pullRequest.idNumber) ?? null)
+        .catch(() => null);
+      const text = [pullRequest.title, pullRequest.description, pullRequest.sourceBranch, ...(commits || []).map((commit) => commit.message)]
+        .filter(Boolean)
+        .join('\n');
       const tickets = await TicketProvider.getProvidersTicketsFromString(text, { commits: [] } as any);
       return uniqueTicketIds(tickets);
     }),
