@@ -14,8 +14,8 @@ Run it when a provider, the gate rules or the commands change.
 | File                          | Use                                                                                                                                                                                     |
 |-------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `scripts/tr-e2e.sh`           | The run: steps `orgs testzeus repo hel1 uat-pass hel2 uat-blocked uat-skip uat-deploy commands report`, one assertion per line of `$LOGS/results.tsv`, the report in `$LOGS/report.md`. |
-| `scripts/tr-build-project.sh` | The sample project: an Apex class and its test (aer), the gates of the project, the TestZeus environment of each branch, a generic ticketing provider for `HEL-<n>`.                   |
-| `scripts/tr-testzeus.mjs`     | TestZeus side: creates or updates the environments, tags, tests and suite (kept after the run), waits for a run.                                                                       |
+| `scripts/tr-build-project.sh` | The sample project: an Apex class and its test (aer), the gates of the project, the TestZeus environment of each branch, a generic ticketing provider for `HEL-<n>`.                    |
+| `scripts/tr-testzeus.mjs`     | TestZeus side: creates or updates the environments, tags, tests and suite (kept after the run), waits for a run.                                                                        |
 | `reports/`                    | One report per run (copy `$LOGS/report.md` there, named `<date>-<run>.md`).                                                                                                             |
 
 The CI harness comes from the [promotion-branches scenario](../promotion-branches/README.md):
@@ -61,31 +61,31 @@ RUN=tr-e2e-1 TESTZEUS_TOKEN_FILE=<token file> STEPS="uat-skip uat-deploy command
 `integration` (scratch org `tz-e2e-integration`) -> `uat` (scratch org `tz-e2e-uat`), TestZeus environments
 `sfdx_hardis_e2e_integration` and `sfdx_hardis_e2e_uat`, each linked to the Salesforce connection of its org.
 
-| Gate               | Phase | Provider        | What                                                                    |
-|--------------------|-------|-----------------|-------------------------------------------------------------------------|
-| `apex-aer`         | pre   | generic (aer)   | `mode: run`, `needsOrg: false`: Apex tests on the sources, in the job   |
-| `e2e-tickets`      | pre   | TestZeus        | `mode: check`, tickets of the deployment, only for `uat`                |
-| `smoke-suite`      | pre   | TestZeus        | `mode: run`, suite `sfdx_hardis_e2e_smoke`, only for `uat`              |
-| `e2e-after-deploy` | post  | TestZeus        | tests of the deployed tickets started on the target org                 |
+| Gate               | Phase | Provider      | What                                                                  |
+|--------------------|-------|---------------|-----------------------------------------------------------------------|
+| `apex-aer`         | pre   | generic (aer) | `mode: run`, `needsOrg: false`: Apex tests on the sources, in the job |
+| `e2e-tickets`      | pre   | TestZeus      | `mode: check`, tickets of the deployment, only for `uat`              |
+| `smoke-suite`      | pre   | TestZeus      | `mode: run`, suite `sfdx_hardis_e2e_smoke`, only for `uat`            |
+| `e2e-after-deploy` | post  | TestZeus      | tests of the deployed tickets started on the target org               |
 
 TestZeus tests: `sfdx_hardis_e2e_hel_1_home` (tag value `HEL-1`, meant to pass) and
 `sfdx_hardis_e2e_hel_2_banner` (tag value `HEL-2`, meant to fail).
 
 ## What each step proves
 
-| Step          | Proves                                                                                                                                                                                         |
-|---------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `orgs`        | The two 30-day scratch orgs exist (created when missing), their logins for the CI jobs.                                                                                                        |
-| `testzeus`    | The environments exist and are linked to a Salesforce connection; tags, tests and suite created or updated by name in TestZeus.                                                               |
-| `repo`        | The project, the CI workflows of the branch under test with `TESTZEUS_TOKEN`, a repository with one login per org.                                                                             |
+| Step          | Proves                                                                                                                                                                                                                           |
+|---------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `orgs`        | The two 30-day scratch orgs exist (created when missing), their logins for the CI jobs.                                                                                                                                          |
+| `testzeus`    | The environments exist and are linked to a Salesforce connection; tags, tests and suite created or updated by name in TestZeus.                                                                                                  |
+| `repo`        | The project, the CI workflows of the branch under test with `TESTZEUS_TOKEN`, a repository with one login per org.                                                                                                               |
 | `hel1`        | Feature Pull Request into integration: aer runs on the sources and passes, no TestZeus gate (feature branch, branch filter). After the merge, the deployment job starts the HEL-1 test in TestZeus on integration, which passes. |
-| `uat-pass`    | integration -> uat: the TestZeus results of HEL-1 are read on the integration environment (source branch), the smoke suite runs there and the job waits, aer passes: the comment says 3 passed. |
-| `hel2`        | Same with HEL-2: its TestZeus test fails on integration.                                                                                                                                       |
-| `uat-blocked` | The validation of integration -> uat, run again once TestZeus has the HEL-2 result, is stopped: the job and the comment name the gate and the failed test.                                     |
-| `uat-skip`    | `SKIP_TEST_RUN:e2e-tickets` in the description: the validation passes, the gate says why it was skipped.                                                                                      |
-| `uat-deploy`  | Merge without the keyword: the deployment job succeeds and only warns about the failed gate, then starts the tests of HEL-1 and HEL-2 on the uat environment.                                 |
-| `commands`    | `test-run:list --pr` (3 pre, 1 post), `test-run:check --pr` (reads HEL-2 failed, tickets found in the commits of the promotion), `test-run:check --branch integration` (suite passed).         |
-| `report`      | `$LOGS/report.md`.                                                                                                                                                                             |
+| `uat-pass`    | integration -> uat: the TestZeus results of HEL-1 are read on the integration environment (source branch), the smoke suite runs there and the job waits, aer passes: the comment says 3 passed.                                  |
+| `hel2`        | Same with HEL-2: its TestZeus test fails on integration.                                                                                                                                                                         |
+| `uat-blocked` | The validation of integration -> uat, run again once TestZeus has the HEL-2 result, is stopped: the job and the comment name the gate and the failed test.                                                                       |
+| `uat-skip`    | `SKIP_TEST_RUN:e2e-tickets` in the description: the validation passes, the gate says why it was skipped.                                                                                                                         |
+| `uat-deploy`  | Merge without the keyword: the deployment job succeeds and only warns about the failed gate, then starts the tests of HEL-1 and HEL-2 on the uat environment.                                                                    |
+| `commands`    | `test-run:list --pr` (3 pre, 1 post), `test-run:check --pr` (reads HEL-2 failed, tickets found in the commits of the promotion), `test-run:check --branch integration` (suite passed).                                           |
+| `report`      | `$LOGS/report.md`.                                                                                                                                                                                                               |
 
 ## Traps
 

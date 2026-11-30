@@ -38,19 +38,19 @@ sfdx-hardis never sends a credential of an org to a test tool: the tool keeps it
 
 Pre-deployment gates run at the start of the validation job, before the deployment actions, then again at the start of the deployment job.
 
-| `mode` | What the gate does |
-|---|---|
-| `check` (default) | Reads the latest result of each test on the environment of the source branch org. |
-| `run` | Starts the tests on that environment and waits for their results (`timeoutMinutes`, default 60). |
+| `mode`            | What the gate does                                                                               |
+|-------------------|--------------------------------------------------------------------------------------------------|
+| `check` (default) | Reads the latest result of each test on the environment of the source branch org.                |
+| `run`             | Starts the tests on that environment and waits for their results (`timeoutMinutes`, default 60). |
 
 A test that failed, never ran on the environment, or is still running does not pass. A result older than `maxAgeDays` counts as never run.
 
-| Job | A gate that does not pass |
-|---|---|
-| Validation of a Pull Request | Stops the job: the Pull Request cannot be merged. |
-| Validation of a draft Pull Request (draft flag, or "draft" in its title) | Warning only. |
-| Gate with `allowFailure: true` | Warning only. |
-| Deployment after the merge | Warning only: the merge is done, blocking the deployment would leave the org behind its branch. |
+| Job                                                                      | A gate that does not pass                                                                       |
+|--------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------|
+| Validation of a Pull Request                                             | Stops the job: the Pull Request cannot be merged.                                               |
+| Validation of a draft Pull Request (draft flag, or "draft" in its title) | Warning only.                                                                                   |
+| Gate with `allowFailure: true`                                           | Warning only.                                                                                   |
+| Deployment after the merge                                               | Warning only: the merge is done, blocking the deployment would leave the org behind its branch. |
 
 With `stopImmediatelyIfFailure: true`, the gates after a gate that does not pass are not evaluated.
 
@@ -62,10 +62,10 @@ Post-deployment gates start their tests once the post-deployment actions are don
 
 Gates are declared at three levels, and they add up:
 
-| Level | File |
-|---|---|
-| Project | `config/.sfdx-hardis.yml` |
-| Branch | `config/branches/.sfdx-hardis.<branch>.yml`: gates for deployments to that branch |
+| Level        | File                                                                                                                                 |
+|--------------|--------------------------------------------------------------------------------------------------------------------------------------|
+| Project      | `config/.sfdx-hardis.yml`                                                                                                            |
+| Branch       | `config/branches/.sfdx-hardis.<branch>.yml`: gates for deployments to that branch                                                    |
 | Pull Request | `scripts/actions/.sfdx-hardis.<PR>.yml` (the file of the deployment actions of the Pull Request), or a YAML block of its description |
 
 A deployment uses the gates of the project, of its target branch, and of every Pull Request it carries. Each gate `id` must be unique across the three levels. `includeTargetBranches` and `excludeTargetBranches` limit a gate to some target branches, as for deployment actions.
@@ -101,10 +101,10 @@ All properties are described in the [configuration reference](schema/sfdx-hardis
 
 ### Which tests a gate uses
 
-| `scope` | Tests |
-|---|---|
+| `scope`             | Tests                                                                                                                                                                                              |
+|---------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `tickets` (default) | The tests linked to the tickets of the Pull Requests of the deployment, as sfdx-hardis finds them for the Pull Request comment and the release notes. `tickets` replaces them with a written list. |
-| `suites` | The test suites listed in `suites`. |
+| `suites`            | The test suites listed in `suites`.                                                                                                                                                                |
 
 How each tool links a test to a ticket is described in [Test tools](#test-tools). A ticket without any linked test is reported in the comment; with `requireTestsPerTicket: true`, it makes the gate fail.
 
@@ -123,12 +123,12 @@ testUsername: qa.user@acme.com.integration
 
 ### Test tools
 
-| `provider` | Check | Run | Settings |
-|---|---|---|---|
-| `testzeus` | Yes | Yes | `TESTZEUS_TOKEN`, or `TESTZEUS_EMAIL` and `TESTZEUS_PASSWORD` |
-| `generic` | Yes | Yes | The commands of the gate |
-| `xray` | Yes | No | `XRAY_CLIENT_ID`, `XRAY_CLIENT_SECRET`, optional `XRAY_REGION`, and `JIRA_HOST` for the links |
-| `azure-test-plans` | Yes | No | The Azure DevOps token used for the Azure Boards tickets |
+| `provider`         | Check | Run | Settings                                                                                      |
+|--------------------|-------|-----|-----------------------------------------------------------------------------------------------|
+| `testzeus`         | Yes   | Yes | `TESTZEUS_TOKEN`, or `TESTZEUS_EMAIL` and `TESTZEUS_PASSWORD`                                 |
+| `generic`          | Yes   | Yes | The commands of the gate                                                                      |
+| `xray`             | Yes   | No  | `XRAY_CLIENT_ID`, `XRAY_CLIENT_SECRET`, optional `XRAY_REGION`, and `JIRA_HOST` for the links |
+| `azure-test-plans` | Yes   | No  | The Azure DevOps token used for the Azure Boards tickets                                      |
 
 #### TestZeus
 
@@ -204,12 +204,12 @@ A feature branch Pull Request has no org where its change is deployed. Before it
 
 ### Skip a gate
 
-| How | Skips |
-|---|---|
-| `SKIP_TEST_RUNS` in the Pull Request description | Every gate of its deployments |
-| `SKIP_TEST_RUN:<id>` in the Pull Request description | That gate |
-| CI/CD variable `SKIP_TEST_RUNS=true` | Every gate |
-| CI/CD variable `SKIP_TEST_RUNS=<id1>,<id2>` | These gates |
+| How                                                                | Skips                                    |
+|--------------------------------------------------------------------|------------------------------------------|
+| `SKIP_TEST_RUNS` in the Pull Request description                   | Every gate of its deployments            |
+| `SKIP_TEST_RUN:<id>` in the Pull Request description               | That gate                                |
+| CI/CD variable `SKIP_TEST_RUNS=true`                               | Every gate                               |
+| CI/CD variable `SKIP_TEST_RUNS=<id1>,<id2>`                        | These gates                              |
 | CI/CD variable `SKIP_TEST_RUNS_<branch>` (`true` or a list of ids) | The same, for deployments to that branch |
 
 A keyword inside an HTML comment or a code block of the description does not count. A promotion Pull Request does not inherit the keywords of the User Stories it carries.
