@@ -1,8 +1,8 @@
 import { SfError } from '@salesforce/core';
-import { httpPost } from '../utils/httpUtils.js';
-import { getEnvVar } from '../../config/index.js';
-import { t } from '../utils/i18n.js';
-import { TestManagementProviderRoot } from './testManagementProviderRoot.js';
+import { httpPost } from '../../utils/httpUtils.js';
+import { getEnvVar } from '../../../config/index.js';
+import { t } from '../../utils/i18n.js';
+import { TestManagementProviderRoot } from '../testManagementProviderRoot.js';
 
 const REGION_BASE: Record<string, string> = {
   us: 'https://us.xray.cloud.getxray.app',

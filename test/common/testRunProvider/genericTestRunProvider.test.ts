@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 import { expect } from 'chai';
 import { GenericTestRunProvider, parseGenericTestRunResult, parseTestReport } from '../../../src/common/testRunProvider/genericTestRunProvider.js';
-import type { TestRunGate } from '../../../src/common/testRunProvider/testRunTypes.js';
+import type { TestRunGate } from '../../../src/common/testRunProvider/utils/testRunTypes.js';
 
 const CTRF = JSON.stringify({
   results: {

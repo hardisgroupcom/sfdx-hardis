@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import { setFetchForTests } from '../../../src/common/utils/httpUtils.js';
 import { XrayTestRunProvider, mapXrayStatus } from '../../../src/common/testRunProvider/xrayTestRunProvider.js';
 import { AzureTestPlansTestRunProvider, mapAzureOutcome } from '../../../src/common/testRunProvider/azureTestPlansTestRunProvider.js';
-import type { TestRunScope } from '../../../src/common/testRunProvider/testRunTypes.js';
+import type { TestRunScope } from '../../../src/common/testRunProvider/utils/testRunTypes.js';
 
 function scope(overrides: Partial<TestRunScope> = {}): TestRunScope {
   return {

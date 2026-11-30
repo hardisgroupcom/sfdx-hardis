@@ -6,7 +6,7 @@ import fs from '../../../src/common/utils/fsUtils.js';
 import { clearListMajorOrgsCache } from '../../../src/common/utils/orgConfigUtils.js';
 import { allTestRunProviders, checkTestRunProviderConnections, resetTestRunProviders } from '../../../src/common/testRunProvider/index.js';
 import { TestRunProviderRoot } from '../../../src/common/testRunProvider/testRunProviderRoot.js';
-import type { TestRunGate, TestRunScope, TestRunStartResult, TestRunTestResult } from '../../../src/common/testRunProvider/testRunTypes.js';
+import type { TestRunGate, TestRunScope, TestRunStartResult, TestRunTestResult } from '../../../src/common/testRunProvider/utils/testRunTypes.js';
 import { buildBranchStatusTestRunContexts, buildPullRequestTestRunContext, evaluateTestRunGates, loadTestRunGates, TestRunContext } from '../../../src/common/utils/testRunUtils.js';
 import { GitProvider } from '../../../src/common/gitProvider/index.js';
 import { restoreProcessEnv } from './envTestHelper.js';

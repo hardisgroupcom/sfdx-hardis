@@ -11,8 +11,8 @@ import {
   evaluateTestRunGates,
   loadTestRunGates,
 } from './testRunUtils.js';
-import { describeTestRunOutcome } from '../testRunProvider/testRunFormat.js';
-import type { TestRunGate, TestRunGateResult, TestRunProviderDeclaration, TestRunWhen } from '../testRunProvider/testRunTypes.js';
+import { describeTestRunOutcome } from '../testRunProvider/utils/testRunFormat.js';
+import type { TestRunGate, TestRunGateResult, TestRunProviderDeclaration, TestRunWhen } from '../testRunProvider/utils/testRunTypes.js';
 import { allTestRunProviders, getDeclaredTestRunProviders } from '../testRunProvider/index.js';
 import { getConfig } from '../../config/index.js';
 

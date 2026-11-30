@@ -17,7 +17,7 @@ import {
   TEST_MANAGEMENT_PROVIDER_KEYS,
 } from '../../../../common/testManagementProvider/index.js';
 import { TestManagementProviderRoot } from '../../../../common/testManagementProvider/testManagementProviderRoot.js';
-import { postTestCasesSummaries } from '../../../../common/testManagementProvider/testCasesSummary.js';
+import { postTestCasesSummaries } from '../../../../common/testManagementProvider/utils/testCasesSummary.js';
 import { PostCommentResult } from '../../../../common/ticketProvider/utils/ticketComment.js';
 import type { CommandReport } from '../../../../common/docBuilder/commandScreenshots.js';
 import { getConfig } from '../../../../config/index.js';

@@ -7,7 +7,7 @@ import { readLastLineJson } from '../utils/customFunctionUtils.js';
 import { buildPipelineContext, pipelineContextToEnvVars } from '../utils/pipelineContextUtils.js';
 import { t } from '../utils/i18n.js';
 import { TestRunProviderRoot } from './testRunProviderRoot.js';
-import type { TestRunGate, TestRunRef, TestRunScope, TestRunStartResult, TestRunTestResult, TestRunTestStatus, TestRunWhen } from './testRunTypes.js';
+import type { TestRunGate, TestRunRef, TestRunScope, TestRunStartResult, TestRunTestResult, TestRunTestStatus, TestRunWhen } from './utils/testRunTypes.js';
 
 /**
  * Any test tool with a command line: the gate gives the commands, sfdx-hardis runs them in the CI

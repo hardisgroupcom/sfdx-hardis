@@ -4,7 +4,7 @@ import { httpGet, httpPost } from '../utils/httpUtils.js';
 import { t } from '../utils/i18n.js';
 import { TestManagementProviderRoot } from '../testManagementProvider/testManagementProviderRoot.js';
 import { TestRunProviderRoot } from './testRunProviderRoot.js';
-import type { TestRunProviderDeclaration, TestRunRef, TestRunScope, TestRunStartResult, TestRunTestResult, TestRunTestStatus } from './testRunTypes.js';
+import type { TestRunProviderDeclaration, TestRunRef, TestRunScope, TestRunStartResult, TestRunTestResult, TestRunTestStatus } from './utils/testRunTypes.js';
 
 const DEFAULT_BASE_URL = 'https://pb.prod.testzeus.app';
 const DEFAULT_APP_URL = 'https://prod.testzeus.app';

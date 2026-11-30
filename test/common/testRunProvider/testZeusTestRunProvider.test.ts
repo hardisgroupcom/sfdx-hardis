@@ -2,7 +2,7 @@
 import { expect } from 'chai';
 import { setFetchForTests } from '../../../src/common/utils/httpUtils.js';
 import { TestZeusTestRunProvider, mapSuiteRunStatus, mapTestRunStatus } from '../../../src/common/testRunProvider/testZeusTestRunProvider.js';
-import type { TestRunScope } from '../../../src/common/testRunProvider/testRunTypes.js';
+import type { TestRunScope } from '../../../src/common/testRunProvider/utils/testRunTypes.js';
 
 const ENV_KEYS = ['TESTZEUS_TOKEN', 'TESTZEUS_EMAIL', 'TESTZEUS_PASSWORD', 'TESTZEUS_BASE_URL', 'TESTZEUS_APP_URL'];
 

@@ -1,4 +1,4 @@
-import { getEnvVar } from '../../config/index.js';
+import { getEnvVar } from '../../../config/index.js';
 
 /**
  * Azure DevOps settings shared by the test case upsert and the test run gates. Same variables and

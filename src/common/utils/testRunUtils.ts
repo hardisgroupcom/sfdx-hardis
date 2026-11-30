@@ -11,7 +11,7 @@ import { buildActionTargetBranchCandidates, DEV_SANDBOXES_BRANCH_NAME, evaluateA
 import { computeCommitsSummary, getPullRequestData, setPullRequestData } from './gitUtils.js';
 import { isDeploymentActionsDisabled, isDraftPullRequest } from './prePostCommandUtils.js';
 import { getTestRunProvider, isDeclaredTestRunProvider, isKnownTestRunProvider, TEST_RUN_PROVIDER_KEYS } from '../testRunProvider/index.js';
-import { describeTestRunOutcome, isTestRunFailureStatus } from '../testRunProvider/testRunFormat.js';
+import { describeTestRunOutcome, isTestRunFailureStatus } from '../testRunProvider/utils/testRunFormat.js';
 import type { TestRunProviderRoot } from '../testRunProvider/testRunProviderRoot.js';
 import {
   TEST_RUN_MODES,
@@ -26,7 +26,7 @@ import {
   TestRunSkippedCode,
   TestRunTestResult,
   TestRunWhen,
-} from '../testRunProvider/testRunTypes.js';
+} from '../testRunProvider/utils/testRunTypes.js';
 
 const DEFAULT_TIMEOUT_MINUTES = 60;
 const LOG_PREFIX = '[TestRuns]';
