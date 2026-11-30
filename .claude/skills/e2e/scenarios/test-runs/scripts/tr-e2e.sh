@@ -13,6 +13,7 @@
 #
 # Settings, from the environment, else the .env of the working copy:
 #   TESTZEUS_TOKEN (or TESTZEUS_TOKEN_FILE)  TestZeus token, also set as a secret of the repository
+#   TR_ADMIN_EMAIL     admin email of the scratch orgs: it receives the code of the first TestZeus login
 #   TR_DEVHUB          Dev Hub of the 30-day scratch orgs, created when missing (default cait-prod)
 #   TR_ORG_PREFIX      scratch org aliases <prefix>-integration and <prefix>-uat (default tz-e2e)
 #   TR_PREFIX          prefix of the TestZeus records (default sfdx_hardis_e2e)
@@ -26,7 +27,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROMO_SCRIPTS="$HERE/../../promotion-branches/scripts"
 # shellcheck source=/dev/null
 source "$PROMO_SCRIPTS/env-lib.sh"
-e2e_load_env GH_E2E_OWNER SFDX_HARDIS_BRANCH TESTZEUS_TOKEN TESTZEUS_TOKEN_FILE TR_DEVHUB TR_ORG_PREFIX TR_PREFIX TR_SECRETS TR_REPO
+e2e_load_env GH_E2E_OWNER TR_ADMIN_EMAIL SFDX_HARDIS_BRANCH TESTZEUS_TOKEN TESTZEUS_TOKEN_FILE TR_DEVHUB TR_ORG_PREFIX TR_PREFIX TR_SECRETS TR_REPO
 ROOT="$E2E_ROOT"
 
 DEV_JS="$ROOT/bin/dev.js"
@@ -72,36 +73,14 @@ json_field() { node -e "const t=require('fs').readFileSync(0,'utf8');try{const j
 # shellcheck source=/dev/null
 source "$PROMO_SCRIPTS/ci-provider-github.sh"
 
-# Trusted IP ranges 0.0.0.0 - 255.255.255.255 in pieces of 32M addresses (the Salesforce maximum of
-# one range): the browser of TestZeus logs in from addresses the org never saw, without a code by email
-write_network_settings() {
-  local dir="$1" i
-  mkdir -p "$dir/force-app/main/default/settings" "$dir/config"
-  printf '{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"66.0"}\n' >"$dir/sfdx-project.json"
-  {
-    printf '<?xml version="1.0" encoding="UTF-8"?>\n<SecuritySettings xmlns="http://soap.sforce.com/2006/04/metadata">\n    <networkAccess>\n'
-    for i in $(seq 0 2 254); do
-      printf '        <ipRanges>\n            <start>%s.0.0.0</start>\n            <end>%s.255.255.255</end>\n        </ipRanges>\n' "$i" "$((i + 1))"
-    done
-    printf '    </networkAccess>\n</SecuritySettings>\n'
-  } >"$dir/force-app/main/default/settings/Security.settings-meta.xml"
-}
-
 prepare_org() {
   local branch="$1" alias="$ORG_PREFIX-$1" boot="$LOGS/boot-$1"
   if ! sf org display -o "$alias" --json 2>/dev/null | grep -q '"connectedStatus": "Connected"\|"status": "Active"'; then
     mkdir -p "$boot/config"
     printf '{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"66.0"}\n' >"$boot/sfdx-project.json"
-    printf '{"orgName":"Helios test runs e2e %s","edition":"Developer","hasSampleData":false}\n' "$branch" >"$boot/config/project-scratch-def.json"
+    # The admin email receives the verification code of the first TestZeus login (TR_ADMIN_EMAIL)
+    printf '{"orgName":"Helios test runs e2e %s","edition":"Developer","hasSampleData":false,"adminEmail":"%s"}\n' "$branch" "${TR_ADMIN_EMAIL:?set TR_ADMIN_EMAIL}" >"$boot/config/project-scratch-def.json"
     (cd "$boot" && sf org create scratch --target-dev-hub "$DEVHUB" --alias "$alias" --definition-file config/project-scratch-def.json --duration-days 30 --wait 30 --json >"$LOGS/org-create-$branch.json" 2>&1) || return 1
-  fi
-  write_network_settings "$boot"
-  (cd "$boot" && sf project deploy start -d force-app -o "$alias" -w 20 --ignore-conflicts --json >"$LOGS/org-network-$branch.json" 2>&1) || return 1
-  # The password is generated once and kept: the TestZeus environment holds it
-  if [ ! -s "$SECRETS/$branch.pwd" ]; then
-    sf org generate password -o "$alias" --json 2>/dev/null | json_field "j.result.password" >"$SECRETS/$branch.pwd"
-    chmod 600 "$SECRETS/$branch.pwd" 2>/dev/null
-    [ -s "$SECRETS/$branch.pwd" ] || return 1
   fi
   local display
   display=$(sf org display -o "$alias" --json 2>/dev/null)
@@ -185,9 +164,9 @@ wait_testzeus_run() {
 if step orgs; then
   for b in integration uat; do
     if prepare_org "$b"; then
-      result "ORG-$b" OK "scratch org $ORG_PREFIX-$b ready (30 days, trusted IP ranges, password kept in TR_SECRETS)"
+      result "ORG-$b" OK "scratch org $ORG_PREFIX-$b ready (30 days, password kept in TR_SECRETS)"
     else
-      result "ORG-$b" FAIL "scratch org $ORG_PREFIX-$b not ready, see org-create-$b.json / org-network-$b.json"
+      result "ORG-$b" FAIL "scratch org $ORG_PREFIX-$b not ready, see org-create-$b.json"
       exit 1
     fi
   done
@@ -195,11 +174,7 @@ fi
 
 # ------------------------------------------------------------------ testzeus: environments, tags, tests, suite (kept)
 if step testzeus; then
-  # Set by the orgs step, through run.env
-  # shellcheck disable=SC2154
-  if node "$TZ_JS" setup "$LOGS/testzeus.json" "$PREFIX" \
-    "integration=$ORG_URL_integration|$ORG_USER_integration|$SECRETS/integration.pwd" \
-    "uat=$ORG_URL_uat|$ORG_USER_uat|$SECRETS/uat.pwd" >"$LOGS/testzeus-setup.log" 2>&1; then
+  if node "$TZ_JS" setup "$LOGS/testzeus.json" "$PREFIX" integration uat >"$LOGS/testzeus-setup.log" 2>&1; then
     result TESTZEUS OK "$(cat "$LOGS/testzeus-setup.log")"
   else
     result TESTZEUS FAIL "TestZeus setup failed: $(tail -3 "$LOGS/testzeus-setup.log")"

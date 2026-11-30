@@ -25,7 +25,24 @@ The CI harness comes from the [promotion-branches scenario](../promotion-branche
 
 - `gh auth login` with an account that can create repositories.
 - A Dev Hub with 2 free scratch orgs (`TR_DEVHUB`, default `cait-prod`, an orgfarm Dev Hub): the two orgs
-  last 30 days and are reused by the next runs.
+  last 30 days and are reused by the next runs. `TR_ADMIN_EMAIL` is their admin email, used only when the
+  `orgs` step creates them.
+- The one-time TestZeus setup of each org (done on 2026-11-30 for `tz-e2e-integration` and `tz-e2e-uat`,
+  kept for demos: redo it only for new orgs). TestZeus logs in through its own managed package and
+  certificate: no password and no token of the org ever goes to TestZeus.
+  1. Trust the TestZeus source IPs `34.121.117.161` and `125.23.34.124` (SecuritySettings `networkAccess`,
+     start = end).
+  2. Install the TestZeus package `04tdN000000QzmDQAS` (`sf package install --security-type AdminsOnly`).
+  3. Deploy a permission set `TestZeus_Integration`, assign it to the org user, and pre-authorize it on the
+     External Client App `testzeus__TestZeusExtApp`: no metadata field does it, create a `SetupEntityAccess`
+     record (`ParentId` = the permission set, `SetupEntityId` = the `ExternalClientApplication` id).
+  4. Deploy `ExtlClntAppOauthConfigurablePolicies:TestZeusExtApp_oauth_defaultPolicy` with
+     `permittedUsersPolicyType` `AdminApprovedPreAuthorized`, `refreshTokenPolicyType` `Infinite`,
+     `ipRelaxationPolicyType` `Bypass`.
+  5. In TestZeus (e2e Chrome): Integrations, Connect, Salesforce & Agentforce, connection
+     `sfdx_hardis_e2e_<branch>_sf` with the My Domain URL and the username of the org, then
+     "Verified, I have changed the settings": the connection turns Active.
+  6. Environments, New Environment, Browser: `sfdx_hardis_e2e_<branch>`, User Integration = that connection.
 - A TestZeus token: log in to <https://prod.testzeus.app> in the e2e Chrome (profile
   `%LOCALAPPDATA%\sfdx-hardis-e2e-chrome`, port 9222), then read `pocketbase_auth` from its local storage
   into a file given as `TESTZEUS_TOKEN_FILE` (never printed). The token lasts about a day.
@@ -42,8 +59,7 @@ RUN=tr-e2e-1 TESTZEUS_TOKEN_FILE=<token file> STEPS="uat-skip uat-deploy command
 ## The pipeline and the gates
 
 `integration` (scratch org `tz-e2e-integration`) -> `uat` (scratch org `tz-e2e-uat`), TestZeus environments
-`sfdx_hardis_e2e_integration` and `sfdx_hardis_e2e_uat` holding the URL, username and password of each org
-(written by the harness in TestZeus, never by sfdx-hardis).
+`sfdx_hardis_e2e_integration` and `sfdx_hardis_e2e_uat`, each linked to the Salesforce connection of its org.
 
 | Gate               | Phase | Provider        | What                                                                    |
 |--------------------|-------|-----------------|-------------------------------------------------------------------------|
@@ -59,8 +75,8 @@ TestZeus tests: `sfdx_hardis_e2e_hel_1_home` (tag value `HEL-1`, meant to pass) 
 
 | Step          | Proves                                                                                                                                                                                         |
 |---------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `orgs`        | Two 30-day scratch orgs, trusted IP ranges (TestZeus logs in from unknown addresses), a generated password kept in `TR_SECRETS`.                                                               |
-| `testzeus`    | Environments, tags, tests and suite created or updated by name in TestZeus.                                                                                                                    |
+| `orgs`        | The two 30-day scratch orgs exist (created when missing), their logins for the CI jobs.                                                                                                        |
+| `testzeus`    | The environments exist and are linked to a Salesforce connection; tags, tests and suite created or updated by name in TestZeus.                                                               |
 | `repo`        | The project, the CI workflows of the branch under test with `TESTZEUS_TOKEN`, a repository with one login per org.                                                                             |
 | `hel1`        | Feature Pull Request into integration: aer runs on the sources and passes, no TestZeus gate (feature branch, branch filter). After the merge, the deployment job starts the HEL-1 test in TestZeus on integration, which passes. |
 | `uat-pass`    | integration -> uat: the TestZeus results of HEL-1 are read on the integration environment (source branch), the smoke suite runs there and the job waits, aer passes: the comment says 3 passed. |
@@ -80,6 +96,11 @@ TestZeus tests: `sfdx_hardis_e2e_hel_1_home` (tag value `HEL-1`, meant to pass) 
   them from the commits; `test-run:check --pr` reads them from the commits of the Pull Request.
 - The environment of a pre-deployment gate is the one of the source branch: on a feature branch it is
   the branch name (no `testRunEnvironment`), on `integration` it is `sfdx_hardis_e2e_integration`.
+- Salesforce caps the trusted IP ranges of an org at 2^24 addresses in total: trusting every address so a
+  browser logs in without a code is refused. Trust only the two TestZeus IPs and use its package.
+- On TestZeus, the `tags` of a test is a list of ids, not a relation: the filter `tags ?= "<id>"` matches
+  nothing, `tags ~ "<id>"` does (the provider uses `~`).
+- TestZeus creates one more environment per connection (`<connection>_<id>`): leave it.
 - aer is the free version, installed in each job (`sf plugins install`, then `--install-aer`): no
   license key.
 - Never edit `tr-e2e.sh` while it runs (bash reads the script as it goes). Fix it after the run, then

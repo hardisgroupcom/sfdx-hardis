@@ -2,8 +2,9 @@
 // TestZeus side of the test run gates end to end test. Talks to the TestZeus API (PocketBase) with
 // TESTZEUS_TOKEN. Never prints a token or a password.
 //
-//   node tr-testzeus.mjs setup <out.json> <prefix> <branch>=<url>|<username>|<password file> [...]
-//       Creates or updates (by name) one environment per branch, the tags of the tickets, the two
+//   node tr-testzeus.mjs setup <out.json> <prefix> <branch> [<branch>...]
+//       Checks the environment of each branch (made in the TestZeus UI, linked to the Salesforce
+//       connection of its org), then creates or updates (by name) the tags of the tickets, the two
 //       tests and the suite. Kept after the run: the user reuses them for demos.
 //   node tr-testzeus.mjs wait <test name> <environment name> <after ISO date> <timeout minutes>
 //       Waits for a run of the test on the environment created after the date, prints
@@ -28,8 +29,7 @@ const TESTS = [
     displayName: 'sfdx-hardis e2e - HEL-1 - Home page after login',
     feature: `Feature: Salesforce home page
   Scenario: The user logs in and sees the Home tab
-    Given the user opens the app_url of the environment
-    And the user logs in with the username and the password of the environment
+    Given the user is logged in to the Salesforce org of the environment
     When the Salesforce Lightning home page has loaded
     Then the navigation bar shows a tab named "Home"`,
   },
@@ -39,8 +39,7 @@ const TESTS = [
     displayName: 'sfdx-hardis e2e - HEL-2 - Quote banner (expected to fail)',
     feature: `Feature: Helios quote banner
   Scenario: The Helios quote banner is displayed on the home page
-    Given the user opens the app_url of the environment
-    And the user logs in with the username and the password of the environment
+    Given the user is logged in to the Salesforce org of the environment
     When the Salesforce Lightning home page has loaded
     Then the page shows the exact text "Helios quote banner 2027 is live"`,
   },
@@ -79,24 +78,17 @@ async function setup(outFile, prefix, envSpecs) {
   const tenant = me.record.tenant;
   const out = { environments: {}, tests: {}, tags: {}, suite: null };
 
-  for (const spec of envSpecs) {
-    const [branch, rest] = spec.split(/=(.*)/s);
-    const [url, username, passwordFile] = rest.split('|');
-    const password = fs.readFileSync(passwordFile, 'utf8').trim();
+  // The environments are made once in the TestZeus UI, each linked to the Salesforce OAuth connection
+  // of its org (Integrations): the org login lives in TestZeus. Here they are only checked.
+  for (const branch of envSpecs) {
     const name = `${prefix}_${branch}`;
-    const env = await upsert('environment', name, {
-      tenant,
-      modified_by: userId,
-      target_url: url,
-      // The org login lives in TestZeus: the tests read these items, sfdx-hardis never does
-      data: JSON.stringify({
-        items: [
-          { key: 'app_url', value: url, type: 'variable' },
-          { key: 'username', value: username, type: 'variable' },
-          { key: 'password', value: password, type: 'secret' },
-        ],
-      }),
-    });
+    const [env] = await list('environment', `name = ${quote(name)}`);
+    if (!env) {
+      throw new Error(`TestZeus environment ${name} not found: create it in the TestZeus UI, linked to the Salesforce connection of the ${branch} org (see the README)`);
+    }
+    if (!Array.isArray(env.connected_environments) || env.connected_environments.length === 0) {
+      throw new Error(`TestZeus environment ${name} has no linked Salesforce connection (User Integration): link it in the TestZeus UI`);
+    }
     out.environments[branch] = { id: env.id, name };
   }
 
