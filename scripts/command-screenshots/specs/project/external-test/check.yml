@@ -1,0 +1,10 @@
+command: hardis:project:external-test:check
+run: sf hardis:project:external-test:check --pr 118
+mode: replay
+org: none
+caption: The latest results of the external tests of Pull Request #118, read from TestZeus and Xray
+pills:
+  - text: failed (blocking)
+    legend: A test failed on the integration org, so the validation of the Pull Request would stop
+  - text: missing (blocking)
+    legend: The suite never ran on the integration org

@@ -1,6 +1,6 @@
 ---
 title: "hardis:project:connection:check - Check provider connections"
-description: "Says whether the git provider of the current repository, the ticketing systems and the test tools of the project accept the credentials sfdx-hardis has for them, so a coding agent knows before a run whether Pull Requests, tickets and test run gates will work."
+description: "Says whether the git provider of the current repository, the ticketing systems and the test tools of the project accept the credentials sfdx-hardis has for them, so a coding agent knows before a run whether Pull Requests, tickets and external tests will work."
 ---
 <!-- This file has been generated with command 'sf hardis:doc:plugin:generate'. Please do not update it manually or it may be overwritten -->
 # hardis:project:connection:check
@@ -10,12 +10,12 @@ description: "Says whether the git provider of the current repository, the ticke
 
 ## Command Behavior
 
-**Says whether the git provider of the current repository, the ticketing systems and the test tools of the project accept the credentials sfdx-hardis has for them, so a coding agent knows before a run whether Pull Requests, tickets and test run gates will work.**
+**Says whether the git provider of the current repository, the ticketing systems and the test tools of the project accept the credentials sfdx-hardis has for them, so a coding agent knows before a run whether Pull Requests, tickets and external tests will work.**
 
 - Returns `connected: true` or `false` for each provider, and for all of them together.
 - When a provider is not connected, `detail` says what to do: the variables to set, the CLI to log in with, or why the provider refused the token.
 - The answer comes from the provider itself: the git provider is asked to read the current repository, a ticketing system who the credentials authenticate as. The generic ticketing connector has no API: it is connected as soon as it is configured.
-- Test tools: each tool declared in `testRunProviders` of the project config is tested with a real call (TestZeus refreshes its token, Xray authenticates, Azure DevOps Test Plans reads the test runs of the project). The generic test command has no API: it is connected as soon as it is declared. A project that declares no test tool gets no line for them. See [Test run gates](https://sfdx-hardis.cloudity.com/salesforce-devops-test-runs/#declare-the-test-tools).
+- Test tools: each tool declared in `externalTestProviders` of the project config is tested with a real call (TestZeus refreshes its token, Xray authenticates, Azure DevOps Test Plans reads the test runs of the project). The generic test command has no API: it is connected as soon as it is declared. A project that declares no test tool gets no line for them. See [External tests](https://sfdx-hardis.cloudity.com/salesforce-devops-external-tests/#declare-the-test-tools).
 - `tokenSource` says where the token comes from: `env` (a variable of the environment or of the `.env` file), or the CLI it was read from. No token value is ever displayed or returned.
 - The command exits with 0 whatever the answer: read `connected` in the JSON output.
 
@@ -68,15 +68,15 @@ _The git provider reached with the token of gh, and the Jira account of the proj
 
 ## Parameters
 
-| Name         |  Type   | Description                                                             | Default | Required |             Options             |
-|:-------------|:-------:|:------------------------------------------------------------------------|:-------:|:--------:|:-------------------------------:|
-| agent        | boolean | Run in non-interactive mode for agents and automation                   |         |          |                                 |
-| debug<br/>-d | boolean | Activate debug mode (more logs)                                         |         |          |                                 |
-| flags-dir    | option  | Import flag values from a directory.                                    |         |          |                                 |
-| json         | boolean | Format output as json.                                                  |         |          |                                 |
-| skipauth     | boolean | Skip authentication check when a default username is required           |         |          |                                 |
-| type<br/>-t  | option  | Providers to check: git, ticketing, test-runs, or all of them (default) |         |          | git<br/>ticketing<br/>test-runs |
-| websocket    | option  | Websocket host:port for VsCode SFDX Hardis UI integration               |         |          |                                 |
+| Name         |  Type   | Description                                                                  | Default | Required |               Options                |
+|:-------------|:-------:|:-----------------------------------------------------------------------------|:-------:|:--------:|:------------------------------------:|
+| agent        | boolean | Run in non-interactive mode for agents and automation                        |         |          |                                      |
+| debug<br/>-d | boolean | Activate debug mode (more logs)                                              |         |          |                                      |
+| flags-dir    | option  | Import flag values from a directory.                                         |         |          |                                      |
+| json         | boolean | Format output as json.                                                       |         |          |                                      |
+| skipauth     | boolean | Skip authentication check when a default username is required                |         |          |                                      |
+| type<br/>-t  | option  | Providers to check: git, ticketing, external-tests, or all of them (default) |         |          | git<br/>ticketing<br/>external-tests |
+| websocket    | option  | Websocket host:port for VsCode SFDX Hardis UI integration                    |         |          |                                      |
 
 ## Examples
 
@@ -97,7 +97,7 @@ $ sf hardis:project:connection:check --type ticketing --agent --json
 ```
 
 ```shell
-$ sf hardis:project:connection:check --type test-runs --agent --json
+$ sf hardis:project:connection:check --type external-tests --agent --json
 ```
 
 

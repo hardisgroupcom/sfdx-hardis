@@ -9,15 +9,14 @@ import { prompts } from '../../../../common/utils/prompts.js';
 import { generateCsvFile, generateReportPath } from '../../../../common/utils/filesUtils.js';
 import { assertPushable, resolveNotebookInput } from '../../../../common/utils/testNotebookUtils.js';
 import {
-  buildTestManagementProviders,
-  describeRequiredSettings,
-  pushCases,
-  PushReport,
-  selectTestManagementProvider,
-  TEST_MANAGEMENT_PROVIDER_KEYS,
-} from '../../../../common/testManagementProvider/index.js';
-import { TestManagementProviderRoot } from '../../../../common/testManagementProvider/testManagementProviderRoot.js';
-import { postTestCasesSummaries } from '../../../../common/testManagementProvider/utils/testCasesSummary.js';
+  buildTestCaseProviders,
+  describeTestCaseRequiredSettings,
+  selectTestCaseProvider,
+  TEST_CASE_PROVIDER_KEYS,
+} from '../../../../common/externalTestProvider/index.js';
+import { ExternalTestProviderRoot } from '../../../../common/externalTestProvider/externalTestProviderRoot.js';
+import { pushCases, PushReport } from '../../../../common/externalTestProvider/utils/testCaseUtils.js';
+import { postTestCasesSummaries } from '../../../../common/externalTestProvider/utils/testCasesSummary.js';
 import { PostCommentResult } from '../../../../common/ticketProvider/utils/ticketComment.js';
 import type { CommandReport } from '../../../../common/docBuilder/commandScreenshots.js';
 import { getConfig } from '../../../../config/index.js';
@@ -125,7 +124,7 @@ The same applies in CI.
     }),
     provider: Flags.string({
       char: 'p',
-      options: TEST_MANAGEMENT_PROVIDER_KEYS,
+      options: TEST_CASE_PROVIDER_KEYS,
       description: 'Test management tool to send the test cases to. Defaults to the testCasesProvider configuration',
     }),
     'post-comment': Flags.boolean({
@@ -206,7 +205,7 @@ The same applies in CI.
    * configuration, never in dry run. A summary that cannot be posted is a warning: the test cases
    * themselves are written, so the exit code does not change.
    */
-  private async postSummaries(flags: any, provider: TestManagementProviderRoot, cases: any[], report: PushReport): Promise<PostCommentResult[]> {
+  private async postSummaries(flags: any, provider: ExternalTestProviderRoot, cases: any[], report: PushReport): Promise<PostCommentResult[]> {
     const config = await getConfig('user');
     if (flags['dry-run'] || (flags['post-comment'] !== true && config.testCasesPostComment !== true)) {
       return [];
@@ -226,17 +225,17 @@ The same applies in CI.
   }
 
   /** --provider, then the testCasesProvider configuration, then a prompt in interactive sessions. */
-  private async resolveProvider(flagValue: string | undefined, nonInteractive: boolean): Promise<TestManagementProviderRoot> {
+  private async resolveProvider(flagValue: string | undefined, nonInteractive: boolean): Promise<ExternalTestProviderRoot> {
     const config = await getConfig('user');
     const key = flagValue || config.testCasesProvider;
     if (key) {
       // Only the chosen provider is built: no Azure DevOps detection for an Xray run
-      return selectTestManagementProvider(await buildTestManagementProviders(config, String(key)), String(key));
+      return selectTestCaseProvider(await buildTestCaseProviders(config, String(key)), String(key));
     }
-    const providers = await buildTestManagementProviders(config);
-    const configured = providers.filter((descriptor) => descriptor.provider.isActive);
+    const providers = await buildTestCaseProviders(config);
+    const configured = providers.filter((descriptor) => descriptor.provider.testCasesActive);
     if (configured.length === 0) {
-      throw new SfError(t('testCasesNoActiveProvider') + '\n' + describeRequiredSettings(providers));
+      throw new SfError(t('testCasesNoActiveProvider') + '\n' + describeTestCaseRequiredSettings(providers));
     }
     if (nonInteractive) {
       throw new SfError(t('testCasesProviderRequired', { providers: configured.map((descriptor) => descriptor.key).join(', ') }));
@@ -250,7 +249,7 @@ The same applies in CI.
     });
     const chosen = String(answer.value);
     uxLog('action', this, c.cyan(t('testCasesProviderSelected', { provider: chosen })));
-    return selectTestManagementProvider(providers, chosen);
+    return selectTestCaseProvider(providers, chosen);
   }
 
   /** Confirmation before writing, skipped in dry run, in CI and in agent mode. */

@@ -1,0 +1,167 @@
+import c from 'chalk';
+import { SfError } from '@salesforce/core';
+import { CommonPullRequestInfo, GitProvider } from '../gitProvider/index.js';
+import { getCurrentGitBranch, uxLog } from './index.js';
+import { prompts } from './prompts.js';
+import { t } from './i18n.js';
+import {
+  buildBranchStatusExternalTestContexts,
+  buildBranchExternalTestContext,
+  buildPullRequestExternalTestContext,
+  evaluateExternalTestGates,
+  loadExternalTestGates,
+} from './externalTestUtils.js';
+import { describeExternalTestOutcome } from '../externalTestProvider/utils/externalTestFormat.js';
+import type { ExternalTestGate, ExternalTestGateResult, ExternalTestProviderDeclaration, ExternalTestWhen } from '../externalTestProvider/utils/externalTestTypes.js';
+import { allExternalTestProviders, getDeclaredExternalTestProviders, isKnownExternalTestProvider } from '../externalTestProvider/index.js';
+import { getConfig } from '../../config/index.js';
+
+/** A gate as the commands return it: the definition, its phase and where it was declared. */
+export type SerializedExternalTestGate = Omit<ExternalTestGate, 'pullRequest'> & { pullRequestId?: number };
+
+/**
+ * The Pull Request a command works on: --pr, else the open Pull Request of the current branch,
+ * else (interactive only) a number typed by the user.
+ */
+export async function resolveExternalTestPullRequest(prFlag: string | undefined, headless: boolean): Promise<CommonPullRequestInfo | null> {
+  let prNumber = prFlag ? Number(String(prFlag).replace(/^#/, '')) : NaN;
+  if (!prFlag) {
+    const current = await GitProvider.getPullRequestInfo({ useCache: true });
+    if (current) {
+      return current;
+    }
+    if (headless) {
+      return null;
+    }
+    const answer = await prompts({
+      type: 'number',
+      name: 'value',
+      message: t('externalTestPromptPullRequest'),
+      description: t('externalTestPromptPullRequestDescription'),
+    });
+    prNumber = Number(answer.value);
+  }
+  if (!Number.isInteger(prNumber) || prNumber <= 0) {
+    throw new SfError(t('externalTestInvalidPullRequest', { value: prFlag ?? '' }));
+  }
+  const gitProvider = await GitProvider.getInstance();
+  if (!gitProvider) {
+    throw new SfError(t('externalTestGitProviderRequired'));
+  }
+  const pullRequest = await gitProvider.getPullRequestById(prNumber);
+  if (!pullRequest) {
+    throw new SfError(t('externalTestPullRequestNotFound', { pr: prNumber }));
+  }
+  return pullRequest;
+}
+
+/** The test tools the project declares, with their label and whether sfdx-hardis knows them. No call to the tools. */
+export async function listDeclaredExternalTestProviders(): Promise<Array<ExternalTestProviderDeclaration & { label: string; known: boolean }>> {
+  return getDeclaredExternalTestProviders(await getConfig('project')).map((declaration) => {
+    const descriptor = allExternalTestProviders.find((candidate) => candidate.key === declaration.provider);
+    return { ...declaration, label: descriptor?.label || declaration.provider, known: isKnownExternalTestProvider(declaration.provider) };
+  });
+}
+
+/** The gates of both phases that apply to a Pull Request, or to a target branch when there is none. */
+export async function listExternalTestGatesForCommand(
+  pullRequest: CommonPullRequestInfo | null,
+  targetBranch: string | null
+): Promise<{ preDeploy: SerializedExternalTestGate[]; postDeploy: SerializedExternalTestGate[] }> {
+  const gatesOf = async (when: ExternalTestWhen): Promise<SerializedExternalTestGate[]> => {
+    const context = pullRequest
+      ? await buildPullRequestExternalTestContext(pullRequest, when)
+      : { ...buildBranchExternalTestContext(targetBranch || (await getCurrentGitBranch({ formatted: true })) || ''), when };
+    return (await loadExternalTestGates(context)).map(serializeExternalTestGate);
+  };
+  return { preDeploy: await gatesOf('pre-deploy'), postDeploy: await gatesOf('post-deploy') };
+}
+
+/**
+ * Latest results of the gates of a Pull Request, read only: nothing is started. Pre-deployment
+ * gates on the org of its source branch (what its validation would decide), post-deployment gates
+ * on the org of its target branch (the tests started by the last deployments).
+ */
+export async function checkExternalTestsOfPullRequest(
+  pullRequest: CommonPullRequestInfo,
+  gateIds?: string[]
+): Promise<{ preDeploy: ExternalTestGateResult[]; postDeploy: ExternalTestGateResult[] }> {
+  const evaluate = async (when: ExternalTestWhen) => {
+    const context = await buildPullRequestExternalTestContext(pullRequest, when);
+    return evaluateExternalTestGates(await loadExternalTestGates(context), context, { readOnly: true, gateIds });
+  };
+  return { preDeploy: await evaluate('pre-deploy'), postDeploy: await evaluate('post-deploy') };
+}
+
+/**
+ * Latest results on the org of a branch, without a Pull Request (DevOps Pipeline branch status).
+ * Only the gates that name their tests (suites, or a written list of tickets): the tickets of a
+ * deployment are only known from its Pull Requests.
+ */
+export async function checkExternalTestsOfBranch(branch: string): Promise<ExternalTestGateResult[]> {
+  const results: ExternalTestGateResult[] = [];
+  // A branch is the source of the pre-deployment gates of its next steps, and the target of its own post-deployment ones
+  for (const context of await buildBranchStatusExternalTestContexts(branch)) {
+    const gates = (await loadExternalTestGates(context)).filter((gate) => gate.scope === 'suites' || (gate.tickets || []).length > 0);
+    results.push(...(await evaluateExternalTestGates(gates, context, { readOnly: true })));
+  }
+  return results;
+}
+
+/**
+ * Run one gate of a Pull Request now: a pre-deployment gate runs its tests on the org of the source
+ * branch and waits for them, a post-deployment gate starts its tests on the org of the target branch.
+ */
+export async function runExternalTestOfPullRequest(pullRequest: CommonPullRequestInfo, gateId: string): Promise<ExternalTestGateResult> {
+  for (const when of ['pre-deploy', 'post-deploy'] as ExternalTestWhen[]) {
+    const context = await buildPullRequestExternalTestContext(pullRequest, when);
+    const gates = (await loadExternalTestGates(context)).filter((gate) => gate.id === gateId);
+    if (gates.length > 0) {
+      const [result] = await evaluateExternalTestGates(gates, context, { forceRun: when === 'pre-deploy', gateIds: [gateId] });
+      return result;
+    }
+  }
+  throw new SfError(t('externalTestGateNotFound', { id: gateId, pr: pullRequest.idStr }));
+}
+
+/** The ids of the gates of a Pull Request, for the interactive choice of the gate to run. */
+export async function promptExternalTestGate(pullRequest: CommonPullRequestInfo): Promise<string> {
+  const { preDeploy, postDeploy } = await listExternalTestGatesForCommand(pullRequest, null);
+  const gates = [...preDeploy, ...postDeploy];
+  if (gates.length === 0) {
+    throw new SfError(t('externalTestNoGates', { pr: pullRequest.idStr }));
+  }
+  const answer = await prompts({
+    type: 'select',
+    name: 'value',
+    message: t('externalTestPromptGate'),
+    description: t('externalTestPromptGateDescription'),
+    choices: gates.map((gate) => ({
+      title: `${gate.label || gate.id} (${gate.when === 'pre-deploy' ? t('externalTestsPreDeployLabel') : t('externalTestsPostDeployLabel')})`,
+      value: gate.id,
+    })),
+  });
+  return String(answer.value);
+}
+
+export function serializeExternalTestGate(gate: ExternalTestGate): SerializedExternalTestGate {
+  const { pullRequest, ...definition } = gate;
+  return { ...definition, pullRequestId: pullRequest?.idNumber };
+}
+
+/** One row per gate, for the console table and its report file. */
+export function buildExternalTestResultRows(results: ExternalTestGateResult[]): Array<Record<string, string>> {
+  return results.map((result) => ({
+    label: result.label,
+    when: result.when,
+    provider: result.providerLabel,
+    environment: result.environment,
+    status: result.blocking ? `${result.status} (blocking)` : result.status,
+    result: describeExternalTestOutcome(result),
+    link: result.runs.find((run) => run.url)?.url || '',
+  }));
+}
+
+export function logNoExternalTestGates(commandThis: any, subject: string): void {
+  uxLog('action', commandThis, c.cyan(t('externalTestNoGatesFor', { subject })));
+}
