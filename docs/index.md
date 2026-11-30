@@ -25,7 +25,7 @@ comments: false
 
 <div class="hd-actions" markdown>
 [Set up your pipeline](salesforce-devops-home.md){ .hd-btn .hd-btn--light }
-[Take the free course](salesforce-devops-training.md){ .hd-btn .hd-btn--ghost }
+[Take the free course](#course){ .hd-btn .hd-btn--ghost }
 </div>
 
 <div class="hd-command" markdown>
