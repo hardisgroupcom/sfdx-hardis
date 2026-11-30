@@ -1935,6 +1935,13 @@
     "promoteversion",
     "quicktext",
     "Scrn",
-    "whatid"
+    "whatid",
+    "Coverable",
+    "CTRF",
+    "notapplicable",
+    "notexecuted",
+    "notrun",
+    "octoberswimmer",
+    "testzeus"
   ]
 }
