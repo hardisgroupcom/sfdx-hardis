@@ -120,7 +120,7 @@ All properties are described in the [configuration reference](schema/sfdx-hardis
 
 In VS Code, the project and branch external tests are edited in the **External tests** tab of the [Pipeline Settings](vscode-extension-pipeline-settings.md), and the external tests of a Pull Request in the **External tests** tab of its window.
 
-![External tests tab of the Pipeline Settings](assets/images/test-runs-settings.png)
+![External tests tab of the Pipeline Settings](assets/images/external-tests-settings.png)
 
 ### Which tests are checked or run
 
@@ -246,7 +246,7 @@ A keyword inside an HTML comment or a code block of the description does not cou
 - **Deployment notification** (Slack, Microsoft Teams, email): the results of the external tests, with links. A pre-deployment external test that did not pass turns the notification into a warning.
 - **VS Code**: the **External tests** tab of the Pull Request window shows the latest results and runs an external test on demand, and the DevOps Pipeline shows their status on the Pull Requests and the branches.
 
-    ![External tests tab of the Pull Request window: a blocking external test, the test that did not pass, and a Run button for each external test](assets/images/screenshot-pr-test-runs.jpg)
+    ![External tests tab of the Pull Request window: a blocking external test, the test that did not pass, and a Run button for each external test](assets/images/screenshot-pr-external-tests.jpg)
 
 - **Commands**: [hardis:project:external-test:list](hardis/project/external-test/list.md), [hardis:project:external-test:check](hardis/project/external-test/check.md) and [hardis:project:external-test:run](hardis/project/external-test/run.md).
 

@@ -4973,7 +4973,7 @@
           "externalTestUsername": {
             "$id": "#/properties/externalTestsPreDeploy/items/properties/externalTestUsername",
             "description": "User the tests run as, given to the test tool as a plain value. Credentials always stay in the test tool. Default: externalTestUsername of the Pull Request, branch or project config, then the targetUsername of the org.",
-            "title": "Test username",
+            "title": "External test username",
             "type": "string"
           },
           "maxAgeDays": {
@@ -5143,7 +5143,7 @@
           "externalTestUsername": {
             "$id": "#/properties/externalTestsPostDeploy/items/properties/externalTestUsername",
             "description": "User the tests run as, given to the test tool as a plain value. Credentials always stay in the test tool. Default: externalTestUsername of the Pull Request, branch or project config, then the targetUsername of the org.",
-            "title": "Test username",
+            "title": "External test username",
             "type": "string"
           },
           "includeTargetBranches": {
@@ -5192,7 +5192,7 @@
       "examples": [
         "qa.user@acme.com.uat"
       ],
-      "title": "Test username",
+      "title": "External test username",
       "type": "string"
     },
     "serviceNowAddDeploymentTag": {
