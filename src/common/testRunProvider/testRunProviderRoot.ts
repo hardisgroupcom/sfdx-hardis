@@ -29,6 +29,12 @@ export abstract class TestRunProviderRoot {
     return [];
   }
 
+  /** The latest results of the gate can be read without running its tests (read only status). */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  public canCheck(_gate: TestRunGate): boolean {
+    return true;
+  }
+
   /** The provider can start tests (mode run and post-deployment gates), not only read results. */
   public supportsRun(): boolean {
     return false;

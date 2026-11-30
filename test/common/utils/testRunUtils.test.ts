@@ -7,7 +7,7 @@ import { clearListMajorOrgsCache } from '../../../src/common/utils/orgConfigUtil
 import { allTestRunProviders, resetTestRunProviders } from '../../../src/common/testRunProvider/index.js';
 import { TestRunProviderRoot } from '../../../src/common/testRunProvider/testRunProviderRoot.js';
 import type { TestRunGate, TestRunScope, TestRunStartResult, TestRunTestResult } from '../../../src/common/testRunProvider/testRunTypes.js';
-import { buildPullRequestTestRunContext, evaluateTestRunGates, loadTestRunGates, TestRunContext } from '../../../src/common/utils/testRunUtils.js';
+import { buildBranchStatusTestRunContexts, buildPullRequestTestRunContext, evaluateTestRunGates, loadTestRunGates, TestRunContext } from '../../../src/common/utils/testRunUtils.js';
 import { GitProvider } from '../../../src/common/gitProvider/index.js';
 import { restoreProcessEnv } from './envTestHelper.js';
 
@@ -30,6 +30,9 @@ class FakeTestRunProvider extends TestRunProviderRoot {
   }
   public needsOrg(gate: TestRunGate): boolean {
     return gate.parameters?.needsOrg !== false;
+  }
+  public canCheck(gate: TestRunGate): boolean {
+    return gate.parameters?.checkable !== false;
   }
   public async check(scope: TestRunScope): Promise<TestRunTestResult[]> {
     fake.scopes.push({ action: 'check', scope });
@@ -94,7 +97,7 @@ describe('Test run gates', () => {
     );
     await fs.writeFile(
       path.join(tmpDir, 'config', 'branches', '.sfdx-hardis.integration.yml'),
-      ['targetUsername: ci@acme.com.int', 'instanceUrl: https://acme--int.sandbox.my.salesforce.com', 'testRunEnvironment: int_env', ''].join('\n')
+      ['mergeTargets:', '  - uat', 'targetUsername: ci@acme.com.int', 'instanceUrl: https://acme--int.sandbox.my.salesforce.com', 'testRunEnvironment: int_env', ''].join('\n')
     );
     await fs.writeFile(
       path.join(tmpDir, 'config', 'branches', '.sfdx-hardis.uat.yml'),
@@ -279,5 +282,19 @@ describe('Test run gates', () => {
     } finally {
       GitProvider.getInstance = originalGetInstance;
     }
+  });
+
+  it('skips, in read only mode, a gate whose results only come from running its tests', async () => {
+    const [result] = await evaluateTestRunGates([gate({ mode: 'run', parameters: { checkable: false } })], context(), { readOnly: true });
+    expect(result).to.include({ status: 'skipped', skippedCode: 'not-checkable', blocking: false });
+    expect(fake.scopes).to.have.lengthOf(0);
+  });
+
+  it('reads the status of a branch as the source of its next steps, and the target of its own post-deployment gates', async () => {
+    const contexts = await buildBranchStatusTestRunContexts('integration');
+    expect(contexts.map((entry) => `${entry.when}:${entry.sourceBranch}->${entry.targetBranch}`)).to.deep.equal([
+      'pre-deploy:integration->uat',
+      'post-deploy:integration->integration',
+    ]);
   });
 });

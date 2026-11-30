@@ -123,6 +123,20 @@ export async function buildPullRequestTestRunContext(
  * Context of a branch with no Pull Request (DevOps Pipeline branch status): the post-deployment
  * gates that target it and the project gates, read on its own org.
  */
+/**
+ * Contexts of the status of a branch, read on its own org: the pre-deployment gates of each of its
+ * next steps (mergeTargets of its branch config: the branch is their source), then its own
+ * post-deployment gates (the branch is their target).
+ */
+export async function buildBranchStatusTestRunContexts(branch: string): Promise<TestRunContext[]> {
+  const branchConfig = await readBranchConfig(branch);
+  const nextBranches: string[] = Array.isArray(branchConfig?.mergeTargets) ? branchConfig.mergeTargets.map(String).filter(Boolean) : [];
+  return [
+    ...nextBranches.map((target) => ({ ...buildBranchTestRunContext(target), when: 'pre-deploy' as TestRunWhen, sourceBranch: branch })),
+    { ...buildBranchTestRunContext(branch), when: 'post-deploy' as TestRunWhen },
+  ];
+}
+
 export function buildBranchTestRunContext(branch: string): TestRunContext {
   return {
     when: 'post-deploy',
@@ -253,6 +267,10 @@ async function evaluateOneGate(
   const skip = getSkip(gate, provider!, context, facts.majorBranchNames, options);
   if (skip) {
     return buildSkippedResult(gate, context, skip.code, skip.reason, provider!.getLabel());
+  }
+  // Read only (status in VS Code, test-run:check): a gate whose results can only come from running it has nothing to read
+  if (getEffectiveMode(gate, context, options) === 'check' && !provider!.canCheck(gate)) {
+    return buildSkippedResult(gate, context, 'not-checkable', t('testRunSkippedNotCheckable'), provider!.getLabel());
   }
 
   // Scope

@@ -5,11 +5,11 @@ import { getCurrentGitBranch, uxLog } from './index.js';
 import { prompts } from './prompts.js';
 import { t } from './i18n.js';
 import {
+  buildBranchStatusTestRunContexts,
   buildBranchTestRunContext,
   buildPullRequestTestRunContext,
   evaluateTestRunGates,
   loadTestRunGates,
-  TestRunContext,
 } from './testRunUtils.js';
 import { describeTestRunOutcome } from '../testRunProvider/testRunFormat.js';
 import type { TestRunGate, TestRunGateResult, TestRunWhen } from '../testRunProvider/testRunTypes.js';
@@ -90,9 +90,8 @@ export async function checkTestRunsOfPullRequest(
  */
 export async function checkTestRunsOfBranch(branch: string): Promise<TestRunGateResult[]> {
   const results: TestRunGateResult[] = [];
-  for (const when of ['pre-deploy', 'post-deploy'] as TestRunWhen[]) {
-    // A branch is the source of the pre-deployment gates of its next step, and the target of its own post-deployment ones
-    const context: TestRunContext = { ...buildBranchTestRunContext(branch), when };
+  // A branch is the source of the pre-deployment gates of its next steps, and the target of its own post-deployment ones
+  for (const context of await buildBranchStatusTestRunContexts(branch)) {
     const gates = (await loadTestRunGates(context)).filter((gate) => gate.scope === 'suites' || (gate.tickets || []).length > 0);
     results.push(...(await evaluateTestRunGates(gates, context, { readOnly: true })));
   }

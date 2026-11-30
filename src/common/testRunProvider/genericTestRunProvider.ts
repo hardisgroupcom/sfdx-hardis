@@ -43,6 +43,11 @@ export class GenericTestRunProvider extends TestRunProviderRoot {
     return true;
   }
 
+  // A gate with a run command only has no results to read: they come from running it
+  public canCheck(gate: TestRunGate): boolean {
+    return String(gate.parameters?.checkCommand || '').trim() !== '';
+  }
+
   public needsOrg(gate: TestRunGate): boolean {
     return gate.parameters?.needsOrg !== false;
   }
