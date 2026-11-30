@@ -116,7 +116,8 @@ export class TestZeusTestRunProvider extends TestRunProviderRoot {
         created_by: session.userId,
         modified_by: session.userId,
       });
-      runs.push({ id: `${GROUP_RUN_PREFIX}${group.id}`, url: `${this.appUrl}/test-run-group/${group.id}`, label: `${tests.length} test(s)` });
+      // TestZeus has no page for a run group: link to its list of test runs
+      runs.push({ id: `${GROUP_RUN_PREFIX}${group.id}`, url: `${this.appUrl}/test-runs`, label: `${tests.length} test(s)` });
     }
     for (const suiteRef of scope.suites) {
       const suite = await this.getSuite(suiteRef);
@@ -147,6 +148,8 @@ export class TestZeusTestRunProvider extends TestRunProviderRoot {
   public async waitForRuns(scope: TestRunScope, runs: TestRunRef[], timeoutMinutes: number): Promise<TestRunTestResult[]> {
     const deadline = Date.now() + timeoutMinutes * 60000;
     const results: TestRunTestResult[] = [];
+    // The ticket of each test, so a result says which ticket it proves
+    const ticketOfTest = new Map((await this.listTestsOfTickets(scope.tickets)).map((test) => [test.id, test.ticket]));
     for (const run of runs) {
       const [collection, id] = run.id.startsWith(SUITE_RUN_PREFIX)
         ? ['test_suite_runs', run.id.slice(SUITE_RUN_PREFIX.length)]
@@ -165,7 +168,7 @@ export class TestZeusTestRunProvider extends TestRunProviderRoot {
       const groupRuns = await this.list('test_runs', `test_run_group = ${quote(id)}`, { sort: 'created', expand: 'test' });
       for (const testRun of groupRuns) {
         const test = testRun.expand?.test;
-        const result = this.toTestResult(testRun, { id: testRun.test, name: test?.display_name || test?.name || testRun.name || testRun.id });
+        const result = this.toTestResult(testRun, { id: testRun.test, name: test?.display_name || test?.name || testRun.name || testRun.id, ticket: ticketOfTest.get(testRun.test) });
         results.push(ended || result.status !== 'running' ? result : { ...result, message: t('testRunTimeout', { label: scope.gate.label || scope.gate.id, minutes: timeoutMinutes }) });
       }
     }
@@ -180,7 +183,8 @@ export class TestZeusTestRunProvider extends TestRunProviderRoot {
     const testsById = new Map<string, TestZeusTest>();
     for (const tag of tags) {
       const ticket = tickets.find((candidate) => candidate === tag.name) || tickets.find((candidate) => candidate === tag.value);
-      const tests = await this.list('tests', this.and([`tags ?= ${quote(tag.id)}`, 'is_deleted != true']));
+      // `tags` holds the tag ids as a list, not a relation: "~" (contains) matches, "?=" never does
+      const tests = await this.list('tests', this.and([`tags ~ ${quote(tag.id)}`, 'is_deleted != true']));
       for (const test of tests) {
         if (!testsById.has(test.id)) {
           testsById.set(test.id, { id: test.id, name: test.display_name || test.name || test.id, ticket });
