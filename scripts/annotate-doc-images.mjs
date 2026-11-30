@@ -29,6 +29,7 @@ import fs from "fs";
 import path from "path";
 import crypto from "crypto";
 import { fileURLToPath, pathToFileURL } from "url";
+import { launchHeadlessChrome } from "./headless-chrome.mjs";
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, "..");
@@ -153,20 +154,6 @@ function workItem(key, entry) {
   return { rel: key, entry, source, out: path.join(OUT_ROOT, outRel), hash: specHash(source, entry) };
 }
 
-export async function launchBrowser() {
-  const { default: puppeteer } = await import("puppeteer-core");
-  // Its own headless Chrome, never the user's browser: this only renders local
-  // files, so it needs no session, and an isolated instance cannot be blocked by
-  // whatever the user is doing in theirs.
-  const options = { headless: true };
-  if (process.env.PUPPETEER_EXECUTABLE_PATH) {
-    options.executablePath = process.env.PUPPETEER_EXECUTABLE_PATH;
-  } else {
-    options.channel = "chrome";
-  }
-  return puppeteer.launch(options);
-}
-
 async function main() {
   const entries = loadSpec();
   const stamps = fs.existsSync(STAMPS) ? JSON.parse(fs.readFileSync(STAMPS, "utf8")) : {};
@@ -223,7 +210,7 @@ async function main() {
     fs.writeFileSync(STAMPS, `${JSON.stringify(kept, null, 2)}\n`);
   };
 
-  const browser = await launchBrowser();
+  const browser = await launchHeadlessChrome();
   try {
     const page = await browser.newPage();
     for (const item of work) {
@@ -242,7 +229,7 @@ async function main() {
 
 /**
  * Draws the pills on a PNG and writes the result to `out`, as PNG or WebP (from the extension of
- * `out`). `page` is a page of launchBrowser(). The command screenshots of
+ * `out`). `page` is a page of launchHeadlessChrome() (scripts/headless-chrome.mjs). The command screenshots of
  * scripts/command-screenshots draw their pills with it too.
  */
 export async function renderAnnotated(page, source, pills, out, { quality = 90 } = {}) {
