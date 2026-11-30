@@ -49,7 +49,18 @@ Then:
 
 ### Need help?
 
-[Cloudity](https://cloudity.com/), the company behind sfdx-hardis, offers an [assisted setup and a full setup service](salesforce-devops-home.md#get-help-from-cloudity). Community support is available through [GitHub issues](https://github.com/hardisgroupcom/sfdx-hardis/issues).
+<div class="hd-page-hero hd-ps-cta" markdown="0">
+<div>
+<h2>Let the people who build sfdx-hardis set up your pipeline</h2>
+<p>Cloudity writes sfdx-hardis. Its experts can set up your pipeline end to end, ready to go live, or ride along while your team follows this guide.</p>
+</div>
+<div class="hd-actions">
+<a class="hd-btn hd-btn--light" href="https://cloudity.com/contact-us/" target="_blank" rel="noopener">Talk to a Cloudity expert</a>
+<a class="hd-btn hd-btn--ghost" href="../salesforce-professional-services/#tiers">Compare the setup offers</a>
+</div>
+</div>
+
+Prefer to do it on your own? Ask the community in [GitHub issues](https://github.com/hardisgroupcom/sfdx-hardis/issues).
 
 <!-- training-links:start -->
 
