@@ -3300,6 +3300,75 @@
       ],
       "reports": {}
     },
+    "hardis:project:test-run:check": {
+      "shots": [
+        {
+          "image": "assets/images/commands/project/test-run/check.webp",
+          "caption": "The latest results of the test run gates of Pull Request",
+          "pills": [
+            {
+              "n": 1,
+              "x": 3.4,
+              "y": 4.1,
+              "w": 96.6,
+              "h": 98.9,
+              "legend": "A test failed on the integration org, so the validation of the Pull Request would stop"
+            },
+            {
+              "n": 2,
+              "x": 3.4,
+              "y": 4.1,
+              "w": 96.6,
+              "h": 98.9,
+              "legend": "The suite never ran on the integration org"
+            }
+          ]
+        }
+      ],
+      "reports": {
+        "test-run-results": {
+          "image": "assets/images/commands/project/test-run/check-report-test-run-results.webp"
+        }
+      }
+    },
+    "hardis:project:test-run:list": {
+      "shots": [
+        {
+          "image": "assets/images/commands/project/test-run/list.webp",
+          "caption": "The test run gates of Pull Request",
+          "pills": []
+        }
+      ],
+      "reports": {
+        "test-run-gates": {
+          "image": "assets/images/commands/project/test-run/list-report-test-run-gates.webp"
+        }
+      }
+    },
+    "hardis:project:test-run:run": {
+      "shots": [
+        {
+          "image": "assets/images/commands/project/test-run/run-1.webp",
+          "caption": "Pick the gate whose tests run now",
+          "pills": []
+        },
+        {
+          "image": "assets/images/commands/project/test-run/run.webp",
+          "caption": "The quote regression suite runs on the integration org, and the command waits for its result",
+          "pills": [
+            {
+              "n": 1,
+              "x": 7.8,
+              "y": 28.3,
+              "w": 22.8,
+              "h": 2.7,
+              "legend": "The result TestZeus returned"
+            }
+          ]
+        }
+      ],
+      "reports": {}
+    },
     "hardis:scratch:create": {
       "shots": [
         {

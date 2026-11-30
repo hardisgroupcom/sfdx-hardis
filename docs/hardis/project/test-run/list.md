@@ -41,6 +41,12 @@ No flag is required: without `--pr` the command uses the Pull Request of the cur
 </details>
 
 
+## Screenshots
+
+![The test run gates of Pull Request](../../../assets/images/commands/project/test-run/list.webp)
+
+_The test run gates of Pull Request_
+
 ## Reports
 
 The command writes these reports in the `hardis-report` folder of the project: a CSV file, and its Excel copy (XLSX) in the `xls` sub-folder.
@@ -50,6 +56,8 @@ The command writes these reports in the `hardis-report` folder of the project: a
 One row per test run gate: its phase, its test tool, what it tests and where it was declared.
 
 Files: `test-run-gates-*.csv`, `xls/test-run-gates-*.xlsx`
+
+![Test run gates report in Excel](../../../assets/images/commands/project/test-run/list-report-test-run-gates.webp)
 
 ## Parameters
 

@@ -12,7 +12,7 @@
       "delay": 1200,
       "message": {
         "event": "commandLogLine",
-        "logType": "error",
+        "logType": "warning",
         "message": "[TestRuns] End to end tests of the tickets (integration_env): 3 passed, 1 failed"
       }
     },
@@ -36,7 +36,7 @@
       "delay": 700,
       "message": {
         "event": "commandLogLine",
-        "logType": "error",
+        "logType": "warning",
         "message": "[TestRuns] Quote regression suite (integration_env): 1 never ran"
       }
     },
@@ -78,6 +78,13 @@
         "event": "commandLogLine",
         "logType": "warning",
         "message": "2 test run gate(s) would block the validation of this Pull Request."
+      }
+    },
+    {
+      "delay": 200,
+      "message": {
+        "event": "closeClient",
+        "status": "success"
       }
     }
   ]

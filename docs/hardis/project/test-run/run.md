@@ -39,6 +39,18 @@ Required in agent mode: `--gate`. Without `--pr`, the Pull Request of the curren
 </details>
 
 
+## Screenshots
+
+![Pick the gate whose tests run now](../../../assets/images/commands/project/test-run/run-1.webp)
+
+_Pick the gate whose tests run now_
+
+![The quote regression suite runs on the integration org, and the command waits for its result](../../../assets/images/commands/project/test-run/run.webp)
+
+_The quote regression suite runs on the integration org, and the command waits for its result_
+
+- **(1)** The result TestZeus returned
+
 ## Parameters
 
 | Name         |  Type   | Description                                                   | Default | Required | Options |
