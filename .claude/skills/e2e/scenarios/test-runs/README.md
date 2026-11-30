@@ -100,6 +100,8 @@ TestZeus tests: `sfdx_hardis_e2e_hel_1_home` (tag value `HEL-1`, meant to pass) 
   browser logs in without a code is refused. Trust only the two TestZeus IPs and use its package.
 - On TestZeus, the `tags` of a test is a list of ids, not a relation: the filter `tags ?= "<id>"` matches
   nothing, `tags ~ "<id>"` does (the provider uses `~`).
+- Never put an emoji beyond the basic plane (🚀, 🔍) in a `grep` pattern of the harness: Git Bash on Windows
+  garbles it on the way to the native `grep`, and the check fails on a comment that has it. ✅ and ❌ pass.
 - TestZeus creates one more environment per connection (`<connection>_<id>`): leave it.
 - aer is the free version, installed in each job (`sf plugins install`, then `--install-aer`): no
   license key.
