@@ -4560,6 +4560,7 @@
   "testRunSkippedFeatureBranch": "feature branch には変更を含む org がないため、ソースに対して実行されるテストのみが適用されます",
   "testRunSkippedKeyword": "Pull Request の説明に含まれる {{keyword}} によりスキップされました",
   "testRunSkippedNoSourceBranch": "このデプロイのソース branch が不明です",
+  "testRunSkippedNotCheckable": "結果はテストを実行したときにのみ得られます。Run を使用してください",
   "testRunStarting": "{{environment}} で {{label}} のテストを開始しています...",
   "testRunStoppedByFailure": "{{label}} が先に失敗しました",
   "testRunSuiteNotFound": "{{label}}: {{suite}} という名前のテスト suite はありません。",

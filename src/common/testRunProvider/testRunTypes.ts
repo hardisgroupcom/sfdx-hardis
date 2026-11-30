@@ -116,7 +116,8 @@ export type TestRunSkippedCode =
   | 'skip-env-var'
   | 'stopped-by-failure'
   | 'no-source-branch'
-  | 'invalid-definition';
+  | 'invalid-definition'
+  | 'not-checkable';
 
 /** Outcome of one gate in this job: shown in the PR comment, the notification and the extension. */
 export interface TestRunGateResult {

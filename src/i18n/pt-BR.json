@@ -4529,6 +4529,7 @@
   "testRunSkippedFeatureBranch": "um feature branch não tem org com a alteração: apenas testes executados no código-fonte se aplicam",
   "testRunSkippedKeyword": "ignorado por {{keyword}} na descrição do Pull Request",
   "testRunSkippedNoSourceBranch": "o branch de origem deste deploy é desconhecido",
+  "testRunSkippedNotCheckable": "seus resultados só vêm da execução dos testes: use Run",
   "testRunsNoTests": "nenhum teste encontrado",
   "testRunsNoTickets": "nenhum ticket neste deploy",
   "testRunsPhaseStart": "{{phase}}: {{count}} gate(s)",

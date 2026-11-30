@@ -4563,6 +4563,7 @@
   "testRunSkippedFeatureBranch": "une branche de fonctionnalité n'a pas d'org contenant la modification : seuls les tests exécutés sur les sources s'appliquent",
   "testRunSkippedKeyword": "ignoré par {{keyword}} dans la description de la Pull Request",
   "testRunSkippedNoSourceBranch": "la branche source de ce déploiement est inconnue",
+  "testRunSkippedNotCheckable": "ses résultats ne viennent qu'en exécutant ses tests : utilisez Run",
   "testRunStarting": "Démarrage des tests de {{label}} sur {{environment}}...",
   "testRunStoppedByFailure": "{{label}} a échoué avant",
   "testRunSuiteNotFound": "{{label}} : aucune test suite nommée {{suite}}.",

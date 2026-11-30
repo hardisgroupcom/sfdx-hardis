@@ -31,7 +31,8 @@ Nothing is started: this is the status a validation job would see now.
 - With \`--pr\` (or the Pull Request of the current branch):
   - the pre-deployment gates are read on the org of the source branch, and the result says which ones would block its validation;
   - the post-deployment gates are read on the org of the target branch: the tests started by the latest deployments there.
-- With \`--branch\`, the gates that name their tests (suites, or a written list of tickets) are read on the org of that branch. The VS Code DevOps Pipeline shows it on the branch.
+- With \`--branch\`, the gates that name their tests (suites, or a written list of tickets) are read on the org of that branch: the pre-deployment gates of its next steps (\`mergeTargets\` of its branch config), and its own post-deployment gates. The VS Code DevOps Pipeline shows it on the branch.
+- A gate whose results only come from running its tests (a generic command with no \`checkCommand\`) is skipped: use [hardis:project:test-run:run](${CONSTANTS.DOC_URL_ROOT}/hardis/project/test-run/run/).
 - \`--gate\` limits the check to some gates.
 - A gate whose tests are linked to tickets uses the tickets found in the title, description and branch name of the Pull Request.
 

@@ -4563,6 +4563,7 @@
   "testRunSkippedFeatureBranch": "feature branch nie ma org ze zmianą: obowiązują tylko testy uruchamiane na źródłach",
   "testRunSkippedKeyword": "pominięte przez {{keyword}} w opisie Pull Requesta",
   "testRunSkippedNoSourceBranch": "branch źródłowy tego wdrożenia jest nieznany",
+  "testRunSkippedNotCheckable": "wyniki powstają wyłącznie przez uruchomienie testów: należy użyć Run",
   "testRunStarting": "Uruchamianie testów {{label}} w środowisku {{environment}}...",
   "testRunStoppedByFailure": "{{label}} zakończyło się wcześniej niepowodzeniem",
   "testRunSuiteNotFound": "{{label}}: brak test suite o nazwie {{suite}}.",

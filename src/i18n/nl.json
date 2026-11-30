@@ -4563,6 +4563,7 @@
   "testRunSkippedFeatureBranch": "een feature branch heeft geen org met de wijziging: alleen tests die op de bronnen draaien zijn van toepassing",
   "testRunSkippedKeyword": "overgeslagen door {{keyword}} in de beschrijving van de Pull Request",
   "testRunSkippedNoSourceBranch": "de bronbranch van deze implementatie is onbekend",
+  "testRunSkippedNotCheckable": "de resultaten komen alleen van het uitvoeren van de tests: gebruik Run",
   "testRunStarting": "De tests van {{label}} worden gestart op {{environment}}...",
   "testRunStoppedByFailure": "{{label}} is eerder mislukt",
   "testRunSuiteNotFound": "{{label}}: geen testsuite met de naam {{suite}}.",
