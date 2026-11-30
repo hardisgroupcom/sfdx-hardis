@@ -7,7 +7,8 @@ import { clearListMajorOrgsCache } from '../../../src/common/utils/orgConfigUtil
 import { allTestRunProviders, resetTestRunProviders } from '../../../src/common/testRunProvider/index.js';
 import { TestRunProviderRoot } from '../../../src/common/testRunProvider/testRunProviderRoot.js';
 import type { TestRunGate, TestRunScope, TestRunStartResult, TestRunTestResult } from '../../../src/common/testRunProvider/testRunTypes.js';
-import { evaluateTestRunGates, loadTestRunGates, TestRunContext } from '../../../src/common/utils/testRunUtils.js';
+import { buildPullRequestTestRunContext, evaluateTestRunGates, loadTestRunGates, TestRunContext } from '../../../src/common/utils/testRunUtils.js';
+import { GitProvider } from '../../../src/common/gitProvider/index.js';
 import { restoreProcessEnv } from './envTestHelper.js';
 
 /** Results per gate id, scopes received, and whether it needs an org: set by each test. */
@@ -258,5 +259,25 @@ describe('Test run gates', () => {
     const [result] = await evaluateTestRunGates([gate({ mode: 'run' })], context(), { readOnly: true });
     expect(result.mode).to.equal('check');
     expect(fake.scopes.map((entry) => entry.action)).to.deep.equal(['check']);
+  });
+
+  it('reads the tickets of a promotion Pull Request from the commits it carries', async () => {
+    await fs.writeFile(
+      path.join(tmpDir, 'config', '.sfdx-hardis.yml'),
+      ['genericTicketingProviderRegex: "(HEL-[0-9]+)"', 'genericTicketingProviderUrlBuilder: "https://tickets.example/{REF}"', ''].join('\n')
+    );
+    const originalGetInstance = GitProvider.getInstance;
+    GitProvider.getInstance = (async () => ({
+      listPullRequestCommits: async () => [
+        { sha: 'a', message: 'HEL-1 Quote discount (#1)', parentShas: [] },
+        { sha: 'b', message: 'HEL-2 Quote banner (#2)', parentShas: [] },
+      ],
+    })) as any;
+    try {
+      const promotion = await buildPullRequestTestRunContext(pullRequest({ title: 'Promote integration to uat', description: '' }), 'pre-deploy');
+      expect(await promotion.getTickets()).to.deep.equal(['HEL-1', 'HEL-2']);
+    } finally {
+      GitProvider.getInstance = originalGetInstance;
+    }
   });
 });
