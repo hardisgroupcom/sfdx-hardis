@@ -5,7 +5,7 @@ import { JsonPatchDocument } from 'azure-devops-node-api/interfaces/common/VSSIn
 import { SfError } from '@salesforce/core';
 import { TestManagementProviderRoot, ProviderRef, CarrierTicketRef } from './testManagementProviderRoot.js';
 import { NormalizedTestCase, TestCaseStep, idempotencyKey } from '../utils/testNotebookUtils.js';
-import { AZURE_DEVOPS_TEST_REQUIRED_ENV_VARS, isAzureDevopsTestConfigured, readAzureDevopsTestSettings } from './azureDevopsTestSettings.js';
+import { AZURE_DEVOPS_TEST_REQUIRED_ENV_VARS, isAzureDevopsTestConfigured, readAzureDevopsTestSettings } from './utils/azureDevopsTestSettings.js';
 import { t, tEn } from '../utils/i18n.js';
 /* jscpd:ignore-end */
 

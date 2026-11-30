@@ -1,8 +1,8 @@
 import { getEnvVar } from '../../config/index.js';
-import { XrayClient } from '../testManagementProvider/xrayClient.js';
+import { XrayClient } from '../testManagementProvider/utils/xrayClient.js';
 import { JiraProvider } from '../ticketProvider/jiraProvider.js';
 import { TestRunProviderRoot } from './testRunProviderRoot.js';
-import type { TestRunProviderDeclaration, TestRunScope, TestRunTestResult, TestRunTestStatus } from './testRunTypes.js';
+import type { TestRunProviderDeclaration, TestRunScope, TestRunTestResult, TestRunTestStatus } from './utils/testRunTypes.js';
 
 const MAX_TESTS = 100;
 const MAX_RUNS = 100;

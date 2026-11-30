@@ -7,7 +7,7 @@ import { TestZeusTestRunProvider } from './testZeusTestRunProvider.js';
 import { GenericTestRunProvider } from './genericTestRunProvider.js';
 import { XrayTestRunProvider } from './xrayTestRunProvider.js';
 import { AzureTestPlansTestRunProvider } from './azureTestPlansTestRunProvider.js';
-import { TEST_RUN_PROVIDERS_KEY, TestRunProviderDeclaration } from './testRunTypes.js';
+import { TEST_RUN_PROVIDERS_KEY, TestRunProviderDeclaration } from './utils/testRunTypes.js';
 
 /**
  * Test run providers. `key` is what the `provider` property of a gate and of a testRunProviders

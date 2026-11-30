@@ -4,8 +4,8 @@ import { getTicketCollectionIssues } from '../../ticketProvider/ticketProviderRo
 import { formatShortDate } from './utilsPrCommentDates.js';
 import { TICK_HINT_FOR_A_STEP, TICK_THEN_VALIDATE_AGAIN } from './utilsPrCommentWording.js';
 import type { PrCommentActionsRun, PullRequestData } from '../index.js';
-import type { TestRunGateResult } from '../../testRunProvider/testRunTypes.js';
-import { describeTestRunOutcome, testRunStatusIcon } from '../../testRunProvider/testRunFormat.js';
+import type { TestRunGateResult } from '../../testRunProvider/utils/testRunTypes.js';
+import { describeTestRunOutcome, testRunStatusIcon } from '../../testRunProvider/utils/testRunFormat.js';
 import { PrCommentSection, SHORTENED_CODE_BLOCK_LINES, SHORTENED_LIST_ENTRIES, truncateCodeBlocks, truncateList } from './utilsPrCommentSizeGuard.js';
 
 /**

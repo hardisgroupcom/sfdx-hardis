@@ -2,7 +2,7 @@ import { SfError } from '@salesforce/core';
 import { TestManagementProviderRoot, ProviderRef, CarrierTicketRef } from './testManagementProviderRoot.js';
 import { NormalizedTestCase, idempotencyKey } from '../utils/testNotebookUtils.js';
 import { httpGet, httpPost, httpPut } from '../utils/httpUtils.js';
-import { XRAY_HTTP_TIMEOUT_MS, XrayClient, xrayBaseUrlFor } from './xrayClient.js';
+import { XRAY_HTTP_TIMEOUT_MS, XrayClient, xrayBaseUrlFor } from './utils/xrayClient.js';
 import { getEnvVar } from '../../config/index.js';
 import { t } from '../utils/i18n.js';
 import { JiraProvider } from '../ticketProvider/jiraProvider.js';

@@ -1,6 +1,6 @@
 import { SfError } from '@salesforce/core';
 import { t } from '../utils/i18n.js';
-import type { TestRunGate, TestRunProviderConnection, TestRunRef, TestRunScope, TestRunStartResult, TestRunTestResult, TestRunWhen } from './testRunTypes.js';
+import type { TestRunGate, TestRunProviderConnection, TestRunRef, TestRunScope, TestRunStartResult, TestRunTestResult, TestRunWhen } from './utils/testRunTypes.js';
 
 /** An operation the provider of a gate cannot do. */
 export class TestRunProviderNotSupported extends SfError {

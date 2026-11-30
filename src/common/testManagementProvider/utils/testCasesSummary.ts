@@ -6,11 +6,11 @@
  * replaces the summary instead of adding a new one.
  */
 
-import { TestManagementProviderRoot } from './testManagementProviderRoot.js';
-import type { PushReport, PushRow } from './index.js';
-import { NormalizedTestCase } from '../utils/testNotebookUtils.js';
-import { TicketProvider } from '../ticketProvider/index.js';
-import { PostCommentResult, escapeMarkdownText } from '../ticketProvider/utils/ticketComment.js';
+import { TestManagementProviderRoot } from '../testManagementProviderRoot.js';
+import type { PushReport, PushRow } from '../index.js';
+import { NormalizedTestCase } from '../../utils/testNotebookUtils.js';
+import { TicketProvider } from '../../ticketProvider/index.js';
+import { PostCommentResult, escapeMarkdownText } from '../../ticketProvider/utils/ticketComment.js';
 
 /** Post (or update) the summary of the cases of each carrier ticket. Never throws. */
 export async function postTestCasesSummaries(

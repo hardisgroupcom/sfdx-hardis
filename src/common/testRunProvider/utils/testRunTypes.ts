@@ -1,6 +1,6 @@
 // Provider-neutral types of the test run gates (testRunsPreDeploy / testRunsPostDeploy).
 // Every provider converts these to and from its own API inside its class.
-import type { CommonPullRequestInfo } from '../gitProvider/index.js';
+import type { CommonPullRequestInfo } from '../../gitProvider/index.js';
 
 /** Config keys of the two gate lists. */
 export const TEST_RUNS_PRE_DEPLOY_KEY = 'testRunsPreDeploy';

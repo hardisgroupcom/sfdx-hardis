@@ -79,6 +79,10 @@ External integrations use a root class + concrete implementations:
 - **keyValueProviders**: Salesforce org, local test
 - **docBuilder**: Documentation generation
 
+### Folder layout of a provider family
+
+The root of a provider folder only holds its root class, its provider classes and its `index.ts` (the entry point: the provider list and the factory). Every other module (shared types, API clients, settings readers, formatters, helpers) goes in its `utils/` subfolder: `ticketProvider/utils/`, `testManagementProvider/utils/`, `testRunProvider/utils/`.
+
 ### Rule for every provider family: generic code is agnostic
 
 This applies to all of them (git, notification, ticketing, AI, actions, key-value providers...), for new code and for every review:

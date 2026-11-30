@@ -9,7 +9,7 @@ import {
   buildTestCasesSummaryMarkdown,
   postTestCasesSummaries,
   testCasesSummaryMarker,
-} from '../../../src/common/testManagementProvider/testCasesSummary.js';
+} from '../../../src/common/testManagementProvider/utils/testCasesSummary.js';
 import { PushReport } from '../../../src/common/testManagementProvider/index.js';
 import { NormalizedTestCase } from '../../../src/common/utils/testNotebookUtils.js';
 import { setFetchForTests } from '../../../src/common/utils/httpUtils.js';

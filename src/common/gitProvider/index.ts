@@ -48,7 +48,7 @@ import { listMajorOrgs } from "../utils/orgConfigUtils.js";
 import { isMajorBranchCheckMode } from "../utils/majorBranchCheckUtils.js";
 import type { PrePostCommand } from "../actionsProvider/actionsProvider.js";
 import type { Ticket } from "../ticketProvider/index.js";
-import type { TestRunGateResult } from "../testRunProvider/testRunTypes.js";
+import type { TestRunGateResult } from "../testRunProvider/utils/testRunTypes.js";
 // Enable with NODE_DEBUG=sfdxhardis
 const debug = debuglog("sfdxhardis");
 // The answer of git about the checkout, asked once per process (assertGitRepositoryNotRefused)

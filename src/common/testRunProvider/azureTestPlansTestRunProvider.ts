@@ -9,9 +9,9 @@ import {
   AzureDevopsTestSettings,
   isAzureDevopsTestConfigured,
   readAzureDevopsTestSettings,
-} from '../testManagementProvider/azureDevopsTestSettings.js';
+} from '../testManagementProvider/utils/azureDevopsTestSettings.js';
 import { TestRunProviderRoot } from './testRunProviderRoot.js';
-import type { TestRunScope, TestRunTestResult, TestRunTestStatus } from './testRunTypes.js';
+import type { TestRunScope, TestRunTestResult, TestRunTestStatus } from './utils/testRunTypes.js';
 
 const TESTED_BY_RELATION = 'Microsoft.VSTS.Common.TestedBy-Forward';
 
