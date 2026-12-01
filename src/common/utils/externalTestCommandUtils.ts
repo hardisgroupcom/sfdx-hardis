@@ -125,7 +125,7 @@ export async function checkExternalTestsOfPullRequest(
   const preDeploy = await evaluate('pre-deploy');
   const postDeploy = await evaluate('post-deploy');
   if (keepsResults && !pullRequest.mergedDate) {
-    await recordPullRequestExternalTestResults(pullRequest, preDeploy);
+    await recordPullRequestExternalTestResults(pullRequest, preDeploy, { skipUnchanged: true });
   }
   return { preDeploy, postDeploy, recorded: keepsResults ? await readRecordedExternalTestResults(pullRequest) : [] };
 }
@@ -143,8 +143,9 @@ export async function checkExternalTestsOfBranch(branch: string, gateIds?: strin
     const gates = (await loadExternalTestGates(context)).filter((gate) => gate.scope === 'suites' || (gate.tickets || []).length > 0);
     for (const result of await evaluateExternalTestGates(gates, context, { readOnly: true, gateIds })) {
       const gate = gates.find((candidate) => candidate.id === result.id);
-      // Run from the branch (external-test:run --branch): a pre-deployment gate whose tests run on its sources
-      results.push({ ...result, canRun: context.when === 'pre-deploy' && !!gate && (await canRunOnSources(gate, projectConfig)) });
+      // Run from the branch (external-test:run --branch): a pre-deployment gate whose tests run on its sources.
+      // A branch has no Pull Request to block: its results never block (the count of the answer says 0)
+      results.push({ ...result, blocking: false, canRun: context.when === 'pre-deploy' && !!gate && (await canRunOnSources(gate, projectConfig)) });
     }
   }
   return results;
@@ -253,8 +254,17 @@ async function canRunGate(gate: ExternalTestGate, projectConfig: any): Promise<b
 }
 
 // Results of a check or a run asked for a Pull Request: kept in the org of its target branch
-async function recordPullRequestExternalTestResults(pullRequest: CommonPullRequestInfo, results: ExternalTestGateResult[]): Promise<void> {
-  if (recordExternalTestResults(results, { orgBranch: pullRequest.targetBranch, jobPrNumber: pullRequest.idNumber }) > 0) {
+// skipUnchanged: a read of the tools leaves the comment alone when it already holds these results
+async function recordPullRequestExternalTestResults(
+  pullRequest: CommonPullRequestInfo,
+  results: ExternalTestGateResult[],
+  options: { skipUnchanged?: boolean } = {}
+): Promise<void> {
+  if (options.skipUnchanged) {
+    // The stored results are compared with these ones
+    await loadExternalTestState([pullRequest.idNumber]);
+  }
+  if (recordExternalTestResults(results, { orgBranch: pullRequest.targetBranch, jobPrNumber: pullRequest.idNumber, skipUnchanged: options.skipUnchanged }) > 0) {
     await persistExternalTestState();
   }
 }

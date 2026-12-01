@@ -117,6 +117,7 @@ describe('Test run skip keywords', () => {
 
   it('reads the gate ids of SKIP_EXTERNAL_TEST:<id>, once each', () => {
     expect(extractSkippedExternalTestIds('SKIP_EXTERNAL_TEST:e2e-tickets and skip_external_test: smoke.v2, SKIP_EXTERNAL_TEST:e2e-tickets')).to.deep.equal(['e2e-tickets', 'smoke.v2']);
+    expect(extractSkippedExternalTestIds('Please SKIP_EXTERNAL_TEST:e2e. Thanks')).to.deep.equal(['e2e']);
     expect(extractSkippedExternalTestIds('SKIP_EXTERNAL_TESTS')).to.deep.equal([]);
     expect(extractSkippedExternalTestIds(null)).to.deep.equal([]);
   });

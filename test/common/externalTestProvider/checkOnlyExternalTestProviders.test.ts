@@ -85,6 +85,19 @@ describe('XrayExternalTestProvider', () => {
     expect(graphqlBodies[1].variables.testIssueIds).to.deep.equal(['11', '12']);
   });
 
+  it('counts a Test Plan or Test Set without any test as missing', async () => {
+    process.env.XRAY_CLIENT_ID = 'id';
+    process.env.XRAY_CLIENT_SECRET = 'secret';
+    setFetchForTests(async (url: any) => {
+      if (String(url).endsWith('/authenticate')) {
+        return new Response('"jwt"', { status: 200, headers: { 'Content-Type': 'application/json' } });
+      }
+      return new Response(JSON.stringify({ data: { getTestPlans: { results: [] }, getTestSets: { results: [] } } }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+    });
+    const results = await new XrayExternalTestProvider().check(scope({ tickets: [], suites: ['PROJ-99'] }));
+    expect(results).to.deep.equal([{ name: 'PROJ-99', suite: 'PROJ-99', status: 'missing' }]);
+  });
+
   it('only offers a pre-deployment external test in mode check in the editor of VS Code', () => {
     const provider = new XrayExternalTestProvider();
     expect(provider.getGateFields('post-deploy')).to.be.null;
@@ -144,6 +157,14 @@ describe('AzureDevopsExternalTestProvider', () => {
     const results = await provider.check(scope({ tickets: [], suites: ['3/4'], gate: { id: 'g', provider: 'azure-devops' } }));
     expect(results).to.deep.equal([{ name: 'Checkout', suite: '3/4', status: 'missing' }]);
     expect(provider.getDefinitionErrors({ id: 'g', suites: ['3/4', 'smoke'] })).to.have.lengthOf(1);
+  });
+
+  it('counts a suite with no test in the configuration of the environment as missing', async () => {
+    const provider = new AzureDevopsExternalTestProvider({
+      testApis: stubApis([], [{ testCase: { id: '7', name: 'Checkout' }, configuration: { name: 'Prod' }, outcome: 'Passed' }])
+    });
+    const results = await provider.check(scope({ tickets: [], suites: ['3/4'], gate: { id: 'g', provider: 'azure-devops' } }));
+    expect(results).to.deep.equal([{ name: '3/4', suite: '3/4', status: 'missing' }]);
   });
 
   it('maps the Azure DevOps outcomes', () => {

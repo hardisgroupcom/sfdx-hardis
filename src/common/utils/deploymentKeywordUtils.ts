@@ -69,8 +69,10 @@ export function containsDeploymentKeyword(text: string | null | undefined, keywo
 export function extractSkippedExternalTestIds(text: string | null | undefined): string[] {
   const ids: string[] = [];
   for (const match of String(text || '').matchAll(/(?<![a-z0-9_])skip_external_test:\s*([a-z0-9][a-z0-9_.-]*)/gi)) {
-    if (!ids.includes(match[1])) {
-      ids.push(match[1]);
+    // The end of a sentence is not part of the id: "SKIP_EXTERNAL_TEST:e2e." skips e2e
+    const id = match[1].replace(/[.-]+$/, '');
+    if (!ids.includes(id)) {
+      ids.push(id);
     }
   }
   return ids;

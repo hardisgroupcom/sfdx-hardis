@@ -84,6 +84,15 @@ describe('externalTestStateUtils', () => {
     expect(getExternalTestStateEntries(7).map((entry) => entry.id)).to.deep.equal(['story-test']);
   });
 
+  it('does not record again a result the comment already holds when asked to skip unchanged ones', () => {
+    const target = { orgBranch: 'uat', jobPrNumber: 30 };
+    expect(recordExternalTestResults([gateResult({ tests: suiteResult(2, 0) })], target)).to.equal(1);
+    globalThis._externalTestState!.dirtyPrs.clear();
+    expect(recordExternalTestResults([gateResult({ tests: suiteResult(2, 0) })], { ...target, skipUnchanged: true })).to.equal(0);
+    expect(globalThis._externalTestState!.dirtyPrs.size).to.equal(0);
+    expect(recordExternalTestResults([gateResult({ status: 'failed', tests: suiteResult(1, 1) })], { ...target, skipUnchanged: true })).to.equal(1);
+  });
+
   it('replaces a started run by its final result, never by an older run nor by an error', () => {
     recordExternalTestResults([gateResult({ when: 'post-deploy', mode: 'trigger', status: 'triggered', runs: [{ id: 'sr9', url: 'https://tz.example/test-suite-runs/sr9' }] })], {
       orgBranch: 'integration',
