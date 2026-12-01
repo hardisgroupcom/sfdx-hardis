@@ -13,11 +13,12 @@ import {
 } from './externalTestUtils.js';
 import { describeExternalTestOutcome } from '../externalTestProvider/utils/externalTestFormat.js';
 import type { ExternalTestGate, ExternalTestGateResult, ExternalTestProviderDeclaration, ExternalTestWhen } from '../externalTestProvider/utils/externalTestTypes.js';
-import { allExternalTestProviders, getDeclaredExternalTestProviders, isKnownExternalTestProvider } from '../externalTestProvider/index.js';
+import { allExternalTestProviders, getDeclaredExternalTestProviders, getExternalTestProvider, isKnownExternalTestProvider } from '../externalTestProvider/index.js';
 import { getConfig } from '../../config/index.js';
 
 /** A gate as the commands return it: the definition, its phase and where it was declared. */
-export type SerializedExternalTestGate = Omit<ExternalTestGate, 'pullRequest'> & { pullRequestId?: number };
+// canRun: its tool can start its tests (a Run button), not only read their results
+export type SerializedExternalTestGate = Omit<ExternalTestGate, 'pullRequest'> & { pullRequestId?: number; canRun?: boolean };
 
 /**
  * The Pull Request a command works on: --pr, else the open Pull Request of the current branch,
@@ -72,7 +73,12 @@ export async function listExternalTestGatesForCommand(
     const context = pullRequest
       ? await buildPullRequestExternalTestContext(pullRequest, when)
       : { ...buildBranchExternalTestContext(targetBranch || (await getCurrentGitBranch({ formatted: true })) || ''), when };
-    return (await loadExternalTestGates(context)).map(serializeExternalTestGate);
+    const projectConfig = await getConfig('project');
+    const gates: SerializedExternalTestGate[] = [];
+    for (const gate of await loadExternalTestGates(context)) {
+      gates.push({ ...serializeExternalTestGate(gate), canRun: await canRunGate(gate, projectConfig) });
+    }
+    return gates;
   };
   return { preDeploy: await gatesOf('pre-deploy'), postDeploy: await gatesOf('post-deploy') };
 }
@@ -164,4 +170,13 @@ export function buildExternalTestResultRows(results: ExternalTestGateResult[]): 
 
 export function logNoExternalTestGates(commandThis: any, subject: string): void {
   uxLog('action', commandThis, c.cyan(t('externalTestNoGatesFor', { subject })));
+}
+
+/** The tool of the gate can start its tests. An unknown tool cannot. */
+async function canRunGate(gate: ExternalTestGate, projectConfig: any): Promise<boolean> {
+  try {
+    return (await getExternalTestProvider(gate.provider, projectConfig)).supportsRun();
+  } catch {
+    return false;
+  }
 }

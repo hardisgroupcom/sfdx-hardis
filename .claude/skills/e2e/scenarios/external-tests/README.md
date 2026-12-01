@@ -13,7 +13,7 @@ Run it when a provider, the rules of external tests or the commands change.
 
 | File                          | Use                                                                                                                                                                                     |
 |-------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `scripts/et-e2e.sh`           | The run: steps `orgs testzeus repo hel1 uat-pass hel2 uat-blocked uat-skip uat-deploy commands report`, one assertion per line of `$LOGS/results.tsv`, the report in `$LOGS/report.md`. |
+| `scripts/et-e2e.sh`           | The run: steps `orgs testzeus repo hel1 uat-pass hel2 uat-blocked vscode-blocked uat-skip uat-deploy commands vscode-final report`, one assertion per line of `$LOGS/results.tsv`, the report in `$LOGS/report.md`. |
 | `scripts/et-build-project.sh` | The sample project: an Apex class and its test (aer), the external tests of the project, the TestZeus environment of each branch, a generic ticketing provider for `HEL-<n>`.           |
 | `scripts/et-testzeus.mjs`     | TestZeus side: creates or updates the environments, tags, tests and suite (kept after the run), waits for a run.                                                                        |
 | `reports/`                    | One report per run (copy `$LOGS/report.md` there, named `<date>-<run>.md`).                                                                                                             |
@@ -47,6 +47,7 @@ The CI harness comes from the [promotion-branches scenario](../promotion-branche
   `%LOCALAPPDATA%\sfdx-hardis-e2e-chrome`, port 9222), then read `pocketbase_auth` from its local storage
   into a file given as `TESTZEUS_TOKEN_FILE` (never printed). The token lasts about a day.
 - The branch under test pushed to `hardisgroupcom/sfdx-hardis`.
+- For the `vscode-*` steps: `../vscode-sfdx-hardis` on the matching branch, built (`yarn dev && yarn compile`), and this working copy linked in sf (`sf plugins link .`, compiled): the extension runs the real CLI on the clone. VS Code opens on a hidden desktop. A step without a built extension says SKIP.
 
 ## Run it
 
@@ -82,9 +83,11 @@ TestZeus tests: `sfdx_hardis_e2e_hel_1_home` (tag value `HEL-1`, meant to pass) 
 | `uat-pass`    | integration -> uat: the TestZeus results of HEL-1 are read on the integration environment (source branch), the smoke suite runs there and the job waits, aer passes: the comment says 3 passed.                                           |
 | `hel2`        | Same with HEL-2: its TestZeus test fails on integration.                                                                                                                                                                                  |
 | `uat-blocked` | The validation of integration -> uat, run again once TestZeus has the HEL-2 result, is stopped: the job and the comment name the external test and the failed test.                                                                       |
+| `vscode-blocked` | VS Code on the clone, with the real sf CLI: the DevOps Pipeline header shows TestZeus and the generic command connected, Pipeline Settings lists them with their status, and the External tests tab of the Pull Request shows `e2e-tickets` failed, the suite passed and aer skipped (a read-only check cannot run it). Captured in `shots/`.|
 | `uat-skip`    | `SKIP_EXTERNAL_TEST:e2e-tickets` in the description: the validation passes, the external test says why it was skipped.                                                                                                                    |
 | `uat-deploy`  | Merge without the keyword: the deployment job succeeds and only warns about the failed external test, then starts the tests of HEL-1 and HEL-2 on the uat environment.                                                                    |
 | `commands`    | `external-test:list --pr` (3 pre, 1 post), `external-test:check --pr` (reads HEL-2 failed, tickets found in the commits of the promotion), `external-test:check --branch integration` (suite passed).                                     |
+| `vscode-final` | After the deployment: the header icons and the External tests tab of Pipeline Settings, global and `uat` scopes. Captured in `shots/`.                                                                                                   |
 | `report`      | `$LOGS/report.md`.                                                                                                                                                                                                                        |
 
 ## Traps

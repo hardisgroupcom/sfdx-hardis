@@ -45,7 +45,7 @@ No flag is required: without \`--pr\` the command uses the Pull Request of the c
 
 - External tests are read in order: project config, branch config file of the target branch, then the Pull Request config (\`scripts/actions/.sfdx-hardis.<PR>.yml\`, or a YAML block of its description).
 - An \`externalTestUsername\` written in a Pull Request config applies to the external tests of that Pull Request only.
-- With \`--json\`, the result holds \`preDeploy\` and \`postDeploy\`: the external test definitions, each with its \`origin\` (project, branch, pull-request) and \`pullRequestId\`.
+- With \`--json\`, the result holds \`preDeploy\` and \`postDeploy\`: the external test definitions, each with its \`origin\` (project, branch, pull-request), \`pullRequestId\` and \`canRun\` (its tool can start its tests, not only read their results).
 - A git provider token is needed to read a Pull Request by number.
 </details>
 `;
