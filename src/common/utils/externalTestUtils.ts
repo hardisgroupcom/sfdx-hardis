@@ -274,13 +274,18 @@ async function evaluateOneGate(
   }
 
   // Applicability
+  // A skipped gate whose tool is known names the environment it would use, as an evaluated one does
+  const skippedWithEnvironment = async (code: ExternalTestSkippedCode, reason: string): Promise<ExternalTestGateResult> => ({
+    ...buildSkippedResult(gate, context, code, reason, provider!.getLabel()),
+    environment: (await resolveGateEnvironment(gate, context, provider!, projectConfig)).name,
+  });
   const skip = getSkip(gate, provider!, context, facts.majorBranchNames, options);
   if (skip) {
-    return buildSkippedResult(gate, context, skip.code, skip.reason, provider!.getLabel());
+    return skippedWithEnvironment(skip.code, skip.reason);
   }
   // Read only (status in VS Code, external-test:check): a gate whose results can only come from running it has nothing to read
   if (getEffectiveMode(gate, context, options) === 'check' && !provider!.canCheck(gate)) {
-    return buildSkippedResult(gate, context, 'not-checkable', t('externalTestSkippedNotCheckable'), provider!.getLabel());
+    return skippedWithEnvironment('not-checkable', t('externalTestSkippedNotCheckable'));
   }
   // The tool accepts its settings: checked once for all its gates
   const connection = await getProviderConnection(provider!, facts.connections);
@@ -291,8 +296,7 @@ async function evaluateOneGate(
   }
 
   // Scope
-  const environmentBranch = (context.when === 'pre-deploy' ? context.sourceBranch : context.targetBranch) || context.targetBranch;
-  const environmentConfig = await readBranchConfig(environmentBranch);
+  const { branch: environmentBranch, config: environmentConfig, name: environmentName } = await resolveGateEnvironment(gate, context, provider!, projectConfig);
   const scopeKind = gate.scope || 'tickets';
   const tickets = scopeKind === 'tickets' ? (gate.tickets && gate.tickets.length > 0 ? gate.tickets.map(String) : await context.getTickets()) : [];
   const scope: ExternalTestScope = {
@@ -302,8 +306,7 @@ async function evaluateOneGate(
     suites: scopeKind === 'suites' ? (gate.suites || []).map(String) : [],
     environment: {
       branch: environmentBranch,
-      // Default <projectName>_<branch>: several projects can share one account of the tool
-      name: gate.environment || environmentConfig?.externalTestEnvironment || provider!.getDefaultEnvironmentName(projectConfig?.projectName, environmentBranch),
+      name: environmentName,
       orgUrl: environmentConfig?.instanceUrl || undefined,
       username: gate.externalTestUsername || environmentConfig?.externalTestUsername || projectConfig?.externalTestUsername || environmentConfig?.targetUsername || undefined,
     },
@@ -527,6 +530,23 @@ function isBlocking(status: ExternalTestGateStatus, gate: ExternalTestGate, cont
     return false;
   }
   return !isDraftPullRequest(context.pullRequest);
+}
+
+/**
+ * Branch whose org a gate tests (source branch before a deployment, target branch after), its branch
+ * config, and the name of its environment in the tool. Default <projectName>_<branch>: several
+ * projects can share one account of the tool.
+ */
+async function resolveGateEnvironment(
+  gate: ExternalTestGate,
+  context: ExternalTestContext,
+  provider: ExternalTestProviderRoot,
+  projectConfig: any
+): Promise<{ branch: string; config: any; name: string }> {
+  const branch = (context.when === 'pre-deploy' ? context.sourceBranch : context.targetBranch) || context.targetBranch;
+  const config = await readBranchConfig(branch);
+  const name = gate.environment || config?.externalTestEnvironment || provider.getDefaultEnvironmentName(projectConfig?.projectName, branch);
+  return { branch, config, name };
 }
 
 function buildSkippedResult(
