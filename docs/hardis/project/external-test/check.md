@@ -21,6 +21,7 @@ Nothing is started: this is the status a validation job would see now.
 - An external test whose results only come from running its tests (a generic command with no `checkCommand`) is skipped: use [hardis:project:external-test:run](https://sfdx-hardis.cloudity.com/hardis/project/external-test/run/).
 - `--id` limits the check to some external tests, by id.
 - An external test whose tests are linked to tickets uses the tickets found in the title, description and branch name of the Pull Request.
+- With a Pull Request, the results are kept in its **External tests** comment, one column per org: the runs a deployment only started are read again from the tool and their final results replace them, and the pre-deployment results of an open Pull Request are recorded. Release notes read them there.
 
 See [External tests](https://sfdx-hardis.cloudity.com/salesforce-devops-external-tests/).
 
@@ -40,7 +41,8 @@ No flag is required: without `--pr` nor `--branch` the command uses the Pull Req
 - Each external test is evaluated in check mode, whatever its `mode`: the provider reads the latest run of each test on the environment of the org (`externalTestEnvironment` of the branch config, or the `environment` of the external test, or the branch name).
 - No credential of an org is sent to a test tool: the tool keeps its own.
 - The blocking rule is the one of a validation job: a failed, missing or still running result blocks, unless the external test has `allowFailure: true` or the Pull Request is a draft.
-- The command always ends with exit code 0: with `--json`, `preDeploy` and `postDeploy` hold one result per external test (`status`, `blocking`, `tests`, `runs` with links), and `blocking` counts the blocking ones.
+- The command always ends with exit code 0: with `--json`, `preDeploy` and `postDeploy` hold one result per external test (`status`, `blocking`, `tests`, `runs` with links), `blocking` counts the blocking ones, and `recorded` holds the results the Pull Request comment keeps (one per external test, phase and org, with the tests the tool ran: name, status, suite or ticket, link, duration).
+- A started run is replaced only when the tool reports it passed or failed, and not with a run that finished before it was started.
 </details>
 
 

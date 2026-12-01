@@ -10,8 +10,9 @@ import { getPullRequestScopedSfdxHardisConfig, listAllPullRequestsForCurrentScop
 import { buildActionTargetBranchCandidates, DEV_SANDBOXES_BRANCH_NAME, evaluateActionBranchFilter, normalizeBranchName } from './actionUtils.js';
 import { computeCommitsSummary, getPullRequestData, setPullRequestData } from './gitUtils.js';
 import { isDeploymentActionsDisabled, isDraftPullRequest } from './prePostCommandUtils.js';
-import { getExternalTestProvider, isDeclaredExternalTestProvider, isKnownExternalTestProvider, EXTERNAL_TEST_PROVIDER_KEYS } from '../externalTestProvider/index.js';
-import { describeExternalTestOutcome, isExternalTestFailureStatus } from '../externalTestProvider/utils/externalTestFormat.js';
+import { getJobInfoWithUrl } from './deploymentActionsStateUtils.js';
+import { getDeclaredExternalTestProviders, getExternalTestProvider, isDeclaredExternalTestProvider, isKnownExternalTestProvider, EXTERNAL_TEST_PROVIDER_KEYS } from '../externalTestProvider/index.js';
+import { describeExternalTestOutcome, flattenExternalTestResults, isExternalTestFailureStatus } from '../externalTestProvider/utils/externalTestFormat.js';
 import type { ExternalTestProviderRoot } from '../externalTestProvider/externalTestProviderRoot.js';
 import {
   EXTERNAL_TEST_MODES,
@@ -53,6 +54,8 @@ export interface ExternalTestEvaluationOptions {
   forceRun?: boolean;
   // Only these gates
   gateIds?: string[];
+  // No log line per gate (a background refresh of started runs)
+  quiet?: boolean;
 }
 
 /**
@@ -70,6 +73,12 @@ export async function executeExternalTestGates(when: ExternalTestWhen, options: 
     return;
   }
   const context = await buildPipelineExternalTestContext(when, options.checkOnly);
+  // The runs the previous deployment of the source branch only started have ended by now: their
+  // results are read from the tools and written to the Pull Requests that started them
+  if (when === 'pre-deploy' && context.sourceBranch && getDeclaredExternalTestProviders(await getConfig('project')).length > 0) {
+    const { refreshStartedExternalTestResults } = await import('../externalTestProvider/utils/externalTestRefresh.js');
+    await refreshStartedExternalTestResults(context.pullRequests, { orgBranch: context.sourceBranch });
+  }
   const gates = await loadExternalTestGates(context);
   if (gates.length === 0) {
     return;
@@ -81,6 +90,7 @@ export async function executeExternalTestGates(when: ExternalTestWhen, options: 
   const prData = getPullRequestData();
   const otherPhase = (prData.externalTests || []).filter((result: ExternalTestGateResult) => result.when !== when);
   setPullRequestData({ externalTests: [...otherPhase, ...results] });
+  await recordJobExternalTestResults(results, context);
   if (when === 'pre-deploy' && !options.checkOnly && results.some((result) => isExternalTestFailureStatus(result.status))) {
     uxLog('warning', this, c.yellow(`${LOG_PREFIX} ${t('externalTestGatesDeploymentWarnOnly')}`));
   }
@@ -96,13 +106,15 @@ export async function executeExternalTestGates(when: ExternalTestWhen, options: 
  */
 export async function buildPullRequestExternalTestContext(
   pullRequest: CommonPullRequestInfo,
-  when: ExternalTestWhen
+  when: ExternalTestWhen,
+  // Another org than the target of the Pull Request: one a promotion carried its changes to
+  options: { targetBranch?: string } = {}
 ): Promise<ExternalTestContext> {
   return {
     when,
     checkOnly: true,
     pullRequest,
-    targetBranch: pullRequest.targetBranch,
+    targetBranch: options.targetBranch || pullRequest.targetBranch,
     sourceBranch: pullRequest.sourceBranch || null,
     pullRequests: [pullRequest],
     getTickets: memoize(async () => {
@@ -206,7 +218,9 @@ export async function evaluateExternalTestGates(
       result = await evaluateOneGate(gate, context, options, { majorBranchNames, duplicate: Boolean(duplicate), connections });
     }
     results.push(result);
-    logGateResult(result, options.readOnly === true);
+    if (!options.quiet) {
+      logGateResult(result, options.readOnly === true);
+    }
     if (isExternalTestFailureStatus(result.status) && gate.stopImmediatelyIfFailure === true && !stoppedBy) {
       stoppedBy = result.label;
     }
@@ -355,6 +369,22 @@ async function evaluateOneGate(
 }
 
 type ExternalTestResultRuns = ExternalTestGateResult['runs'];
+
+/**
+ * The results of a job, kept on its Pull Requests (External tests comment). Never stops the job:
+ * a comment the git provider refuses is a warning.
+ */
+async function recordJobExternalTestResults(results: ExternalTestGateResult[], context: ExternalTestContext): Promise<void> {
+  try {
+    const { recordExternalTestResults, persistExternalTestState } = await import('../externalTestProvider/utils/externalTestStateUtils.js');
+    const { jobUrl } = await getJobInfoWithUrl();
+    if (recordExternalTestResults(results, { orgBranch: context.targetBranch, jobPrNumber: context.pullRequest?.idNumber || null, jobUrl }) > 0) {
+      await persistExternalTestState();
+    }
+  } catch (e) {
+    uxLog('warning', this, c.yellow(`${LOG_PREFIX} ${t('externalTestResultsNotRecorded', { pr: context.pullRequest?.idNumber || '?', message: (e as Error).message })}`));
+  }
+}
 
 /** Connection of a test tool, probed once per evaluation; a failure is logged once. */
 function getProviderConnection(provider: ExternalTestProviderRoot, connections: Map<string, Promise<ExternalTestProviderConnection>>): Promise<ExternalTestProviderConnection> {
@@ -592,7 +622,7 @@ function logGateResult(result: ExternalTestGateResult, readOnly: boolean): void 
   } else {
     uxLog('warning', this, c.yellow(text));
   }
-  for (const test of result.tests.filter((candidate) => candidate.status !== 'passed')) {
+  for (const test of flattenExternalTestResults(result.tests).filter((candidate) => candidate.status !== 'passed')) {
     uxLog('log', this, c.grey(`  - ${test.status}: ${test.name}${test.ticket ? ` (${test.ticket})` : ''}${test.run?.url ? ` ${test.run.url}` : ''}`));
   }
 }

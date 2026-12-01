@@ -169,7 +169,11 @@ export interface ExternalTestResult {
   suite?: string;
   run?: ExternalTestRunRef;
   finishedAt?: string;
+  // How long the test ran, when the tool says when it started and ended
+  durationSeconds?: number;
   message?: string;
+  // The tests a suite run ran, each with its own result
+  children?: ExternalTestResult[];
 }
 
 /** What startRun returns: the runs it started, and the results when it already has them. */

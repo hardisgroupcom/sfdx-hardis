@@ -2,10 +2,11 @@ import type { PrePostCommand } from '../../actionsProvider/actionsProvider.js';
 import { buildManualActionCheckboxMarker } from '../../utils/deploymentActionsStateUtils.js';
 import { getTicketCollectionIssues } from '../../ticketProvider/ticketProviderRoot.js';
 import { formatShortDate } from './utilsPrCommentDates.js';
+import { escapePrCommentCell as escapeCell, escapePrCommentInline as escapeInline } from './prCommentMarkdown.js';
 import { TICK_HINT_FOR_A_STEP, TICK_THEN_VALIDATE_AGAIN } from './utilsPrCommentWording.js';
 import type { PrCommentActionsRun, PullRequestData } from '../index.js';
 import type { ExternalTestGateResult } from '../../externalTestProvider/utils/externalTestTypes.js';
-import { describeExternalTestOutcome, externalTestStatusIcon } from '../../externalTestProvider/utils/externalTestFormat.js';
+import { describeExternalTestOutcome, externalTestStatusIcon, flattenExternalTestResults } from '../../externalTestProvider/utils/externalTestFormat.js';
 import { PrCommentSection, SHORTENED_CODE_BLOCK_LINES, SHORTENED_LIST_ENTRIES, truncateCodeBlocks, truncateList } from './utilsPrCommentSizeGuard.js';
 
 /**
@@ -621,7 +622,7 @@ function buildExternalTestsDetails(prData: Partial<PullRequestData>, maxRows: nu
     return `| ${externalTestStatusIcon(result)} | ${label} | ${phase} | ${escapeCell(result.providerLabel)} | \`${escapeCell(result.environment)}\` | ${escapeCell(describeExternalTestOutcome(result))} |`;
   });
   const failedTests = results.flatMap((result) =>
-    result.tests
+    flattenExternalTestResults(result.tests)
       .filter((test) => test.status !== 'passed' && test.status !== 'skipped')
       .map((test) => {
         const name = test.run?.url ? `[${escapeInline(test.name)}](${test.run.url})` : escapeInline(test.name);
@@ -802,12 +803,4 @@ function lastLines(text: string, maxLines: number): string {
 function stripLeadingIcons(text: string): string {
   // "❌ Error: Draft deployment actions file found" reads "Draft deployment actions file found"
   return text.split('\n')[0].replace(/^[\s\p{Extended_Pictographic}\u{FE0F}\u{200D}]+/u, '').replace(/^Error:\s*/i, '').trim();
-}
-
-function escapeInline(text: string): string {
-  return (text || '').replace(/\r?\n/g, ' ').replace(/</g, '&lt;');
-}
-
-function escapeCell(text: string): string {
-  return escapeInline(text).replace(/\|/g, '\\|');
 }

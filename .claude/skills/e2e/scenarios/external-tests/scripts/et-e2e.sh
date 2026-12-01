@@ -9,7 +9,7 @@
 #   bash .claude/skills/e2e/scenarios/external-tests/scripts/et-e2e.sh
 #   RUN=tr-e2e-1 STEPS="uat-skip uat-deploy commands report" bash .claude/skills/e2e/scenarios/external-tests/scripts/et-e2e.sh
 #
-# Steps: orgs testzeus repo hel1 uat-pass hel2 uat-blocked uat-skip uat-deploy commands report
+# Steps: orgs testzeus repo hel1 uat-pass hel2 uat-blocked uat-skip uat-deploy commands release-notes report
 #
 # Settings, from the environment, else the .env of the working copy:
 #   TESTZEUS_TOKEN (or TESTZEUS_TOKEN_FILE)  TestZeus token, also set as a secret of the repository
@@ -40,7 +40,7 @@ WORK="${TR_WORK:-$E2E_TMP/$RUN}"
 LOGS="${TR_LOGS:-$E2E_TMP/$RUN-logs}"
 REPO="${TR_REPO:-}"
 SFDX_HARDIS_BRANCH="${SFDX_HARDIS_BRANCH:-$(git -C "$ROOT" branch --show-current)}"
-STEPS="${STEPS:-orgs testzeus repo hel1 uat-pass hel2 uat-blocked vscode-blocked uat-skip uat-deploy commands vscode-final report}"
+STEPS="${STEPS:-orgs testzeus repo hel1 uat-pass hel2 uat-blocked vscode-blocked uat-skip uat-deploy commands release-notes vscode-final report}"
 # The VS Code extension, run on the clone with the real sf CLI (see externalTestsReal.test.ts of vscode-sfdx-hardis)
 EXT="${EXT:-$(dirname "$ROOT")/vscode-sfdx-hardis}"
 SHOTS="$LOGS/shots"
@@ -69,6 +69,9 @@ save() {
   printf 'export %s=%q\n' "$1" "$2" >>"$LOGS/run.env"
   export "$1=$2"
 }
+# TestZeus refused to start a run: the quota of the plan is spent (HTTP 402). The checks that need
+# that run cannot run: they say SKIP with the reason, never FAIL nor OK
+tz_quota_hit() { grep -aq "Test run quota exceeded" "$1" 2>/dev/null; }
 step() { case " $STEPS " in *" $1 "*) return 0 ;; *) return 1 ;; esac }
 native() { cygpath -m "$1" 2>/dev/null || echo "$1"; }
 
@@ -288,6 +291,8 @@ if step uat-pass; then
   assert_contains UAT-PASS-AER "$LOGS/uat-check-1.log" "Apex tests on the sources (aer) (${PREFIX}_integration): 1 passed" "aer gate also runs on a major branch Pull Request"
   pr_comments "$number" uat-check-1-comments
   assert_contains UAT-PASS-COMMENT "$LOGS/uat-check-1-comments.log" "| External tests | ✅ 3 passed |" "validation comment: 3 gates passed"
+  assert_contains UAT-PASS-KEPT "$LOGS/uat-check-1-comments.log" "## 🧪 External tests" "the results are kept in the External tests comment of the Pull Request"
+  assert_contains UAT-PASS-KEPT-ROW "$LOGS/uat-check-1-comments.log" "| Smoke suite before uat (TestZeus) | Before deployment | TestZeus |" "one row per external test and phase, one column per org"
 fi
 
 # ------------------------------------------------------------------ hel2: a User Story whose test fails
@@ -309,7 +314,12 @@ if step uat-blocked; then
   assert_contains UAT-BLOCKED-LOG "$LOGS/uat-check-2.log" "external test(s) did not pass: End to end tests of the tickets (TestZeus)" "the job names the blocking gate"
   assert_contains UAT-BLOCKED-FAILED "$LOGS/uat-check-2.log" "End to end tests of the tickets (TestZeus) (${PREFIX}_integration): 1 passed, 1 failed" "HEL-1 passed, HEL-2 failed on the integration environment"
   pr_comments "$UAT_PR" uat-check-2-comments
-  assert_contains UAT-BLOCKED-COMMENT "$LOGS/uat-check-2-comments.log" 'the external test "End to end tests of the tickets (TestZeus)" did not pass' "comment verdict names the gate"
+  if tz_quota_hit "$LOGS/uat-check-2.log"; then
+    # The suite errored too: the verdict counts two external tests instead of naming one
+    result UAT-BLOCKED-COMMENT SKIP "TestZeus quota of the plan exceeded: the smoke suite could not start, so the verdict cannot name a single gate"
+  else
+    assert_contains UAT-BLOCKED-COMMENT "$LOGS/uat-check-2-comments.log" 'the external test "End to end tests of the tickets (TestZeus)" did not pass' "comment verdict names the gate"
+  fi
   assert_contains UAT-BLOCKED-TESTS "$LOGS/uat-check-2-comments.log" "Tests that did not pass" "comment lists the failed test"
 fi
 
@@ -328,7 +338,11 @@ SKIP_EXTERNAL_TEST:e2e-tickets" >/dev/null 2>&1 ||
 
 SKIP_EXTERNAL_TEST:e2e-tickets" >/dev/null
   ci_rerun uat-check-3 uat-check-2
-  assert_code UAT-SKIP "uat-check-3" 0 "validation green once the gate is skipped"
+  if tz_quota_hit "$LOGS/uat-check-3.log"; then
+    result UAT-SKIP SKIP "TestZeus quota of the plan exceeded: the smoke suite could not start and blocks the validation on its own"
+  else
+    assert_code UAT-SKIP "uat-check-3" 0 "validation green once the gate is skipped"
+  fi
   assert_contains UAT-SKIP-LOG "$LOGS/uat-check-3.log" "skipped by SKIP_EXTERNAL_TEST:e2e-tickets in the Pull Request description" "the gate is skipped by the keyword"
 fi
 
@@ -344,6 +358,8 @@ if step uat-deploy; then
   assert_code UAT-DEPLOY "uat-deploy" 0 "deployment to uat succeeded although a pre-deployment gate failed"
   assert_contains UAT-DEPLOY-WARN "$LOGS/uat-deploy.log" "external tests only warn in a deployment job" "the deployment job only warns"
   assert_contains UAT-DEPLOY-TRIGGER "$LOGS/uat-deploy.log" "Starting the tests of End to end tests of the deployed tickets (TestZeus) on ${PREFIX}_uat" "post-deployment runs started on the uat environment"
+  pr_comments "$UAT_PR" uat-deploy-comments
+  assert_contains UAT-DEPLOY-KEPT "$LOGS/uat-deploy-comments.log" "| After deployment | TestZeus |" "the started post-deployment run is kept on the Pull Request"
 fi
 
 # ------------------------------------------------------------------ commands: what the VS Code extension reads
@@ -360,6 +376,11 @@ if step commands; then
   *e2e-tickets:failed*) result CMD-CHECK OK "external-test:check --pr $UAT_PR reads HEL-2 failed ($status)" ;;
   *) result CMD-CHECK FAIL "external-test:check --pr $UAT_PR: '$status'" ;;
   esac
+  kept=$(json_field "(j.result.recorded||[]).map(e=>e.id+'@'+e.orgBranch+':'+e.status+':'+e.tests.length).join(',')" <"$LOGS/cmd-check.json")
+  case "$kept" in
+  *@uat:*) result CMD-CHECK-KEPT OK "external-test:check --pr $UAT_PR returns the results kept on the Pull Request ($kept)" ;;
+  *) result CMD-CHECK-KEPT FAIL "external-test:check --pr $UAT_PR recorded: '$kept'" ;;
+  esac
   (cd "$WORK" && node "$DEV_JS" hardis:project:external-test:check --branch integration --agent --json >"$LOGS/cmd-check-branch.json" 2>&1)
   status=$(json_field "(j.result.results||[]).map(r=>r.id+':'+r.status).join(',')" <"$LOGS/cmd-check-branch.json")
   case "$status" in
@@ -368,9 +389,28 @@ if step commands; then
   esac
 fi
 
+# ------------------------------------------------------------------ release-notes: the kept results in the notes of the uat release
+# The started runs of uat are read again from TestZeus and written back before the notes are built
+if step release-notes; then
+  (cd "$WORK" && git fetch -q origin && git checkout -q uat && git reset -q --hard origin/uat)
+  GITHUB_TOKEN="$(gh auth token)"
+  export GITHUB_TOKEN
+  (cd "$WORK" && node "$DEV_JS" hardis:doc:release-notes --mode post --target-branch uat --no-pdf --agent --json >"$LOGS/cmd-release-notes.json" 2>&1)
+  notes=$(json_field "j.result.outputFile" <"$LOGS/cmd-release-notes.json")
+  if [ -n "$notes" ] && { [ -f "$WORK/$notes" ] || [ -f "$notes" ]; }; then
+    [ -f "$notes" ] || notes="$WORK/$notes"
+    cp "$notes" "$LOGS/release-notes.md"
+    assert_contains NOTES-SECTION "$LOGS/release-notes.md" "## External tests" "release notes have an External tests section"
+    assert_absent NOTES-RECORDED "$LOGS/release-notes.md" "No results recorded" "release notes read the results kept on the Pull Requests"
+    assert_contains NOTES-TESTS "$LOGS/release-notes.md" "tests of the latest run" "release notes list the tests the tool ran"
+  else
+    result NOTES-SECTION FAIL "release notes not written: $(tail -c 400 "$LOGS/cmd-release-notes.json")"
+  fi
+fi
+
 # ------------------------------------------------------------------ vscode-final: the DevOps Pipeline and the settings after the deployment
 if step vscode-final; then
-  vscode_check VSCODE-FINAL uat "" '{"providers":{"testzeus":"connected","generic":"connected"}}'
+  vscode_check VSCODE-FINAL uat "$UAT_PR" '{"providers":{"testzeus":"connected","generic":"connected"},"recorded":{"e2e-after-deploy@uat":"failed"}}'
 fi
 
 # ------------------------------------------------------------------ report

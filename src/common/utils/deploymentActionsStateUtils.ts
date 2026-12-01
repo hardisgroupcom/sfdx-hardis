@@ -13,6 +13,8 @@ import { gitProviderBatchSizes, mapInAdaptiveBatchesSettled } from './adaptiveBa
 import { WebSocketClient } from '../websocketClient.js';
 import { getBannerMarkdownAndLink, getPrCommentBannerMarkdown, PrCommentBannerKey } from '../../config/index.js';
 import { formatShortDate } from '../gitProvider/utils/utilsPrCommentDates.js';
+import { encodeHiddenJsonMarker, decodeHiddenJsonMarker } from '../gitProvider/utils/prCommentHiddenData.js';
+import { getOrgBranchWeight } from '../gitProvider/utils/prCommentMarkdown.js';
 import { extractPrCommentNavLine, getPrCommentNavLinks, isPrCommentNavEnabled, renderPrCommentNav, wrapPrCommentNav } from '../gitProvider/utils/prCommentNav.js';
 
 // Enable with NODE_DEBUG=sfdxhardis
@@ -527,12 +529,9 @@ function buildMatrixStatusLegend(usedIcons: string[]): string {
  * comment, so anything not written here is lost between two jobs. An HTML comment is invisible
  * in the rendered comment, and base64 keeps the JSON free of the characters that would break the
  * table or close the comment early ("|", newlines, "-->").
- */
-const OUTPUTS_MARKER_REGEX = /<!--\s*outputs:([A-Za-z0-9+/=]+)\s*-->/;
-
-/**
- * Outputs bigger than this are not persisted: the comment has a size guard, and a replayed value
- * that large is a payload, not an identifier a later action interpolates.
+ *
+ * Outputs bigger than MAX_PERSISTED_OUTPUTS_CHARS are not persisted: the comment has a size guard,
+ * and a replayed value that large is a payload, not an identifier a later action interpolates.
  */
 const MAX_PERSISTED_OUTPUTS_CHARS = 2000;
 
@@ -540,37 +539,18 @@ export function encodeOutputsMarker(outputs?: Record<string, any>): string {
   if (!outputs || Object.keys(outputs).length === 0) {
     return '';
   }
-  try {
-    const encoded = Buffer.from(JSON.stringify(outputs), 'utf8').toString('base64');
-    if (encoded.length > MAX_PERSISTED_OUTPUTS_CHARS) {
-      return '';
-    }
-    return `<!-- outputs:${encoded} -->`;
-  } catch (_e) {
-    // A value that cannot be serialized (a cycle) must not break the whole comment
-    return '';
-  }
+  return encodeHiddenJsonMarker('outputs', outputs, MAX_PERSISTED_OUTPUTS_CHARS);
 }
 
 export function decodeOutputsMarker(cell: string): Record<string, any> | undefined {
-  const match = OUTPUTS_MARKER_REGEX.exec(cell || '');
-  if (!match) {
-    return undefined;
-  }
-  try {
-    const parsed = JSON.parse(Buffer.from(match[1], 'base64').toString('utf8'));
-    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : undefined;
-  } catch (_e) {
-    return undefined;
-  }
+  const parsed: any = decodeHiddenJsonMarker('outputs', cell);
+  return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : undefined;
 }
 
 /**
  * Recovery details of an entry (note, moved to, blocked by, stopped actions), carried inside the
  * matrix cell as an HTML comment for the same reasons as the outputs marker.
  */
-const META_MARKER_REGEX = /<!--\s*meta:([A-Za-z0-9+/=]+)\s*-->/;
-
 type DeploymentActionStateMeta = Pick<DeploymentActionStateEntry, 'note' | 'movedTo' | 'blockedBy' | 'stoppedActions'>;
 
 export function encodeMetaMarker(entry: DeploymentActionStateMeta): string {
@@ -582,28 +562,20 @@ export function encodeMetaMarker(entry: DeploymentActionStateMeta): string {
   if (Object.keys(meta).length === 0) {
     return '';
   }
-  return `<!-- meta:${Buffer.from(JSON.stringify(meta), 'utf8').toString('base64')} -->`;
+  return encodeHiddenJsonMarker('meta', meta);
 }
 
 export function decodeMetaMarker(cell: string): DeploymentActionStateMeta {
-  const match = META_MARKER_REGEX.exec(cell || '');
-  if (!match) {
+  const parsed: any = decodeHiddenJsonMarker('meta', cell);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
     return {};
   }
-  try {
-    const parsed = JSON.parse(Buffer.from(match[1], 'base64').toString('utf8'));
-    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      return {};
-    }
-    const meta: DeploymentActionStateMeta = {};
-    if (typeof parsed.note === 'string') meta.note = parsed.note;
-    if (Number.isInteger(parsed.movedTo)) meta.movedTo = parsed.movedTo;
-    if (isActionRef(parsed.blockedBy)) meta.blockedBy = parsed.blockedBy;
-    if (Array.isArray(parsed.stoppedActions)) meta.stoppedActions = parsed.stoppedActions.filter(isActionRef);
-    return meta;
-  } catch (_e) {
-    return {};
-  }
+  const meta: DeploymentActionStateMeta = {};
+  if (typeof parsed.note === 'string') meta.note = parsed.note;
+  if (Number.isInteger(parsed.movedTo)) meta.movedTo = parsed.movedTo;
+  if (isActionRef(parsed.blockedBy)) meta.blockedBy = parsed.blockedBy;
+  if (Array.isArray(parsed.stoppedActions)) meta.stoppedActions = parsed.stoppedActions.filter(isActionRef);
+  return meta;
 }
 
 function isActionRef(value: any): value is DeploymentActionRef {
@@ -621,19 +593,6 @@ function getStatusIcon(status: DeploymentActionStateEntry['status']): string {
     case 'moved': return '\u21aa\ufe0f'; // ↪️
     default: return '\u2753';   // ❓
   }
-}
-
-/**
- * Returns a numeric weight for sorting org branches from dev (low) to prod (high).
- * Branches at the same weight are sorted alphabetically.
- */
-function getOrgBranchWeight(orgBranch: string): number {
-  const b = orgBranch.toLowerCase();
-  if (b.startsWith('prod') || b === 'main' || b === 'master') return 4;
-  if (b.startsWith('preprod') || b.startsWith('staging')) return 3;
-  if (b.startsWith('uat') || b.startsWith('recette')) return 2;
-  if (b.startsWith('integ') || b.startsWith('int')) return 1;
-  return 0;
 }
 
 /**

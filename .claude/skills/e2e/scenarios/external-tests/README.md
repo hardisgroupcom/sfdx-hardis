@@ -13,7 +13,7 @@ Run it when a provider, the rules of external tests or the commands change.
 
 | File                          | Use                                                                                                                                                                                                                 |
 |-------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `scripts/et-e2e.sh`           | The run: steps `orgs testzeus repo hel1 uat-pass hel2 uat-blocked vscode-blocked uat-skip uat-deploy commands vscode-final report`, one assertion per line of `$LOGS/results.tsv`, the report in `$LOGS/report.md`. |
+| `scripts/et-e2e.sh`           | The run: steps `orgs testzeus repo hel1 uat-pass hel2 uat-blocked vscode-blocked uat-skip uat-deploy commands release-notes vscode-final report`, one assertion per line of `$LOGS/results.tsv`, the report in `$LOGS/report.md`. |
 | `scripts/et-build-project.sh` | The sample project: an Apex class and its test (aer), the external tests of the project, the TestZeus environment of each branch, a generic ticketing provider for `HEL-<n>`.                                       |
 | `scripts/et-testzeus.mjs`     | TestZeus side: creates or updates the environments, tags, tests and suite (kept after the run), waits for a run.                                                                                                    |
 | `reports/`                    | One report per run (copy `$LOGS/report.md` there, named `<date>-<run>.md`).                                                                                                                                         |
@@ -87,7 +87,8 @@ TestZeus tests: `sfdx_hardis_e2e_hel_1_home` (tag value `HEL-1`, meant to pass) 
 | `uat-skip`       | `SKIP_EXTERNAL_TEST:e2e-tickets` in the description: the validation passes, the external test says why it was skipped.                                                                                                                                                                                                                        |
 | `uat-deploy`     | Merge without the keyword: the deployment job succeeds and only warns about the failed external test, then starts the tests of HEL-1 and HEL-2 on the uat environment.                                                                                                                                                                        |
 | `commands`       | `external-test:list --pr` (3 pre, 1 post), `external-test:check --pr` (reads HEL-2 failed, tickets found in the commits of the promotion), `external-test:check --branch integration` (suite passed).                                                                                                                                         |
-| `vscode-final`   | After the deployment: the header icons and the External tests tab of Pipeline Settings, global and `uat` scopes. Captured in `shots/`.                                                                                                                                                                                                        |
+| `release-notes`  | `hardis:doc:release-notes --mode post --target-branch uat`: the started runs of uat are read again from TestZeus and written back, the notes have an External tests section with the tests the tool ran, never "No results recorded". |
+| `vscode-final`   | After the deployment: the header icons, the External tests tab of Pipeline Settings (global and `uat` scopes), and the results kept on the uat Pull Request: the post-deployment run of uat read back as failed (HEL-2), its tests opened with Tests (n). Captured in `shots/`.                                                                                                                                                                                                        |
 | `report`         | `$LOGS/report.md`.                                                                                                                                                                                                                                                                                                                            |
 
 ## Traps
@@ -105,6 +106,10 @@ TestZeus tests: `sfdx_hardis_e2e_hel_1_home` (tag value `HEL-1`, meant to pass) 
   nothing, `tags ~ "<id>"` does (the provider uses `~`).
 - Never put an emoji beyond the basic plane (🚀, 🔍) in a `grep` pattern of the harness: Git Bash on Windows
   garbles it on the way to the native `grep`, and the check fails on a comment that has it. ✅ and ❌ pass.
+- The TestZeus plan has a quota of test runs. Once it is spent, TestZeus refuses new runs ("402: Test
+  run quota exceeded for your plan"): the smoke suite errors and blocks the validation on its own, so
+  `UAT-BLOCKED-COMMENT` and `UAT-SKIP` say SKIP with that reason. Run the scenario again once the quota
+  is back, or with a plan that has runs left.
 - TestZeus creates one more environment per connection (`<connection>_<id>`): leave it.
 - aer is the free version, installed in each job (`sf plugins install`, then `--install-aer`): no
   license key.
