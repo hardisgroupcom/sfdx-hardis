@@ -106,7 +106,7 @@ No flag is required: without \`--pr\` nor \`--branch\` the command uses the Pull
     const { flags } = await this.parse(ExternalTestCheck);
     const gateIds = flags.id ? String(flags.id).split(',').map((id: string) => id.trim()).filter(Boolean) : undefined;
     if (flags.branch) {
-      const results = (await checkExternalTestsOfBranch(flags.branch)).filter((result) => !gateIds || gateIds.includes(result.id));
+      const results = await checkExternalTestsOfBranch(flags.branch, gateIds);
       await this.logResults(results, flags.branch);
       return { status: 0, branch: flags.branch, results, blocking: 0 } as unknown as AnyJson;
     }

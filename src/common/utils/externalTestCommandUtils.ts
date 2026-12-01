@@ -98,12 +98,12 @@ export async function checkExternalTestsOfPullRequest(
  * Only the gates that name their tests (suites, or a written list of tickets): the tickets of a
  * deployment are only known from its Pull Requests.
  */
-export async function checkExternalTestsOfBranch(branch: string): Promise<ExternalTestGateResult[]> {
+export async function checkExternalTestsOfBranch(branch: string, gateIds?: string[]): Promise<ExternalTestGateResult[]> {
   const results: ExternalTestGateResult[] = [];
   // A branch is the source of the pre-deployment gates of its next steps, and the target of its own post-deployment ones
   for (const context of await buildBranchStatusExternalTestContexts(branch)) {
     const gates = (await loadExternalTestGates(context)).filter((gate) => gate.scope === 'suites' || (gate.tickets || []).length > 0);
-    results.push(...(await evaluateExternalTestGates(gates, context, { readOnly: true })));
+    results.push(...(await evaluateExternalTestGates(gates, context, { readOnly: true, gateIds })));
   }
   return results;
 }
