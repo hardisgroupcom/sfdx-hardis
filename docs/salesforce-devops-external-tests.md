@@ -146,12 +146,12 @@ externalTestUsername: qa.user@acme.com.integration
 
 ### Test tools
 
-| `provider`         | Check | Run | Settings                                                                                                                       |
-|--------------------|-------|-----|--------------------------------------------------------------------------------------------------------------------------------|
-| `testzeus`         | Yes   | Yes | `TESTZEUS_TOKEN`, or `TESTZEUS_EMAIL` and `TESTZEUS_PASSWORD`. In `externalTestProviders`: `baseUrl`, `appUrl`                 |
-| `generic`          | Yes   | Yes | The commands of the external test                                                                                              |
-| `xray`             | Yes   | No  | `XRAY_CLIENT_ID`, `XRAY_CLIENT_SECRET`, and `JIRA_HOST` for the links. In `externalTestProviders`: `region` (or `XRAY_REGION`) |
-| `azure-devops`     | Yes   | No  | The Azure DevOps token used for the Azure Boards tickets                                                                       |
+| `provider`     | Check | Run | Settings                                                                                                                       |
+|----------------|-------|-----|--------------------------------------------------------------------------------------------------------------------------------|
+| `testzeus`     | Yes   | Yes | `TESTZEUS_TOKEN`, or `TESTZEUS_EMAIL` and `TESTZEUS_PASSWORD`. In `externalTestProviders`: `baseUrl`, `appUrl`                 |
+| `generic`      | Yes   | Yes | The commands of the external test                                                                                              |
+| `xray`         | Yes   | No  | `XRAY_CLIENT_ID`, `XRAY_CLIENT_SECRET`, and `JIRA_HOST` for the links. In `externalTestProviders`: `region` (or `XRAY_REGION`) |
+| `azure-devops` | Yes   | No  | The Azure DevOps token used for the Azure Boards tickets                                                                       |
 
 #### TestZeus
 
