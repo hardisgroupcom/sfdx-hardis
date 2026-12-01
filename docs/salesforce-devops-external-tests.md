@@ -264,3 +264,16 @@ A keyword inside an HTML comment or a code block of the description does not cou
 The External tests tab, the DevOps Pipeline status and `external-test:check` only read the latest results: they never start a test. An external test whose results only come from running its tests (a generic command with no `checkCommand`, like aer) shows as skipped there. Use **Run** to run it.
 
 From the window of a branch, **Run** is offered for the pre-deployment external tests whose tests run on the sources, such as aer: the branch is their source. Check out the branch first, its sources are the working copy (`sf hardis:project:external-test:run --branch <branch> --id <id>`).
+
+### Where results are kept
+
+Each Pull Request with external tests gets an **External tests** comment, like the one of its [deployment actions](salesforce-devops-work-on-user-story-deployment-actions.md). It shows the latest result of each external test in each org: one row per external test and phase, one column per org.
+
+Under the table, each result lists what the test tool ran and returned: its runs, then every test with its status, its suite or ticket, a link to its run, how long it took and when it finished. The tests that did not pass come first. A suite lists the tests it ran.
+
+- **Who writes it**: the validation and deployment jobs, [hardis:project:external-test:check](hardis/project/external-test/check.md) and [hardis:project:external-test:run](hardis/project/external-test/run.md) on a Pull Request (the External tests tab of VS Code too), and the release notes.
+- **Where a result goes**: an external test declared in a Pull Request is kept on that Pull Request. A project or branch external test is kept on the Pull Request of the job.
+- **Started runs**: a deployment only starts its post-deployment tests. Their result says "started" until it is read again from the tool, by the check command, by the next validation from that org (for example the validation of the integration to uat Pull Request), or by the release notes. The final result then replaces it.
+- **Size**: when the comment would be too long for the git provider, the passed tests of the oldest results are left out first. The counts and the tests that did not pass always stay.
+
+The [release notes](hardis/doc/release-notes.md) read these comments: they show the latest result of each external test on the target org, with every test of its run, and an **External Test Results** tab in Excel. A release whose Pull Requests have no External tests comment shows "No results recorded".

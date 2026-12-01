@@ -16,6 +16,14 @@ import { describeExternalTestOutcome } from '../externalTestProvider/utils/exter
 import type { ExternalTestGate, ExternalTestGateResult, ExternalTestProviderDeclaration, ExternalTestWhen } from '../externalTestProvider/utils/externalTestTypes.js';
 import { allExternalTestProviders, describeExternalTestGateFields, getDeclaredExternalTestProviders, getExternalTestProvider, isKnownExternalTestProvider } from '../externalTestProvider/index.js';
 import { getConfig } from '../../config/index.js';
+import { refreshStartedExternalTestResults } from '../externalTestProvider/utils/externalTestRefresh.js';
+import {
+  getExternalTestStateEntries,
+  loadExternalTestState,
+  persistExternalTestState,
+  recordExternalTestResults,
+  type ExternalTestStateEntry,
+} from '../externalTestProvider/utils/externalTestStateUtils.js';
 
 /** A gate as the commands return it: the definition, its phase and where it was declared. */
 // canRun: its tool can start its tests (a Run button), not only read their results
@@ -93,19 +101,31 @@ export async function listExternalTestGatesForCommand(
 }
 
 /**
- * Latest results of the gates of a Pull Request, read only: nothing is started. Pre-deployment
- * gates on the org of its source branch (what its validation would decide), post-deployment gates
- * on the org of its target branch (the tests started by the last deployments).
+ * Latest results of the gates of a Pull Request: nothing is started. Pre-deployment gates on the
+ * org of its source branch (what its validation would decide), post-deployment gates on the org of
+ * its target branch (the tests started by the last deployments).
+ * The results are kept on the Pull Request (External tests comment): the started runs it recorded
+ * are read again first, and the pre-deployment results are recorded while it is open. `recorded`
+ * holds what the comment keeps, in every org.
  */
 export async function checkExternalTestsOfPullRequest(
   pullRequest: CommonPullRequestInfo,
   gateIds?: string[]
-): Promise<{ preDeploy: ExternalTestGateResult[]; postDeploy: ExternalTestGateResult[] }> {
+): Promise<{ preDeploy: ExternalTestGateResult[]; postDeploy: ExternalTestGateResult[]; recorded: ExternalTestStateEntry[] }> {
+  const keepsResults = getDeclaredExternalTestProviders(await getConfig('project')).length > 0;
+  if (keepsResults) {
+    await refreshStartedExternalTestResults([pullRequest]);
+  }
   const evaluate = async (when: ExternalTestWhen) => {
     const context = await buildPullRequestExternalTestContext(pullRequest, when);
     return evaluateExternalTestGates(await loadExternalTestGates(context), context, { readOnly: true, gateIds });
   };
-  return { preDeploy: await evaluate('pre-deploy'), postDeploy: await evaluate('post-deploy') };
+  const preDeploy = await evaluate('pre-deploy');
+  const postDeploy = await evaluate('post-deploy');
+  if (keepsResults && !pullRequest.mergedDate) {
+    await recordPullRequestExternalTestResults(pullRequest, preDeploy);
+  }
+  return { preDeploy, postDeploy, recorded: keepsResults ? await readRecordedExternalTestResults(pullRequest) : [] };
 }
 
 /**
@@ -162,6 +182,7 @@ export async function runExternalTestOfPullRequest(pullRequest: CommonPullReques
     const gates = (await loadExternalTestGates(context)).filter((gate) => gate.id === gateId);
     if (gates.length > 0) {
       const [result] = await evaluateExternalTestGates(gates, context, { forceRun: when === 'pre-deploy', gateIds: [gateId] });
+      await recordPullRequestExternalTestResults(pullRequest, [result]);
       return result;
     }
   }
@@ -227,4 +248,16 @@ async function canRunGate(gate: ExternalTestGate, projectConfig: any): Promise<b
   } catch {
     return false;
   }
+}
+
+// Results of a check or a run asked for a Pull Request: kept in the org of its target branch
+async function recordPullRequestExternalTestResults(pullRequest: CommonPullRequestInfo, results: ExternalTestGateResult[]): Promise<void> {
+  if (recordExternalTestResults(results, { orgBranch: pullRequest.targetBranch, jobPrNumber: pullRequest.idNumber }) > 0) {
+    await persistExternalTestState();
+  }
+}
+
+async function readRecordedExternalTestResults(pullRequest: CommonPullRequestInfo): Promise<ExternalTestStateEntry[]> {
+  await loadExternalTestState([pullRequest.idNumber]);
+  return getExternalTestStateEntries(pullRequest.idNumber);
 }

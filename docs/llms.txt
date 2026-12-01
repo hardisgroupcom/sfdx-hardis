@@ -463,7 +463,7 @@ Each link is the Markdown source of a page: `docs/<page>.md` is published at `ht
 - [hardis:project:skills:import - Import Skills](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/hardis/project/skills/import.md): This command is deprecated: it no longer imports anything and always fails.
 - [hardis:project:external-test:check - Check external tests](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/hardis/project/external-test/check.md): Reads the latest results of the external tests of a Pull Request, or of a branch, from the test tools.
 - [hardis:project:external-test:list - List external tests](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/hardis/project/external-test/list.md): Lists the external tests that apply to a Pull Request, or to a target branch.
-- [hardis:project:external-test:run - Run an external test](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/hardis/project/external-test/run.md): Runs one external test of a Pull Request now, in its test tool.
+- [hardis:project:external-test:run - Run an external test](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/hardis/project/external-test/run.md): Runs one external test of a Pull Request, or of a branch, now, in its test tool.
 
 ### hardis:deploy
 

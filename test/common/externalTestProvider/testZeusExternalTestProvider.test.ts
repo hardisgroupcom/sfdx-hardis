@@ -126,6 +126,34 @@ describe('TestZeusExternalTestProvider', () => {
     expect(testsQuery.url).to.contain('tags ~ "tag1"');
   });
 
+  it('lists the tests a completed suite run ran, with their results and durations', async () => {
+    mockRoutes([
+      AUTH,
+      ENVIRONMENT,
+      ['/collections/test_suites/records', () => ({ items: [{ id: 'suite1', name: 'smoke' }] })],
+      ['/collections/test_suite_runs/records', () => ({ items: [{ id: 'sr1', status: 'completed', start_time: '2026-11-29 10:00:00Z', end_time: '2026-11-29 10:05:00Z' }] })],
+      [
+        '/collections/test_runs/records',
+        () => ({
+          items: [
+            { id: 'r1', test: 't1', status: 'completed', test_status: 'pass', start_time: '2026-11-29 10:00:00Z', end_time: '2026-11-29 10:01:30Z', expand: { test: { display_name: 'Login' } } },
+            { id: 'r2', test: 't2', status: 'completed', test_status: 'fail', end_time: '2026-11-29 10:05:00Z', expand: { test: { name: 'quote_test' } } },
+          ],
+        }),
+      ],
+    ]);
+    const [suite] = await new TestZeusExternalTestProvider().check(scope({ tickets: [], suites: ['smoke'] }));
+    expect(suite.status).to.equal('failed');
+    expect(suite.durationSeconds).to.equal(300);
+    expect(suite.children).to.deep.equal([
+      { name: 'Login', ticket: undefined, suite: 'smoke', status: 'passed', run: { id: 'r1', url: 'https://prod.testzeus.app/test-runs/r1' }, finishedAt: '2026-11-29 10:01:30Z', durationSeconds: 90 },
+      { name: 'quote_test', ticket: undefined, suite: 'smoke', status: 'failed', run: { id: 'r2', url: 'https://prod.testzeus.app/test-runs/r2' }, finishedAt: '2026-11-29 10:05:00Z' },
+    ]);
+    const testRunsQuery = requests.find((request) => request.url.includes('/test_runs/records'))!;
+    expect(testRunsQuery.url).to.contain('test_suite_run = "sr1"');
+    expect(testRunsQuery.url).to.contain('expand=test');
+  });
+
   it('logs in with the token through auth-refresh', async () => {
     mockRoutes([['/users/auth-refresh', () => ({ token: 'fresh', record: { id: 'u', tenant: 't' } })], ENVIRONMENT]);
     await new TestZeusExternalTestProvider().check(scope({ tickets: [] }));

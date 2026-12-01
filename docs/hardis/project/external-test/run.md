@@ -15,6 +15,7 @@ description: "Runs one external test of a Pull Request, or of a branch, now, in 
 - A pre-deployment external test runs its tests on the org of the source branch of the Pull Request and waits for their results, even when its `mode` is `check`: use it when its latest results are red or missing.
 - A post-deployment external test starts its tests on the org of the target branch and does not wait for them.
 - With `--branch`, a pre-deployment external test of the next steps of the branch whose tests run on the sources (generic command with `needsOrg: false`) runs on that branch, its source. The branch must be checked out: its sources are the working copy. The VS Code DevOps Pipeline offers it in the External tests tab of the branch.
+- With a Pull Request, the result is kept in its **External tests** comment, in the column of its target branch: a started run is replaced by its final result when it is read again (check command, next validation, release notes).
 - Without `--id`, the command asks which external test to run.
 - Only providers that can start tests can run (TestZeus, generic command). Xray and Azure DevOps Test Plans only store results.
 

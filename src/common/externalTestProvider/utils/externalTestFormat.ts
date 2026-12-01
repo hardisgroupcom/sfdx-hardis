@@ -1,6 +1,6 @@
 // How an external test result reads in the Pull Request comment and in the notification.
 // Types only: the comment code imports it without loading any provider.
-import type { ExternalTestGateResult, ExternalTestGateStatus } from './externalTestTypes.js';
+import type { ExternalTestGateResult, ExternalTestGateStatus, ExternalTestResult, ExternalTestStatus } from './externalTestTypes.js';
 
 /** The status does not prove the tests passed: failed, missing, still running, or an error. */
 export function isExternalTestFailureStatus(status: ExternalTestGateStatus): boolean {
@@ -36,7 +36,8 @@ export function describeExternalTestOutcome(result: ExternalTestGateResult): str
     return result.runs.length > 1 ? `started (${result.runs.length} runs)` : 'started';
   }
   const counts: string[] = [];
-  const count = (status: string) => result.tests.filter((test) => test.status === status).length;
+  const tests = flattenExternalTestResults(result.tests);
+  const count = (status: string) => tests.filter((test) => test.status === status).length;
   for (const [status, words] of [
     ['passed', 'passed'],
     ['failed', 'failed'],
@@ -55,6 +56,50 @@ export function describeExternalTestOutcome(result: ExternalTestGateResult): str
     return result.message || 'no test';
   }
   return counts.join(', ');
+}
+
+/**
+ * The tests of a list of results, a suite replaced by the tests it ran when the tool listed them
+ * (each one keeps the name of its suite). A suite the tool says nothing more about stays one line.
+ */
+export function flattenExternalTestResults(tests: ExternalTestResult[]): ExternalTestResult[] {
+  return (tests || []).flatMap((test) =>
+    Array.isArray(test.children) && test.children.length > 0 ? test.children.map((child) => ({ ...child, suite: child.suite || test.suite || test.name })) : [test]
+  );
+}
+
+/** Icon of the result of one test. */
+export function externalTestCaseIcon(status: ExternalTestStatus): string {
+  switch (status) {
+    case 'passed':
+      return '✅';
+    case 'failed':
+      return '❌';
+    case 'running':
+      return '⏳';
+    case 'skipped':
+      return '⚪';
+    default:
+      return '⚠️';
+  }
+}
+
+/** "12s", "3m 05s", "1h 02m": how long a test ran. Empty when unknown. */
+export function formatExternalTestDuration(seconds: number | undefined): string {
+  if (seconds === undefined || seconds === null || !Number.isFinite(seconds) || seconds < 0) {
+    return '';
+  }
+  const total = Math.round(seconds);
+  const hours = Math.floor(total / 3600);
+  const minutes = Math.floor((total % 3600) / 60);
+  const rest = total % 60;
+  if (hours > 0) {
+    return `${hours}h ${String(minutes).padStart(2, '0')}m`;
+  }
+  if (minutes > 0) {
+    return `${minutes}m ${String(rest).padStart(2, '0')}s`;
+  }
+  return `${rest}s`;
 }
 
 /** One line per gate that ran, for the deployment notification. Null when none did. */

@@ -254,24 +254,36 @@ export class TestZeusExternalTestProvider extends ExternalTestProviderRoot {
   }
 
   private toTestResult(testRun: any, test: TestZeusTest): ExternalTestResult {
+    const durationSeconds = durationSecondsOf(testRun.start_time, testRun.end_time);
     return {
       name: test.name,
       ticket: test.ticket,
       status: mapTestRunStatus(testRun.status, testRun.test_status),
       run: { id: testRun.id, url: `${this.appUrl}/test-runs/${testRun.id}` },
       finishedAt: testRun.end_time || testRun.updated || undefined,
+      ...(durationSeconds !== undefined ? { durationSeconds } : {}),
     };
   }
 
-  /** A completed suite run says nothing about its tests: their verdicts are on the test runs it started. */
+  /**
+   * A completed suite run says nothing about its tests: their verdicts are on the test runs it
+   * started, listed as its children so the results keep what the suite ran.
+   */
   private async toSuiteResult(suiteRun: any, suiteRef: string): Promise<ExternalTestResult> {
-    const testRuns = String(suiteRun.status || '').toLowerCase() === 'completed' ? await this.list('test_runs', `test_suite_run = ${quote(suiteRun.id)}`) : [];
+    const testRuns = String(suiteRun.status || '').toLowerCase() === 'completed' ? await this.list('test_runs', `test_suite_run = ${quote(suiteRun.id)}`, { sort: 'created', expand: 'test' }) : [];
+    const children = testRuns.map((testRun) => {
+      const test = testRun.expand?.test;
+      return { ...this.toTestResult(testRun, { id: testRun.test, name: test?.display_name || test?.name || testRun.name || testRun.id }), suite: suiteRef };
+    });
+    const durationSeconds = durationSecondsOf(suiteRun.start_time, suiteRun.end_time);
     return {
       name: suiteRef,
       suite: suiteRef,
       status: mapSuiteRunStatus(suiteRun.status, testRuns),
       run: { id: suiteRun.id, url: `${this.appUrl}/test-suite-runs/${suiteRun.id}` },
-      finishedAt: suiteRun.updated || undefined,
+      finishedAt: suiteRun.end_time || suiteRun.updated || undefined,
+      ...(durationSeconds !== undefined ? { durationSeconds } : {}),
+      ...(children.length > 0 ? { children } : {}),
     };
   }
 
@@ -424,6 +436,16 @@ export function mapSuiteRunStatus(status: string | undefined, testRuns: Array<{ 
     return 'failed';
   }
   return 'running';
+}
+
+/** Seconds between two dates of a run, when both are given and in order. */
+function durationSecondsOf(start: string | undefined, end: string | undefined): number | undefined {
+  const startTime = start ? Date.parse(start) : NaN;
+  const endTime = end ? Date.parse(end) : NaN;
+  if (Number.isNaN(startTime) || Number.isNaN(endTime) || endTime < startTime) {
+    return undefined;
+  }
+  return Math.round((endTime - startTime) / 1000);
 }
 
 /** A value inside a PocketBase filter, double quoted. */
