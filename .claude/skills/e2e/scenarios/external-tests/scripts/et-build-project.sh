@@ -94,18 +94,18 @@ genericTicketingProviderUrlBuilder: "https://tickets.helios-solar.demo/browse/{R
 externalTestProviders:
   - provider: testzeus
   - provider: generic
+    id: aer
     label: aer
+    needsOrg: false
+    runCommand: '$AER_RUN'
 externalTestsPreDeploy:
   - id: apex-aer
     label: Apex tests on the sources (aer)
-    provider: generic
+    provider: aer
     mode: run
     scope: suites
     suites: [all]
     includeTargetBranches: [integration, uat]
-    parameters:
-      needsOrg: false
-      runCommand: '$AER_RUN'
   - id: e2e-tickets
     label: End to end tests of the tickets (TestZeus)
     provider: testzeus

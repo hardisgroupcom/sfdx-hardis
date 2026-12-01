@@ -70,37 +70,53 @@ export function isKnownExternalTestProvider(key: string | undefined): boolean {
   return _descriptorsWith('tests').some((descriptor) => descriptor.key === String(key || '').toLowerCase());
 }
 
-/** The test tools the project declares in externalTestProviders (project config), unknown keys included. */
-export function getDeclaredExternalTestProviders(projectConfig: any): ExternalTestProviderDeclaration[] {
+/**
+ * The test tools the project declares in externalTestProviders (project config), unknown keys
+ * included. Each one has an id, in lower case: the one it declares, else its provider key.
+ */
+export function getDeclaredExternalTestProviders(projectConfig: any): Array<ExternalTestProviderDeclaration & { id: string }> {
   const declared = projectConfig?.[EXTERNAL_TEST_PROVIDERS_KEY];
   if (!Array.isArray(declared)) {
     return [];
   }
   return declared
     .filter((entry) => entry && typeof entry === 'object' && String(entry.provider || '').trim() !== '')
-    .map((entry) => ({ ...entry, provider: String(entry.provider).trim().toLowerCase() }));
+    .map((entry) => {
+      const provider = String(entry.provider).trim().toLowerCase();
+      return { ...entry, provider, id: String(entry.id || '').trim().toLowerCase() || provider };
+    });
+}
+
+/** The declaration of the test tool an external test names (its id), null when the project does not declare it. */
+export function getExternalTestProviderDeclaration(id: string | undefined, projectConfig: any): (ExternalTestProviderDeclaration & { id: string }) | null {
+  const normalizedId = String(id || '').trim().toLowerCase();
+  return getDeclaredExternalTestProviders(projectConfig).find((declaration) => declaration.id === normalizedId) || null;
 }
 
 /** A gate may only use a test tool the project declares. */
-export function isDeclaredExternalTestProvider(key: string | undefined, projectConfig: any): boolean {
-  const normalizedKey = String(key || '').toLowerCase();
-  return getDeclaredExternalTestProviders(projectConfig).some((declaration) => declaration.provider === normalizedKey);
+export function isDeclaredExternalTestProvider(id: string | undefined, projectConfig: any): boolean {
+  return getExternalTestProviderDeclaration(id, projectConfig) !== null;
 }
 
-/** Providers already built in this run, so a gate list reuses one session per provider. */
+/** Providers already built in this run, by id, so a gate list reuses one session per tool. */
 const builtProviders = new Map<string, ExternalTestProviderRoot>();
 
-/** The provider of `key`, built once per run from its declaration. Refuses an unknown key. */
-export async function getExternalTestProvider(key: string, projectConfig: any): Promise<ExternalTestProviderRoot> {
-  const normalizedKey = String(key || '').toLowerCase();
-  const descriptor = _descriptorsWith('tests').find((candidate) => candidate.key === normalizedKey);
+/**
+ * The provider of the test tool `id` names (a declared id, else a provider key), built once per run
+ * from its declaration. Refuses a tool whose kind is unknown.
+ */
+export async function getExternalTestProvider(id: string, projectConfig: any): Promise<ExternalTestProviderRoot> {
+  const normalizedId = String(id || '').trim().toLowerCase();
+  const declaration = getExternalTestProviderDeclaration(normalizedId, projectConfig);
+  const providerKey = declaration?.provider || normalizedId;
+  const descriptor = _descriptorsWith('tests').find((candidate) => candidate.key === providerKey);
   if (!descriptor) {
-    throw new SfError(t('externalTestProviderUnknown', { provider: key, providers: EXTERNAL_TEST_PROVIDER_KEYS.join(', ') }));
+    throw new SfError(t('externalTestProviderUnknown', { provider: providerKey, providers: EXTERNAL_TEST_PROVIDER_KEYS.join(', ') }));
   }
-  if (!builtProviders.has(normalizedKey)) {
-    builtProviders.set(normalizedKey, await _build(descriptor, projectConfig));
+  if (!builtProviders.has(normalizedId)) {
+    builtProviders.set(normalizedId, await _build(descriptor, projectConfig, declaration || undefined));
   }
-  return builtProviders.get(normalizedKey)!;
+  return builtProviders.get(normalizedId)!;
 }
 
 /** The fields of the editor of an external test of a tool, for each phase (null: not usable in that phase). */
@@ -126,19 +142,21 @@ export async function checkExternalTestProviderConnections(projectConfig: any): 
     if (!isKnownExternalTestProvider(declaration.provider)) {
       statuses.push({
         type: 'external-tests',
-        provider: declaration.provider,
-        label: declaration.provider,
+        provider: declaration.id,
+        providerType: declaration.provider,
+        label: declaration.id,
         connected: false,
         tokenSource: null,
         detail: t('externalTestProviderUnknownDeclared', { provider: declaration.provider, providers: EXTERNAL_TEST_PROVIDER_KEYS.join(', ') }),
       });
       continue;
     }
-    const provider = await getExternalTestProvider(declaration.provider, projectConfig);
+    const provider = await getExternalTestProvider(declaration.id, projectConfig);
     const connection = await provider.checkConnection();
     statuses.push({
       type: 'external-tests',
-      provider: declaration.provider,
+      provider: declaration.id,
+      providerType: declaration.provider,
       label: provider.getLabel(),
       connected: connection.connected,
       tokenSource: connection.tokenSource,
@@ -198,11 +216,14 @@ function _descriptorsWith(capability: ExternalTestProviderCapability): ExternalT
   return allExternalTestProviders.filter((descriptor) => descriptor.capabilities.includes(capability));
 }
 
-/** Build a provider with its declaration in externalTestProviders, reading the git remote first when it needs it. */
-async function _build(descriptor: ExternalTestProviderDescriptor, projectConfig: any): Promise<ExternalTestProviderRoot> {
+/**
+ * Build a provider with its declaration in externalTestProviders (the first one of its kind when
+ * none is given), reading the git remote first when it needs it.
+ */
+async function _build(descriptor: ExternalTestProviderDescriptor, projectConfig: any, declaration?: ExternalTestProviderDeclaration): Promise<ExternalTestProviderRoot> {
   if (descriptor.readsGitRemote) {
     await AzureBoardsProvider.autoDetectFromGitRemote();
   }
-  const declaration = getDeclaredExternalTestProviders(projectConfig).find((entry) => entry.provider === descriptor.key) || { provider: descriptor.key };
-  return descriptor.build(projectConfig, declaration);
+  const resolved = declaration || getDeclaredExternalTestProviders(projectConfig).find((entry) => entry.provider === descriptor.key) || { provider: descriptor.key };
+  return descriptor.build(projectConfig, resolved);
 }

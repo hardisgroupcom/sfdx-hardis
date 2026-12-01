@@ -4804,7 +4804,10 @@
           },
           {
             "provider": "generic",
-            "label": "aer"
+            "id": "aer",
+            "label": "aer",
+            "needsOrg": false,
+            "runCommand": "sf aer apex run test --install-aer --test-level RunLocalTests --result-format junit --output-dir aer-results && cp aer-results/test-result.xml \"$SFDX_HARDIS_EXTERNAL_TEST_REPORT_FILE\""
           }
         ]
       ],
@@ -4855,12 +4858,40 @@
             "title": "Region",
             "type": "string"
           },
+          "id": {
+            "$id": "#/properties/externalTestProviders/items/properties/id",
+            "description": "What the provider of an external test names to use this tool. Leave it empty to use the provider (testzeus). Required to declare several generic commands, one per tool they run (aer, playwright).",
+            "examples": ["aer"],
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]*$",
+            "title": "Id",
+            "type": "string"
+          },
           "label": {
             "$id": "#/properties/externalTestProviders/items/properties/label",
             "description": "Generic command only: name of the test tool its commands run, shown instead of Generic command in VS Code, the logs and the Pull Request comments.",
             "examples": ["aer"],
             "title": "Label",
             "type": "string"
+          },
+          "checkCommand": {
+            "$id": "#/properties/externalTestProviders/items/properties/checkCommand",
+            "description": "Generic command only: prints the latest results of the tests, without running them (a CTRF or JUnit report written to $SFDX_HARDIS_EXTERNAL_TEST_REPORT_FILE, or a JSON line). Used by its external tests in mode check. Run in the CI/CD job, with the SFDX_HARDIS_EXTERNAL_TEST_* variables (suites, tickets, environment) of the external test.",
+            "title": "Check command",
+            "type": "string"
+          },
+          "runCommand": {
+            "$id": "#/properties/externalTestProviders/items/properties/runCommand",
+            "description": "Generic command only: runs the tests and prints their results, or starts them after a deployment. Used by its external tests in mode run and its post-deployment external tests. Run in the CI/CD job, with the SFDX_HARDIS_EXTERNAL_TEST_* variables (suites, tickets, environment) of the external test.",
+            "examples": ["sf aer apex run test --install-aer --test-level RunLocalTests --result-format junit --output-dir aer-results && cp aer-results/test-result.xml \"$SFDX_HARDIS_EXTERNAL_TEST_REPORT_FILE\""],
+            "title": "Run command",
+            "type": "string"
+          },
+          "needsOrg": {
+            "$id": "#/properties/externalTestProviders/items/properties/needsOrg",
+            "default": true,
+            "description": "Generic command only: off when its tests run on the sources (aer, unit tests): its external tests then also apply to feature branch Pull Requests, which have no org.",
+            "title": "Needs an org",
+            "type": "boolean"
           }
         }
       },
@@ -4910,21 +4941,10 @@
           },
           "provider": {
             "$id": "#/properties/externalTestsPreDeploy/items/properties/provider",
-            "description": "Test tool of the external test. Xray and Azure DevOps Test Plans only store results: they can only be used by pre-deployment external tests in mode check. It must be declared in externalTestProviders.",
+            "description": "Test tool of the external test: the id of a tool declared in externalTestProviders (its provider when it declares no id: testzeus, xray, azure-devops; the id of a generic command, such as aer). Xray and Azure DevOps Test Plans only store results: they can only be used by pre-deployment external tests in mode check.",
+            "examples": ["testzeus", "aer"],
             "title": "Provider",
-            "type": "string",
-            "enum": [
-              "testzeus",
-              "generic",
-              "xray",
-              "azure-devops"
-            ],
-            "enumNames": [
-              "TestZeus",
-              "Generic command",
-              "Xray Cloud",
-              "Azure DevOps Test Plans"
-            ]
+            "type": "string"
           },
           "mode": {
             "$id": "#/properties/externalTestsPreDeploy/items/properties/mode",
@@ -5042,7 +5062,7 @@
           },
           "parameters": {
             "$id": "#/properties/externalTestsPreDeploy/items/properties/parameters",
-            "description": "Settings of the provider. Generic command: checkCommand, runCommand, needsOrg (false when the tests run on the sources). TestZeus: usernameInput, the input of a test suite that receives externalTestUsername.",
+            "description": "Settings of the provider. TestZeus: usernameInput, the input of a test suite that receives externalTestUsername. The commands of a generic command are on its entry in externalTestProviders.",
             "title": "Parameters",
             "type": "object"
           }
@@ -5095,21 +5115,10 @@
           },
           "provider": {
             "$id": "#/properties/externalTestsPostDeploy/items/properties/provider",
-            "description": "Test tool of the external test. Xray and Azure DevOps Test Plans only store results: they can only be used by pre-deployment external tests in mode check. It must be declared in externalTestProviders.",
+            "description": "Test tool of the external test: the id of a tool declared in externalTestProviders (its provider when it declares no id: testzeus, xray, azure-devops; the id of a generic command, such as aer). Xray and Azure DevOps Test Plans only store results: they can only be used by pre-deployment external tests in mode check.",
+            "examples": ["testzeus", "aer"],
             "title": "Provider",
-            "type": "string",
-            "enum": [
-              "testzeus",
-              "generic",
-              "xray",
-              "azure-devops"
-            ],
-            "enumNames": [
-              "TestZeus",
-              "Generic command",
-              "Xray Cloud",
-              "Azure DevOps Test Plans"
-            ]
+            "type": "string"
           },
           "scope": {
             "$id": "#/properties/externalTestsPostDeploy/items/properties/scope",
@@ -5176,7 +5185,7 @@
           },
           "parameters": {
             "$id": "#/properties/externalTestsPostDeploy/items/properties/parameters",
-            "description": "Settings of the provider. Generic command: checkCommand, runCommand, needsOrg (false when the tests run on the sources). TestZeus: usernameInput, the input of a test suite that receives externalTestUsername.",
+            "description": "Settings of the provider. TestZeus: usernameInput, the input of a test suite that receives externalTestUsername. The commands of a generic command are on its entry in externalTestProviders.",
             "title": "Parameters",
             "type": "object"
           }

@@ -343,7 +343,7 @@ export class AzureDevopsExternalTestProvider extends ExternalTestProviderRoot {
       return this.options.testApis();
     }
     if (!isAzureDevopsTestConfigured(this.settings)) {
-      throw new SfError(t('externalTestProviderNotConfigured', { label: this.getLabel(), vars: this.getRequiredEnvVars().join(', ') }));
+      throw new SfError(this.notConnectedMessage());
     }
     if (!this.apis) {
       const connection = this.webApi();

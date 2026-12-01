@@ -259,6 +259,28 @@ describe('TestZeusExternalTestProvider', () => {
     expect(connection.tokenSource).to.be.null;
   });
 
+  it('says how to connect it where the command runs: CI/CD variables, its logo in VS Code, both in a terminal', () => {
+    const saved = { ci: process.env.CI, port: process.env.SFDX_HARDIS_WEBSOCKET_PORT, fromVsCode: process.env.SFDX_HARDIS_WEBSOCKET_PORT_FROM_VSCODE };
+    const restore = (name: string, value: string | undefined) => (value === undefined ? delete process.env[name] : (process.env[name] = value));
+    try {
+      delete process.env.TESTZEUS_TOKEN;
+      delete process.env.SFDX_HARDIS_WEBSOCKET_PORT;
+      delete process.env.SFDX_HARDIS_WEBSOCKET_PORT_FROM_VSCODE;
+      const provider = new TestZeusExternalTestProvider();
+      process.env.CI = 'true';
+      expect(provider.getHowToConnect()).to.contain('CI/CD variables').and.to.contain('TESTZEUS_TOKEN');
+      delete process.env.CI;
+      expect(provider.getHowToConnect()).to.contain('TESTZEUS_TOKEN').and.to.contain('logo');
+      process.env.SFDX_HARDIS_WEBSOCKET_PORT = '2702';
+      expect(provider.getHowToConnect()).to.contain('logo').and.not.to.contain('TESTZEUS_TOKEN');
+      expect(provider.notConnectedMessage()).to.match(/^TestZeus is not connected: click its logo/);
+    } finally {
+      restore('CI', saved.ci);
+      restore('SFDX_HARDIS_WEBSOCKET_PORT', saved.port);
+      restore('SFDX_HARDIS_WEBSOCKET_PORT_FROM_VSCODE', saved.fromVsCode);
+    }
+  });
+
   it('gives VS Code the fields of its external tests, with the suite input of the test user', () => {
     const fields = new TestZeusExternalTestProvider().getGateFields('pre-deploy')!;
     const usernameInput = fields.find((field) => field.key === 'parameters.usernameInput')!;

@@ -15,6 +15,8 @@ export function externalTestStatusIcon(result: Pick<ExternalTestGateResult, 'sta
       return '🚀';
     case 'skipped':
       return '⚪';
+    case 'unknown':
+      return '❔';
     default:
       // Not blocking: a warning, like the orange badge of a failed action that was allowed to fail
       return result.blocking ? '❌' : '⚠️';
@@ -28,6 +30,9 @@ export function describeExternalTestOutcome(result: ExternalTestGateResult): str
   }
   if (result.status === 'error') {
     return `error${result.message ? `: ${result.message}` : ''}`;
+  }
+  if (result.status === 'unknown') {
+    return `unknown${result.message ? `: ${result.message}` : ''}`;
   }
   if (result.status === 'triggered') {
     if (result.runs.length === 0) {

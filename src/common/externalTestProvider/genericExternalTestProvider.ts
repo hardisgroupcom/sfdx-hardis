@@ -7,17 +7,19 @@ import { readLastLineJson } from '../utils/customFunctionUtils.js';
 import { buildPipelineContext, pipelineContextToEnvVars } from '../utils/pipelineContextUtils.js';
 import { t } from '../utils/i18n.js';
 import { ExternalTestProviderRoot } from './externalTestProviderRoot.js';
-import type { ExternalTestGate, ExternalTestGateField, ExternalTestProviderDeclaration, ExternalTestRunRef, ExternalTestScope, ExternalTestStartResult, ExternalTestResult, ExternalTestStatus, ExternalTestWhen } from './utils/externalTestTypes.js';
+import type { ExternalTestGate, ExternalTestProviderDeclaration, ExternalTestRunRef, ExternalTestScope, ExternalTestStartResult, ExternalTestResult, ExternalTestStatus, ExternalTestWhen } from './utils/externalTestTypes.js';
 
 /**
- * Any test tool with a command line: the gate gives the commands, sfdx-hardis runs them in the CI
- * job and reads their result.
+ * Any test tool with a command line: its entry in externalTestProviders gives the commands,
+ * sfdx-hardis runs them in the CI job and reads their result. A project declares one entry per tool
+ * (id aer, id playwright...), and its external tests name that id in their provider.
  *
- * Parameters:
+ * Settings of the entry:
+ * - label: name of the tool, shown instead of "Generic command"
  * - checkCommand: prints the latest results of the scope (mode check)
- * - runCommand: runs or starts the tests of the scope (mode run, post-deployment gates)
- * - needsOrg (default true): false when the tests run on the sources (aer, unit tests), so the
- *   gate also applies to feature branch Pull Requests
+ * - runCommand: runs or starts the tests of the scope (mode run, post-deployment external tests)
+ * - needsOrg (default true): false when the tests run on the sources (aer, unit tests), so its
+ *   external tests also apply to feature branch Pull Requests
  *
  * The command receives the pipeline variables (SFDX_HARDIS_*) and SFDX_HARDIS_EXTERNAL_TEST_* values,
  * never a credential. Its result is read, first found wins:
@@ -31,12 +33,22 @@ export class GenericExternalTestProvider extends ExternalTestProviderRoot {
 
   // Name of the tool the commands run, when the declaration gives one (ex: aer)
   private readonly declaredLabel: string;
+  // Id the external tests name (aer), shown in the messages about a missing command
+  private readonly declaredId: string;
+  private readonly commands: Record<'checkCommand' | 'runCommand', string>;
+  private readonly testsNeedOrg: boolean;
 
   public constructor(declaration?: ExternalTestProviderDeclaration) {
     super();
-    // Everything this provider needs is in the gate itself
+    // Everything this provider needs is in its declaration: no secret
     this.isActive = true;
     this.declaredLabel = String(declaration?.label || '').trim();
+    this.declaredId = String(declaration?.id || declaration?.provider || GenericExternalTestProvider.providerKey).trim();
+    this.commands = {
+      checkCommand: String(declaration?.checkCommand || '').trim(),
+      runCommand: String(declaration?.runCommand || '').trim(),
+    };
+    this.testsNeedOrg = declaration?.needsOrg !== false;
   }
 
   public getLabel(): string {
@@ -47,23 +59,21 @@ export class GenericExternalTestProvider extends ExternalTestProviderRoot {
     return true;
   }
 
-  // A gate with a run command only has no results to read: they come from running it
-  public canCheck(gate: ExternalTestGate): boolean {
-    return String(gate.parameters?.checkCommand || '').trim() !== '';
+  // A tool with a run command only has no results to read: they come from running its tests
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  public canCheck(_gate: ExternalTestGate): boolean {
+    return this.commands.checkCommand !== '';
   }
 
-  public needsOrg(gate: ExternalTestGate): boolean {
-    return gate.parameters?.needsOrg !== false;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  public needsOrg(_gate: ExternalTestGate): boolean {
+    return this.testsNeedOrg;
   }
 
   public getDefinitionErrors(gate: ExternalTestGate, when: ExternalTestWhen): string[] {
-    const errors: string[] = [];
     const needsRunCommand = when === 'post-deploy' || gate.mode === 'run';
     const commandName = needsRunCommand ? 'runCommand' : 'checkCommand';
-    if (!String(gate.parameters?.[commandName] || '').trim()) {
-      errors.push(t('externalTestGenericCommandMissing', { id: gate.id, parameter: `parameters.${commandName}` }));
-    }
-    return errors;
+    return this.commands[commandName] ? [] : [this.commandMissingMessage(gate, commandName)];
   }
 
   public async check(scope: ExternalTestScope): Promise<ExternalTestResult[]> {
@@ -80,43 +90,6 @@ export class GenericExternalTestProvider extends ExternalTestProviderRoot {
     return [];
   }
 
-  // The commands of the gate and whether its tests need an org, before which tests it runs
-  protected getGateParameterFields(when: ExternalTestWhen): ExternalTestGateField[] {
-    const runCommand: ExternalTestGateField = {
-      key: 'parameters.runCommand',
-      group: 'essential',
-      kind: 'command',
-      label: 'Run command',
-      description:
-        when === 'post-deploy'
-          ? 'Starts the tests after the deployment, run in the CI/CD job. Reads SFDX_HARDIS_EXTERNAL_TEST_* variables.'
-          : 'Runs the tests and prints their results (CTRF or JUnit report, or a JSON line), run in the CI/CD job. Reads SFDX_HARDIS_EXTERNAL_TEST_* variables.',
-      placeholder: 'npx aer test --suite unit',
-    };
-    if (when === 'post-deploy') {
-      return [runCommand];
-    }
-    return [
-      {
-        key: 'parameters.checkCommand',
-        group: 'essential',
-        kind: 'command',
-        label: 'Check command',
-        description: 'Prints the latest results of the tests, without running them (CTRF or JUnit report, or a JSON line).',
-        showWhen: { key: 'mode', values: ['check'] },
-      },
-      { ...runCommand, showWhen: { key: 'mode', values: ['run'] } },
-      {
-        key: 'parameters.needsOrg',
-        group: 'essential',
-        kind: 'boolean',
-        default: true,
-        label: 'Needs an org',
-        description: 'Off when the tests run on the sources (aer...): they then also run for feature branches, which have no org.',
-      },
-    ];
-  }
-
   protected getGateFieldDescriptions(): Record<string, string> {
     return {
       suites: 'Given to the commands in SFDX_HARDIS_EXTERNAL_TEST_SUITES.',
@@ -125,11 +98,16 @@ export class GenericExternalTestProvider extends ExternalTestProviderRoot {
     };
   }
 
+  // The tool declares no such command: say where it goes, in the entry of the tool
+  private commandMissingMessage(gate: ExternalTestGate, commandName: 'checkCommand' | 'runCommand'): string {
+    return t('externalTestGenericCommandMissing', { id: gate.id, tool: this.declaredId, parameter: commandName });
+  }
+
   private async runGateCommand(scope: ExternalTestScope, commandName: 'checkCommand' | 'runCommand'): Promise<ExternalTestStartResult> {
-    const command = String(scope.gate.parameters?.[commandName] || '');
+    const command = this.commands[commandName];
     // Ex: a post-deployment gate (runCommand only) read by external-test:check. An empty command would exit 0 and pass
-    if (!command.trim()) {
-      throw new SfError(t('externalTestGenericCommandMissing', { id: scope.gate.id, parameter: `parameters.${commandName}` }));
+    if (!command) {
+      throw new SfError(this.commandMissingMessage(scope.gate, commandName));
     }
     const tempDir = await createTempDir();
     const reportFile = path.join(tempDir, 'test-run-report');

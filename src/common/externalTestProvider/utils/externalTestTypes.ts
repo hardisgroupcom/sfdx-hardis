@@ -20,6 +20,9 @@ export type ExternalTestProviderCapability = 'tests' | 'test-cases';
  */
 export interface ExternalTestProviderDeclaration {
   provider: string;
+  // What the `provider` of an external test names: the provider key when not given. Required to
+  // declare a tool twice, such as two generic commands (aer, playwright)
+  id?: string;
   // TestZeus: API and application URLs
   baseUrl?: string;
   appUrl?: string;
@@ -27,6 +30,11 @@ export interface ExternalTestProviderDeclaration {
   region?: string;
   // Generic command: name of the tool its commands run (ex: aer), shown instead of "Generic command"
   label?: string;
+  // Generic command: prints the latest results (mode check), runs or starts the tests (mode run,
+  // post-deployment external tests), and whether the tests need an org (default true)
+  checkCommand?: string;
+  runCommand?: string;
+  needsOrg?: boolean;
 }
 
 /**
@@ -182,7 +190,8 @@ export interface ExternalTestStartResult {
   tests?: ExternalTestResult[];
 }
 
-export type ExternalTestGateStatus = 'passed' | 'failed' | 'missing' | 'running' | 'triggered' | 'skipped' | 'error';
+// unknown: outside a CI job, the test tool is not connected, so nothing is known of its tests
+export type ExternalTestGateStatus = 'passed' | 'failed' | 'missing' | 'running' | 'triggered' | 'skipped' | 'error' | 'unknown';
 
 export type ExternalTestSkippedCode =
   | 'branch-not-targeted'

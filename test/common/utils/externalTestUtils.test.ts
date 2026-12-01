@@ -321,17 +321,42 @@ describe('External tests', () => {
     expect(result.message).to.contain('externalTestProviders');
   });
 
-  it('checks a test tool once, and stops all its gates when it is not connected', async () => {
-    fake.unreachable = true;
-    const results = await evaluateExternalTestGates([gate({ id: 'a' }), gate({ id: 'b' })], context());
-    expect(results.map((result) => `${result.status}:${result.errorCode}`)).to.deep.equal(['error:provider-not-connected', 'error:provider-not-connected']);
-    expect(results[0].message).to.contain('set FAKE_TOKEN');
-    expect(results.every((result) => result.blocking)).to.be.true;
-    expect(fake.probes).to.equal(1);
-    expect(fake.scopes).to.have.lengthOf(0);
-    // A deployment job only warns
-    const [deployment] = await evaluateExternalTestGates([gate({ id: 'c' })], context({ checkOnly: false }));
-    expect(deployment).to.include({ errorCode: 'provider-not-connected', blocking: false });
+  it('checks a test tool once, and stops all its gates when it is not connected in a CI job', async () => {
+    const previousCi = process.env.CI;
+    process.env.CI = 'true';
+    try {
+      fake.unreachable = true;
+      const results = await evaluateExternalTestGates([gate({ id: 'a' }), gate({ id: 'b' })], context());
+      expect(results.map((result) => `${result.status}:${result.errorCode}`)).to.deep.equal(['error:provider-not-connected', 'error:provider-not-connected']);
+      expect(results[0].message).to.contain('set FAKE_TOKEN');
+      expect(results.every((result) => result.blocking)).to.be.true;
+      expect(fake.probes).to.equal(1);
+      expect(fake.scopes).to.have.lengthOf(0);
+      // A deployment job only warns
+      const [deployment] = await evaluateExternalTestGates([gate({ id: 'c' })], context({ checkOnly: false }));
+      expect(deployment).to.include({ errorCode: 'provider-not-connected', blocking: false });
+    } finally {
+      if (previousCi === undefined) {
+        delete process.env.CI;
+      } else {
+        process.env.CI = previousCi;
+      }
+    }
+  });
+
+  it('says unknown, never blocking, for a test tool not connected outside a CI job', async () => {
+    const previousCi = process.env.CI;
+    delete process.env.CI;
+    try {
+      fake.unreachable = true;
+      const [result] = await evaluateExternalTestGates([gate({ id: 'a' })], context());
+      expect(result).to.include({ status: 'unknown', errorCode: 'provider-not-connected', blocking: false });
+      expect(result.message).to.contain('set FAKE_TOKEN');
+    } finally {
+      if (previousCi !== undefined) {
+        process.env.CI = previousCi;
+      }
+    }
   });
 
   it('reports the connection of each declared test tool, and an unknown one', async () => {

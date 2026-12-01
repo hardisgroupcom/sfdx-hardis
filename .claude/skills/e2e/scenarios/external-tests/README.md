@@ -64,7 +64,7 @@ RUN=tr-e2e-1 TESTZEUS_TOKEN_FILE=<token file> STEPS="uat-skip uat-deploy command
 
 | External test      | Phase | Provider      | What                                                                  |
 |--------------------|-------|---------------|-----------------------------------------------------------------------|
-| `apex-aer`         | pre   | generic (aer) | `mode: run`, `needsOrg: false`: Apex tests on the sources, in the job |
+| `apex-aer`         | pre   | aer (generic) | `mode: run`, its tool `needsOrg: false`: Apex tests on the sources, in the job |
 | `e2e-tickets`      | pre   | TestZeus      | `mode: check`, tickets of the deployment, only for `uat`              |
 | `smoke-suite`      | pre   | TestZeus      | `mode: run`, suite `sfdx_hardis_e2e_smoke`, only for `uat`            |
 | `e2e-after-deploy` | post  | TestZeus      | tests of the deployed tickets started on the target org               |
