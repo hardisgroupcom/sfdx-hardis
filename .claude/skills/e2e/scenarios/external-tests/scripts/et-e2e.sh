@@ -150,20 +150,28 @@ pr_comments() { ci_pr_comments "$1" "$2"; }
 # merge, the deployment job, and the TestZeus run the deployment started
 user_story() {
   local ticket="$1" slug="$2" change="$3" label="$4"
-  local branch="feature/$ticket-$slug" number sha before
-  (cd "$WORK" && git fetch -q origin && git checkout -q -B "$branch" origin/integration) || return 1
-  (cd "$WORK" && eval "$change" && git add -A && git commit -q -m "$ticket $label" && git push -q -u origin "$branch") || return 1
-  number=$(open_pr "$branch" integration "$ticket $label" "User Story $ticket.")
-  [ -n "$number" ] || {
-    result "${ticket}-PR" FAIL "Pull Request not opened"
-    return 1
-  }
-  save "PR_$(echo "$ticket" | tr '-' '_')" "$number"
+  local branch="feature/$ticket-$slug" number sha before saved
+  # A run stopped after the Pull Request was opened (memory, reboot) goes on from it
+  saved="PR_$(echo "$ticket" | tr '-' '_')"
+  number="${!saved:-}"
+  if [ -z "$number" ]; then
+    (cd "$WORK" && git fetch -q origin && git checkout -q -B "$branch" origin/integration) || return 1
+    (cd "$WORK" && eval "$change" && git add -A && git commit -q -m "$ticket $label" && git push -q -u origin "$branch") || return 1
+    number=$(open_pr "$branch" integration "$ticket $label" "User Story $ticket.")
+    [ -n "$number" ] || {
+      result "${ticket}-PR" FAIL "Pull Request not opened"
+      return 1
+    }
+    save "$saved" "$number"
+  else
+    (cd "$WORK" && git fetch -q origin && git checkout -q -B "$branch" "origin/$branch") || return 1
+  fi
   ci_wait_check "$number" "$(local_head "$branch")" "$ticket-check"
   assert_code "${ticket}-CHECK" "$ticket-check" 0 "validation of #$number succeeded"
   assert_contains "${ticket}-CHECK-AER" "$LOGS/$ticket-check.log" "[ExternalTests] Apex tests on the sources (aer)" "aer gate evaluated in the validation of a feature branch (tests on the sources)"
-  # The environment of a pre-deployment gate is the one of the source branch: the feature branch here
-  assert_contains "${ticket}-CHECK-AER-PASSED" "$LOGS/$ticket-check.log" "Apex tests on the sources (aer) ($branch): 1 passed" "aer ran the Apex test on the sources and the gate passed"
+  # The environment of a pre-deployment gate is the one of the source branch: the feature branch here,
+  # named <projectName>_<branch> by default
+  assert_contains "${ticket}-CHECK-AER-PASSED" "$LOGS/$ticket-check.log" "_$branch): 1 passed" "aer ran the Apex test on the sources and the gate passed (environment <projectName>_$branch)"
   assert_absent "${ticket}-CHECK-NO-TZ" "$LOGS/$ticket-check.log" "Starting the tests of Smoke suite" "no TestZeus suite run on a feature branch Pull Request into integration"
   pr_comments "$number" "$ticket-check-comments"
   assert_contains "${ticket}-COMMENT" "$LOGS/$ticket-check-comments.log" "| External tests |" "External tests row in the validation comment"

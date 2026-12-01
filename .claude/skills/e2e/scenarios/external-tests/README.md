@@ -110,6 +110,9 @@ TestZeus tests: `sfdx_hardis_e2e_hel_1_home` (tag value `HEL-1`, meant to pass) 
   license key.
 - Never edit `et-e2e.sh` while it runs (bash reads the script as it goes). Fix it after the run, then
   replay the steps with `RUN=<run> STEPS=...`.
+- A run stopped for low memory can go on as an orphan: before replaying steps, list the bash processes
+  running `et-e2e.sh` and stop the old one, or the two copies race (one merges a Pull Request the other
+  then finds merged). `hel1` and `hel2` go on from their saved Pull Request when one is in `run.env`.
 - Kept after the run, on purpose: the TestZeus environments, tests, tags and suite (the user reuses them
   for demos), the scratch orgs (30 days). Delete the GitHub repository once the report is written unless
   the user wants it.
