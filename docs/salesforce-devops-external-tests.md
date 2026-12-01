@@ -67,6 +67,7 @@ The test tools of the project are declared once, in `externalTestProviders` of `
 externalTestProviders:
   - provider: testzeus
   - provider: generic
+    label: aer
 ```
 
 Each entry can hold the non-secret settings of its tool (see [Test tools](#test-tools)). Secrets stay in CI/CD variables, and a variable wins over a setting written here. A branch config cannot change this list.
@@ -76,6 +77,8 @@ A declared tool is:
 - **checked before its external tests**: in a validation or a deployment job, each tool the external tests of the job use is checked once. When it does not accept its settings (a missing or expired token), its external tests stop with one message saying what to set: blocking in a validation, a warning in a deployment.
 - **checked on demand** by [hardis:project:connection:check](hardis/project/connection/check.md) (`--type external-tests`), which tests each declared tool with a real call. A project that declares none reports nothing.
 - **shown in VS Code**: in the **External tests** tab of the Pipeline Settings with its connection status, as an icon in the DevOps Pipeline header, and in the External tests tab of a Pull Request window when it is not connected.
+
+![DevOps Pipeline header: the logo of each test tool, greyed when it is not connected, and a generic command with the name of the tool it runs](assets/images/external-test-tools-header.png)
 
 ### Where external tests are declared
 
@@ -180,6 +183,8 @@ Any test tool with a command line. The external test gives the commands, sfdx-ha
 - `parameters.checkCommand`: prints the latest results (mode `check`).
 - `parameters.runCommand`: runs the tests (mode `run`), or starts them (post-deployment external tests).
 - `parameters.needsOrg`: `false` when the tests run on the sources, without an org. See [Feature branches](#feature-branches).
+
+Give its declaration in `externalTestProviders` a `label` naming the tool the commands run (`label: aer`): VS Code, the logs and the Pull Request comments show it instead of "Generic command".
 
 The command receives the pipeline variables (`SFDX_HARDIS_*`) and `SFDX_HARDIS_EXTERNAL_TEST_ID`, `SFDX_HARDIS_EXTERNAL_TEST_WHEN`, `SFDX_HARDIS_EXTERNAL_TEST_MODE`, `SFDX_HARDIS_EXTERNAL_TEST_TICKETS`, `SFDX_HARDIS_EXTERNAL_TEST_SUITES`, `SFDX_HARDIS_EXTERNAL_TEST_ENVIRONMENT`, `SFDX_HARDIS_EXTERNAL_TEST_BRANCH`, `SFDX_HARDIS_EXTERNAL_TEST_ORG_URL`, `SFDX_HARDIS_EXTERNAL_TEST_USERNAME`, `SFDX_HARDIS_EXTERNAL_TEST_MAX_AGE_DAYS` and `SFDX_HARDIS_EXTERNAL_TEST_REPORT_FILE`. sfdx-hardis reads its result, first found wins:
 

@@ -4803,7 +4803,8 @@
             "provider": "testzeus"
           },
           {
-            "provider": "generic"
+            "provider": "generic",
+            "label": "aer"
           }
         ]
       ],
@@ -4850,6 +4851,13 @@
             "$id": "#/properties/externalTestProviders/items/properties/region",
             "description": "Xray only: region of the Xray Cloud API (us, eu, au). XRAY_REGION wins. Default: the global endpoint.",
             "title": "Region",
+            "type": "string"
+          },
+          "label": {
+            "$id": "#/properties/externalTestProviders/items/properties/label",
+            "description": "Generic command only: name of the test tool its commands run, shown instead of Generic command in VS Code, the logs and the Pull Request comments.",
+            "examples": ["aer"],
+            "title": "Label",
             "type": "string"
           }
         }

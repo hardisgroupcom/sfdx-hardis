@@ -94,6 +94,7 @@ genericTicketingProviderUrlBuilder: "https://tickets.helios-solar.demo/browse/{R
 externalTestProviders:
   - provider: testzeus
   - provider: generic
+    label: aer
 externalTestsPreDeploy:
   - id: apex-aer
     label: Apex tests on the sources (aer)
