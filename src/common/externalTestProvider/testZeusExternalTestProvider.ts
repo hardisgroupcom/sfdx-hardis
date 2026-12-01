@@ -110,7 +110,7 @@ export class TestZeusExternalTestProvider extends ExternalTestProviderRoot {
         this.and([`test_suite = ${quote(suite.id)}`, `environment = ${quote(environmentId)}`, this.createdAfterFilter(createdAfter)]),
         { sort: '-created', perPage: 1, maxPages: 1 }
       );
-      results.push(suiteRuns.length > 0 ? this.toSuiteResult(suiteRuns[0], suiteRef) : { name: suiteRef, suite: suiteRef, status: 'missing' });
+      results.push(suiteRuns.length > 0 ? await this.toSuiteResult(suiteRuns[0], suiteRef) : { name: suiteRef, suite: suiteRef, status: 'missing' });
     }
     return results;
   }
@@ -176,7 +176,7 @@ export class TestZeusExternalTestProvider extends ExternalTestProviderRoot {
       }
       const ended = FINAL_RUN_STATUSES.includes(String(record.status || '').toLowerCase());
       if (collection === 'test_suite_runs') {
-        const result = this.toSuiteResult(record, run.label || id);
+        const result = await this.toSuiteResult(record, run.label || id);
         results.push(ended ? result : { ...result, status: 'running', message: t('externalTestTimeout', { label: scope.gate.label || scope.gate.id, minutes: timeoutMinutes }) });
         continue;
       }
@@ -219,11 +219,13 @@ export class TestZeusExternalTestProvider extends ExternalTestProviderRoot {
     };
   }
 
-  private toSuiteResult(suiteRun: any, suiteRef: string): ExternalTestResult {
+  /** A completed suite run says nothing about its tests: their verdicts are on the test runs it started. */
+  private async toSuiteResult(suiteRun: any, suiteRef: string): Promise<ExternalTestResult> {
+    const testRuns = String(suiteRun.status || '').toLowerCase() === 'completed' ? await this.list('test_runs', `test_suite_run = ${quote(suiteRun.id)}`) : [];
     return {
       name: suiteRef,
       suite: suiteRef,
-      status: mapSuiteRunStatus(suiteRun.status),
+      status: mapSuiteRunStatus(suiteRun.status, testRuns),
       run: { id: suiteRun.id, url: `${this.appUrl}/test-suite-runs/${suiteRun.id}` },
       finishedAt: suiteRun.updated || undefined,
     };
@@ -358,10 +360,21 @@ export function mapTestRunStatus(status: string | undefined, testStatus: string 
   return 'running';
 }
 
-export function mapSuiteRunStatus(status: string | undefined): ExternalTestStatus {
+/**
+ * Status of a suite run. Once completed, the verdict of the test runs it started: one that did not pass
+ * fails the suite, and a suite with no test run is not proven green.
+ */
+export function mapSuiteRunStatus(status: string | undefined, testRuns: Array<{ status?: string; test_status?: string }> = []): ExternalTestStatus {
   const state = String(status || '').toLowerCase();
   if (state === 'completed') {
-    return 'passed';
+    const verdicts = testRuns.map((testRun) => mapTestRunStatus(testRun.status, testRun.test_status));
+    if (verdicts.length === 0 || verdicts.includes('failed')) {
+      return 'failed';
+    }
+    if (verdicts.includes('running')) {
+      return 'running';
+    }
+    return verdicts.includes('passed') ? 'passed' : 'skipped';
   }
   if (['failed', 'crashed', 'cancelled', 'error'].includes(state)) {
     return 'failed';

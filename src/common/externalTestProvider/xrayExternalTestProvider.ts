@@ -10,6 +10,7 @@ import type { ExternalTestProviderDeclaration, ExternalTestScope, ExternalTestRe
 import type { CarrierTicketRef, TestCaseRef } from './utils/testCaseTypes.js';
 
 const MAX_TESTS = 100;
+const MAX_COVERABLE_ISSUES = 100;
 const MAX_RUNS = 100;
 const MAX_RUN_PAGES = 50;
 
@@ -275,21 +276,22 @@ export class XrayExternalTestProvider extends ExternalTestProviderRoot {
   /* Test results ---------------------------------------------------------------------------- */
 
   private async testsOfTickets(tickets: string[]): Promise<XrayTest[]> {
-    if (tickets.length === 0) {
-      return [];
-    }
-    const data = await this.xray.graphql({
-      query: `query CoveringTests($jql: String!, $limit: Int!) {
+    const tests: XrayTest[] = [];
+    // getCoverableIssues returns at most 100 issues per call: a promotion can carry more tickets
+    for (let start = 0; start < tickets.length; start += MAX_COVERABLE_ISSUES) {
+      const batch = tickets.slice(start, start + MAX_COVERABLE_ISSUES);
+      const data = await this.xray.graphql({
+        query: `query CoveringTests($jql: String!, $limit: Int!) {
   getCoverableIssues(jql: $jql, limit: $limit) {
     results { jira(fields: ["key"]) tests(limit: ${MAX_TESTS}) { results { issueId jira(fields: ["key", "summary"]) } } }
   }
 }`,
-      variables: { jql: `key in (${tickets.map(_jqlString).join(', ')})`, limit: tickets.length },
-    });
-    const tests: XrayTest[] = [];
-    for (const issue of data?.getCoverableIssues?.results || []) {
-      for (const test of issue?.tests?.results || []) {
-        tests.push({ issueId: String(test.issueId), key: test.jira?.key || '', summary: test.jira?.summary || '', ticket: issue?.jira?.key });
+        variables: { jql: `key in (${batch.map(_jqlString).join(', ')})`, limit: batch.length },
+      });
+      for (const issue of data?.getCoverableIssues?.results || []) {
+        for (const test of issue?.tests?.results || []) {
+          tests.push({ issueId: String(test.issueId), key: test.jira?.key || '', summary: test.jira?.summary || '', ticket: issue?.jira?.key });
+        }
       }
     }
     return tests;

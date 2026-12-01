@@ -3,7 +3,7 @@ import * as azdev from 'azure-devops-node-api';
 import type { ITestApi } from 'azure-devops-node-api/TestApi.js';
 import type { IWorkItemTrackingApi } from 'azure-devops-node-api/WorkItemTrackingApi.js';
 import { JsonPatchDocument } from 'azure-devops-node-api/interfaces/common/VSSInterfaces.js';
-import { WorkItemExpand } from 'azure-devops-node-api/interfaces/WorkItemTrackingInterfaces.js';
+import { WorkItemErrorPolicy, WorkItemExpand } from 'azure-devops-node-api/interfaces/WorkItemTrackingInterfaces.js';
 import { SfError } from '@salesforce/core';
 import { t, tEn } from '../utils/i18n.js';
 import { NormalizedTestCase, TestCaseStep, idempotencyKey } from '../utils/testNotebookUtils.js';
@@ -359,7 +359,8 @@ export class AzureDevopsExternalTestProvider extends ExternalTestProviderRoot {
     if (ticketOfWorkItem.size === 0) {
       return ticketOfTestCase;
     }
-    const workItems = (await apis.workItems.getWorkItems([...ticketOfWorkItem.keys()], undefined, undefined, WorkItemExpand.Relations)) || [];
+    // Omit: a ticket id that is no work item (deleted, or another tracker's number) comes back null instead of failing the whole gate
+    const workItems = (await apis.workItems.getWorkItems([...ticketOfWorkItem.keys()], undefined, undefined, WorkItemExpand.Relations, WorkItemErrorPolicy.Omit)) || [];
     for (const workItem of workItems) {
       for (const relation of workItem?.relations || []) {
         if (relation?.rel === TESTED_BY_RELATION) {

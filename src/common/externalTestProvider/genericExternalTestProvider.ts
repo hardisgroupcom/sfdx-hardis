@@ -140,7 +140,8 @@ export function parseGenericExternalTestResult(input: {
 }): ExternalTestStartResult {
   if (input.reportContent && input.reportContent.trim()) {
     const fromReport = parseTestReport(input.reportContent);
-    if (fromReport) {
+    // A report without any test (a command that crashed before its tests) proves nothing: the exit code decides
+    if (fromReport && fromReport.length > 0) {
       return { runs: [], tests: fromReport };
     }
   }

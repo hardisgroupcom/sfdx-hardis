@@ -7,7 +7,7 @@ import { t } from './i18n.js';
 import { listMajorOrgs } from './orgConfigUtils.js';
 import { isMajorBranchCheckMode } from './majorBranchCheckUtils.js';
 import { getPullRequestScopedSfdxHardisConfig, listAllPullRequestsForCurrentScope } from './pullRequestUtils.js';
-import { buildActionTargetBranchCandidates, DEV_SANDBOXES_BRANCH_NAME, evaluateActionBranchFilter } from './actionUtils.js';
+import { buildActionTargetBranchCandidates, DEV_SANDBOXES_BRANCH_NAME, evaluateActionBranchFilter, normalizeBranchName } from './actionUtils.js';
 import { computeCommitsSummary, getPullRequestData, setPullRequestData } from './gitUtils.js';
 import { isDeploymentActionsDisabled, isDraftPullRequest } from './prePostCommandUtils.js';
 import { getExternalTestProvider, isDeclaredExternalTestProvider, isKnownExternalTestProvider, EXTERNAL_TEST_PROVIDER_KEYS } from '../externalTestProvider/index.js';
@@ -452,7 +452,8 @@ function getSkip(
     if (!context.sourceBranch && needsOrg) {
       return { code: 'no-source-branch', reason: t('externalTestSkippedNoSourceBranch') };
     }
-    const sourceIsMajor = majorBranchNames.some((name) => name.toLowerCase() === String(context.sourceBranch || '').toLowerCase());
+    // Major branch names come from the config file names, where release/uat is written release__uat
+    const sourceIsMajor = majorBranchNames.some((name) => normalizeBranchName(name) === normalizeBranchName(context.sourceBranch || ''));
     // A feature branch has no org with the change: only tests that run on the sources apply
     if (context.sourceBranch && !sourceIsMajor) {
       const mode = getEffectiveMode(gate, context, options);
@@ -464,9 +465,13 @@ function getSkip(
   return null;
 }
 
-/** SKIP_EXTERNAL_TESTS / SKIP_EXTERNAL_TESTS_<branch>: "true" skips every gate, a comma-separated list skips these ids. */
+/**
+ * SKIP_EXTERNAL_TESTS / SKIP_EXTERNAL_TESTS_<branch>: "true" skips every gate, a comma-separated list skips these ids.
+ * A variable name cannot hold a "/": release/uat is also read as SKIP_EXTERNAL_TESTS_release__uat.
+ */
 function getEnvVarSkip(gateId: string, targetBranch: string): string | null {
-  for (const variable of ['SKIP_EXTERNAL_TESTS', `SKIP_EXTERNAL_TESTS_${targetBranch}`]) {
+  const branchVariables = [...new Set([targetBranch, targetBranch.replace(/\//g, '__')])].map((branch) => `SKIP_EXTERNAL_TESTS_${branch}`);
+  for (const variable of ['SKIP_EXTERNAL_TESTS', ...branchVariables]) {
     const value = String(getEnvVar(variable) || '').trim();
     if (!value || value.toLowerCase() === 'false') {
       continue;
@@ -591,7 +596,8 @@ async function readBranchConfig(branch: string): Promise<any | null> {
     return null;
   }
   const majorOrgs = await listMajorOrgs();
-  return majorOrgs.find((majorOrg: any) => String(majorOrg.branchName || '').toLowerCase() === branch.toLowerCase()) || null;
+  // branchName comes from the file name, where release/uat is written release__uat
+  return majorOrgs.find((majorOrg: any) => normalizeBranchName(majorOrg.branchName) === normalizeBranchName(branch)) || null;
 }
 
 function asGateList(value: unknown): ExternalTestGate[] {

@@ -185,7 +185,11 @@ describe('TestZeusExternalTestProvider', () => {
     expect(mapTestRunStatus('pending', undefined)).to.equal('running');
     expect(mapTestRunStatus('crashed', undefined)).to.equal('failed');
     expect(mapTestRunStatus('completed', undefined)).to.equal('failed');
-    expect(mapSuiteRunStatus('completed')).to.equal('passed');
+    // A completed suite run is judged by the test runs it started
+    expect(mapSuiteRunStatus('completed', [{ status: 'completed', test_status: 'pass' }])).to.equal('passed');
+    expect(mapSuiteRunStatus('completed', [{ status: 'completed', test_status: 'pass' }, { status: 'completed', test_status: 'fail' }])).to.equal('failed');
+    expect(mapSuiteRunStatus('completed', [])).to.equal('failed');
+    expect(mapSuiteRunStatus('completed', [{ status: 'running' }])).to.equal('running');
     expect(mapSuiteRunStatus('cancelled')).to.equal('failed');
     expect(mapSuiteRunStatus('paused')).to.equal('running');
   });
