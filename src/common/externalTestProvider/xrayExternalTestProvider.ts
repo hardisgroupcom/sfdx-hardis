@@ -115,14 +115,19 @@ export class XrayExternalTestProvider extends ExternalTestProviderRoot {
   }
 
   public async check(scope: ExternalTestScope): Promise<ExternalTestResult[]> {
-    const tests = [...(await this.testsOfTickets(scope.tickets)), ...(await this.testsOfSuites(scope.suites))];
+    const suiteTests = await this.testsOfSuites(scope.suites);
+    // A Test Plan or Test Set not found, or without any test: nothing proves it passed
+    const emptySuites: ExternalTestResult[] = scope.suites
+      .filter((suite) => !suiteTests.some((test) => test.suite === suite))
+      .map((suite) => ({ name: suite, suite, status: 'missing' }));
+    const tests = [...(await this.testsOfTickets(scope.tickets)), ...suiteTests];
     if (tests.length === 0) {
-      return [];
+      return emptySuites;
     }
     const createdAfter = scope.maxAgeDays ? new Date(Date.now() - scope.maxAgeDays * 86400000) : null;
     const runs = await this.latestRuns(tests.map((test) => test.issueId), createdAfter);
     const environment = scope.environment.name.toLowerCase();
-    return tests.map((test) => {
+    const results: ExternalTestResult[] = tests.map((test) => {
       const run = runs
         .filter((candidate) => candidate?.test?.issueId === test.issueId)
         .filter((candidate) => (candidate?.testExecution?.testEnvironments || []).some((name: string) => String(name).toLowerCase() === environment))
@@ -141,6 +146,7 @@ export class XrayExternalTestProvider extends ExternalTestProviderRoot {
         finishedAt: run.finishedOn || undefined,
       };
     });
+    return [...results, ...emptySuites];
   }
 
   /* Test cases ------------------------------------------------------------------------------ */

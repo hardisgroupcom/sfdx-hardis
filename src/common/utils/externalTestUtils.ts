@@ -307,7 +307,7 @@ async function evaluateOneGate(
     return skippedWithEnvironment('not-checkable', t('externalTestSkippedNotCheckable'));
   }
   // The tool accepts its settings: checked once for all its gates
-  const connection = await getProviderConnection(provider!, facts.connections);
+  const connection = await getProviderConnection(provider!, String(gate.provider).trim().toLowerCase(), facts.connections);
   if (!connection.connected) {
     const message = t('externalTestProviderNotConnected', { label: provider!.getLabel(), detail: connection.detail || '' });
     // The environment it would use is named without calling the tool
@@ -397,15 +397,22 @@ async function recordJobExternalTestResults(results: ExternalTestGateResult[], c
   }
 }
 
-/** Connection of a test tool, probed once per evaluation; a failure is logged once. */
-function getProviderConnection(provider: ExternalTestProviderRoot, connections: Map<string, Promise<ExternalTestProviderConnection>>): Promise<ExternalTestProviderConnection> {
-  const key = provider.getLabel();
+/**
+ * Connection of a test tool, probed once per evaluation; a failure is logged once. Keyed by the id
+ * of the tool: two declarations of the same kind (two TestZeus instances) are two tools.
+ */
+function getProviderConnection(
+  provider: ExternalTestProviderRoot,
+  toolId: string,
+  connections: Map<string, Promise<ExternalTestProviderConnection>>
+): Promise<ExternalTestProviderConnection> {
+  const key = toolId || provider.getLabel();
   if (!connections.has(key)) {
     connections.set(
       key,
       provider.checkConnection().then((connection) => {
         if (!connection.connected) {
-          uxLog('warning', this, c.yellow(`${LOG_PREFIX} ${t('externalTestProviderNotConnected', { label: key, detail: connection.detail || '' })}`));
+          uxLog('warning', this, c.yellow(`${LOG_PREFIX} ${t('externalTestProviderNotConnected', { label: provider.getLabel(), detail: connection.detail || '' })}`));
         }
         return connection;
       })

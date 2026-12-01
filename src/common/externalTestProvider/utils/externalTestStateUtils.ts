@@ -92,6 +92,9 @@ export interface ExternalTestRecordTarget {
   // Pull Request of the job: the project and branch external tests are recorded there
   jobPrNumber: number | null;
   jobUrl?: string;
+  // A read of the tools (check command, VS Code statuses): a result the comment already holds is
+  // not written again, so reading the statuses does not edit the comment each time
+  skipUnchanged?: boolean;
 }
 
 /**
@@ -137,7 +140,11 @@ export function recordExternalTestResults(results: ExternalTestGateResult[], tar
     if (!prNumber || prNumber <= 0) {
       continue;
     }
-    upsertEntry(buildExternalTestStateEntry(result, { orgBranch: target.orgBranch, prNumber, jobUrl: target.jobUrl }));
+    const entry = buildExternalTestStateEntry(result, { orgBranch: target.orgBranch, prNumber, jobUrl: target.jobUrl });
+    if (target.skipUnchanged && getExternalTestStateEntries(prNumber).some((stored) => sameCell(stored, entry) && sameResult(stored, entry))) {
+      continue;
+    }
+    upsertEntry(entry);
     recorded++;
   }
   return recorded;
@@ -369,6 +376,13 @@ function mergeEntries(inMemory: ExternalTestStateEntry[], existing: ExternalTest
 
 function sameCell(a: ExternalTestStateEntry, b: ExternalTestStateEntry): boolean {
   return a.id === b.id && a.when === b.when && a.orgBranch === b.orgBranch;
+}
+
+// The same outcome, whatever the date it was stored and the job that stored it
+function sameResult(a: ExternalTestStateEntry, b: ExternalTestStateEntry): boolean {
+  const outcome = (entry: ExternalTestStateEntry) =>
+    JSON.stringify([entry.status, entry.passed, entry.failed, entry.missing, entry.running, entry.environment, entry.message || '', entry.runs, entry.tests, entry.testsLeftOut || 0]);
+  return outcome(a) === outcome(b);
 }
 
 function isStartedEntry(entry: ExternalTestStateEntry): boolean {

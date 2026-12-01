@@ -153,6 +153,10 @@ export class AzureDevopsExternalTestProvider extends ExternalTestProviderRoot {
         const point = _latestPoint(testCasePoints);
         results.push(this.toResult(point, { name: point?.testCase?.name || `Test case ${point?.testCase?.id}`, suite }, createdAfter));
       }
+      // No test of the suite in this configuration (an empty suite, a mistyped environment): nothing proves it passed
+      if (byTestCase.size === 0) {
+        results.push({ name: suite, suite, status: 'missing' });
+      }
     }
     return results;
   }
