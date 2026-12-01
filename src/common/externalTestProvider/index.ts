@@ -34,7 +34,7 @@ export const allExternalTestProviders: ExternalTestProviderDescriptor[] = [
     key: GenericExternalTestProvider.providerKey,
     label: GenericExternalTestProvider.providerLabel,
     capabilities: ['tests'],
-    build: () => new GenericExternalTestProvider(),
+    build: (_config, declaration) => new GenericExternalTestProvider(declaration),
   },
   {
     key: AzureDevopsExternalTestProvider.providerKey,

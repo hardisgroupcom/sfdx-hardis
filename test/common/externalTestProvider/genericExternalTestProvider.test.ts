@@ -70,6 +70,12 @@ describe('GenericExternalTestProvider', () => {
     expect(result.tests![0].status).to.equal('passed');
   });
 
+  it('is named by the tool its declaration gives, else Generic command', () => {
+    expect(new GenericExternalTestProvider({ provider: 'generic', label: ' aer ' }).getLabel()).to.equal('aer');
+    expect(new GenericExternalTestProvider({ provider: 'generic' }).getLabel()).to.equal('Generic command');
+    expect(new GenericExternalTestProvider().getLabel()).to.equal('Generic command');
+  });
+
   it('needs an org unless the gate says its tests run on the sources', () => {
     const provider = new GenericExternalTestProvider();
     expect(provider.needsOrg({ id: 'a', provider: 'generic' })).to.be.true;

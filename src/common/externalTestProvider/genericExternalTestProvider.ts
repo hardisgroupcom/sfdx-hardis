@@ -7,7 +7,7 @@ import { readLastLineJson } from '../utils/customFunctionUtils.js';
 import { buildPipelineContext, pipelineContextToEnvVars } from '../utils/pipelineContextUtils.js';
 import { t } from '../utils/i18n.js';
 import { ExternalTestProviderRoot } from './externalTestProviderRoot.js';
-import type { ExternalTestGate, ExternalTestRunRef, ExternalTestScope, ExternalTestStartResult, ExternalTestResult, ExternalTestStatus, ExternalTestWhen } from './utils/externalTestTypes.js';
+import type { ExternalTestGate, ExternalTestProviderDeclaration, ExternalTestRunRef, ExternalTestScope, ExternalTestStartResult, ExternalTestResult, ExternalTestStatus, ExternalTestWhen } from './utils/externalTestTypes.js';
 
 /**
  * Any test tool with a command line: the gate gives the commands, sfdx-hardis runs them in the CI
@@ -29,14 +29,18 @@ export class GenericExternalTestProvider extends ExternalTestProviderRoot {
   public static readonly providerKey = 'generic';
   public static readonly providerLabel = 'Generic command';
 
-  public constructor() {
+  // Name of the tool the commands run, when the declaration gives one (ex: aer)
+  private readonly declaredLabel: string;
+
+  public constructor(declaration?: ExternalTestProviderDeclaration) {
     super();
     // Everything this provider needs is in the gate itself
     this.isActive = true;
+    this.declaredLabel = String(declaration?.label || '').trim();
   }
 
   public getLabel(): string {
-    return GenericExternalTestProvider.providerLabel;
+    return this.declaredLabel || GenericExternalTestProvider.providerLabel;
   }
 
   public supportsRun(): boolean {

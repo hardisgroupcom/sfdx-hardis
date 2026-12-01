@@ -25,6 +25,8 @@ export interface ExternalTestProviderDeclaration {
   appUrl?: string;
   // Xray: region of the Xray Cloud API
   region?: string;
+  // Generic command: name of the tool its commands run (ex: aer), shown instead of "Generic command"
+  label?: string;
 }
 
 /** Whether a declared test tool accepts the settings sfdx-hardis has for it. */
