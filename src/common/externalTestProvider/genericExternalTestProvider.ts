@@ -7,7 +7,7 @@ import { readLastLineJson } from '../utils/customFunctionUtils.js';
 import { buildPipelineContext, pipelineContextToEnvVars } from '../utils/pipelineContextUtils.js';
 import { t } from '../utils/i18n.js';
 import { ExternalTestProviderRoot } from './externalTestProviderRoot.js';
-import type { ExternalTestGate, ExternalTestProviderDeclaration, ExternalTestRunRef, ExternalTestScope, ExternalTestStartResult, ExternalTestResult, ExternalTestStatus, ExternalTestWhen } from './utils/externalTestTypes.js';
+import type { ExternalTestGate, ExternalTestGateField, ExternalTestProviderDeclaration, ExternalTestRunRef, ExternalTestScope, ExternalTestStartResult, ExternalTestResult, ExternalTestStatus, ExternalTestWhen } from './utils/externalTestTypes.js';
 
 /**
  * Any test tool with a command line: the gate gives the commands, sfdx-hardis runs them in the CI
@@ -78,6 +78,51 @@ export class GenericExternalTestProvider extends ExternalTestProviderRoot {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   public async waitForRuns(_scope: ExternalTestScope, _runs: ExternalTestRunRef[], _timeoutMinutes: number): Promise<ExternalTestResult[]> {
     return [];
+  }
+
+  // The commands of the gate and whether its tests need an org, before which tests it runs
+  protected getGateParameterFields(when: ExternalTestWhen): ExternalTestGateField[] {
+    const runCommand: ExternalTestGateField = {
+      key: 'parameters.runCommand',
+      group: 'essential',
+      kind: 'command',
+      label: 'Run command',
+      description:
+        when === 'post-deploy'
+          ? 'Starts the tests after the deployment, run in the CI/CD job. Reads SFDX_HARDIS_EXTERNAL_TEST_* variables.'
+          : 'Runs the tests and prints their results (CTRF or JUnit report, or a JSON line), run in the CI/CD job. Reads SFDX_HARDIS_EXTERNAL_TEST_* variables.',
+      placeholder: 'npx aer test --suite unit',
+    };
+    if (when === 'post-deploy') {
+      return [runCommand];
+    }
+    return [
+      {
+        key: 'parameters.checkCommand',
+        group: 'essential',
+        kind: 'command',
+        label: 'Check command',
+        description: 'Prints the latest results of the tests, without running them (CTRF or JUnit report, or a JSON line).',
+        showWhen: { key: 'mode', values: ['check'] },
+      },
+      { ...runCommand, showWhen: { key: 'mode', values: ['run'] } },
+      {
+        key: 'parameters.needsOrg',
+        group: 'essential',
+        kind: 'boolean',
+        default: true,
+        label: 'Needs an org',
+        description: 'Off when the tests run on the sources (aer...): they then also run for feature branches, which have no org.',
+      },
+    ];
+  }
+
+  protected getGateFieldDescriptions(): Record<string, string> {
+    return {
+      suites: 'Given to the commands in SFDX_HARDIS_EXTERNAL_TEST_SUITES.',
+      tickets: 'Given to the commands in SFDX_HARDIS_EXTERNAL_TEST_TICKETS, instead of the tickets of the deployment.',
+      environment: 'Given to the commands in SFDX_HARDIS_EXTERNAL_TEST_ENVIRONMENT.',
+    };
   }
 
   private async runGateCommand(scope: ExternalTestScope, commandName: 'checkCommand' | 'runCommand'): Promise<ExternalTestStartResult> {

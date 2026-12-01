@@ -1,7 +1,7 @@
 import { SfError } from '@salesforce/core';
 import { t, tEn } from '../utils/i18n.js';
 import type { NormalizedTestCase } from '../utils/testNotebookUtils.js';
-import type { ExternalTestGate, ExternalTestProviderConnection, ExternalTestRunRef, ExternalTestScope, ExternalTestStartResult, ExternalTestResult, ExternalTestWhen } from './utils/externalTestTypes.js';
+import type { ExternalTestCredentialMethod, ExternalTestGate, ExternalTestGateField, ExternalTestProviderConnection, ExternalTestRunRef, ExternalTestScope, ExternalTestStartResult, ExternalTestResult, ExternalTestWhen } from './utils/externalTestTypes.js';
 import type { CarrierTicketRef, TestCaseRef } from './utils/testCaseTypes.js';
 
 /** An operation the test tool cannot do. */
@@ -43,6 +43,53 @@ export abstract class ExternalTestProviderRoot {
   /** Settings the test results and runs need, so the error can say exactly what to set. */
   public getRequiredEnvVars(): string[] {
     return [];
+  }
+
+  /** The ways to sign in to the tool, by the variables each one reads, so VS Code can ask for them. None by default. */
+  public getCredentialMethods(): ExternalTestCredentialMethod[] {
+    return [];
+  }
+
+  /** Page of the tool where the user gets those secrets, null when there is none. */
+  public getCredentialsUrl(): string | null {
+    return null;
+  }
+
+  /**
+   * The fields of the editor of an external test of this tool, in the order VS Code shows them: what
+   * matters first, what is almost never changed last. Null when the tool cannot be used in that
+   * phase (a tool that only stores results has no post-deployment external test).
+   */
+  public getGateFields(when: ExternalTestWhen): ExternalTestGateField[] | null {
+    if (when === 'post-deploy' && !this.supportsRun()) {
+      return null;
+    }
+    const pre = when === 'pre-deploy';
+    const descriptions = this.getGateFieldDescriptions();
+    const fields: ExternalTestGateField[] = [
+      { key: 'label', group: 'essential' },
+      // A tool that only stores results is always read in mode check
+      ...(pre && this.supportsRun() ? [{ key: 'mode', group: 'essential' } as ExternalTestGateField] : []),
+      ...this.getGateParameterFields(when),
+      { key: 'scope', group: 'tests' },
+      { key: 'suites', group: 'tests', showWhen: { key: 'scope', values: ['suites'] } },
+      { key: 'tickets', group: 'tests', showWhen: { key: 'scope', values: ['tickets'] } },
+      ...(pre ? [{ key: 'requireTestsPerTicket', group: 'tests', showWhen: { key: 'scope', values: ['tickets'] } } as ExternalTestGateField] : []),
+      { key: 'environment', group: 'advanced' },
+      { key: 'externalTestUsername', group: 'advanced' },
+      ...((pre
+        ? [
+            { key: 'maxAgeDays', group: 'advanced', showWhen: { key: 'mode', values: ['check'] } },
+            { key: 'timeoutMinutes', group: 'advanced', showWhen: { key: 'mode', values: ['run'] } },
+            { key: 'allowFailure', group: 'advanced' },
+            { key: 'stopImmediatelyIfFailure', group: 'advanced' },
+          ]
+        : []) as ExternalTestGateField[]),
+      { key: 'includeTargetBranches', group: 'advanced' },
+      { key: 'excludeTargetBranches', group: 'advanced' },
+      { key: 'id', group: 'advanced' },
+    ];
+    return fields.map((field) => (descriptions[field.key] ? { ...field, description: descriptions[field.key] } : field));
   }
 
   /** The latest results of the gate can be read without running its tests (read only status). */
@@ -236,6 +283,17 @@ export abstract class ExternalTestProviderRoot {
     }
     const message = e?.message ?? String(e);
     return details.length > 0 ? `${message}: ${details.join('; ')}` : message;
+  }
+
+  /** The settings of the tool (parameters.<name>) in the editor of an external test. None by default. */
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  protected getGateParameterFields(_when: ExternalTestWhen): ExternalTestGateField[] {
+    return [];
+  }
+
+  /** Descriptions of the fields of an external test said for this tool (what a suite is...), by key. */
+  protected getGateFieldDescriptions(): Record<string, string> {
+    return {};
   }
 }
 

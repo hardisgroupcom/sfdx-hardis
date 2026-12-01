@@ -331,6 +331,13 @@ export class AzureDevopsExternalTestProvider extends ExternalTestProviderRoot {
 
   /* Test results ---------------------------------------------------------------------------- */
 
+  protected getGateFieldDescriptions(): Record<string, string> {
+    return {
+      suites: 'Azure DevOps test suites, written <planId>/<suiteId>.',
+      environment: 'Azure DevOps test configuration: only its test points count. Default: externalTestEnvironment of the branch config of the org, then <projectName>_<branch>.',
+    };
+  }
+
   private async getApis(): Promise<AzureTestPlansApis> {
     if (this.options.testApis) {
       return this.options.testApis();

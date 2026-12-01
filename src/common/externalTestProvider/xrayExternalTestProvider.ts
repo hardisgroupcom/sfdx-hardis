@@ -6,7 +6,7 @@ import { NormalizedTestCase, idempotencyKey } from '../utils/testNotebookUtils.j
 import { JiraProvider } from '../ticketProvider/jiraProvider.js';
 import { ExternalTestProviderRoot } from './externalTestProviderRoot.js';
 import { XRAY_HTTP_TIMEOUT_MS, XrayClient } from './utils/xrayClient.js';
-import type { ExternalTestProviderDeclaration, ExternalTestScope, ExternalTestResult, ExternalTestStatus } from './utils/externalTestTypes.js';
+import type { ExternalTestCredentialMethod, ExternalTestProviderDeclaration, ExternalTestScope, ExternalTestResult, ExternalTestStatus } from './utils/externalTestTypes.js';
 import type { CarrierTicketRef, TestCaseRef } from './utils/testCaseTypes.js';
 
 const MAX_TESTS = 100;
@@ -91,6 +91,19 @@ export class XrayExternalTestProvider extends ExternalTestProviderRoot {
 
   public getRequiredEnvVars(): string[] {
     return ['XRAY_CLIENT_ID', 'XRAY_CLIENT_SECRET', 'XRAY_REGION (optional)', 'JIRA_HOST (or jiraHost config, for the links)'];
+  }
+
+  public getCredentialMethods(): ExternalTestCredentialMethod[] {
+    return [
+      {
+        id: 'client',
+        label: 'API key',
+        credentials: [
+          { variable: 'XRAY_CLIENT_ID', label: 'Xray client id', secret: false },
+          { variable: 'XRAY_CLIENT_SECRET', label: 'Xray client secret' },
+        ],
+      },
+    ];
   }
 
   public getTokenSource(): string | null {
@@ -274,6 +287,13 @@ export class XrayExternalTestProvider extends ExternalTestProviderRoot {
   }
 
   /* Test results ---------------------------------------------------------------------------- */
+
+  protected getGateFieldDescriptions(): Record<string, string> {
+    return {
+      suites: 'Xray Test Plan or Test Set keys.',
+      environment: 'Xray test environment. Default: externalTestEnvironment of the branch config of the org, then <projectName>_<branch>.',
+    };
+  }
 
   private async testsOfTickets(tickets: string[]): Promise<XrayTest[]> {
     const tests: XrayTest[] = [];

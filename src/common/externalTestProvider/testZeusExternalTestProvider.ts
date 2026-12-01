@@ -3,7 +3,7 @@ import { getEnvVar } from '../../config/index.js';
 import { httpGet, httpPost } from '../utils/httpUtils.js';
 import { t } from '../utils/i18n.js';
 import { ExternalTestProviderRoot } from './externalTestProviderRoot.js';
-import type { ExternalTestProviderDeclaration, ExternalTestRunRef, ExternalTestScope, ExternalTestStartResult, ExternalTestResult, ExternalTestStatus } from './utils/externalTestTypes.js';
+import type { ExternalTestCredentialMethod, ExternalTestGateField, ExternalTestProviderDeclaration, ExternalTestRunRef, ExternalTestScope, ExternalTestStartResult, ExternalTestResult, ExternalTestStatus } from './utils/externalTestTypes.js';
 
 const DEFAULT_BASE_URL = 'https://pb.prod.testzeus.app';
 const DEFAULT_APP_URL = 'https://prod.testzeus.app';
@@ -33,7 +33,9 @@ interface TestZeusTest {
  * - The environment of a gate is a TestZeus environment, by name or id. It holds the org URL and
  *   the credentials of the test user: sfdx-hardis never reads nor writes it.
  *
- * Auth: TESTZEUS_TOKEN, or TESTZEUS_EMAIL and TESTZEUS_PASSWORD (same variables as the TestZeus CLI and CI actions).
+ * Auth: TESTZEUS_TOKEN, or TESTZEUS_EMAIL and TESTZEUS_PASSWORD while TestZeus has no API tokens (CI/CD
+ * variables, or the VS Code secret storage). The URLs are settings of its declaration in
+ * externalTestProviders; TESTZEUS_BASE_URL and TESTZEUS_APP_URL override them.
  */
 export class TestZeusExternalTestProvider extends ExternalTestProviderRoot {
   public static readonly providerKey = 'testzeus';
@@ -65,7 +67,27 @@ export class TestZeusExternalTestProvider extends ExternalTestProviderRoot {
   }
 
   public getRequiredEnvVars(): string[] {
-    return ['TESTZEUS_TOKEN (or TESTZEUS_EMAIL + TESTZEUS_PASSWORD)', 'TESTZEUS_BASE_URL (optional)'];
+    return ['TESTZEUS_TOKEN (or TESTZEUS_EMAIL + TESTZEUS_PASSWORD)'];
+  }
+
+  // TestZeus gives no API token yet, only the one of a signed-in session: the email and password first
+  public getCredentialMethods(): ExternalTestCredentialMethod[] {
+    return [
+      {
+        id: 'password',
+        label: 'Email and password',
+        credentials: [
+          { variable: 'TESTZEUS_EMAIL', label: 'TestZeus email', secret: false },
+          { variable: 'TESTZEUS_PASSWORD', label: 'TestZeus password' },
+        ],
+      },
+      { id: 'token', label: 'Token', credentials: [{ variable: 'TESTZEUS_TOKEN', label: 'TestZeus token' }] },
+    ];
+  }
+
+  // TestZeus has no page dedicated to tokens: its application, where the user signs in
+  public getCredentialsUrl(): string | null {
+    return this.appUrl;
   }
 
   public supportsRun(): boolean {
@@ -190,6 +212,28 @@ export class TestZeusExternalTestProvider extends ExternalTestProviderRoot {
     return results;
   }
 
+  // The input of a test suite that receives the test user
+  protected getGateParameterFields(): ExternalTestGateField[] {
+    return [
+      {
+        key: 'parameters.usernameInput',
+        group: 'advanced',
+        kind: 'text',
+        label: 'Username input',
+        description: 'Name of the input of the TestZeus test suite that receives the external test username.',
+        showWhen: { key: 'scope', values: ['suites'] },
+      },
+    ];
+  }
+
+  protected getGateFieldDescriptions(): Record<string, string> {
+    return {
+      suites: 'TestZeus test suites, by name or id.',
+      tickets: 'Ticket keys: the TestZeus tests tagged with one of them are used, instead of the tickets of the deployment.',
+      environment: 'TestZeus environment, by name or id. Default: externalTestEnvironment of the branch config of the org, then <projectName>_<branch> in lowercase.',
+    };
+  }
+
   private async listTestsOfTickets(tickets: string[]): Promise<TestZeusTest[]> {
     if (tickets.length === 0) {
       return [];
@@ -259,10 +303,10 @@ export class TestZeusExternalTestProvider extends ExternalTestProviderRoot {
     }
     let data: any;
     try {
-      const response = this.email && this.password
-        ? await httpPost(`${this.baseUrl}/api/collections/users/auth-with-password`, { identity: this.email, password: this.password }, { headers: { 'Content-Type': 'application/json' }, timeout: HTTP_TIMEOUT_MS })
-        // A token alone: auth-refresh returns the user record, which carries the tenant
-        : await httpPost(`${this.baseUrl}/api/collections/users/auth-refresh`, {}, { headers: { Authorization: `Bearer ${this.token}`, 'Content-Type': 'application/json' }, timeout: HTTP_TIMEOUT_MS });
+      const response = this.token
+        // auth-refresh returns the user record, which carries the tenant
+        ? await httpPost(`${this.baseUrl}/api/collections/users/auth-refresh`, {}, { headers: { Authorization: `Bearer ${this.token}`, 'Content-Type': 'application/json' }, timeout: HTTP_TIMEOUT_MS })
+        : await httpPost(`${this.baseUrl}/api/collections/users/auth-with-password`, { identity: this.email, password: this.password }, { headers: { 'Content-Type': 'application/json' }, timeout: HTTP_TIMEOUT_MS });
       data = response.data;
     } catch (e) {
       throw new SfError(t('externalTestProviderCallFailed', { label: this.getLabel(), action: 'authenticate', message: ExternalTestProviderRoot.describeHttpError(e) }));

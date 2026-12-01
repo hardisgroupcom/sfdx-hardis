@@ -29,6 +29,45 @@ export interface ExternalTestProviderDeclaration {
   label?: string;
 }
 
+/**
+ * A secret a test tool reads from a variable. In CI/CD it is a variable of the pipeline; VS Code asks for
+ * it, keeps it in its secret storage, and passes it to the commands it runs. Never its value: only its name.
+ */
+export interface ExternalTestCredential {
+  variable: string;
+  label: string;
+  // False for a value that is not a secret, shown as it is typed (an email)
+  secret?: boolean;
+}
+
+/** One way to sign in to a test tool (a token, or an email and a password): the variables it reads, all of them needed. */
+export interface ExternalTestCredentialMethod {
+  id: string;
+  label: string;
+  credentials: ExternalTestCredential[];
+}
+
+/**
+ * One field of the editor of an external test, for one test tool, in the order VS Code shows it. The
+ * properties of an external test (mode, suites...) are described by the JSON schema; a setting of
+ * the tool (parameters.<name>) is described here.
+ */
+export interface ExternalTestGateField {
+  // A property of the external test, or parameters.<name>
+  key: string;
+  // essential: first; tests: which tests; advanced: folded, rarely changed
+  group: 'essential' | 'tests' | 'advanced';
+  // Shown only when another field has one of these values (its default when it is empty)
+  showWhen?: { key: string; values: string[] };
+  // Replaces the description of the schema, said for this tool
+  description?: string;
+  // parameters.<name> only: what the schema would say
+  label?: string;
+  kind?: 'text' | 'command' | 'boolean';
+  default?: string | boolean;
+  placeholder?: string;
+}
+
 /** Whether a declared test tool accepts the settings sfdx-hardis has for it. */
 export interface ExternalTestProviderConnection {
   connected: boolean;

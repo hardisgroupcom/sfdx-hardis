@@ -41,7 +41,7 @@ describe('TestZeusExternalTestProvider', () => {
     });
   }
 
-  const AUTH: [string, () => any] = ['/users/auth-with-password', () => ({ token: 'tz-jwt', record: { id: 'user1', tenant: 'tenant1' } })];
+  const AUTH: [string, () => any] = ['/users/auth-refresh', () => ({ token: 'tz-jwt', record: { id: 'user1', tenant: 'tenant1' } })];
   const ENVIRONMENT: [string, () => any] = ['/collections/environment/records?', () => ({ items: [{ id: 'env1', name: 'integration_env' }] })];
   const TAGS: [string, () => any] = ['/collections/tags/records', () => ({ items: [{ id: 'tag1', name: 'PROJ-1' }] })];
   const TESTS: [string, () => any] = ['/collections/tests/records', () => ({ items: [{ id: 't1', name: 'login_test', display_name: 'Login' }, { id: 't2', name: 'quote_test' }] })];
@@ -52,8 +52,7 @@ describe('TestZeusExternalTestProvider', () => {
       savedEnv[key] = process.env[key];
       delete process.env[key];
     }
-    process.env.TESTZEUS_EMAIL = 'bot@acme.test';
-    process.env.TESTZEUS_PASSWORD = 'pwd';
+    process.env.TESTZEUS_TOKEN = 'raw-token';
     savedPoll = TestZeusExternalTestProvider.pollIntervalMs;
     TestZeusExternalTestProvider.pollIntervalMs = 0;
   });
@@ -71,11 +70,35 @@ describe('TestZeusExternalTestProvider', () => {
   });
 
   it('is active with a token, or with an email and a password', () => {
+    delete process.env.TESTZEUS_TOKEN;
+    process.env.TESTZEUS_EMAIL = 'bot@acme.test';
+    expect(new TestZeusExternalTestProvider().isActive).to.be.false;
+    process.env.TESTZEUS_PASSWORD = 'pwd';
+    expect(new TestZeusExternalTestProvider().isActive).to.be.true;
     delete process.env.TESTZEUS_EMAIL;
     delete process.env.TESTZEUS_PASSWORD;
-    expect(new TestZeusExternalTestProvider().isActive).to.be.false;
     process.env.TESTZEUS_TOKEN = 'token';
     expect(new TestZeusExternalTestProvider().isActive).to.be.true;
+  });
+
+  it('logs in with the email and the password when no token is given', async () => {
+    delete process.env.TESTZEUS_TOKEN;
+    process.env.TESTZEUS_EMAIL = 'bot@acme.test';
+    process.env.TESTZEUS_PASSWORD = 'pwd';
+    mockRoutes([['/users/auth-with-password', () => ({ token: 't', record: { id: 'u', tenant: 'x' } })]]);
+    await new TestZeusExternalTestProvider().checkPrerequisites();
+    expect(requests[0].url).to.equal('https://pb.prod.testzeus.app/api/collections/users/auth-with-password');
+    expect(requests[0].body).to.deep.equal({ identity: 'bot@acme.test', password: 'pwd' });
+  });
+
+  it('names the ways to sign in VS Code asks for, and the TestZeus application', () => {
+    const methods = new TestZeusExternalTestProvider().getCredentialMethods();
+    expect(methods.map((method) => `${method.id}:${method.credentials.map((credential) => credential.variable).join('+')}`)).to.deep.equal([
+      'password:TESTZEUS_EMAIL+TESTZEUS_PASSWORD',
+      'token:TESTZEUS_TOKEN',
+    ]);
+    expect(methods[0].credentials[0].secret).to.equal(false);
+    expect(new TestZeusExternalTestProvider({ provider: 'testzeus', appUrl: 'https://tz.app.demo/' }).getCredentialsUrl()).to.equal('https://tz.app.demo');
   });
 
   it('checks the latest run of each test tagged with the ticket on the environment', async () => {
@@ -103,10 +126,7 @@ describe('TestZeusExternalTestProvider', () => {
     expect(testsQuery.url).to.contain('tags ~ "tag1"');
   });
 
-  it('logs in with the token alone through auth-refresh', async () => {
-    delete process.env.TESTZEUS_EMAIL;
-    delete process.env.TESTZEUS_PASSWORD;
-    process.env.TESTZEUS_TOKEN = 'raw-token';
+  it('logs in with the token through auth-refresh', async () => {
     mockRoutes([['/users/auth-refresh', () => ({ token: 'fresh', record: { id: 'u', tenant: 't' } })], ENVIRONMENT]);
     await new TestZeusExternalTestProvider().check(scope({ tickets: [] }));
     expect(requests[0].url).to.equal('https://pb.prod.testzeus.app/api/collections/users/auth-refresh');
@@ -195,21 +215,28 @@ describe('TestZeusExternalTestProvider', () => {
   });
 
   it('reads its URLs from its declaration, a CI/CD variable winning', async () => {
-    mockRoutes([['/users/auth-with-password', () => ({ token: 't', record: { id: 'u', tenant: 'x' } })]]);
+    mockRoutes([['/users/auth-refresh', () => ({ token: 't', record: { id: 'u', tenant: 'x' } })]]);
     await new TestZeusExternalTestProvider({ provider: 'testzeus', baseUrl: 'https://tz.declared.demo/' }).checkPrerequisites();
-    expect(requests[0].url).to.equal('https://tz.declared.demo/api/collections/users/auth-with-password');
+    expect(requests[0].url).to.equal('https://tz.declared.demo/api/collections/users/auth-refresh');
     process.env.TESTZEUS_BASE_URL = 'https://tz.variable.demo';
     await new TestZeusExternalTestProvider({ provider: 'testzeus', baseUrl: 'https://tz.declared.demo' }).checkPrerequisites();
-    expect(requests[1].url).to.equal('https://tz.variable.demo/api/collections/users/auth-with-password');
+    expect(requests[1].url).to.equal('https://tz.variable.demo/api/collections/users/auth-refresh');
   });
 
   it('says it is not connected, with what to set, when its credentials are missing', async () => {
-    delete process.env.TESTZEUS_EMAIL;
-    delete process.env.TESTZEUS_PASSWORD;
+    delete process.env.TESTZEUS_TOKEN;
     const connection = await new TestZeusExternalTestProvider().checkConnection();
     expect(connection.connected).to.be.false;
     expect(connection.detail).to.contain('TESTZEUS_TOKEN');
     expect(connection.tokenSource).to.be.null;
+  });
+
+  it('gives VS Code the fields of its external tests, with the suite input of the test user', () => {
+    const fields = new TestZeusExternalTestProvider().getGateFields('pre-deploy')!;
+    const usernameInput = fields.find((field) => field.key === 'parameters.usernameInput')!;
+    expect(usernameInput).to.include({ group: 'advanced', kind: 'text' });
+    expect(usernameInput.showWhen).to.deep.equal({ key: 'scope', values: ['suites'] });
+    expect(fields.find((field) => field.key === 'suites')!.description).to.contain('TestZeus');
   });
 
   it('names its default environment <projectName>_<branch> the TestZeus way', () => {

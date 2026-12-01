@@ -25,7 +25,7 @@ External tests are tests run by a test tool outside Salesforce (TestZeus, Xray, 
 - With \`--pr\`, the external tests of the project, of the target branch of the Pull Request and of the Pull Request itself.
 - With \`--target-branch\` and no Pull Request, the external tests of the project and of that branch.
 - Without either, the Pull Request of the current branch, or the external tests of the current branch.
-- An external test may only use a test tool declared in \`externalTestProviders\` of the project config: \`--json\` returns them in \`providers\`.
+- An external test may only use a test tool declared in \`externalTestProviders\` of the project config: \`--json\` returns them in \`providers\`, each with \`gateFields\`: the fields of an external test of that tool for each phase, in the order the VS Code editor shows them (the settings of the tool included), \`null\` when the tool cannot be used in that phase.
 - Nothing is read from the test tools: see [hardis:project:external-test:check](${CONSTANTS.DOC_URL_ROOT}/hardis/project/external-test/check/) for the results.
 
 See [External tests](${CONSTANTS.DOC_URL_ROOT}/salesforce-devops-external-tests/).

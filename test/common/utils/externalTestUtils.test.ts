@@ -11,6 +11,9 @@ import { buildBranchStatusExternalTestContexts, buildPullRequestExternalTestCont
 import { GitProvider } from '../../../src/common/gitProvider/index.js';
 import { restoreProcessEnv } from './envTestHelper.js';
 import { checkProviderConnections } from '../../../src/common/utils/connectionCheckUtils.js';
+import { setFetchForTests } from '../../../src/common/utils/httpUtils.js';
+import { checkExternalTestsOfBranch, runExternalTestOfBranch } from '../../../src/common/utils/externalTestCommandUtils.js';
+import { spawnSync } from 'child_process';
 
 /** Results per gate id, scopes received, and whether it needs an org: set by each test. */
 const fake = {
@@ -342,9 +345,51 @@ describe('External tests', () => {
     expect(await checkExternalTestProviderConnections({})).to.deep.equal([]);
   });
 
+  it('gives the names of the secrets of each declared tool and where to get them, never their values', async () => {
+    process.env.TESTZEUS_TOKEN = 'secret-value';
+    // TestZeus refuses the token: no call leaves the test
+    setFetchForTests(async () => new Response('{"message":"invalid token"}', { status: 401, headers: { 'Content-Type': 'application/json' } }));
+    try {
+      const [testZeus] = await checkExternalTestProviderConnections({
+        externalTestProviders: [{ provider: 'testzeus', appUrl: 'https://tz.app.demo' }],
+      });
+      expect(testZeus.credentialMethods!.map((method) => method.id)).to.deep.equal(['password', 'token']);
+      expect(testZeus.credentialsUrl).to.equal('https://tz.app.demo');
+      expect(JSON.stringify(testZeus)).not.to.contain('secret-value');
+    } finally {
+      setFetchForTests(null);
+      delete process.env.TESTZEUS_TOKEN;
+      resetExternalTestProviders();
+    }
+  });
+
   it('adds the declared test tools to the connection check of the project', async () => {
     const result = await checkProviderConnections(['external-tests']);
     expect(result.providers.map((status) => `${status.type}:${status.provider}:${status.connected}`)).to.deep.equal(['external-tests:fake:true']);
     expect(result.connected).to.be.true;
+  });
+
+  it('runs from a branch, checked out, the pre-deployment tests that only need its sources', async () => {
+    await fs.writeFile(
+      path.join(tmpDir, 'config', '.sfdx-hardis.yml'),
+      ['projectName: helios', 'externalTestProviders:', '  - provider: fake', 'externalTestsPreDeploy:', '  - id: on-sources', '    provider: fake', '    scope: suites', '    suites: [unit]', '    parameters:', '      needsOrg: false', '  - id: on-org', '    provider: fake', '    scope: suites', '    suites: [e2e]', 'externalTestsPostDeploy:', '  - id: regression', '    provider: fake', '    scope: suites', '    suites: [regression]', ''].join('\n')
+    );
+    fake.results = { 'on-sources': PASSED, 'on-org': PASSED, regression: PASSED };
+    const checked = await checkExternalTestsOfBranch('integration');
+    expect(checked.map((result) => `${result.when}:${result.id}:${result.canRun}`)).to.deep.equal([
+      'pre-deploy:on-sources:true',
+      'pre-deploy:on-org:false',
+      'post-deploy:regression:false',
+    ]);
+    spawnSync('git', ['init', '-q', '-b', 'uat'], { cwd: tmpDir });
+    process.env.FORCE_SOURCE_BRANCH = 'uat';
+    const failure = async (promise: Promise<unknown>) => promise.then(() => '', (e: Error) => e.message);
+    expect(await failure(runExternalTestOfBranch('integration', 'on-sources'))).to.contain('integration');
+    process.env.FORCE_SOURCE_BRANCH = 'integration';
+    expect(await failure(runExternalTestOfBranch('integration', 'on-org'))).to.contain('on-org');
+    expect(await failure(runExternalTestOfBranch('integration', 'nope'))).to.contain('nope');
+    const ran = await runExternalTestOfBranch('integration', 'on-sources');
+    expect(ran.status).to.equal('passed');
+    expect(fake.scopes.some((entry) => entry.action === 'start' && entry.scope.gate.id === 'on-sources')).to.be.true;
   });
 });
