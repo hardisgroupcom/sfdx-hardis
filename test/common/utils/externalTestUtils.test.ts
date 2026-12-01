@@ -299,6 +299,8 @@ describe('External tests', () => {
   it('skips, in read only mode, a gate whose results only come from running its tests', async () => {
     const [result] = await evaluateExternalTestGates([gate({ mode: 'run', parameters: { checkable: false } })], context(), { readOnly: true });
     expect(result).to.include({ status: 'skipped', skippedCode: 'not-checkable', blocking: false });
+    // The environment it would use, as an evaluated gate names it (externalTestEnvironment of the source branch)
+    expect(result.environment).to.equal('int_env');
     expect(fake.scopes).to.have.lengthOf(0);
   });
 
