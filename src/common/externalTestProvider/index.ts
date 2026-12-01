@@ -8,7 +8,7 @@ import { GenericExternalTestProvider } from './genericExternalTestProvider.js';
 import { AzureDevopsExternalTestProvider } from './azureDevopsExternalTestProvider.js';
 import { ServiceNowExternalTestProvider } from './serviceNowExternalTestProvider.js';
 import { XrayExternalTestProvider } from './xrayExternalTestProvider.js';
-import { EXTERNAL_TEST_PROVIDERS_KEY, ExternalTestProviderCapability, ExternalTestProviderDeclaration } from './utils/externalTestTypes.js';
+import { EXTERNAL_TEST_PROVIDERS_KEY, ExternalTestGateField, ExternalTestProviderCapability, ExternalTestProviderDeclaration } from './utils/externalTestTypes.js';
 
 export interface ExternalTestProviderDescriptor {
   /** What the `provider` property of a gate and of an externalTestProviders entry, --provider and `testCasesProvider` match on */
@@ -103,6 +103,14 @@ export async function getExternalTestProvider(key: string, projectConfig: any): 
   return builtProviders.get(normalizedKey)!;
 }
 
+/** The fields of the editor of an external test of a tool, for each phase (null: not usable in that phase). */
+export function describeExternalTestGateFields(provider: ExternalTestProviderRoot): {
+  preDeploy: ExternalTestGateField[] | null;
+  postDeploy: ExternalTestGateField[] | null;
+} {
+  return { preDeploy: provider.getGateFields('pre-deploy'), postDeploy: provider.getGateFields('post-deploy') };
+}
+
 /** Forget the providers built so far (tests, or a long-lived process between two runs). */
 export function resetExternalTestProviders(): void {
   builtProviders.clear();
@@ -135,6 +143,10 @@ export async function checkExternalTestProviderConnections(projectConfig: any): 
       connected: connection.connected,
       tokenSource: connection.tokenSource,
       detail: connection.detail,
+      // Names only, never values: what VS Code asks for and keeps in its secret storage
+      credentialMethods: provider.getCredentialMethods(),
+      gateFields: describeExternalTestGateFields(provider),
+      credentialsUrl: provider.getCredentialsUrl(),
     });
   }
   return statuses;

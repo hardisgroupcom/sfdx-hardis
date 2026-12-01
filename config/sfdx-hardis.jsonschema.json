@@ -4795,7 +4795,7 @@
     },
     "externalTestProviders": {
       "$id": "#/properties/externalTestProviders",
-      "description": "The test tools the external tests of the project may use, in the project config only. An external test whose provider is not declared here is refused. Each declared tool is shown in VS Code with its connection status, checked by sf hardis:project:connection:check, and checked once before its external tests run in a validation or a deployment job. Secrets stay in CI/CD variables (TESTZEUS_TOKEN, XRAY_CLIENT_ID...), and a variable wins over a setting written here.",
+      "description": "The test tools the external tests of the project may use, in the project config only. An external test whose provider is not declared here is refused. Each declared tool is shown in VS Code with its connection status, checked by sf hardis:project:connection:check, and checked once before its external tests run in a validation or a deployment job. Write the settings of a tool here, such as its URLs. Secrets are never written here: in CI/CD they are variables (TESTZEUS_TOKEN, XRAY_CLIENT_ID...), and in VS Code you enter them by clicking the logo of the tool in the DevOps Pipeline header, which keeps them in the VS Code secret storage.",
       "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-external-tests/#declare-the-test-tools",
       "examples": [
         [
@@ -4837,19 +4837,21 @@
           },
           "baseUrl": {
             "$id": "#/properties/externalTestProviders/items/properties/baseUrl",
-            "description": "TestZeus only: URL of its API. TESTZEUS_BASE_URL wins. Default: https://pb.prod.testzeus.app",
+            "description": "TestZeus only. Leave it empty for the TestZeus cloud (https://pb.prod.testzeus.app): set it only when your TestZeus runs elsewhere. The TESTZEUS_BASE_URL variable overrides it.",
+            "examples": ["https://pb.prod.testzeus.app"],
             "title": "API URL",
             "type": "string"
           },
           "appUrl": {
             "$id": "#/properties/externalTestProviders/items/properties/appUrl",
-            "description": "TestZeus only: URL of its application, for the links to the runs. TESTZEUS_APP_URL wins. Default: https://prod.testzeus.app",
+            "description": "TestZeus only: the links to the runs open there. Leave it empty for the TestZeus cloud (https://prod.testzeus.app): set it only when your TestZeus runs elsewhere. The TESTZEUS_APP_URL variable overrides it.",
+            "examples": ["https://prod.testzeus.app"],
             "title": "Application URL",
             "type": "string"
           },
           "region": {
             "$id": "#/properties/externalTestProviders/items/properties/region",
-            "description": "Xray only: region of the Xray Cloud API (us, eu, au). XRAY_REGION wins. Default: the global endpoint.",
+            "description": "Xray only: us, eu or au. Leave it empty for the global endpoint of Xray Cloud. The XRAY_REGION variable overrides it.",
             "title": "Region",
             "type": "string"
           },

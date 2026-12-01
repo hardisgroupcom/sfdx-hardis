@@ -85,6 +85,14 @@ describe('XrayExternalTestProvider', () => {
     expect(graphqlBodies[1].variables.testIssueIds).to.deep.equal(['11', '12']);
   });
 
+  it('only offers a pre-deployment external test in mode check in the editor of VS Code', () => {
+    const provider = new XrayExternalTestProvider();
+    expect(provider.getGateFields('post-deploy')).to.be.null;
+    const fields = provider.getGateFields('pre-deploy')!.map((field) => field.key);
+    expect(fields).to.not.include('mode');
+    expect(fields).to.include.members(['label', 'scope', 'suites']);
+  });
+
   it('maps the Xray statuses', () => {
     expect(mapXrayStatus('PASSED')).to.equal('passed');
     expect(mapXrayStatus('FAILED')).to.equal('failed');

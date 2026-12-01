@@ -76,6 +76,19 @@ describe('GenericExternalTestProvider', () => {
     expect(new GenericExternalTestProvider().getLabel()).to.equal('Generic command');
   });
 
+  it('gives VS Code the fields of its external tests, its commands first and the rarely changed ones last', () => {
+    const provider = new GenericExternalTestProvider();
+    const pre = provider.getGateFields('pre-deploy')!;
+    expect(pre.slice(0, 5).map((field) => field.key)).to.deep.equal(['label', 'mode', 'parameters.checkCommand', 'parameters.runCommand', 'parameters.needsOrg']);
+    expect(pre.find((field) => field.key === 'parameters.checkCommand')!.showWhen).to.deep.equal({ key: 'mode', values: ['check'] });
+    expect(pre.find((field) => field.key === 'suites')!.description).to.contain('SFDX_HARDIS_EXTERNAL_TEST_SUITES');
+    expect(pre[pre.length - 1].key).to.equal('id');
+    expect(pre.filter((field) => field.group === 'advanced').map((field) => field.key)).to.include.members(['environment', 'allowFailure', 'id']);
+    const post = provider.getGateFields('post-deploy')!;
+    expect(post.map((field) => field.key)).to.not.include.members(['mode', 'parameters.checkCommand', 'allowFailure', 'maxAgeDays']);
+    expect(post.map((field) => field.key)).to.include('parameters.runCommand');
+  });
+
   it('needs an org unless the gate says its tests run on the sources', () => {
     const provider = new GenericExternalTestProvider();
     expect(provider.needsOrg({ id: 'a', provider: 'generic' })).to.be.true;

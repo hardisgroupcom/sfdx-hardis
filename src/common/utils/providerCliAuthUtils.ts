@@ -50,6 +50,12 @@ export interface ProviderConnectionStatus {
   tokenSource: string | null;
   /** What to do when the provider is not connected, null otherwise */
   detail: string | null;
+  /** External test tools: the ways to sign in, by the variables each one reads (names only), so VS Code can ask for them */
+  credentialMethods?: Array<{ id: string; label: string; credentials: Array<{ variable: string; label: string; secret?: boolean }> }>;
+  /** External test tools: the page where those secrets are obtained, null when there is none */
+  credentialsUrl?: string | null;
+  /** External test tools: the fields of the editor of an external test, for each phase */
+  gateFields?: { preDeploy: unknown[] | null; postDeploy: unknown[] | null };
 }
 
 // The executables are found once per process

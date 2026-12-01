@@ -17,7 +17,7 @@ External tests are tests run by a test tool outside Salesforce (TestZeus, Xray, 
 - With `--pr`, the external tests of the project, of the target branch of the Pull Request and of the Pull Request itself.
 - With `--target-branch` and no Pull Request, the external tests of the project and of that branch.
 - Without either, the Pull Request of the current branch, or the external tests of the current branch.
-- An external test may only use a test tool declared in `externalTestProviders` of the project config: `--json` returns them in `providers`.
+- An external test may only use a test tool declared in `externalTestProviders` of the project config: `--json` returns them in `providers`, each with `gateFields`: the fields of an external test of that tool for each phase, in the order the VS Code editor shows them (the settings of the tool included), `null` when the tool cannot be used in that phase.
 - Nothing is read from the test tools: see [hardis:project:external-test:check](https://sfdx-hardis.cloudity.com/hardis/project/external-test/check/) for the results.
 
 See [External tests](https://sfdx-hardis.cloudity.com/salesforce-devops-external-tests/).
@@ -37,7 +37,7 @@ No flag is required: without `--pr` the command uses the Pull Request of the cur
 
 - External tests are read in order: project config, branch config file of the target branch, then the Pull Request config (`scripts/actions/.sfdx-hardis.<PR>.yml`, or a YAML block of its description).
 - An `externalTestUsername` written in a Pull Request config applies to the external tests of that Pull Request only.
-- With `--json`, the result holds `preDeploy` and `postDeploy`: the external test definitions, each with its `origin` (project, branch, pull-request) and `pullRequestId`.
+- With `--json`, the result holds `preDeploy` and `postDeploy`: the external test definitions, each with its `origin` (project, branch, pull-request), `pullRequestId` and `canRun` (its tool can start its tests, not only read their results).
 - A git provider token is needed to read a Pull Request by number.
 </details>
 

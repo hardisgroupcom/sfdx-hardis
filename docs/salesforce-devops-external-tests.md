@@ -70,13 +70,18 @@ externalTestProviders:
     label: aer
 ```
 
-Each entry can hold the non-secret settings of its tool (see [Test tools](#test-tools)). Secrets stay in CI/CD variables, and a variable wins over a setting written here. A branch config cannot change this list.
+Each entry holds the settings of its tool that are not secret, such as its URLs (see [Test tools](#test-tools)): write them here, where the whole team and every CI/CD job read them. A variable of the same setting still overrides it, for a one-off case. A branch config cannot change this list.
+
+Secrets are never written in this file:
+
+- in CI/CD, they are variables of the pipeline (`TESTZEUS_TOKEN`...);
+- in VS Code, click the logo of the tool in the DevOps Pipeline header: the extension asks for them, keeps them in its secret storage, and gives them to the sfdx-hardis commands it runs.
 
 A declared tool is:
 
 - **checked before its external tests**: in a validation or a deployment job, each tool the external tests of the job use is checked once. When it does not accept its settings (a missing or expired token), its external tests stop with one message saying what to set: blocking in a validation, a warning in a deployment.
 - **checked on demand** by [hardis:project:connection:check](hardis/project/connection/check.md) (`--type external-tests`), which tests each declared tool with a real call. A project that declares none reports nothing.
-- **shown in VS Code**: in the **External tests** tab of the Pipeline Settings with its connection status, as an icon in the DevOps Pipeline header, and in the External tests tab of a Pull Request window when it is not connected.
+- **shown in VS Code**: in the **External tests** tab of the Pipeline Settings with its connection status, as a logo in the DevOps Pipeline header (click it to enter the secrets of the tool, or to disconnect it), and in the External tests tab of a Pull Request window when it is not connected.
 
 ![DevOps Pipeline header: the logo of each test tool, greyed when it is not connected, and a generic command with the name of the tool it runs](assets/images/external-test-tools-header.png)
 
@@ -151,7 +156,7 @@ externalTestUsername: qa.user@acme.com.integration
 
 | `provider`     | Check | Run | Settings                                                                                                                       |
 |----------------|-------|-----|--------------------------------------------------------------------------------------------------------------------------------|
-| `testzeus`     | Yes   | Yes | `TESTZEUS_TOKEN`, or `TESTZEUS_EMAIL` and `TESTZEUS_PASSWORD`. In `externalTestProviders`: `baseUrl`, `appUrl`                 |
+| `testzeus`     | Yes   | Yes | `TESTZEUS_EMAIL` and `TESTZEUS_PASSWORD`, or `TESTZEUS_TOKEN`. In `externalTestProviders`: `baseUrl`, `appUrl`                 |
 | `generic`      | Yes   | Yes | The commands of the external test                                                                                              |
 | `xray`         | Yes   | No  | `XRAY_CLIENT_ID`, `XRAY_CLIENT_SECRET`, and `JIRA_HOST` for the links. In `externalTestProviders`: `region` (or `XRAY_REGION`) |
 | `azure-devops` | Yes   | No  | The Azure DevOps token used for the Azure Boards tickets                                                                       |
@@ -164,7 +169,8 @@ externalTestUsername: qa.user@acme.com.integration
 - A suite is a TestZeus test suite, by name or id.
 - The environment is a TestZeus environment, by name or id, linked to the Salesforce connection of the org.
 - To give `externalTestUsername` to a test suite, name its input in `parameters.usernameInput`.
-- `baseUrl` in `externalTestProviders`, or `TESTZEUS_BASE_URL`, changes the API URL (default `https://pb.prod.testzeus.app`).
+- Sign in with `TESTZEUS_EMAIL` and `TESTZEUS_PASSWORD`, or with `TESTZEUS_TOKEN`, which wins when both are set. TestZeus gives no API token yet: its token is the one of a signed-in session, which expires. In CI/CD they are variables of the pipeline; in VS Code, click the TestZeus logo of the DevOps Pipeline header to enter them.
+- `baseUrl` (API, default `https://pb.prod.testzeus.app`) and `appUrl` (application, for the links to the runs, default `https://prod.testzeus.app`) are settings of its declaration in `externalTestProviders`. `TESTZEUS_BASE_URL` and `TESTZEUS_APP_URL` override them.
 
 TestZeus signs in to the org with its own managed package and certificate: no password and no session of the org leaves Salesforce. Once per org:
 
@@ -249,10 +255,12 @@ A keyword inside an HTML comment or a code block of the description does not cou
     ![Deployment comment with its external tests: a pre-deployment external test that did not pass only warns, the post-deployment tests are started](assets/images/external-tests-pr-comment-deployment.webp)
 
 - **Deployment notification** (Slack, Microsoft Teams, email): the results of the external tests, with links. A pre-deployment external test that did not pass turns the notification into a warning.
-- **VS Code**: the **External tests** tab of the Pull Request window shows the latest results and runs an external test on demand, and the DevOps Pipeline shows their status on the Pull Requests and the branches.
+- **VS Code**: the **External tests** tab of the Pull Request window shows the latest results and runs an external test on demand, and the DevOps Pipeline shows their status on the Pull Requests and the branches. Click the status of a branch to see its results in the **External tests** tab of its window.
 
     ![External tests tab of the Pull Request window: a blocking external test, the test that did not pass, and a Run button for each external test](assets/images/screenshot-pr-external-tests.jpg)
 
 - **Commands**: [hardis:project:external-test:list](hardis/project/external-test/list.md), [hardis:project:external-test:check](hardis/project/external-test/check.md) and [hardis:project:external-test:run](hardis/project/external-test/run.md).
 
 The External tests tab, the DevOps Pipeline status and `external-test:check` only read the latest results: they never start a test. An external test whose results only come from running its tests (a generic command with no `checkCommand`, like aer) shows as skipped there. Use **Run** to run it.
+
+From the window of a branch, **Run** is offered for the pre-deployment external tests whose tests run on the sources, such as aer: the branch is their source. Check out the branch first, its sources are the working copy (`sf hardis:project:external-test:run --branch <branch> --id <id>`).

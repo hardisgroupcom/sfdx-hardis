@@ -3,6 +3,7 @@ import { SfError } from '@salesforce/core';
 import { CommonPullRequestInfo, GitProvider } from '../gitProvider/index.js';
 import { getCurrentGitBranch, uxLog } from './index.js';
 import { prompts } from './prompts.js';
+import { normalizeBranchName } from './actionUtils.js';
 import { t } from './i18n.js';
 import {
   buildBranchStatusExternalTestContexts,
@@ -13,7 +14,7 @@ import {
 } from './externalTestUtils.js';
 import { describeExternalTestOutcome } from '../externalTestProvider/utils/externalTestFormat.js';
 import type { ExternalTestGate, ExternalTestGateResult, ExternalTestProviderDeclaration, ExternalTestWhen } from '../externalTestProvider/utils/externalTestTypes.js';
-import { allExternalTestProviders, getDeclaredExternalTestProviders, getExternalTestProvider, isKnownExternalTestProvider } from '../externalTestProvider/index.js';
+import { allExternalTestProviders, describeExternalTestGateFields, getDeclaredExternalTestProviders, getExternalTestProvider, isKnownExternalTestProvider } from '../externalTestProvider/index.js';
 import { getConfig } from '../../config/index.js';
 
 /** A gate as the commands return it: the definition, its phase and where it was declared. */
@@ -57,11 +58,19 @@ export async function resolveExternalTestPullRequest(prFlag: string | undefined,
 }
 
 /** The test tools the project declares, with their label and whether sfdx-hardis knows them. No call to the tools. */
-export async function listDeclaredExternalTestProviders(): Promise<Array<ExternalTestProviderDeclaration & { label: string; known: boolean }>> {
-  return getDeclaredExternalTestProviders(await getConfig('project')).map((declaration) => {
+export async function listDeclaredExternalTestProviders(): Promise<
+  Array<ExternalTestProviderDeclaration & { label: string; known: boolean; gateFields: ReturnType<typeof describeExternalTestGateFields> | null }>
+> {
+  const projectConfig = await getConfig('project');
+  const providers: Array<ExternalTestProviderDeclaration & { label: string; known: boolean; gateFields: ReturnType<typeof describeExternalTestGateFields> | null }> = [];
+  for (const declaration of getDeclaredExternalTestProviders(projectConfig)) {
     const descriptor = allExternalTestProviders.find((candidate) => candidate.key === declaration.provider);
-    return { ...declaration, label: descriptor?.label || declaration.provider, known: isKnownExternalTestProvider(declaration.provider) };
-  });
+    const known = isKnownExternalTestProvider(declaration.provider);
+    // The fields VS Code shows in the editor of an external test of this tool
+    const gateFields = known ? describeExternalTestGateFields(await getExternalTestProvider(declaration.provider, projectConfig)) : null;
+    providers.push({ ...declaration, label: descriptor?.label || declaration.provider, known, gateFields });
+  }
+  return providers;
 }
 
 /** The gates of both phases that apply to a Pull Request, or to a target branch when there is none. */
@@ -104,14 +113,43 @@ export async function checkExternalTestsOfPullRequest(
  * Only the gates that name their tests (suites, or a written list of tickets): the tickets of a
  * deployment are only known from its Pull Requests.
  */
-export async function checkExternalTestsOfBranch(branch: string, gateIds?: string[]): Promise<ExternalTestGateResult[]> {
-  const results: ExternalTestGateResult[] = [];
+export async function checkExternalTestsOfBranch(branch: string, gateIds?: string[]): Promise<Array<ExternalTestGateResult & { canRun: boolean }>> {
+  const results: Array<ExternalTestGateResult & { canRun: boolean }> = [];
+  const projectConfig = await getConfig('project');
   // A branch is the source of the pre-deployment gates of its next steps, and the target of its own post-deployment ones
   for (const context of await buildBranchStatusExternalTestContexts(branch)) {
     const gates = (await loadExternalTestGates(context)).filter((gate) => gate.scope === 'suites' || (gate.tickets || []).length > 0);
-    results.push(...(await evaluateExternalTestGates(gates, context, { readOnly: true, gateIds })));
+    for (const result of await evaluateExternalTestGates(gates, context, { readOnly: true, gateIds })) {
+      const gate = gates.find((candidate) => candidate.id === result.id);
+      // Run from the branch (external-test:run --branch): a pre-deployment gate whose tests run on its sources
+      results.push({ ...result, canRun: context.when === 'pre-deploy' && !!gate && (await canRunOnSources(gate, projectConfig)) });
+    }
   }
   return results;
+}
+
+/**
+ * Run now a pre-deployment gate of the next steps of a branch whose tests run on the sources: the
+ * branch is their source. Its sources are the working copy, so the branch must be checked out.
+ */
+export async function runExternalTestOfBranch(branch: string, gateId: string): Promise<ExternalTestGateResult> {
+  const current = (await getCurrentGitBranch()) || '';
+  if (normalizeBranchName(current) !== normalizeBranchName(branch)) {
+    throw new SfError(t('externalTestBranchRunNotCheckedOut', { branch, current: current || '?' }));
+  }
+  const projectConfig = await getConfig('project');
+  for (const context of (await buildBranchStatusExternalTestContexts(branch)).filter((candidate) => candidate.when === 'pre-deploy')) {
+    const gates = (await loadExternalTestGates(context)).filter((gate) => gate.id === gateId);
+    if (gates.length === 0) {
+      continue;
+    }
+    if (!(await canRunOnSources(gates[0], projectConfig))) {
+      throw new SfError(t('externalTestBranchRunNeedsOrg', { id: gateId, branch }));
+    }
+    const [result] = await evaluateExternalTestGates(gates, context, { forceRun: true, gateIds: [gateId] });
+    return result;
+  }
+  throw new SfError(t('externalTestGateNotFoundOnBranch', { id: gateId, branch }));
 }
 
 /**
@@ -170,6 +208,16 @@ export function buildExternalTestResultRows(results: ExternalTestGateResult[]): 
 
 export function logNoExternalTestGates(commandThis: any, subject: string): void {
   uxLog('action', commandThis, c.cyan(t('externalTestNoGatesFor', { subject })));
+}
+
+/** The tool of the gate can start its tests on the sources alone, without an org. */
+async function canRunOnSources(gate: ExternalTestGate, projectConfig: any): Promise<boolean> {
+  try {
+    const provider = await getExternalTestProvider(gate.provider, projectConfig);
+    return provider.supportsRun() && !provider.needsOrg(gate);
+  } catch {
+    return false;
+  }
 }
 
 /** The tool of the gate can start its tests. An unknown tool cannot. */

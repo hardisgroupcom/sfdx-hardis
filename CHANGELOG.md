@@ -4,7 +4,10 @@
 
 - **External tests** ([doc](https://sfdx-hardis.cloudity.com/salesforce-devops-external-tests/)): block the merge of a Pull Request until its tests are green in TestZeus, Xray, Azure DevOps Test Plans or any test command, and start tests after each deployment.
   - Declare the test tools of the project once: their connection is checked before their external tests run and by [hardis:project:connection:check](https://sfdx-hardis.cloudity.com/hardis/project/connection/check/).
+  - The URLs of a test tool are settings of its declaration, and VS Code keeps its secrets in its secret storage.
   - A generic test command can be named after the tool it runs, such as aer.
+  - [hardis:project:external-test:run](https://sfdx-hardis.cloudity.com/hardis/project/external-test/run/) runs from a branch the pre-deployment external tests that only need its sources.
+  - Each test tool describes the fields of its external tests, so VS Code shows only the ones it reads.
   - New [hardis:project:external-test:list](https://sfdx-hardis.cloudity.com/hardis/project/external-test/list/), [hardis:project:external-test:check](https://sfdx-hardis.cloudity.com/hardis/project/external-test/check/) and [hardis:project:external-test:run](https://sfdx-hardis.cloudity.com/hardis/project/external-test/run/) commands.
 - Doc: the npm downloads, GitHub stars and contributors numbers of the [home page](https://sfdx-hardis.cloudity.com/) link to their pages.
 
