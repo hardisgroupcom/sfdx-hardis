@@ -40,7 +40,10 @@ WORK="${TR_WORK:-$E2E_TMP/$RUN}"
 LOGS="${TR_LOGS:-$E2E_TMP/$RUN-logs}"
 REPO="${TR_REPO:-}"
 SFDX_HARDIS_BRANCH="${SFDX_HARDIS_BRANCH:-$(git -C "$ROOT" branch --show-current)}"
-STEPS="${STEPS:-orgs testzeus repo hel1 uat-pass hel2 uat-blocked uat-skip uat-deploy commands report}"
+STEPS="${STEPS:-orgs testzeus repo hel1 uat-pass hel2 uat-blocked vscode-blocked uat-skip uat-deploy commands vscode-final report}"
+# The VS Code extension, run on the clone with the real sf CLI (see externalTestsReal.test.ts of vscode-sfdx-hardis)
+EXT="${EXT:-$(dirname "$ROOT")/vscode-sfdx-hardis}"
+SHOTS="$LOGS/shots"
 mkdir -p "$LOGS" "$SECRETS"
 chmod 700 "$SECRETS" 2>/dev/null
 # shellcheck source=/dev/null
@@ -67,6 +70,36 @@ save() {
   export "$1=$2"
 }
 step() { case " $STEPS " in *" $1 "*) return 0 ;; *) return 1 ;; esac }
+native() { cygpath -m "$1" 2>/dev/null || echo "$1"; }
+
+# Opens the clone (branch $2 checked out) in VS Code with the extension built from ../vscode-sfdx-hardis
+# and the real sf CLI, checks what its External tests views show ($4: expectations as JSON) and captures
+# them as shots/<id>-*.png. $3: Pull Request whose External tests tab is opened, or empty.
+vscode_check() {
+  local id="$1" branch="$2" pr="$3" expect="$4" label="vscode-$1"
+  if [ ! -f "$EXT/out/test/runUiTest.js" ]; then
+    result "$id" SKIP "the extension is not compiled ($EXT/out/test/runUiTest.js): cd $EXT && yarn dev && yarn compile"
+    return 0
+  fi
+  mkdir -p "$SHOTS"
+  (cd "$WORK" && git fetch -q origin && git checkout -q -f -B "$branch" "origin/$branch")
+  (cd "$EXT" && env -u NODE_OPTIONS -u CI \
+    SFDX_HARDIS_REAL_EXTERNAL_TESTS=true \
+    SFDX_HARDIS_LAB_WORKSPACE="$(native "$WORK")" \
+    SFDX_HARDIS_REAL_EXTERNAL_TESTS_SHOTS="$(native "$SHOTS")" \
+    SFDX_HARDIS_REAL_EXTERNAL_TESTS_PREFIX="$id" \
+    SFDX_HARDIS_REAL_EXTERNAL_TESTS_PR="$pr" \
+    SFDX_HARDIS_REAL_EXTERNAL_TESTS_EXPECT="$expect" \
+    SFDX_HARDIS_VISUAL_THEME=light \
+    GITHUB_TOKEN="$(gh auth token)" TESTZEUS_TOKEN="$TESTZEUS_TOKEN" \
+    node ./out/test/runUiTest.js) >"$LOGS/$label.log" 2>&1
+  echo $? >"$LOGS/$label.code"
+  if [ "$(cat "$LOGS/$label.code")" = "0" ]; then
+    result "$id" OK "VS Code shows $expect ($(find "$SHOTS" -maxdepth 1 -name "$id-*.png" -printf '%f ' 2>/dev/null))"
+  else
+    result "$id" FAIL "VS Code: $(grep -aE 'failing|AssertionError|Error:' "$LOGS/$label.log" | head -4 | tr '\n' ';')"
+  fi
+}
 # sf can print a warning before its JSON: parse from the first brace
 json_field() { node -e "const t=require('fs').readFileSync(0,'utf8');try{const j=JSON.parse(t.slice(t.indexOf('{')));const v=($1);process.stdout.write(v===undefined||v===null?'':String(v))}catch(e){}"; }
 
@@ -272,6 +305,12 @@ if step uat-blocked; then
   assert_contains UAT-BLOCKED-TESTS "$LOGS/uat-check-2-comments.log" "Tests that did not pass" "comment lists the failed test"
 fi
 
+# ------------------------------------------------------------------ vscode-blocked: what VS Code shows of the blocked Pull Request
+# A read-only check reads TestZeus (HEL-2 failed, the suite passed) and cannot run aer: skipped there
+if step vscode-blocked; then
+  vscode_check VSCODE-BLOCKED integration "$UAT_PR" '{"providers":{"testzeus":"connected","generic":"connected"},"pr":{"e2e-tickets":"failed","smoke-suite":"passed","apex-aer":"skipped"}}'
+fi
+
 # ------------------------------------------------------------------ uat-skip: SKIP_EXTERNAL_TEST:<id> in the description
 if step uat-skip; then
   gh pr edit "$UAT_PR" -R "$REPO" --body "Promotion of the User Stories of integration.
@@ -319,6 +358,11 @@ if step commands; then
   *smoke-suite:passed*) result CMD-CHECK-BRANCH OK "external-test:check --branch integration: $status" ;;
   *) result CMD-CHECK-BRANCH FAIL "external-test:check --branch integration: '$status'" ;;
   esac
+fi
+
+# ------------------------------------------------------------------ vscode-final: the DevOps Pipeline and the settings after the deployment
+if step vscode-final; then
+  vscode_check VSCODE-FINAL uat "" '{"providers":{"testzeus":"connected","generic":"connected"}}'
 fi
 
 # ------------------------------------------------------------------ report
