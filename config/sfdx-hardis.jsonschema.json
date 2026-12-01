@@ -5050,7 +5050,7 @@
             "enumNames": [
               "TestZeus",
               "Generic command",
-              "Xray",
+              "Xray Cloud",
               "Azure DevOps Test Plans"
             ]
           },
@@ -5105,7 +5105,7 @@
         "properties": {
           "id": {
             "$id": "#/properties/externalTestsPreDeploy/items/properties/id",
-            "description": "Unique id of the external test, across the project, branch and Pull Request configs. Used by SKIP_EXTERNAL_TEST:<id> and by sf hardis:project:external-test:run --gate.",
+            "description": "Unique id of the external test, across the project, branch and Pull Request configs. Used by SKIP_EXTERNAL_TEST:<id> and by sf hardis:project:external-test:run --id.",
             "title": "Id",
             "type": "string",
             "examples": [
@@ -5132,7 +5132,7 @@
             "enumNames": [
               "TestZeus",
               "Generic command",
-              "Xray",
+              "Xray Cloud",
               "Azure DevOps Test Plans"
             ]
           },
@@ -5290,7 +5290,7 @@
         "properties": {
           "id": {
             "$id": "#/properties/externalTestsPostDeploy/items/properties/id",
-            "description": "Unique id of the external test, across the project, branch and Pull Request configs. Used by SKIP_EXTERNAL_TEST:<id> and by sf hardis:project:external-test:run --gate.",
+            "description": "Unique id of the external test, across the project, branch and Pull Request configs. Used by SKIP_EXTERNAL_TEST:<id> and by sf hardis:project:external-test:run --id.",
             "title": "Id",
             "type": "string",
             "examples": [
@@ -5317,7 +5317,7 @@
             "enumNames": [
               "TestZeus",
               "Generic command",
-              "Xray",
+              "Xray Cloud",
               "Azure DevOps Test Plans"
             ]
           },
