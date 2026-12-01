@@ -67,3 +67,17 @@ reason = "minimatch DoS needs an attacker-supplied pattern; sfdx-hardis matches 
 [[IgnoredVulns]]
 id = "GHSA-3g3m-2fjr-6pw4"
 reason = "glob walk not stopped on abort: sfdx-hardis never aborts a glob walk. The fix is glob 14, whose matching changes need their own upgrade."
+
+# https://github.com/advisories/GHSA-qxr8-q827-836c (CVE-2026-137196)
+# glob 13.0.5 to 14.0.5: the ignore option builds its minimatch options without the braceExpandMax limit
+# that patterns get, so a crafted ignore pattern can burn CPU while it is expanded. Availability only,
+# fixed in 14.0.6 with no fix in 13.x (13.0.7, the v13-legacy release, still lacks the limit).
+# sfdx-hardis itself depends on glob 14.0.6, and ts-json-schema-generator was moved to 2.10.0, which uses
+# glob 14. The last copy is glob 13.0.6 under test-exclude 8.0.0, pulled by c8 to measure test coverage
+# (dev only, not shipped in the plugin). test-exclude passes c8's exclude list as glob ignore patterns:
+# c8's built-in defaults, or the repository's own .c8rc, so nobody outside the repository can supply one.
+# test-exclude 8.0.0 and c8 12.0.0 are the latest releases and still declare glob ^13.0.6.
+# Remove once test-exclude moves to glob 14. Added 2026-12-01.
+[[IgnoredVulns]]
+id = "GHSA-qxr8-q827-836c"
+reason = "glob 13.0.6 is left only under test-exclude (c8 coverage, dev only); its ignore patterns are c8's defaults or the repository's own .c8rc, never from an attacker. No 13.x fix exists and the latest test-exclude still declares glob ^13.0.6."
