@@ -42,8 +42,10 @@ export interface ProviderTokenInfo {
 /** Whether one git or ticketing provider accepts the credentials sfdx-hardis has for it */
 export interface ProviderConnectionStatus {
   type: 'git' | 'ticketing' | 'external-tests';
-  /** Key of the provider (github, jira...), null when none could be determined */
+  /** Key of the provider (github, jira...), null when none could be determined. External test tools: the id of the tool */
   provider: string | null;
+  /** External test tools: the kind of tool (testzeus, generic...), when its id is another name (aer) */
+  providerType?: string;
   label: string | null;
   connected: boolean;
   /** 'env', the name of the CLI the token was read from, or null when there is no token */

@@ -6,6 +6,17 @@
 
 export const isCI = process.env.CI != null;
 
+// The same, read when called: for code whose behavior tests switch between a CI job and a workstation
+export function isCiJob(env: NodeJS.ProcessEnv = process.env): boolean {
+  return env.CI != null;
+}
+
+// True when VS Code started the command, or it runs in one of its integrated terminals: the
+// extension gives both the port of its WebSocket server
+export function isRunFromVsCode(env: NodeJS.ProcessEnv = process.env): boolean {
+  return Boolean(env.SFDX_HARDIS_WEBSOCKET_PORT) || env.SFDX_HARDIS_WEBSOCKET_PORT_FROM_VSCODE === 'true';
+}
+
 let isAgentModeCache: boolean | null = null;
 
 export function isAgentMode(): boolean {

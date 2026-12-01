@@ -75,8 +75,10 @@ export async function listDeclaredExternalTestProviders(): Promise<
     const descriptor = allExternalTestProviders.find((candidate) => candidate.key === declaration.provider);
     const known = isKnownExternalTestProvider(declaration.provider);
     // The fields VS Code shows in the editor of an external test of this tool
-    const gateFields = known ? describeExternalTestGateFields(await getExternalTestProvider(declaration.provider, projectConfig)) : null;
-    providers.push({ ...declaration, label: descriptor?.label || declaration.provider, known, gateFields });
+    const provider = known ? await getExternalTestProvider(declaration.id, projectConfig) : null;
+    const gateFields = provider ? describeExternalTestGateFields(provider) : null;
+    // The name of the tool: the label a generic command declares (aer), else the name of its kind
+    providers.push({ ...declaration, label: provider?.getLabel() || descriptor?.label || declaration.id, known, gateFields });
   }
   return providers;
 }

@@ -58,7 +58,7 @@ export interface ExternalTestStateEntry {
   orgBranch: string;
   // Test tool environment the tests ran on
   environment: string;
-  status: Exclude<ExternalTestGateStatus, 'skipped'>;
+  status: Exclude<ExternalTestGateStatus, 'skipped' | 'unknown'>;
   passed: number;
   failed: number;
   missing: number;
@@ -124,12 +124,13 @@ export function getExternalTestStateEntries(prNumber: number): ExternalTestState
 /**
  * Record the results of a job. A Pull Request external test goes to its own Pull Request, a
  * project or branch one to the Pull Request of the job. A skipped external test records nothing:
- * a skip is not a result and must not hide the one already known.
+ * a skip is not a result and must not hide the one already known. Nor does an unknown one (its
+ * tool is not connected where the command runs).
  */
 export function recordExternalTestResults(results: ExternalTestGateResult[], target: ExternalTestRecordTarget): number {
   let recorded = 0;
   for (const result of results) {
-    if (result.status === 'skipped' || !result.id) {
+    if (result.status === 'skipped' || result.status === 'unknown' || !result.id) {
       continue;
     }
     const prNumber = result.origin === 'pull-request' && result.pullRequestId ? result.pullRequestId : target.jobPrNumber;
@@ -316,7 +317,7 @@ export function buildExternalTestStateEntry(result: ExternalTestGateResult, targ
     when: result.when,
     orgBranch: target.orgBranch,
     environment: result.environment,
-    status: result.status === 'skipped' ? 'error' : result.status,
+    status: result.status === 'skipped' || result.status === 'unknown' ? 'error' : result.status,
     passed: count('passed'),
     failed: count('failed'),
     missing: count('missing') + (result.ticketsWithoutTests?.length || 0),

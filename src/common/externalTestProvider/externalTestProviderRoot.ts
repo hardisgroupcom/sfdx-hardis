@@ -1,5 +1,6 @@
 import { SfError } from '@salesforce/core';
 import { t, tEn } from '../utils/i18n.js';
+import { isCiJob, isRunFromVsCode } from '../utils/envUtils.js';
 import type { NormalizedTestCase } from '../utils/testNotebookUtils.js';
 import type { ExternalTestCredentialMethod, ExternalTestGate, ExternalTestGateField, ExternalTestProviderConnection, ExternalTestRunRef, ExternalTestScope, ExternalTestStartResult, ExternalTestResult, ExternalTestWhen } from './utils/externalTestTypes.js';
 import type { CarrierTicketRef, TestCaseRef } from './utils/testCaseTypes.js';
@@ -53,6 +54,27 @@ export abstract class ExternalTestProviderRoot {
   /** Page of the tool where the user gets those secrets, null when there is none. */
   public getCredentialsUrl(): string | null {
     return null;
+  }
+
+  /**
+   * What to do to connect the tool, where the command runs: its CI/CD variables in a CI job, its
+   * logo in the DevOps Pipeline when VS Code runs the command, both in a terminal. A tool VS Code
+   * cannot sign in to only names its variables.
+   */
+  public getHowToConnect(): string {
+    const vars = this.getRequiredEnvVars().join(', ');
+    if (isCiJob()) {
+      return t('externalTestProviderConnectInCi', { vars });
+    }
+    if (this.getCredentialMethods().length === 0) {
+      return t('externalTestProviderConnectSetVars', { vars });
+    }
+    return isRunFromVsCode() ? t('externalTestProviderConnectInVsCode') : t('externalTestProviderConnectLocally', { vars });
+  }
+
+  /** The error of a call made while the settings of the tool are missing. */
+  public notConnectedMessage(): string {
+    return t('externalTestProviderNotConnected', { label: this.getLabel(), detail: this.getHowToConnect() });
   }
 
   /**
@@ -137,8 +159,14 @@ export abstract class ExternalTestProviderRoot {
     return null;
   }
 
-  /** Whether the tool accepts the settings sfdx-hardis has for it: the probe of checkPrerequisites. */
+  /**
+   * Whether the tool accepts the settings sfdx-hardis has for it: the probe of checkPrerequisites.
+   * With its settings missing, nothing is called: the detail says how to connect it.
+   */
   public async checkConnection(): Promise<ExternalTestProviderConnection> {
+    if (!this.isActive && this.getRequiredEnvVars().length > 0) {
+      return { connected: false, detail: this.getHowToConnect(), tokenSource: this.getTokenSource() };
+    }
     try {
       await this.checkPrerequisites();
       return { connected: true, detail: null, tokenSource: this.getTokenSource() };

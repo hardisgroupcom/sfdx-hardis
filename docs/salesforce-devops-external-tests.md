@@ -61,14 +61,25 @@ Post-deployment external tests start their tests once the post-deployment action
 
 ### Declare the test tools
 
-The test tools of the project are declared once, in `externalTestProviders` of `config/.sfdx-hardis.yml`. An external test whose `provider` is not declared there is refused.
+The test tools of the project are declared once, in `externalTestProviders` of `config/.sfdx-hardis.yml`. The `provider` of an external test names one of them, by its `id`, or by its `provider` when it has no `id`. An external test whose tool is not declared there is refused.
 
 ```yaml
 externalTestProviders:
   - provider: testzeus
   - provider: generic
+    id: aer
     label: aer
+    needsOrg: false
+    runCommand: sf aer apex run test --install-aer --test-level RunLocalTests --result-format junit --output-dir aer-results; cp aer-results/test-result.xml "$SFDX_HARDIS_EXTERNAL_TEST_REPORT_FILE"
+
+externalTestsPreDeploy:
+  - id: e2e-tickets
+    provider: testzeus
+  - id: apex-aer
+    provider: aer
 ```
+
+Give a tool an `id` to declare several of the same kind: one generic command per tool it runs (`aer`, `playwright`).
 
 Each entry holds the settings of its tool that are not secret, such as its URLs (see [Test tools](#test-tools)): write them here, where the whole team and every CI/CD job read them. A variable of the same setting still overrides it, for a one-off case. A branch config cannot change this list.
 
@@ -79,9 +90,10 @@ Secrets are never written in this file:
 
 A declared tool is:
 
-- **checked before its external tests**: in a validation or a deployment job, each tool the external tests of the job use is checked once. When it does not accept its settings (a missing or expired token), its external tests stop with one message saying what to set: blocking in a validation, a warning in a deployment.
+- **checked before its external tests**: in a validation or a deployment job, each tool the external tests of the job use is checked once. When it does not accept its settings (a missing or expired token), its external tests stop with one message naming the CI/CD variables to set: blocking in a validation, a warning in a deployment.
+- **unknown when it is not connected outside CI/CD**: in VS Code and in a terminal, the external tests of a tool that is not connected say **Unknown**, never failed nor blocking, with how to connect it: click its logo in the DevOps Pipeline header, or set its variables in a terminal.
 - **checked on demand** by [hardis:project:connection:check](hardis/project/connection/check.md) (`--type external-tests`), which tests each declared tool with a real call. A project that declares none reports nothing.
-- **shown in VS Code**: in the **External tests** tab of the Pipeline Settings with its connection status, as a logo in the DevOps Pipeline header (click it to enter the secrets of the tool, or to disconnect it), and in the External tests tab of a Pull Request window when it is not connected.
+- **shown in VS Code**: in the **External tests** tab of the Pipeline Settings with its connection status, as a logo in the DevOps Pipeline header (a spinner turns over it until its connection is known; click it to enter the secrets of the tool, or to disconnect it), and in the External tests tab of a Pull Request window when it is not connected.
 
 ![DevOps Pipeline header: the logo of each test tool, greyed when it is not connected, and a generic command with the name of the tool it runs](assets/images/external-test-tools-header.png)
 
@@ -184,13 +196,15 @@ TestZeus signs in to the org with its own managed package and certificate: no pa
 
 #### Generic command
 
-Any test tool with a command line. The external test gives the commands, sfdx-hardis runs them in the CI job:
+Any test tool with a command line. Its entry in `externalTestProviders` gives the commands, sfdx-hardis runs them in the CI job for each of its external tests:
 
-- `parameters.checkCommand`: prints the latest results (mode `check`).
-- `parameters.runCommand`: runs the tests (mode `run`), or starts them (post-deployment external tests).
-- `parameters.needsOrg`: `false` when the tests run on the sources, without an org. See [Feature branches](#feature-branches).
+- `checkCommand`: prints the latest results (mode `check`).
+- `runCommand`: runs the tests (mode `run`), or starts them (post-deployment external tests).
+- `needsOrg`: `false` when the tests run on the sources, without an org. See [Feature branches](#feature-branches).
+- `label`: the name of the tool the commands run (`aer`): VS Code, the logs and the Pull Request comments show it instead of "Generic command".
+- `id`: what its external tests name in their `provider`, so a project can declare one generic command per tool.
 
-Give its declaration in `externalTestProviders` a `label` naming the tool the commands run (`label: aer`): VS Code, the logs and the Pull Request comments show it instead of "Generic command".
+What changes from one external test to another (its suites, its tickets, its environment) reaches the commands in the variables below.
 
 The command receives the pipeline variables (`SFDX_HARDIS_*`) and `SFDX_HARDIS_EXTERNAL_TEST_ID`, `SFDX_HARDIS_EXTERNAL_TEST_WHEN`, `SFDX_HARDIS_EXTERNAL_TEST_MODE`, `SFDX_HARDIS_EXTERNAL_TEST_TICKETS`, `SFDX_HARDIS_EXTERNAL_TEST_SUITES`, `SFDX_HARDIS_EXTERNAL_TEST_ENVIRONMENT`, `SFDX_HARDIS_EXTERNAL_TEST_BRANCH`, `SFDX_HARDIS_EXTERNAL_TEST_ORG_URL`, `SFDX_HARDIS_EXTERNAL_TEST_USERNAME`, `SFDX_HARDIS_EXTERNAL_TEST_MAX_AGE_DAYS` and `SFDX_HARDIS_EXTERNAL_TEST_REPORT_FILE`. sfdx-hardis reads its result, first found wins:
 
@@ -201,16 +215,20 @@ The command receives the pipeline variables (`SFDX_HARDIS_*`) and `SFDX_HARDIS_E
 Example with [aer](https://aertest.com/), which runs Apex tests locally, without an org (it needs `AER_LICENSE_KEY` in the CI job, and the plugin `sf plugins install @octoberswimmer/aer-sf-plugin`):
 
 ```yaml
+externalTestProviders:
+  - provider: generic
+    id: aer
+    label: aer
+    needsOrg: false
+    runCommand: sf aer apex run test --install-aer --test-level RunLocalTests --result-format junit --output-dir aer-results; cp aer-results/test-result.xml "$SFDX_HARDIS_EXTERNAL_TEST_REPORT_FILE"
+
 externalTestsPreDeploy:
   - id: apex-local
     label: Apex tests (aer)
-    provider: generic
+    provider: aer
     mode: run
     scope: suites
     suites: [all]
-    parameters:
-      needsOrg: false
-      runCommand: sf aer apex run test --install-aer --test-level RunLocalTests --result-format junit --output-dir aer-results; cp aer-results/test-result.xml "$SFDX_HARDIS_EXTERNAL_TEST_REPORT_FILE"
 ```
 
 #### Xray

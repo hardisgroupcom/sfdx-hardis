@@ -6,7 +6,8 @@
   - The results of each Pull Request are kept in a comment, with every test the tool ran, and [hardis:doc:release-notes](https://sfdx-hardis.cloudity.com/hardis/doc/release-notes/) shows them.
   - Declare the test tools of the project once: their connection is checked before their external tests run and by [hardis:project:connection:check](https://sfdx-hardis.cloudity.com/hardis/project/connection/check/).
   - The URLs of a test tool are settings of its declaration, and VS Code keeps its secrets in its secret storage.
-  - A generic test command can be named after the tool it runs, such as aer.
+  - Declare one generic test command per tool it runs, such as aer, with its commands on the tool.
+  - A test tool that is not connected says Unknown in VS Code and in a terminal, with how to connect it.
   - [hardis:project:external-test:run](https://sfdx-hardis.cloudity.com/hardis/project/external-test/run/) runs from a branch the pre-deployment external tests that only need its sources.
   - Each test tool describes the fields of its external tests, so VS Code shows only the ones it reads.
   - New [hardis:project:external-test:list](https://sfdx-hardis.cloudity.com/hardis/project/external-test/list/), [hardis:project:external-test:check](https://sfdx-hardis.cloudity.com/hardis/project/external-test/check/) and [hardis:project:external-test:run](https://sfdx-hardis.cloudity.com/hardis/project/external-test/run/) commands.

@@ -26,7 +26,7 @@ export default class ExternalTestCheck extends SfCommand<any> {
 
 **Reads the latest results of the external tests of a Pull Request, or of a branch, from the test tools.**
 
-Nothing is started: this is the status a validation job would see now.
+Nothing is started: this is the status a validation job would see now. Outside CI/CD, an external test whose test tool is not connected is \`unknown\`, never blocking, with how to connect the tool.
 
 - With \`--pr\` (or the Pull Request of the current branch):
   - the pre-deployment external tests are read on the org of the source branch, and the result says which ones would block its validation;

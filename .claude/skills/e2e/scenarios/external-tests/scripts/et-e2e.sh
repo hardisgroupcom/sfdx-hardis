@@ -291,7 +291,8 @@ if step uat-pass; then
   assert_contains UAT-PASS-AER "$LOGS/uat-check-1.log" "Apex tests on the sources (aer) (${PREFIX}_integration): 1 passed" "aer gate also runs on a major branch Pull Request"
   pr_comments "$number" uat-check-1-comments
   assert_contains UAT-PASS-COMMENT "$LOGS/uat-check-1-comments.log" "| External tests | ✅ 3 passed |" "validation comment: 3 gates passed"
-  assert_contains UAT-PASS-KEPT "$LOGS/uat-check-1-comments.log" "## 🧪 External tests" "the results are kept in the External tests comment of the Pull Request"
+  # The marker, not the heading: its emoji is beyond the basic plane (see the traps of the README)
+  assert_contains UAT-PASS-KEPT "$LOGS/uat-check-1-comments.log" "<!-- sfdx-hardis external-tests-state -->" "the results are kept in the External tests comment of the Pull Request"
   assert_contains UAT-PASS-KEPT-ROW "$LOGS/uat-check-1-comments.log" "| Smoke suite before uat (TestZeus) | Before deployment | TestZeus |" "one row per external test and phase, one column per org"
 fi
 
@@ -326,7 +327,7 @@ fi
 # ------------------------------------------------------------------ vscode-blocked: what VS Code shows of the blocked Pull Request
 # A read-only check reads TestZeus (HEL-2 failed, the suite passed) and cannot run aer: skipped there
 if step vscode-blocked; then
-  vscode_check VSCODE-BLOCKED integration "$UAT_PR" '{"providers":{"testzeus":"connected","generic":"connected"},"pr":{"e2e-tickets":"failed","smoke-suite":"passed","apex-aer":"skipped"}}'
+  vscode_check VSCODE-BLOCKED integration "$UAT_PR" '{"providers":{"testzeus":"connected","aer":"connected"},"pr":{"e2e-tickets":"failed","smoke-suite":"passed","apex-aer":"skipped"}}'
 fi
 
 # ------------------------------------------------------------------ uat-skip: SKIP_EXTERNAL_TEST:<id> in the description
@@ -410,7 +411,7 @@ fi
 
 # ------------------------------------------------------------------ vscode-final: the DevOps Pipeline and the settings after the deployment
 if step vscode-final; then
-  vscode_check VSCODE-FINAL uat "$UAT_PR" '{"providers":{"testzeus":"connected","generic":"connected"},"recorded":{"e2e-after-deploy@uat":"failed"}}'
+  vscode_check VSCODE-FINAL uat "$UAT_PR" '{"providers":{"testzeus":"connected","aer":"connected"},"recorded":{"e2e-after-deploy@uat":"failed"}}'
 fi
 
 # ------------------------------------------------------------------ report

@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 import { expect } from 'chai';
 import { GenericExternalTestProvider, parseGenericExternalTestResult, parseTestReport } from '../../../src/common/externalTestProvider/genericExternalTestProvider.js';
+import { getDeclaredExternalTestProviders, getExternalTestProvider, isDeclaredExternalTestProvider, resetExternalTestProviders } from '../../../src/common/externalTestProvider/index.js';
 import type { ExternalTestGate } from '../../../src/common/externalTestProvider/utils/externalTestTypes.js';
 
 const CTRF = JSON.stringify({
@@ -70,37 +71,59 @@ describe('GenericExternalTestProvider', () => {
     expect(result.tests![0].status).to.equal('passed');
   });
 
+  it('declares one generic command per tool, each one named by its id, with its own commands', async () => {
+    resetExternalTestProviders();
+    const config = {
+      externalTestProviders: [
+        { provider: 'testzeus' },
+        { provider: 'generic', id: 'aer', label: 'aer', needsOrg: false, runCommand: 'sf aer apex run test' },
+        { provider: 'generic', id: 'Playwright', checkCommand: 'npx playwright test --list' },
+      ],
+    };
+    expect(getDeclaredExternalTestProviders(config).map((declaration) => `${declaration.id}:${declaration.provider}`)).to.deep.equal(['testzeus:testzeus', 'aer:generic', 'playwright:generic']);
+    expect(isDeclaredExternalTestProvider('aer', config)).to.be.true;
+    expect(isDeclaredExternalTestProvider('generic', config)).to.be.false;
+    const aer = await getExternalTestProvider('aer', config);
+    const playwright = await getExternalTestProvider('playwright', config);
+    expect(aer.getLabel()).to.equal('aer');
+    expect(aer.needsOrg({ id: 'unit', provider: 'aer' })).to.be.false;
+    expect(aer.canCheck({ id: 'unit', provider: 'aer' })).to.be.false;
+    expect(playwright.needsOrg({ id: 'e2e', provider: 'playwright' })).to.be.true;
+    expect(playwright.canCheck({ id: 'e2e', provider: 'playwright' })).to.be.true;
+    resetExternalTestProviders();
+  });
+
   it('is named by the tool its declaration gives, else Generic command', () => {
     expect(new GenericExternalTestProvider({ provider: 'generic', label: ' aer ' }).getLabel()).to.equal('aer');
     expect(new GenericExternalTestProvider({ provider: 'generic' }).getLabel()).to.equal('Generic command');
     expect(new GenericExternalTestProvider().getLabel()).to.equal('Generic command');
   });
 
-  it('gives VS Code the fields of its external tests, its commands first and the rarely changed ones last', () => {
+  it('gives VS Code the fields of its external tests, without its commands (they are on the tool), the rarely changed ones last', () => {
     const provider = new GenericExternalTestProvider();
     const pre = provider.getGateFields('pre-deploy')!;
-    expect(pre.slice(0, 5).map((field) => field.key)).to.deep.equal(['label', 'mode', 'parameters.checkCommand', 'parameters.runCommand', 'parameters.needsOrg']);
-    expect(pre.find((field) => field.key === 'parameters.checkCommand')!.showWhen).to.deep.equal({ key: 'mode', values: ['check'] });
+    expect(pre.slice(0, 2).map((field) => field.key)).to.deep.equal(['label', 'mode']);
+    expect(pre.map((field) => field.key).filter((key) => key.startsWith('parameters.'))).to.deep.equal([]);
     expect(pre.find((field) => field.key === 'suites')!.description).to.contain('SFDX_HARDIS_EXTERNAL_TEST_SUITES');
     expect(pre[pre.length - 1].key).to.equal('id');
     expect(pre.filter((field) => field.group === 'advanced').map((field) => field.key)).to.include.members(['environment', 'allowFailure', 'id']);
     const post = provider.getGateFields('post-deploy')!;
-    expect(post.map((field) => field.key)).to.not.include.members(['mode', 'parameters.checkCommand', 'allowFailure', 'maxAgeDays']);
-    expect(post.map((field) => field.key)).to.include('parameters.runCommand');
+    expect(post.map((field) => field.key)).to.not.include.members(['mode', 'allowFailure', 'maxAgeDays']);
   });
 
-  it('needs an org unless the gate says its tests run on the sources', () => {
-    const provider = new GenericExternalTestProvider();
-    expect(provider.needsOrg({ id: 'a', provider: 'generic' })).to.be.true;
-    expect(provider.needsOrg({ id: 'a', provider: 'generic', parameters: { needsOrg: false } })).to.be.false;
+  it('needs an org unless its tool says its tests run on the sources', () => {
+    expect(new GenericExternalTestProvider({ provider: 'generic' }).needsOrg({ id: 'a', provider: 'generic' })).to.be.true;
+    expect(new GenericExternalTestProvider({ provider: 'generic', id: 'aer', needsOrg: false }).needsOrg({ id: 'a', provider: 'aer' })).to.be.false;
   });
 
-  it('requires the command of the mode of the gate', () => {
-    const provider = new GenericExternalTestProvider();
-    const gate: ExternalTestGate = { id: 'unit', provider: 'generic', parameters: {} };
-    expect(provider.getDefinitionErrors(gate, 'pre-deploy')[0]).to.contain('parameters.checkCommand');
-    expect(provider.getDefinitionErrors({ ...gate, mode: 'run' }, 'pre-deploy')[0]).to.contain('parameters.runCommand');
-    expect(provider.getDefinitionErrors(gate, 'post-deploy')[0]).to.contain('parameters.runCommand');
-    expect(provider.getDefinitionErrors({ ...gate, parameters: { checkCommand: 'node check.js' } }, 'pre-deploy')).to.deep.equal([]);
+  it('requires the command of the mode of the external test, in the entry of its tool', () => {
+    const provider = new GenericExternalTestProvider({ provider: 'generic', id: 'aer' });
+    const gate: ExternalTestGate = { id: 'unit', provider: 'aer' };
+    expect(provider.getDefinitionErrors(gate, 'pre-deploy')[0]).to.contain('checkCommand').and.to.contain('aer');
+    expect(provider.getDefinitionErrors({ ...gate, mode: 'run' }, 'pre-deploy')[0]).to.contain('runCommand');
+    expect(provider.getDefinitionErrors(gate, 'post-deploy')[0]).to.contain('runCommand');
+    expect(new GenericExternalTestProvider({ provider: 'generic', id: 'aer', checkCommand: 'node check.js' }).getDefinitionErrors(gate, 'pre-deploy')).to.deep.equal([]);
+    expect(new GenericExternalTestProvider({ provider: 'generic', id: 'aer', checkCommand: 'node check.js' }).canCheck(gate)).to.be.true;
+    expect(provider.canCheck(gate)).to.be.false;
   });
 });

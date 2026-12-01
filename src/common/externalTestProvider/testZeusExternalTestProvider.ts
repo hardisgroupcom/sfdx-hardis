@@ -311,7 +311,7 @@ export class TestZeusExternalTestProvider extends ExternalTestProviderRoot {
       return this.session;
     }
     if (!this.isActive) {
-      throw new SfError(t('externalTestProviderNotConfigured', { label: this.getLabel(), vars: this.getRequiredEnvVars().join(', ') }));
+      throw new SfError(this.notConnectedMessage());
     }
     let data: any;
     try {

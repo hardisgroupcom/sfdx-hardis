@@ -3,6 +3,7 @@ import { SfError } from '@salesforce/core';
 import { getConfig, getEnvVar } from '../../config/index.js';
 import { CommonPullRequestInfo, GitProvider } from '../gitProvider/index.js';
 import { getCurrentGitBranch, uxLog } from './index.js';
+import { isCiJob } from './envUtils.js';
 import { t } from './i18n.js';
 import { listMajorOrgs } from './orgConfigUtils.js';
 import { isMajorBranchCheckMode } from './majorBranchCheckUtils.js';
@@ -11,7 +12,7 @@ import { buildActionTargetBranchCandidates, DEV_SANDBOXES_BRANCH_NAME, evaluateA
 import { computeCommitsSummary, getPullRequestData, setPullRequestData } from './gitUtils.js';
 import { isDeploymentActionsDisabled, isDraftPullRequest } from './prePostCommandUtils.js';
 import { getJobInfoWithUrl } from './deploymentActionsStateUtils.js';
-import { getDeclaredExternalTestProviders, getExternalTestProvider, isDeclaredExternalTestProvider, isKnownExternalTestProvider, EXTERNAL_TEST_PROVIDER_KEYS } from '../externalTestProvider/index.js';
+import { getDeclaredExternalTestProviders, getExternalTestProvider, getExternalTestProviderDeclaration, isKnownExternalTestProvider, EXTERNAL_TEST_PROVIDER_KEYS } from '../externalTestProvider/index.js';
 import { describeExternalTestOutcome, flattenExternalTestResults, isExternalTestFailureStatus } from '../externalTestProvider/utils/externalTestFormat.js';
 import type { ExternalTestProviderRoot } from '../externalTestProvider/externalTestProviderRoot.js';
 import {
@@ -269,9 +270,13 @@ async function evaluateOneGate(
   const definitionErrors = getGateDefinitionErrors(gate, context.when, facts.duplicate);
   let errorCode: ExternalTestGateResult['errorCode'] = definitionErrors.length > 0 ? 'invalid-definition' : undefined;
   // A gate may only use a test tool the project declares in externalTestProviders
-  if (definitionErrors.length === 0 && !isDeclaredExternalTestProvider(gate.provider, projectConfig)) {
+  // The provider of a gate is the id of a declared tool (testzeus, or aer for a generic command named aer)
+  const declaration = getExternalTestProviderDeclaration(gate.provider, projectConfig);
+  if (definitionErrors.length === 0 && !declaration) {
     definitionErrors.push(t('externalTestProviderNotDeclared', { id: gate.id, provider: gate.provider }));
     errorCode = 'provider-not-declared';
+  } else if (definitionErrors.length === 0 && declaration && !isKnownExternalTestProvider(declaration.provider)) {
+    definitionErrors.push(t('externalTestProviderUnknown', { provider: declaration.provider, providers: EXTERNAL_TEST_PROVIDER_KEYS.join(', ') }));
   }
   let provider: ExternalTestProviderRoot | null = null;
   if (definitionErrors.length === 0) {
@@ -305,7 +310,13 @@ async function evaluateOneGate(
   const connection = await getProviderConnection(provider!, facts.connections);
   if (!connection.connected) {
     const message = t('externalTestProviderNotConnected', { label: provider!.getLabel(), detail: connection.detail || '' });
-    const result = buildSkippedResult(gate, context, undefined, undefined, provider!.getLabel());
+    // The environment it would use is named without calling the tool
+    const result = { ...buildSkippedResult(gate, context, undefined, undefined, provider!.getLabel()), environment: (await resolveGateEnvironment(gate, context, provider!, projectConfig)).name };
+    // Outside a CI job (VS Code, a terminal) nothing is known of the tests: unknown, never blocking.
+    // A CI job with its variables missing is a broken pipeline: an error, that blocks a blocking gate
+    if (!isCiJob()) {
+      return { ...result, status: 'unknown', message, errorCode: 'provider-not-connected', blocking: false };
+    }
     return { ...result, status: 'error', message, errorCode: 'provider-not-connected', blocking: isBlocking('error', gate, context) };
   }
 
@@ -424,8 +435,8 @@ function getGateDefinitionErrors(gate: ExternalTestGate, when: ExternalTestWhen,
   if (duplicate) {
     errors.push(t('externalTestGateDuplicateId', { id: gate.id }));
   }
-  if (!isKnownExternalTestProvider(gate.provider)) {
-    errors.push(t('externalTestProviderUnknown', { provider: gate.provider, providers: EXTERNAL_TEST_PROVIDER_KEYS.join(', ') }));
+  if (!String(gate.provider || '').trim()) {
+    errors.push(t('externalTestGateMissingProvider', { id: gate.id }));
   }
   if (gate.mode && !EXTERNAL_TEST_MODES.includes(gate.mode)) {
     errors.push(t('externalTestGateInvalidValue', { id: gate.id, field: 'mode', value: gate.mode, allowed: EXTERNAL_TEST_MODES.join(', ') }));
