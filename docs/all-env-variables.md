@@ -43,6 +43,7 @@ This list was initially generated with GitHub Copilot, so if you spot an inconsi
   - [ServiceNow Integration](#servicenow-integration)
   - [Aha! Integration](#aha-integration)
   - [Generic Ticketing](#generic-ticketing)
+  - [TestZeus Integration](#testzeus-integration)
   - [Generic CI/CD](#generic-cicd)
 - [Summary](#summary)
 
@@ -92,6 +93,8 @@ These variables control specific behaviors and configurations within sfdx-hardis
 | **SFDX_HARDIS_RELEASE_VERSIONING_TAG_FORMAT**              | [Release versioning](salesforce-ci-cd-release-versioning.md#tag-format-of-release-candidates): tag format of the release candidates of every versioned branch but the highest one, over `releaseVersioningTagFormat`                                          | `undefined`   | `v{MAJ}.{MIN}.{PATCH}-pi{PI}-rc{RC}`              | [`src/common/utils/releaseVersionUtils.ts`](https://github.com/hardisgroupcom/sfdx-hardis/blob/main/src/common/utils/releaseVersionUtils.ts)           |
 | **SFDX_HARDIS_RELEASE_VERSIONING_VAR_\<NAME\>**            | [Release versioning](salesforce-ci-cd-release-versioning.md#tag-format-of-release-candidates): minimum value of the tag format variable `{NAME}` for every branch, over `releaseVersioningMinimumVariables`. The tags still win when they hold a higher value | `undefined`   | `3` (`SFDX_HARDIS_RELEASE_VERSIONING_VAR_PI`)     | [`src/common/utils/releaseVersionUtils.ts`](https://github.com/hardisgroupcom/sfdx-hardis/blob/main/src/common/utils/releaseVersionUtils.ts)           |
 | **SFDX_HARDIS_RELEASE_VERSIONING_VAR_\<BRANCH\>_\<NAME\>** | Same, for one branch only (`release/uat` is written `RELEASE_UAT`). Wins over the variable of every branch                                                                                                                                                    | `undefined`   | `1` (`SFDX_HARDIS_RELEASE_VERSIONING_VAR_UAT_IT`) | [`src/common/utils/releaseVersionUtils.ts`](https://github.com/hardisgroupcom/sfdx-hardis/blob/main/src/common/utils/releaseVersionUtils.ts)           |
+| **SKIP_EXTERNAL_TESTS**                                    | [External tests](salesforce-devops-external-tests.md#skip-an-external-test): `true` skips every external test, a comma-separated list of ids skips these external tests                                                                                       | `undefined`   | `'true'`, `'e2e-tickets,smoke'`                   | [`src/common/utils/externalTestUtils.ts`](https://github.com/hardisgroupcom/sfdx-hardis/blob/main/src/common/utils/externalTestUtils.ts)               |
+| **SKIP_EXTERNAL_TESTS_\<BRANCH\>**                         | Same, for deployments to one target branch only                                                                                                                                                                                                               | `undefined`   | `'true'`, `'e2e-tickets'`                         | [`src/common/utils/externalTestUtils.ts`](https://github.com/hardisgroupcom/sfdx-hardis/blob/main/src/common/utils/externalTestUtils.ts)               |
 
 ### Monitoring & Debugging
 
@@ -342,6 +345,16 @@ Project-wide defaults (e.g., preferred model) can be stored directly at the root
 | **GENERIC_TICKETING_PROVIDER_DETAILS_URL_BUILDER** | URL template of a JSON document giving the title and status of a ticket | `undefined`   | Valid URL templates with {REF} (e.g., `'https://tickets.mycompany.com/api/ticket/{REF}.json'`)                                       | [`src/common/ticketProvider/genericProvider.ts`](https://github.com/hardisgroupcom/sfdx-hardis/blob/main/src/common/ticketProvider/genericProvider.ts) |
 | **GENERIC_TICKETING_PROVIDER_TOKEN**               | Bearer token sent to the details URL of the generic ticketing provider  | `undefined`   | Any token                                                                                                                            | [`src/common/ticketProvider/genericProvider.ts`](https://github.com/hardisgroupcom/sfdx-hardis/blob/main/src/common/ticketProvider/genericProvider.ts) |
 
+### TestZeus Integration
+
+| Variable Name         | Description                                                                                                                                                                                                          | Default Value                    | Possible Values       | Usage Location                                                                                                                                                                               |
+|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------|-----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| **TESTZEUS_TOKEN**    | [TestZeus](salesforce-devops-external-tests.md#testzeus) API token, used by the external tests in CI/CD. Takes precedence over the email and password. In VS Code, it is kept in the secret storage of the extension | `undefined`                      | A TestZeus token      | [`src/common/externalTestProvider/testZeusExternalTestProvider.ts`](https://github.com/hardisgroupcom/sfdx-hardis/blob/main/src/common/externalTestProvider/testZeusExternalTestProvider.ts) |
+| **TESTZEUS_EMAIL**    | Email of the TestZeus account, with `TESTZEUS_PASSWORD`, while TestZeus gives no API token. In VS Code, it is kept in the secret storage of the extension                                                            | `undefined`                      | `'bot@mycompany.com'` | [`src/common/externalTestProvider/testZeusExternalTestProvider.ts`](https://github.com/hardisgroupcom/sfdx-hardis/blob/main/src/common/externalTestProvider/testZeusExternalTestProvider.ts) |
+| **TESTZEUS_PASSWORD** | Password of the TestZeus account. In VS Code, it is kept in the secret storage of the extension                                                                                                                      | `undefined`                      | Any password          | [`src/common/externalTestProvider/testZeusExternalTestProvider.ts`](https://github.com/hardisgroupcom/sfdx-hardis/blob/main/src/common/externalTestProvider/testZeusExternalTestProvider.ts) |
+| **TESTZEUS_BASE_URL** | Overrides the `baseUrl` of the TestZeus declaration in `externalTestProviders` (URL of the TestZeus API). Prefer the setting                                                                                         | `'https://pb.prod.testzeus.app'` | Valid URLs            | [`src/common/externalTestProvider/testZeusExternalTestProvider.ts`](https://github.com/hardisgroupcom/sfdx-hardis/blob/main/src/common/externalTestProvider/testZeusExternalTestProvider.ts) |
+| **TESTZEUS_APP_URL**  | Overrides the `appUrl` of the TestZeus declaration in `externalTestProviders` (URL of the TestZeus application, for the links to the runs). Prefer the setting                                                       | `'https://prod.testzeus.app'`    | Valid URLs            | [`src/common/externalTestProvider/testZeusExternalTestProvider.ts`](https://github.com/hardisgroupcom/sfdx-hardis/blob/main/src/common/externalTestProvider/testZeusExternalTestProvider.ts) |
+
 ### Generic CI/CD
 
 | Variable Name          | Description                                                  | Default Value      | Possible Values                                                                                      | Usage Location                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
@@ -353,9 +366,9 @@ Project-wide defaults (e.g., preferred model) can be stored directly at the root
 
 ## Summary
 
-This documentation covers **189 environment variables** used throughout sfdx-hardis:
+This documentation covers **196 environment variables** used throughout sfdx-hardis:
 
-- **Custom sfdx-hardis Variables**: 33 variables controlling native behavior
-- **Tool-Specific Variables**: 156 variables for external integrations
+- **Custom sfdx-hardis Variables**: 35 variables controlling native behavior
+- **Tool-Specific Variables**: 161 variables for external integrations
 
 The variables are organized by functionality to help developers and administrators understand their purpose and configure them appropriately for their environments.

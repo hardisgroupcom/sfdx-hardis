@@ -48,6 +48,7 @@ import { listMajorOrgs } from "../utils/orgConfigUtils.js";
 import { isMajorBranchCheckMode } from "../utils/majorBranchCheckUtils.js";
 import type { PrePostCommand } from "../actionsProvider/actionsProvider.js";
 import type { Ticket } from "../ticketProvider/index.js";
+import type { ExternalTestGateResult } from "../externalTestProvider/utils/externalTestTypes.js";
 // Enable with NODE_DEBUG=sfdxhardis
 const debug = debuglog("sfdxhardis");
 // The answer of git about the checkout, asked once per process (assertGitRepositoryNotRefused)
@@ -542,31 +543,41 @@ export abstract class GitProvider {
   }
 
   static async tryGetDeploymentActionsCommentBodyForPr(prNumber: number): Promise<string | null> {
-    const gitProvider = await GitProvider.getInstance();
-    if (gitProvider == null) {
-      return null;
-    }
-    try {
-      return await gitProvider.getPullRequestCommentByMarker(DEPLOYMENT_ACTIONS_MARKER, prNumber);
-    } catch (e) {
-      uxLog("warning", this, c.yellow(`[GitProvider] Could not read Deployment Actions comment for PR #${prNumber}: ${(e as Error).message}`));
-      return null;
-    }
+    return GitProvider.tryGetCommentBodyByMarkerForPr(DEPLOYMENT_ACTIONS_MARKER, prNumber, 'Deployment Actions');
   }
 
   // Returns the reason the comment could not be written (no git provider connection is one: the
   // status then lives nowhere), null when it was. A caller whose only job is to record a status must not say
   // it did when the provider refused, which Azure DevOps does to anyone but the author of a comment.
   static async tryUpsertDeploymentActionsCommentForPr(prNumber: number, body: string): Promise<string | null> {
+    return GitProvider.tryUpsertCommentByMarkerForPr(DEPLOYMENT_ACTIONS_MARKER, prNumber, body, 'Deployment Actions');
+  }
+
+  /** Body of the comment of a Pull Request holding `marker`, null when there is none or it cannot be read. */
+  static async tryGetCommentBodyByMarkerForPr(marker: string, prNumber: number, commentLabel: string): Promise<string | null> {
+    const gitProvider = await GitProvider.getInstance();
+    if (gitProvider == null) {
+      return null;
+    }
+    try {
+      return await gitProvider.getPullRequestCommentByMarker(marker, prNumber);
+    } catch (e) {
+      uxLog("warning", this, c.yellow(`[GitProvider] Could not read ${commentLabel} comment for PR #${prNumber}: ${(e as Error).message}`));
+      return null;
+    }
+  }
+
+  /** Writes the comment of a Pull Request holding `marker`. Returns why it could not, null when it was written. */
+  static async tryUpsertCommentByMarkerForPr(marker: string, prNumber: number, body: string, commentLabel: string): Promise<string | null> {
     const gitProvider = await GitProvider.getInstance();
     if (gitProvider == null) {
       return t('deploymentActionsNoGitProvider');
     }
     try {
-      const written = await gitProvider.upsertPullRequestCommentByMarker(DEPLOYMENT_ACTIONS_MARKER, body, prNumber);
+      const written = await gitProvider.upsertPullRequestCommentByMarker(marker, body, prNumber);
       return written ? null : t('deploymentActionsCommentNotResolved');
     } catch (e) {
-      uxLog("warning", this, c.yellow(`[GitProvider] Could not update Deployment Actions comment for PR #${prNumber}: ${(e as Error).message}`));
+      uxLog("warning", this, c.yellow(`[GitProvider] Could not update ${commentLabel} comment for PR #${prNumber}: ${(e as Error).message}`));
       return (e as Error).message || String(e);
     }
   }
@@ -1381,7 +1392,11 @@ export declare type CommonPullRequestInfo = {
     noDeltaDeployment?: boolean,
     purgeFlowVersions?: boolean,
     destructiveChangesAfterDeployment?: boolean,
-    flowDeleteInterviews?: boolean
+    flowDeleteInterviews?: boolean,
+    // SKIP_EXTERNAL_TESTS in the description: no external test applies
+    skipExternalTests?: boolean,
+    // SKIP_EXTERNAL_TEST:<id> in the description: these gates do not apply
+    skipExternalTestIds?: string[]
   }
   providerInfo: any
 }
@@ -1441,6 +1456,8 @@ export declare type PullRequestData = {
   preDeployActions?: PrCommentActionsRun;
   postDeployActions?: PrCommentActionsRun;
   tickets?: Ticket[];
+  // External tests evaluated or triggered by this job (externalTestsPreDeploy / externalTestsPostDeploy)
+  externalTests?: ExternalTestGateResult[];
   // LEGACY "MANUAL ACTION:" lines found in commit messages
   legacyManualActions?: string[];
   // Pull Requests whose deployment actions and test classes the job collected

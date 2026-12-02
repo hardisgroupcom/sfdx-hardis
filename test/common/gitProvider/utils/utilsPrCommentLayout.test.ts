@@ -413,3 +413,61 @@ describe('Manual actions already done', () => {
     expect(body).to.contain('- [ ]');
   });
 });
+
+describe('External tests in the comment', () => {
+  function gateResult(overrides: Record<string, any>): any {
+    return {
+      id: 'e2e',
+      label: 'E2E tests',
+      provider: 'testzeus',
+      providerLabel: 'TestZeus',
+      when: 'pre-deploy',
+      mode: 'check',
+      environment: 'int_env',
+      branch: 'integration',
+      status: 'passed',
+      blocking: false,
+      allowFailure: false,
+      tests: [{ name: 'Login', status: 'passed', ticket: 'PROJ-1' }],
+      runs: [{ id: 'r1', url: 'https://prod.testzeus.app/test-runs/r1' }],
+      ticketsWithoutTests: [],
+      ...overrides,
+    };
+  }
+
+  it('stops the validation on a blocking gate and lists the tests that did not pass', () => {
+    const body = render(
+      {
+        status: 'invalid',
+        externalTests: [
+          gateResult({
+            status: 'failed',
+            blocking: true,
+            tests: [
+              { name: 'Login', status: 'failed', ticket: 'PROJ-1', run: { id: 'r2', url: 'https://prod.testzeus.app/test-runs/r2' } },
+              { name: 'Quote', status: 'missing', ticket: 'PROJ-2' },
+            ],
+          }),
+        ],
+      },
+      true
+    );
+    expect(body).to.contain('### ❌ Cannot merge into `integration`: the external test "E2E tests" did not pass');
+    expect(body).to.contain('| External tests | ❌ 1 blocking |');
+    expect(body).to.contain('<details open>\n<summary>🔍 External tests (1)</summary>');
+    expect(body).to.contain('- E2E tests: [Login](https://prod.testzeus.app/test-runs/r2) (PROJ-1): failed');
+    expect(body).to.contain('- E2E tests: Quote (PROJ-2): never ran');
+  });
+
+  it('shows the passed gates and the runs started after a deployment', () => {
+    const body = render(
+      {
+        status: 'valid',
+        externalTests: [gateResult({}), gateResult({ id: 'reg', label: 'Regression', when: 'post-deploy', mode: 'trigger', status: 'triggered', tests: [], environment: 'uat' })],
+      },
+      false
+    );
+    expect(body).to.contain('| External tests | ✅ 1 passed, 🚀 1 started |');
+    expect(body).to.contain('| 🚀 | [Regression](https://prod.testzeus.app/test-runs/r1) | After | TestZeus | `uat` | started |');
+  });
+});

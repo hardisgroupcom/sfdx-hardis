@@ -11,6 +11,7 @@ import {
   connectionStatusRows,
 } from '../../../../common/utils/connectionCheckUtils.js';
 import { t } from '../../../../common/utils/i18n.js';
+import { CONSTANTS } from '../../../../config/index.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('sfdx-hardis', 'org');
@@ -21,11 +22,12 @@ export default class ProjectConnectionCheck extends SfCommand<any> {
   public static description = `
 ## Command Behavior
 
-**Says whether the git provider of the current repository and the ticketing systems of the project accept the credentials sfdx-hardis has for them, so a coding agent knows before a run whether Pull Requests and tickets will work.**
+**Says whether the git provider of the current repository, the ticketing systems and the test tools of the project accept the credentials sfdx-hardis has for them, so a coding agent knows before a run whether Pull Requests, tickets and external tests will work.**
 
 - Returns \`connected: true\` or \`false\` for each provider, and for all of them together.
 - When a provider is not connected, \`detail\` says what to do: the variables to set, the CLI to log in with, or why the provider refused the token.
 - The answer comes from the provider itself: the git provider is asked to read the current repository, a ticketing system who the credentials authenticate as. The generic ticketing connector has no API: it is connected as soon as it is configured.
+- Test tools: each tool declared in \`externalTestProviders\` of the project config is tested with a real call (TestZeus refreshes its token, Xray authenticates, Azure DevOps Test Plans reads the test runs of the project). The generic test command has no API: it is connected as soon as it is declared. A project that declares no test tool gets no line for them. Each line of a test tool also gives \`credentialMethods\`, the ways to sign in to it with the variables each one reads (names only), and \`credentialsUrl\`, the page where they are obtained: VS Code asks for them and keeps them in its secret storage. See [External tests](${CONSTANTS.DOC_URL_ROOT}/salesforce-devops-external-tests/#declare-the-test-tools).
 - \`tokenSource\` says where the token comes from: \`env\` (a variable of the environment or of the \`.env\` file), or the CLI it was read from. No token value is ever displayed or returned.
 - The command exits with 0 whatever the answer: read \`connected\` in the JSON output.
 
@@ -75,6 +77,7 @@ sf hardis:project:connection:check --type git --agent --json
     '$ sf hardis:project:connection:check --agent',
     '$ sf hardis:project:connection:check --type git --agent --json',
     '$ sf hardis:project:connection:check --type ticketing --agent --json',
+    '$ sf hardis:project:connection:check --type external-tests --agent --json',
   ];
 
   public static flags: any = {
@@ -82,7 +85,7 @@ sf hardis:project:connection:check --type git --agent --json
       char: 't',
       multiple: true,
       options: CONNECTION_CHECK_TYPES,
-      description: 'Providers to check: git, ticketing, or both (default)',
+      description: 'Providers to check: git, ticketing, external-tests, or all of them (default)',
     }),
     agent: Flags.boolean({
       default: false,

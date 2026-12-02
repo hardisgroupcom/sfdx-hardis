@@ -22415,6 +22415,2484 @@ If active, contributors are never offered to initialize their sandbox on New Use
         </div>
     </div>
 </div>
+<div class="accordion" id="accordionexternalTestProviders">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestProviders">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestProviders"
+                        aria-expanded="" aria-controls="externalTestProviders" onclick="setAnchor('#externalTestProviders')"><span class="property-name">externalTestProviders</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestProviders"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestProviders"
+             data-parent="#accordionexternalTestProviders">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders" onclick="anchorLink('externalTestProviders')">externalTestProviders</a></div><h4>External test tools</h4><span class="badge badge-dark value-type">Type: array of object</span><br/>
+<div class="description collapse" id="collapseDescription_externalTestProviders">
+            <p>The test tools the external tests of the project may use, in the project config only. An external test whose provider is not declared here is refused. Each declared tool is shown in VS Code with its connection status, checked by sf hardis:project:connection:check, and checked once before its external tests run in a validation or a deployment job. Write the settings of a tool here, such as its URLs. Secrets are never written here: in CI/CD they are variables (TESTZEUS<em>TOKEN, XRAY</em>CLIENT_ID...), and in VS Code you enter them by clicking the logo of the tool in the DevOps Pipeline header, which keeps them in the VS Code secret storage.</p>
+
+        </div>
+        <div>
+            <a class="collapse-description-link collapsed" data-toggle="collapse" href="#collapseDescription_externalTestProviders"
+               aria-expanded="false" aria-controls="collapseDescriptionexternalTestProviders"
+            ></a>
+        </div>
+        
+
+        
+        
+
+         <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="externalTestProviders_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders" onclick="anchorLink('externalTestProviders')">externalTestProviders</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders_items" onclick="anchorLink('externalTestProviders_items')">externalTestProviders items</a></div><span class="badge badge-dark value-type">Type: object</span><br/>
+<span class="description"><p>Test tool</p>
+</span> <span class="badge badge-info no-additional">No Additional Properties</span>
+        
+
+        
+        
+
+        
+<div class="accordion" id="accordionexternalTestProviders_items_provider">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestProviders_items_provider">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestProviders_items_provider"
+                        aria-expanded="" aria-controls="externalTestProviders_items_provider" onclick="setAnchor('#externalTestProviders_items_provider')"><span class="property-name">provider</span> <span class="badge badge-warning required-property">Required</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestProviders_items_provider"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestProviders_items_provider"
+             data-parent="#accordionexternalTestProviders_items_provider">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders" onclick="anchorLink('externalTestProviders')">externalTestProviders</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders_items" onclick="anchorLink('externalTestProviders_items')">externalTestProviders items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders_items_provider" onclick="anchorLink('externalTestProviders_items_provider')">provider</a></div><h4>Provider</h4><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
+<span class="description"><p>The test tool.</p>
+</span><div class="enum-value" id="externalTestProviders_items_provider_enum">
+            <h4>Must be one of:</h4>
+            <ul class="list-group"><li class="list-group-item enum-item">"testzeus"</li><li class="list-group-item enum-item">"generic"</li><li class="list-group-item enum-item">"xray"</li><li class="list-group-item enum-item">"azure-devops"</li></ul>
+            </div>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestProviders_items_baseUrl">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestProviders_items_baseUrl">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestProviders_items_baseUrl"
+                        aria-expanded="" aria-controls="externalTestProviders_items_baseUrl" onclick="setAnchor('#externalTestProviders_items_baseUrl')"><span class="property-name">baseUrl</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestProviders_items_baseUrl"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestProviders_items_baseUrl"
+             data-parent="#accordionexternalTestProviders_items_baseUrl">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders" onclick="anchorLink('externalTestProviders')">externalTestProviders</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders_items" onclick="anchorLink('externalTestProviders_items')">externalTestProviders items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders_items_baseUrl" onclick="anchorLink('externalTestProviders_items_baseUrl')">baseUrl</a></div><h4>API URL</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>TestZeus only. Leave it empty for the TestZeus cloud (https://pb.prod.testzeus.app): set it only when your TestZeus runs elsewhere. The TESTZEUS<em>BASE</em>URL variable overrides it.</p>
+</span>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><div id="externalTestProviders_items_baseUrl_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;https://pb.prod.testzeus.app&quot;</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestProviders_items_appUrl">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestProviders_items_appUrl">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestProviders_items_appUrl"
+                        aria-expanded="" aria-controls="externalTestProviders_items_appUrl" onclick="setAnchor('#externalTestProviders_items_appUrl')"><span class="property-name">appUrl</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestProviders_items_appUrl"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestProviders_items_appUrl"
+             data-parent="#accordionexternalTestProviders_items_appUrl">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders" onclick="anchorLink('externalTestProviders')">externalTestProviders</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders_items" onclick="anchorLink('externalTestProviders_items')">externalTestProviders items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders_items_appUrl" onclick="anchorLink('externalTestProviders_items_appUrl')">appUrl</a></div><h4>Application URL</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>TestZeus only: the links to the runs open there. Leave it empty for the TestZeus cloud (https://prod.testzeus.app): set it only when your TestZeus runs elsewhere. The TESTZEUS<em>APP</em>URL variable overrides it.</p>
+</span>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><div id="externalTestProviders_items_appUrl_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;https://prod.testzeus.app&quot;</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestProviders_items_region">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestProviders_items_region">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestProviders_items_region"
+                        aria-expanded="" aria-controls="externalTestProviders_items_region" onclick="setAnchor('#externalTestProviders_items_region')"><span class="property-name">region</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestProviders_items_region"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestProviders_items_region"
+             data-parent="#accordionexternalTestProviders_items_region">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders" onclick="anchorLink('externalTestProviders')">externalTestProviders</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders_items" onclick="anchorLink('externalTestProviders_items')">externalTestProviders items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders_items_region" onclick="anchorLink('externalTestProviders_items_region')">region</a></div><h4>Region</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>Xray only: us, eu or au. Leave it empty for the global endpoint of Xray Cloud. The XRAY_REGION variable overrides it.</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestProviders_items_id">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestProviders_items_id">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestProviders_items_id"
+                        aria-expanded="" aria-controls="externalTestProviders_items_id" onclick="setAnchor('#externalTestProviders_items_id')"><span class="property-name">id</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestProviders_items_id"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestProviders_items_id"
+             data-parent="#accordionexternalTestProviders_items_id">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders" onclick="anchorLink('externalTestProviders')">externalTestProviders</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders_items" onclick="anchorLink('externalTestProviders_items')">externalTestProviders items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders_items_id" onclick="anchorLink('externalTestProviders_items_id')">id</a></div><h4>Id</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>What the provider of an external test names to use this tool. Leave it empty to use the provider (testzeus). Required to declare several generic commands, one per tool they run (aer, playwright).</p>
+</span><span class="pattern-value" id="externalTestProviders_items_id_pattern">Must match regular expression: <code>^[A-Za-z0-9][A-Za-z0-9_.-]*$</code></span>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><div id="externalTestProviders_items_id_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;aer&quot;</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestProviders_items_label">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestProviders_items_label">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestProviders_items_label"
+                        aria-expanded="" aria-controls="externalTestProviders_items_label" onclick="setAnchor('#externalTestProviders_items_label')"><span class="property-name">label</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestProviders_items_label"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestProviders_items_label"
+             data-parent="#accordionexternalTestProviders_items_label">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders" onclick="anchorLink('externalTestProviders')">externalTestProviders</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders_items" onclick="anchorLink('externalTestProviders_items')">externalTestProviders items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders_items_label" onclick="anchorLink('externalTestProviders_items_label')">label</a></div><h4>Label</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>Generic command only: name of the test tool its commands run, shown instead of Generic command in VS Code, the logs and the Pull Request comments.</p>
+</span>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><div id="externalTestProviders_items_label_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;aer&quot;</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestProviders_items_checkCommand">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestProviders_items_checkCommand">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestProviders_items_checkCommand"
+                        aria-expanded="" aria-controls="externalTestProviders_items_checkCommand" onclick="setAnchor('#externalTestProviders_items_checkCommand')"><span class="property-name">checkCommand</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestProviders_items_checkCommand"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestProviders_items_checkCommand"
+             data-parent="#accordionexternalTestProviders_items_checkCommand">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders" onclick="anchorLink('externalTestProviders')">externalTestProviders</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders_items" onclick="anchorLink('externalTestProviders_items')">externalTestProviders items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders_items_checkCommand" onclick="anchorLink('externalTestProviders_items_checkCommand')">checkCommand</a></div><h4>Check command</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>Generic command only: prints the latest results of the tests, without running them (a CTRF or JUnit report written to $SFDX<em>HARDIS</em>EXTERNAL<em>TEST</em>REPORT<em>FILE, or a JSON line). Used by its external tests in mode check. Run in the CI/CD job, with the SFDX</em>HARDIS<em>EXTERNAL</em>TEST_* variables (suites, tickets, environment) of the external test.</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestProviders_items_runCommand">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestProviders_items_runCommand">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestProviders_items_runCommand"
+                        aria-expanded="" aria-controls="externalTestProviders_items_runCommand" onclick="setAnchor('#externalTestProviders_items_runCommand')"><span class="property-name">runCommand</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestProviders_items_runCommand"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestProviders_items_runCommand"
+             data-parent="#accordionexternalTestProviders_items_runCommand">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders" onclick="anchorLink('externalTestProviders')">externalTestProviders</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders_items" onclick="anchorLink('externalTestProviders_items')">externalTestProviders items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders_items_runCommand" onclick="anchorLink('externalTestProviders_items_runCommand')">runCommand</a></div><h4>Run command</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>Generic command only: runs the tests and prints their results, or starts them after a deployment. Used by its external tests in mode run and its post-deployment external tests. Run in the CI/CD job, with the SFDX<em>HARDIS</em>EXTERNAL<em>TEST</em>* variables (suites, tickets, environment) of the external test.</p>
+</span>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><div id="externalTestProviders_items_runCommand_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;sf aer apex run test --install-aer --test-level RunLocalTests --result-format junit --output-dir aer-results &amp;&amp; cp aer-results/test-result.xml \&quot;$SFDX_HARDIS_EXTERNAL_TEST_REPORT_FILE\&quot;&quot;</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestProviders_items_needsOrg">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestProviders_items_needsOrg">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestProviders_items_needsOrg"
+                        aria-expanded="" aria-controls="externalTestProviders_items_needsOrg" onclick="setAnchor('#externalTestProviders_items_needsOrg')"><span class="property-name">needsOrg</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestProviders_items_needsOrg"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestProviders_items_needsOrg"
+             data-parent="#accordionexternalTestProviders_items_needsOrg">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders" onclick="anchorLink('externalTestProviders')">externalTestProviders</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders_items" onclick="anchorLink('externalTestProviders_items')">externalTestProviders items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestProviders_items_needsOrg" onclick="anchorLink('externalTestProviders_items_needsOrg')">needsOrg</a></div><h4>Needs an org</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: true</span><br/>
+<span class="description"><p>Generic command only: off when its tests run on the sources (aer, unit tests): its external tests then also apply to feature branch Pull Requests, which have no org.</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+        </div>
+    </div><br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><button class="btn btn-light example-show collapsed" data-toggle="collapse" data-target="#externalTestProviders_ex1" aria-controls="externalTestProviders_ex1"></button><div id="externalTestProviders_ex1" class="collapse jumbotron examples"><div class="highlight"><pre><span></span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="s2">&quot;provider&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;testzeus&quot;</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="s2">&quot;provider&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;generic&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;id&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;aer&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;label&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;aer&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;needsOrg&quot;</span><span class="o">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;runCommand&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;sf aer apex run test --install-aer --test-level RunLocalTests --result-format junit --output-dir aer-results &amp;&amp; cp aer-results/test-result.xml \&quot;$SFDX_HARDIS_EXTERNAL_TEST_REPORT_FILE\&quot;&quot;</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPreDeploy">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPreDeploy">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPreDeploy"
+                        aria-expanded="" aria-controls="externalTestsPreDeploy" onclick="setAnchor('#externalTestsPreDeploy')"><span class="property-name">externalTestsPreDeploy</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPreDeploy"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPreDeploy"
+             data-parent="#accordionexternalTestsPreDeploy">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy" onclick="anchorLink('externalTestsPreDeploy')">externalTestsPreDeploy</a></div><h4>Pre-deployment external tests</h4><span class="badge badge-dark value-type">Type: array of object</span><br/>
+<span class="description"><p>External tests checked before a deployment, on the org of the source branch of the Pull Request: the latest results in the test tool must be green (mode check), or sfdx-hardis runs the tests and waits (mode run). An external test that does not pass blocks the validation of the Pull Request, unless allowFailure is set or the Pull Request is a draft; in a deployment job it only warns. Declared in the project config, a branch config and a Pull Request config (scripts/actions/.sfdx-hardis.&lt;PR&gt;.yml): the three levels add up.</p>
+</span>
+        
+
+        
+        
+
+         <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="externalTestsPreDeploy_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy" onclick="anchorLink('externalTestsPreDeploy')">externalTestsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items" onclick="anchorLink('externalTestsPreDeploy_items')">externalTestsPreDeploy items</a></div><span class="badge badge-dark value-type">Type: object</span><br/>
+<span class="description"><p>External test</p>
+</span> <span class="badge badge-info no-additional">No Additional Properties</span>
+        
+
+        
+        
+
+        
+<div class="accordion" id="accordionexternalTestsPreDeploy_items_id">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPreDeploy_items_id">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPreDeploy_items_id"
+                        aria-expanded="" aria-controls="externalTestsPreDeploy_items_id" onclick="setAnchor('#externalTestsPreDeploy_items_id')"><span class="property-name">id</span> <span class="badge badge-warning required-property">Required</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPreDeploy_items_id"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPreDeploy_items_id"
+             data-parent="#accordionexternalTestsPreDeploy_items_id">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy" onclick="anchorLink('externalTestsPreDeploy')">externalTestsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items" onclick="anchorLink('externalTestsPreDeploy_items')">externalTestsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_id" onclick="anchorLink('externalTestsPreDeploy_items_id')">id</a></div><h4>Id</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>Unique id of the external test, across the project, branch and Pull Request configs. Used by SKIP<em>EXTERNAL</em>TEST:&lt;id&gt; and by sf hardis:project:external-test:run --id.</p>
+</span>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><div id="externalTestsPreDeploy_items_id_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;e2e-tickets&quot;</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPreDeploy_items_label">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPreDeploy_items_label">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPreDeploy_items_label"
+                        aria-expanded="" aria-controls="externalTestsPreDeploy_items_label" onclick="setAnchor('#externalTestsPreDeploy_items_label')"><span class="property-name">label</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPreDeploy_items_label"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPreDeploy_items_label"
+             data-parent="#accordionexternalTestsPreDeploy_items_label">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy" onclick="anchorLink('externalTestsPreDeploy')">externalTestsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items" onclick="anchorLink('externalTestsPreDeploy_items')">externalTestsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_label" onclick="anchorLink('externalTestsPreDeploy_items_label')">label</a></div><h4>Label</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>What the external test checks, shown in the Pull Request comment and the notification.</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPreDeploy_items_provider">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPreDeploy_items_provider">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPreDeploy_items_provider"
+                        aria-expanded="" aria-controls="externalTestsPreDeploy_items_provider" onclick="setAnchor('#externalTestsPreDeploy_items_provider')"><span class="property-name">provider</span> <span class="badge badge-warning required-property">Required</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPreDeploy_items_provider"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPreDeploy_items_provider"
+             data-parent="#accordionexternalTestsPreDeploy_items_provider">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy" onclick="anchorLink('externalTestsPreDeploy')">externalTestsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items" onclick="anchorLink('externalTestsPreDeploy_items')">externalTestsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_provider" onclick="anchorLink('externalTestsPreDeploy_items_provider')">provider</a></div><h4>Provider</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>Test tool of the external test: the id of a tool declared in externalTestProviders (its provider when it declares no id: testzeus, xray, azure-devops; the id of a generic command, such as aer). Xray and Azure DevOps Test Plans only store results: they can only be used by pre-deployment external tests in mode check.</p>
+</span>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Examples:</div>
+<br/><div id="externalTestsPreDeploy_items_provider_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;testzeus&quot;</span>
+</pre></div>
+</div><div id="externalTestsPreDeploy_items_provider_ex2" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;aer&quot;</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPreDeploy_items_mode">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPreDeploy_items_mode">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPreDeploy_items_mode"
+                        aria-expanded="" aria-controls="externalTestsPreDeploy_items_mode" onclick="setAnchor('#externalTestsPreDeploy_items_mode')"><span class="property-name">mode</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPreDeploy_items_mode"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPreDeploy_items_mode"
+             data-parent="#accordionexternalTestsPreDeploy_items_mode">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy" onclick="anchorLink('externalTestsPreDeploy')">externalTestsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items" onclick="anchorLink('externalTestsPreDeploy_items')">externalTestsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_mode" onclick="anchorLink('externalTestsPreDeploy_items_mode')">mode</a></div><h4>Mode</h4><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "check"</span><br/>
+<span class="description"><p>check: the latest results in the test tool must be green. run: sfdx-hardis starts the tests on the org of the source branch and waits for their results.</p>
+</span><div class="enum-value" id="externalTestsPreDeploy_items_mode_enum">
+            <h4>Must be one of:</h4>
+            <ul class="list-group"><li class="list-group-item enum-item">"check"</li><li class="list-group-item enum-item">"run"</li></ul>
+            </div>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPreDeploy_items_scope">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPreDeploy_items_scope">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPreDeploy_items_scope"
+                        aria-expanded="" aria-controls="externalTestsPreDeploy_items_scope" onclick="setAnchor('#externalTestsPreDeploy_items_scope')"><span class="property-name">scope</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPreDeploy_items_scope"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPreDeploy_items_scope"
+             data-parent="#accordionexternalTestsPreDeploy_items_scope">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy" onclick="anchorLink('externalTestsPreDeploy')">externalTestsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items" onclick="anchorLink('externalTestsPreDeploy_items')">externalTestsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_scope" onclick="anchorLink('externalTestsPreDeploy_items_scope')">scope</a></div><h4>Scope</h4><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "tickets"</span><br/>
+<span class="description"><p>tickets: the tests linked to the tickets of the Pull Requests of the deployment (or to the tickets listed in tickets). suites: the test suites listed in suites.</p>
+</span><div class="enum-value" id="externalTestsPreDeploy_items_scope_enum">
+            <h4>Must be one of:</h4>
+            <ul class="list-group"><li class="list-group-item enum-item">"tickets"</li><li class="list-group-item enum-item">"suites"</li></ul>
+            </div>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPreDeploy_items_tickets">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPreDeploy_items_tickets">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPreDeploy_items_tickets"
+                        aria-expanded="" aria-controls="externalTestsPreDeploy_items_tickets" onclick="setAnchor('#externalTestsPreDeploy_items_tickets')"><span class="property-name">tickets</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPreDeploy_items_tickets"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPreDeploy_items_tickets"
+             data-parent="#accordionexternalTestsPreDeploy_items_tickets">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy" onclick="anchorLink('externalTestsPreDeploy')">externalTestsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items" onclick="anchorLink('externalTestsPreDeploy_items')">externalTestsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_tickets" onclick="anchorLink('externalTestsPreDeploy_items_tickets')">tickets</a></div><h4>Tickets</h4><span class="badge badge-dark value-type">Type: array of string</span><br/>
+<span class="description"><p>Ticket keys whose tests are used, instead of the tickets of the deployment.</p>
+</span>
+        
+
+        
+        
+
+         <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="externalTestsPreDeploy_items_tickets_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy" onclick="anchorLink('externalTestsPreDeploy')">externalTestsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items" onclick="anchorLink('externalTestsPreDeploy_items')">externalTestsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_tickets" onclick="anchorLink('externalTestsPreDeploy_items_tickets')">tickets</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_tickets_items" onclick="anchorLink('externalTestsPreDeploy_items_tickets_items')">tickets items</a></div><span class="badge badge-dark value-type">Type: string</span><br/>
+
+        
+
+        
+        
+
+        
+        </div>
+    </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPreDeploy_items_suites">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPreDeploy_items_suites">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPreDeploy_items_suites"
+                        aria-expanded="" aria-controls="externalTestsPreDeploy_items_suites" onclick="setAnchor('#externalTestsPreDeploy_items_suites')"><span class="property-name">suites</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPreDeploy_items_suites"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPreDeploy_items_suites"
+             data-parent="#accordionexternalTestsPreDeploy_items_suites">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy" onclick="anchorLink('externalTestsPreDeploy')">externalTestsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items" onclick="anchorLink('externalTestsPreDeploy_items')">externalTestsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_suites" onclick="anchorLink('externalTestsPreDeploy_items_suites')">suites</a></div><h4>Suites</h4><span class="badge badge-dark value-type">Type: array of string</span><br/>
+<span class="description"><p>Test suites, for scope suites: a TestZeus test suite name or id, an Xray Test Plan or Test Set key, an Azure DevOps &lt;planId&gt;/&lt;suiteId&gt;, or any value the generic command understands.</p>
+</span>
+        
+
+        
+        
+
+         <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="externalTestsPreDeploy_items_suites_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy" onclick="anchorLink('externalTestsPreDeploy')">externalTestsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items" onclick="anchorLink('externalTestsPreDeploy_items')">externalTestsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_suites" onclick="anchorLink('externalTestsPreDeploy_items_suites')">suites</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_suites_items" onclick="anchorLink('externalTestsPreDeploy_items_suites_items')">suites items</a></div><span class="badge badge-dark value-type">Type: string</span><br/>
+
+        
+
+        
+        
+
+        
+        </div>
+    </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPreDeploy_items_environment">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPreDeploy_items_environment">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPreDeploy_items_environment"
+                        aria-expanded="" aria-controls="externalTestsPreDeploy_items_environment" onclick="setAnchor('#externalTestsPreDeploy_items_environment')"><span class="property-name">environment</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPreDeploy_items_environment"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPreDeploy_items_environment"
+             data-parent="#accordionexternalTestsPreDeploy_items_environment">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy" onclick="anchorLink('externalTestsPreDeploy')">externalTestsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items" onclick="anchorLink('externalTestsPreDeploy_items')">externalTestsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_environment" onclick="anchorLink('externalTestsPreDeploy_items_environment')">environment</a></div><h4>Environment</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>Name or id of the environment in the test tool. Default: externalTestEnvironment of the branch config of the org, then &lt;projectName&gt;_&lt;branch&gt; (the branch name when projectName is not set).</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPreDeploy_items_externalTestUsername">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPreDeploy_items_externalTestUsername">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPreDeploy_items_externalTestUsername"
+                        aria-expanded="" aria-controls="externalTestsPreDeploy_items_externalTestUsername" onclick="setAnchor('#externalTestsPreDeploy_items_externalTestUsername')"><span class="property-name">externalTestUsername</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPreDeploy_items_externalTestUsername"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPreDeploy_items_externalTestUsername"
+             data-parent="#accordionexternalTestsPreDeploy_items_externalTestUsername">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy" onclick="anchorLink('externalTestsPreDeploy')">externalTestsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items" onclick="anchorLink('externalTestsPreDeploy_items')">externalTestsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_externalTestUsername" onclick="anchorLink('externalTestsPreDeploy_items_externalTestUsername')">externalTestUsername</a></div><h4>External test username</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>User the tests run as, given to the test tool as a plain value. Credentials always stay in the test tool. Default: externalTestUsername of the Pull Request, branch or project config, then the targetUsername of the org.</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPreDeploy_items_maxAgeDays">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPreDeploy_items_maxAgeDays">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPreDeploy_items_maxAgeDays"
+                        aria-expanded="" aria-controls="externalTestsPreDeploy_items_maxAgeDays" onclick="setAnchor('#externalTestsPreDeploy_items_maxAgeDays')"><span class="property-name">maxAgeDays</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPreDeploy_items_maxAgeDays"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPreDeploy_items_maxAgeDays"
+             data-parent="#accordionexternalTestsPreDeploy_items_maxAgeDays">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy" onclick="anchorLink('externalTestsPreDeploy')">externalTestsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items" onclick="anchorLink('externalTestsPreDeploy_items')">externalTestsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_maxAgeDays" onclick="anchorLink('externalTestsPreDeploy_items_maxAgeDays')">maxAgeDays</a></div><h4>Max age (days)</h4><span class="badge badge-dark value-type">Type: integer</span><br/>
+<span class="description"><p>Mode check: a result older than this number of days counts as missing.</p>
+</span>
+        
+
+        
+        <p><span class="badge badge-light restriction numeric-restriction" id="externalTestsPreDeploy_items_maxAgeDays_number">Value must be greater or equal to <code>1</code></span></p>
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPreDeploy_items_timeoutMinutes">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPreDeploy_items_timeoutMinutes">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPreDeploy_items_timeoutMinutes"
+                        aria-expanded="" aria-controls="externalTestsPreDeploy_items_timeoutMinutes" onclick="setAnchor('#externalTestsPreDeploy_items_timeoutMinutes')"><span class="property-name">timeoutMinutes</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPreDeploy_items_timeoutMinutes"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPreDeploy_items_timeoutMinutes"
+             data-parent="#accordionexternalTestsPreDeploy_items_timeoutMinutes">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy" onclick="anchorLink('externalTestsPreDeploy')">externalTestsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items" onclick="anchorLink('externalTestsPreDeploy_items')">externalTestsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_timeoutMinutes" onclick="anchorLink('externalTestsPreDeploy_items_timeoutMinutes')">timeoutMinutes</a></div><h4>Timeout (minutes)</h4><span class="badge badge-dark value-type">Type: integer</span> <span class="badge badge-success default-value">Default: 60</span><br/>
+<span class="description"><p>Mode run: how long to wait for the results.</p>
+</span>
+        
+
+        
+        <p><span class="badge badge-light restriction numeric-restriction" id="externalTestsPreDeploy_items_timeoutMinutes_number">Value must be greater or equal to <code>1</code></span></p>
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPreDeploy_items_allowFailure">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPreDeploy_items_allowFailure">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPreDeploy_items_allowFailure"
+                        aria-expanded="" aria-controls="externalTestsPreDeploy_items_allowFailure" onclick="setAnchor('#externalTestsPreDeploy_items_allowFailure')"><span class="property-name">allowFailure</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPreDeploy_items_allowFailure"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPreDeploy_items_allowFailure"
+             data-parent="#accordionexternalTestsPreDeploy_items_allowFailure">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy" onclick="anchorLink('externalTestsPreDeploy')">externalTestsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items" onclick="anchorLink('externalTestsPreDeploy_items')">externalTestsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_allowFailure" onclick="anchorLink('externalTestsPreDeploy_items_allowFailure')">allowFailure</a></div><h4>Allow failure</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: false</span><br/>
+<span class="description"><p>A failed, missing or still running result only warns, instead of blocking the validation of the Pull Request.</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPreDeploy_items_stopImmediatelyIfFailure">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPreDeploy_items_stopImmediatelyIfFailure">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPreDeploy_items_stopImmediatelyIfFailure"
+                        aria-expanded="" aria-controls="externalTestsPreDeploy_items_stopImmediatelyIfFailure" onclick="setAnchor('#externalTestsPreDeploy_items_stopImmediatelyIfFailure')"><span class="property-name">stopImmediatelyIfFailure</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPreDeploy_items_stopImmediatelyIfFailure"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPreDeploy_items_stopImmediatelyIfFailure"
+             data-parent="#accordionexternalTestsPreDeploy_items_stopImmediatelyIfFailure">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy" onclick="anchorLink('externalTestsPreDeploy')">externalTestsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items" onclick="anchorLink('externalTestsPreDeploy_items')">externalTestsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_stopImmediatelyIfFailure" onclick="anchorLink('externalTestsPreDeploy_items_stopImmediatelyIfFailure')">stopImmediatelyIfFailure</a></div><h4>Stop immediately if failure</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: false</span><br/>
+<span class="description"><p>When this external test does not pass, the external tests after it are not evaluated.</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPreDeploy_items_requireTestsPerTicket">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPreDeploy_items_requireTestsPerTicket">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPreDeploy_items_requireTestsPerTicket"
+                        aria-expanded="" aria-controls="externalTestsPreDeploy_items_requireTestsPerTicket" onclick="setAnchor('#externalTestsPreDeploy_items_requireTestsPerTicket')"><span class="property-name">requireTestsPerTicket</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPreDeploy_items_requireTestsPerTicket"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPreDeploy_items_requireTestsPerTicket"
+             data-parent="#accordionexternalTestsPreDeploy_items_requireTestsPerTicket">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy" onclick="anchorLink('externalTestsPreDeploy')">externalTestsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items" onclick="anchorLink('externalTestsPreDeploy_items')">externalTestsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_requireTestsPerTicket" onclick="anchorLink('externalTestsPreDeploy_items_requireTestsPerTicket')">requireTestsPerTicket</a></div><h4>Require tests for each ticket</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: false</span><br/>
+<span class="description"><p>A ticket of the deployment without any linked test makes this external test fail. By default it is only reported.</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPreDeploy_items_includeTargetBranches">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPreDeploy_items_includeTargetBranches">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPreDeploy_items_includeTargetBranches"
+                        aria-expanded="" aria-controls="externalTestsPreDeploy_items_includeTargetBranches" onclick="setAnchor('#externalTestsPreDeploy_items_includeTargetBranches')"><span class="property-name">includeTargetBranches</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPreDeploy_items_includeTargetBranches"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPreDeploy_items_includeTargetBranches"
+             data-parent="#accordionexternalTestsPreDeploy_items_includeTargetBranches">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy" onclick="anchorLink('externalTestsPreDeploy')">externalTestsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items" onclick="anchorLink('externalTestsPreDeploy_items')">externalTestsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_includeTargetBranches" onclick="anchorLink('externalTestsPreDeploy_items_includeTargetBranches')">includeTargetBranches</a></div><h4>Include target branches</h4><span class="badge badge-dark value-type">Type: array of string</span><br/>
+<span class="description"><p>The external test only applies to deployments to these branches. Cannot be combined with excludeTargetBranches.</p>
+</span>
+        
+
+        
+        
+
+         <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="externalTestsPreDeploy_items_includeTargetBranches_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy" onclick="anchorLink('externalTestsPreDeploy')">externalTestsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items" onclick="anchorLink('externalTestsPreDeploy_items')">externalTestsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_includeTargetBranches" onclick="anchorLink('externalTestsPreDeploy_items_includeTargetBranches')">includeTargetBranches</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_includeTargetBranches_items" onclick="anchorLink('externalTestsPreDeploy_items_includeTargetBranches_items')">includeTargetBranches items</a></div><span class="badge badge-dark value-type">Type: string</span><br/>
+
+        
+
+        
+        
+
+        
+        </div>
+    </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPreDeploy_items_excludeTargetBranches">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPreDeploy_items_excludeTargetBranches">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPreDeploy_items_excludeTargetBranches"
+                        aria-expanded="" aria-controls="externalTestsPreDeploy_items_excludeTargetBranches" onclick="setAnchor('#externalTestsPreDeploy_items_excludeTargetBranches')"><span class="property-name">excludeTargetBranches</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPreDeploy_items_excludeTargetBranches"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPreDeploy_items_excludeTargetBranches"
+             data-parent="#accordionexternalTestsPreDeploy_items_excludeTargetBranches">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy" onclick="anchorLink('externalTestsPreDeploy')">externalTestsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items" onclick="anchorLink('externalTestsPreDeploy_items')">externalTestsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_excludeTargetBranches" onclick="anchorLink('externalTestsPreDeploy_items_excludeTargetBranches')">excludeTargetBranches</a></div><h4>Exclude target branches</h4><span class="badge badge-dark value-type">Type: array of string</span><br/>
+<span class="description"><p>The external test does not apply to deployments to these branches. Cannot be combined with includeTargetBranches.</p>
+</span>
+        
+
+        
+        
+
+         <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="externalTestsPreDeploy_items_excludeTargetBranches_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy" onclick="anchorLink('externalTestsPreDeploy')">externalTestsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items" onclick="anchorLink('externalTestsPreDeploy_items')">externalTestsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_excludeTargetBranches" onclick="anchorLink('externalTestsPreDeploy_items_excludeTargetBranches')">excludeTargetBranches</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_excludeTargetBranches_items" onclick="anchorLink('externalTestsPreDeploy_items_excludeTargetBranches_items')">excludeTargetBranches items</a></div><span class="badge badge-dark value-type">Type: string</span><br/>
+
+        
+
+        
+        
+
+        
+        </div>
+    </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPreDeploy_items_parameters">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPreDeploy_items_parameters">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPreDeploy_items_parameters"
+                        aria-expanded="" aria-controls="externalTestsPreDeploy_items_parameters" onclick="setAnchor('#externalTestsPreDeploy_items_parameters')"><span class="property-name">parameters</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPreDeploy_items_parameters"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPreDeploy_items_parameters"
+             data-parent="#accordionexternalTestsPreDeploy_items_parameters">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy" onclick="anchorLink('externalTestsPreDeploy')">externalTestsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items" onclick="anchorLink('externalTestsPreDeploy_items')">externalTestsPreDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPreDeploy_items_parameters" onclick="anchorLink('externalTestsPreDeploy_items_parameters')">parameters</a></div><h4>Parameters</h4><span class="badge badge-dark value-type">Type: object</span><br/>
+<span class="description"><p>Settings of the provider. TestZeus: usernameInput, the input of a test suite that receives externalTestUsername. The commands of a generic command are on its entry in externalTestProviders.</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+        </div>
+    </div><br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><button class="btn btn-light example-show collapsed" data-toggle="collapse" data-target="#externalTestsPreDeploy_ex1" aria-controls="externalTestsPreDeploy_ex1"></button><div id="externalTestsPreDeploy_ex1" class="collapse jumbotron examples"><div class="highlight"><pre><span></span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="s2">&quot;id&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;e2e-tickets&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;label&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;End to end tests of the tickets&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;provider&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;testzeus&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;mode&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;check&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;scope&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;tickets&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;maxAgeDays&quot;</span><span class="o">:</span><span class="w"> </span><span class="mf">7</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPostDeploy">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPostDeploy">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPostDeploy"
+                        aria-expanded="" aria-controls="externalTestsPostDeploy" onclick="setAnchor('#externalTestsPostDeploy')"><span class="property-name">externalTestsPostDeploy</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPostDeploy"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPostDeploy"
+             data-parent="#accordionexternalTestsPostDeploy">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy" onclick="anchorLink('externalTestsPostDeploy')">externalTestsPostDeploy</a></div><h4>Post-deployment external tests</h4><span class="badge badge-dark value-type">Type: array of object</span><br/>
+<span class="description"><p>External tests started after a deployment (never after a validation), on the org of the target branch. sfdx-hardis does not wait for them and they never block: their results stay in the test tool, where the next pre-deployment external tests read them. Declared in the project config, a branch config and a Pull Request config: the three levels add up.</p>
+</span>
+        
+
+        
+        
+
+         <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="externalTestsPostDeploy_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy" onclick="anchorLink('externalTestsPostDeploy')">externalTestsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items" onclick="anchorLink('externalTestsPostDeploy_items')">externalTestsPostDeploy items</a></div><span class="badge badge-dark value-type">Type: object</span><br/>
+<span class="description"><p>External test</p>
+</span> <span class="badge badge-info no-additional">No Additional Properties</span>
+        
+
+        
+        
+
+        
+<div class="accordion" id="accordionexternalTestsPostDeploy_items_id">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPostDeploy_items_id">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPostDeploy_items_id"
+                        aria-expanded="" aria-controls="externalTestsPostDeploy_items_id" onclick="setAnchor('#externalTestsPostDeploy_items_id')"><span class="property-name">id</span> <span class="badge badge-warning required-property">Required</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPostDeploy_items_id"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPostDeploy_items_id"
+             data-parent="#accordionexternalTestsPostDeploy_items_id">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy" onclick="anchorLink('externalTestsPostDeploy')">externalTestsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items" onclick="anchorLink('externalTestsPostDeploy_items')">externalTestsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items_id" onclick="anchorLink('externalTestsPostDeploy_items_id')">id</a></div><h4>Id</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>Unique id of the external test, across the project, branch and Pull Request configs. Used by SKIP<em>EXTERNAL</em>TEST:&lt;id&gt; and by sf hardis:project:external-test:run --id.</p>
+</span>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><div id="externalTestsPostDeploy_items_id_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;e2e-tickets&quot;</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPostDeploy_items_label">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPostDeploy_items_label">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPostDeploy_items_label"
+                        aria-expanded="" aria-controls="externalTestsPostDeploy_items_label" onclick="setAnchor('#externalTestsPostDeploy_items_label')"><span class="property-name">label</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPostDeploy_items_label"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPostDeploy_items_label"
+             data-parent="#accordionexternalTestsPostDeploy_items_label">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy" onclick="anchorLink('externalTestsPostDeploy')">externalTestsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items" onclick="anchorLink('externalTestsPostDeploy_items')">externalTestsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items_label" onclick="anchorLink('externalTestsPostDeploy_items_label')">label</a></div><h4>Label</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>What the external test checks, shown in the Pull Request comment and the notification.</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPostDeploy_items_provider">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPostDeploy_items_provider">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPostDeploy_items_provider"
+                        aria-expanded="" aria-controls="externalTestsPostDeploy_items_provider" onclick="setAnchor('#externalTestsPostDeploy_items_provider')"><span class="property-name">provider</span> <span class="badge badge-warning required-property">Required</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPostDeploy_items_provider"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPostDeploy_items_provider"
+             data-parent="#accordionexternalTestsPostDeploy_items_provider">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy" onclick="anchorLink('externalTestsPostDeploy')">externalTestsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items" onclick="anchorLink('externalTestsPostDeploy_items')">externalTestsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items_provider" onclick="anchorLink('externalTestsPostDeploy_items_provider')">provider</a></div><h4>Provider</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>Test tool of the external test: the id of a tool declared in externalTestProviders (its provider when it declares no id: testzeus, xray, azure-devops; the id of a generic command, such as aer). Xray and Azure DevOps Test Plans only store results: they can only be used by pre-deployment external tests in mode check.</p>
+</span>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Examples:</div>
+<br/><div id="externalTestsPostDeploy_items_provider_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;testzeus&quot;</span>
+</pre></div>
+</div><div id="externalTestsPostDeploy_items_provider_ex2" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;aer&quot;</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPostDeploy_items_scope">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPostDeploy_items_scope">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPostDeploy_items_scope"
+                        aria-expanded="" aria-controls="externalTestsPostDeploy_items_scope" onclick="setAnchor('#externalTestsPostDeploy_items_scope')"><span class="property-name">scope</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPostDeploy_items_scope"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPostDeploy_items_scope"
+             data-parent="#accordionexternalTestsPostDeploy_items_scope">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy" onclick="anchorLink('externalTestsPostDeploy')">externalTestsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items" onclick="anchorLink('externalTestsPostDeploy_items')">externalTestsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items_scope" onclick="anchorLink('externalTestsPostDeploy_items_scope')">scope</a></div><h4>Scope</h4><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "tickets"</span><br/>
+<span class="description"><p>tickets: the tests linked to the tickets of the Pull Requests of the deployment (or to the tickets listed in tickets). suites: the test suites listed in suites.</p>
+</span><div class="enum-value" id="externalTestsPostDeploy_items_scope_enum">
+            <h4>Must be one of:</h4>
+            <ul class="list-group"><li class="list-group-item enum-item">"tickets"</li><li class="list-group-item enum-item">"suites"</li></ul>
+            </div>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPostDeploy_items_tickets">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPostDeploy_items_tickets">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPostDeploy_items_tickets"
+                        aria-expanded="" aria-controls="externalTestsPostDeploy_items_tickets" onclick="setAnchor('#externalTestsPostDeploy_items_tickets')"><span class="property-name">tickets</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPostDeploy_items_tickets"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPostDeploy_items_tickets"
+             data-parent="#accordionexternalTestsPostDeploy_items_tickets">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy" onclick="anchorLink('externalTestsPostDeploy')">externalTestsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items" onclick="anchorLink('externalTestsPostDeploy_items')">externalTestsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items_tickets" onclick="anchorLink('externalTestsPostDeploy_items_tickets')">tickets</a></div><h4>Tickets</h4><span class="badge badge-dark value-type">Type: array of string</span><br/>
+<span class="description"><p>Ticket keys whose tests are used, instead of the tickets of the deployment.</p>
+</span>
+        
+
+        
+        
+
+         <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="externalTestsPostDeploy_items_tickets_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy" onclick="anchorLink('externalTestsPostDeploy')">externalTestsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items" onclick="anchorLink('externalTestsPostDeploy_items')">externalTestsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items_tickets" onclick="anchorLink('externalTestsPostDeploy_items_tickets')">tickets</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items_tickets_items" onclick="anchorLink('externalTestsPostDeploy_items_tickets_items')">tickets items</a></div><span class="badge badge-dark value-type">Type: string</span><br/>
+
+        
+
+        
+        
+
+        
+        </div>
+    </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPostDeploy_items_suites">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPostDeploy_items_suites">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPostDeploy_items_suites"
+                        aria-expanded="" aria-controls="externalTestsPostDeploy_items_suites" onclick="setAnchor('#externalTestsPostDeploy_items_suites')"><span class="property-name">suites</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPostDeploy_items_suites"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPostDeploy_items_suites"
+             data-parent="#accordionexternalTestsPostDeploy_items_suites">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy" onclick="anchorLink('externalTestsPostDeploy')">externalTestsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items" onclick="anchorLink('externalTestsPostDeploy_items')">externalTestsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items_suites" onclick="anchorLink('externalTestsPostDeploy_items_suites')">suites</a></div><h4>Suites</h4><span class="badge badge-dark value-type">Type: array of string</span><br/>
+<span class="description"><p>Test suites, for scope suites: a TestZeus test suite name or id, an Xray Test Plan or Test Set key, an Azure DevOps &lt;planId&gt;/&lt;suiteId&gt;, or any value the generic command understands.</p>
+</span>
+        
+
+        
+        
+
+         <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="externalTestsPostDeploy_items_suites_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy" onclick="anchorLink('externalTestsPostDeploy')">externalTestsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items" onclick="anchorLink('externalTestsPostDeploy_items')">externalTestsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items_suites" onclick="anchorLink('externalTestsPostDeploy_items_suites')">suites</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items_suites_items" onclick="anchorLink('externalTestsPostDeploy_items_suites_items')">suites items</a></div><span class="badge badge-dark value-type">Type: string</span><br/>
+
+        
+
+        
+        
+
+        
+        </div>
+    </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPostDeploy_items_environment">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPostDeploy_items_environment">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPostDeploy_items_environment"
+                        aria-expanded="" aria-controls="externalTestsPostDeploy_items_environment" onclick="setAnchor('#externalTestsPostDeploy_items_environment')"><span class="property-name">environment</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPostDeploy_items_environment"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPostDeploy_items_environment"
+             data-parent="#accordionexternalTestsPostDeploy_items_environment">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy" onclick="anchorLink('externalTestsPostDeploy')">externalTestsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items" onclick="anchorLink('externalTestsPostDeploy_items')">externalTestsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items_environment" onclick="anchorLink('externalTestsPostDeploy_items_environment')">environment</a></div><h4>Environment</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>Name or id of the environment in the test tool. Default: externalTestEnvironment of the branch config of the org, then &lt;projectName&gt;_&lt;branch&gt; (the branch name when projectName is not set).</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPostDeploy_items_externalTestUsername">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPostDeploy_items_externalTestUsername">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPostDeploy_items_externalTestUsername"
+                        aria-expanded="" aria-controls="externalTestsPostDeploy_items_externalTestUsername" onclick="setAnchor('#externalTestsPostDeploy_items_externalTestUsername')"><span class="property-name">externalTestUsername</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPostDeploy_items_externalTestUsername"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPostDeploy_items_externalTestUsername"
+             data-parent="#accordionexternalTestsPostDeploy_items_externalTestUsername">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy" onclick="anchorLink('externalTestsPostDeploy')">externalTestsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items" onclick="anchorLink('externalTestsPostDeploy_items')">externalTestsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items_externalTestUsername" onclick="anchorLink('externalTestsPostDeploy_items_externalTestUsername')">externalTestUsername</a></div><h4>External test username</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>User the tests run as, given to the test tool as a plain value. Credentials always stay in the test tool. Default: externalTestUsername of the Pull Request, branch or project config, then the targetUsername of the org.</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPostDeploy_items_includeTargetBranches">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPostDeploy_items_includeTargetBranches">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPostDeploy_items_includeTargetBranches"
+                        aria-expanded="" aria-controls="externalTestsPostDeploy_items_includeTargetBranches" onclick="setAnchor('#externalTestsPostDeploy_items_includeTargetBranches')"><span class="property-name">includeTargetBranches</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPostDeploy_items_includeTargetBranches"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPostDeploy_items_includeTargetBranches"
+             data-parent="#accordionexternalTestsPostDeploy_items_includeTargetBranches">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy" onclick="anchorLink('externalTestsPostDeploy')">externalTestsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items" onclick="anchorLink('externalTestsPostDeploy_items')">externalTestsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items_includeTargetBranches" onclick="anchorLink('externalTestsPostDeploy_items_includeTargetBranches')">includeTargetBranches</a></div><h4>Include target branches</h4><span class="badge badge-dark value-type">Type: array of string</span><br/>
+<span class="description"><p>The external test only applies to deployments to these branches. Cannot be combined with excludeTargetBranches.</p>
+</span>
+        
+
+        
+        
+
+         <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="externalTestsPostDeploy_items_includeTargetBranches_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy" onclick="anchorLink('externalTestsPostDeploy')">externalTestsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items" onclick="anchorLink('externalTestsPostDeploy_items')">externalTestsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items_includeTargetBranches" onclick="anchorLink('externalTestsPostDeploy_items_includeTargetBranches')">includeTargetBranches</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items_includeTargetBranches_items" onclick="anchorLink('externalTestsPostDeploy_items_includeTargetBranches_items')">includeTargetBranches items</a></div><span class="badge badge-dark value-type">Type: string</span><br/>
+
+        
+
+        
+        
+
+        
+        </div>
+    </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPostDeploy_items_excludeTargetBranches">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPostDeploy_items_excludeTargetBranches">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPostDeploy_items_excludeTargetBranches"
+                        aria-expanded="" aria-controls="externalTestsPostDeploy_items_excludeTargetBranches" onclick="setAnchor('#externalTestsPostDeploy_items_excludeTargetBranches')"><span class="property-name">excludeTargetBranches</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPostDeploy_items_excludeTargetBranches"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPostDeploy_items_excludeTargetBranches"
+             data-parent="#accordionexternalTestsPostDeploy_items_excludeTargetBranches">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy" onclick="anchorLink('externalTestsPostDeploy')">externalTestsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items" onclick="anchorLink('externalTestsPostDeploy_items')">externalTestsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items_excludeTargetBranches" onclick="anchorLink('externalTestsPostDeploy_items_excludeTargetBranches')">excludeTargetBranches</a></div><h4>Exclude target branches</h4><span class="badge badge-dark value-type">Type: array of string</span><br/>
+<span class="description"><p>The external test does not apply to deployments to these branches. Cannot be combined with includeTargetBranches.</p>
+</span>
+        
+
+        
+        
+
+         <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="externalTestsPostDeploy_items_excludeTargetBranches_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy" onclick="anchorLink('externalTestsPostDeploy')">externalTestsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items" onclick="anchorLink('externalTestsPostDeploy_items')">externalTestsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items_excludeTargetBranches" onclick="anchorLink('externalTestsPostDeploy_items_excludeTargetBranches')">excludeTargetBranches</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items_excludeTargetBranches_items" onclick="anchorLink('externalTestsPostDeploy_items_excludeTargetBranches_items')">excludeTargetBranches items</a></div><span class="badge badge-dark value-type">Type: string</span><br/>
+
+        
+
+        
+        
+
+        
+        </div>
+    </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestsPostDeploy_items_parameters">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestsPostDeploy_items_parameters">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestsPostDeploy_items_parameters"
+                        aria-expanded="" aria-controls="externalTestsPostDeploy_items_parameters" onclick="setAnchor('#externalTestsPostDeploy_items_parameters')"><span class="property-name">parameters</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestsPostDeploy_items_parameters"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestsPostDeploy_items_parameters"
+             data-parent="#accordionexternalTestsPostDeploy_items_parameters">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy" onclick="anchorLink('externalTestsPostDeploy')">externalTestsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items" onclick="anchorLink('externalTestsPostDeploy_items')">externalTestsPostDeploy items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestsPostDeploy_items_parameters" onclick="anchorLink('externalTestsPostDeploy_items_parameters')">parameters</a></div><h4>Parameters</h4><span class="badge badge-dark value-type">Type: object</span><br/>
+<span class="description"><p>Settings of the provider. TestZeus: usernameInput, the input of a test suite that receives externalTestUsername. The commands of a generic command are on its entry in externalTestProviders.</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+        </div>
+    </div><br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><button class="btn btn-light example-show collapsed" data-toggle="collapse" data-target="#externalTestsPostDeploy_ex1" aria-controls="externalTestsPostDeploy_ex1"></button><div id="externalTestsPostDeploy_ex1" class="collapse jumbotron examples"><div class="highlight"><pre><span></span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="s2">&quot;id&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;regression&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;label&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;Regression tests&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;provider&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;testzeus&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;scope&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;suites&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;suites&quot;</span><span class="o">:</span><span class="w"> </span><span class="p">[</span>
+<span class="w">            </span><span class="s2">&quot;regression_suite&quot;</span>
+<span class="w">        </span><span class="p">]</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestEnvironment">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestEnvironment">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestEnvironment"
+                        aria-expanded="" aria-controls="externalTestEnvironment" onclick="setAnchor('#externalTestEnvironment')"><span class="property-name">externalTestEnvironment</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestEnvironment"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestEnvironment"
+             data-parent="#accordionexternalTestEnvironment">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestEnvironment" onclick="anchorLink('externalTestEnvironment')">externalTestEnvironment</a></div><h4>External test environment</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>In a branch config: the name or id of the environment of this org in the test tools (TestZeus environment, Xray Test Environment, Azure DevOps test configuration). Default: &lt;projectName&gt;_&lt;branch&gt;, so several projects can share one account of a test tool (the branch name when projectName is not set).</p>
+</span>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><div id="externalTestEnvironment_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;uat_env&quot;</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionexternalTestUsername">
+    <div class="card">
+        <div class="card-header" id="headingexternalTestUsername">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#externalTestUsername"
+                        aria-expanded="" aria-controls="externalTestUsername" onclick="setAnchor('#externalTestUsername')"><span class="property-name">externalTestUsername</span></button>
+            </h2>
+        </div>
+
+        <div id="externalTestUsername"
+             class="collapse property-definition-div" aria-labelledby="headingexternalTestUsername"
+             data-parent="#accordionexternalTestUsername">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#externalTestUsername" onclick="anchorLink('externalTestUsername')">externalTestUsername</a></div><h4>External test username</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>User the external tests run as, given to the test tool as a plain value: credentials always stay in the test tool. Set it in the project config, a branch config or a Pull Request config. Default: the targetUsername of the org.</p>
+</span>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><div id="externalTestUsername_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;qa.user@acme.com.uat&quot;</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="accordion" id="accordionserviceNowAddDeploymentTag">
     <div class="card">
         <div class="card-header" id="headingserviceNowAddDeploymentTag">

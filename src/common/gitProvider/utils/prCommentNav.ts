@@ -1,11 +1,12 @@
 /*
 Navigation between the sfdx-hardis comments of a Pull Request.
 
-A Pull Request can carry four sfdx-hardis comments (validation, deployment, deployment actions,
-backpromotes), posted by different jobs and buried under the other comments. Each of them, and the
+A Pull Request can carry five sfdx-hardis comments (validation, deployment, external tests,
+deployment actions, backpromotes), posted by different jobs and buried under the other comments. Each of them, and the
 Pull Request description, displays the same navigation line linking to the others. The Backpromotes
 comment only exists on a feature or fix Pull Request, never on a promotion vehicle: there, the line
-keeps three entries.
+keeps fewer entries, and the External tests comment only exists when the Pull Request has
+external tests.
 
 This module holds only pure helpers and the process cache, with no git provider import, so both the
 providers and the deployment actions state can use it without a circular import. The API calls
@@ -14,7 +15,7 @@ themselves are in GitProvider.refreshPullRequestNavigation().
 
 import { getEnvVar } from "../../../config/index.js";
 
-export type PrCommentKind = 'validation' | 'deployment' | 'actions' | 'backpromotes';
+export type PrCommentKind = 'validation' | 'deployment' | 'externalTests' | 'actions' | 'backpromotes';
 
 export const PR_NAV_START = '<!-- sfdx-hardis nav-start -->';
 export const PR_NAV_END = '<!-- sfdx-hardis nav-end -->';
@@ -25,6 +26,9 @@ export const SFDX_HARDIS_COMMENT_MARKER = '<!-- sfdx-hardis ';
 // Must match DEPLOYMENT_ACTIONS_MARKER in deploymentActionsStateUtils.ts
 export const DEPLOYMENT_ACTIONS_MARKER = '<!-- sfdx-hardis deployment-actions-state -->';
 
+// Must match EXTERNAL_TESTS_STATE_MARKER in externalTestStateUtils.ts
+export const EXTERNAL_TESTS_STATE_MARKER = '<!-- sfdx-hardis external-tests-state -->';
+
 // Must match BACKPROMOTES_MARKER in backpromoteCommentUtils.ts
 export const BACKPROMOTES_COMMENT_MARKER = '<!-- sfdx-hardis backpromotes -->';
 
@@ -33,12 +37,15 @@ export const BACKPROMOTES_COMMENT_MARKER = '<!-- sfdx-hardis backpromotes -->';
 const MESSAGE_KEY_REGEX = /<!-- sfdx-hardis message-key (.+?) -->/;
 
 /**
- * Which of the four sfdx-hardis comments a body is, read from its markers.
+ * Which of the five sfdx-hardis comments a body is, read from its markers.
  * Returns null for the other sfdx-hardis comments (Flow diffs), which stay out of the navigation.
  */
 export function getPrCommentKind(body: string): PrCommentKind | null {
   if (body.includes(DEPLOYMENT_ACTIONS_MARKER)) {
     return 'actions';
+  }
+  if (body.includes(EXTERNAL_TESTS_STATE_MARKER)) {
+    return 'externalTests';
   }
   if (body.includes(BACKPROMOTES_COMMENT_MARKER)) {
     return 'backpromotes';
@@ -54,11 +61,12 @@ export function getPrCommentKind(body: string): PrCommentKind | null {
   return null;
 }
 
-// Same order as the deployment lifecycle: validate, deploy, run the actions, then the backpromotes
-// to the developer sandboxes
+// Same order as the deployment lifecycle: validate, deploy, test, run the actions, then the
+// backpromotes to the developer sandboxes
 const NAV_ENTRIES: { kind: PrCommentKind; label: string }[] = [
   { kind: 'validation', label: '🔍 Validation' },
   { kind: 'deployment', label: '🚀 Deployment' },
+  { kind: 'externalTests', label: '🧪 External tests' },
   { kind: 'actions', label: '🛠️ Actions' },
   { kind: 'backpromotes', label: '⤵️ Backpromotes' },
 ];

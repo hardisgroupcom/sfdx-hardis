@@ -2964,6 +2964,75 @@
       ],
       "reports": {}
     },
+    "hardis:project:external-test:check": {
+      "shots": [
+        {
+          "image": "assets/images/commands/project/external-test/check.webp",
+          "caption": "The latest results of the external tests of Pull Request",
+          "pills": [
+            {
+              "n": 1,
+              "x": 3.4,
+              "y": 4.1,
+              "w": 96.6,
+              "h": 98.9,
+              "legend": "A test failed on the integration org, so the validation of the Pull Request would stop"
+            },
+            {
+              "n": 2,
+              "x": 3.4,
+              "y": 4.1,
+              "w": 96.6,
+              "h": 98.9,
+              "legend": "The suite never ran on the integration org"
+            }
+          ]
+        }
+      ],
+      "reports": {
+        "external-test-results": {
+          "image": "assets/images/commands/project/external-test/check-report-external-test-results.webp"
+        }
+      }
+    },
+    "hardis:project:external-test:list": {
+      "shots": [
+        {
+          "image": "assets/images/commands/project/external-test/list.webp",
+          "caption": "The external tests of Pull Request",
+          "pills": []
+        }
+      ],
+      "reports": {
+        "external-tests": {
+          "image": "assets/images/commands/project/external-test/list-report-external-tests.webp"
+        }
+      }
+    },
+    "hardis:project:external-test:run": {
+      "shots": [
+        {
+          "image": "assets/images/commands/project/external-test/run-1.webp",
+          "caption": "Pick the external test to run now",
+          "pills": []
+        },
+        {
+          "image": "assets/images/commands/project/external-test/run.webp",
+          "caption": "The quote regression suite runs on the integration org, and the command waits for its result",
+          "pills": [
+            {
+              "n": 1,
+              "x": 7.8,
+              "y": 28.3,
+              "w": 24.3,
+              "h": 2.7,
+              "legend": "The result TestZeus returned"
+            }
+          ]
+        }
+      ],
+      "reports": {}
+    },
     "hardis:project:fix:profiletabs": {
       "shots": [
         {

@@ -96,6 +96,7 @@
     "accordiondoc",
     "accordionenable",
     "accordionextends",
+    "accordionexternal",
     "accordionfail",
     "accordionflow",
     "accordiongeneric",
@@ -1925,6 +1926,13 @@
     "promoteversion",
     "quicktext",
     "Scrn",
-    "whatid"
+    "whatid",
+    "Coverable",
+    "CTRF",
+    "notapplicable",
+    "notexecuted",
+    "notrun",
+    "octoberswimmer",
+    "testzeus"
   ]
 }

@@ -1289,6 +1289,49 @@
         }
       ]
     },
+    "vscode-guide/pipeline-settings-ref-global-external-tests.png": {
+      "pills": [
+        {
+          "n": 1,
+          "x": 11,
+          "y": 31
+        },
+        {
+          "n": 2,
+          "x": 11,
+          "y": 53
+        },
+        {
+          "n": 3,
+          "x": 11,
+          "y": 74.9
+        }
+      ]
+    },
+    "vscode-guide/pipeline-settings-ref-global-external-tests-2.png": {
+      "pills": [
+        {
+          "n": 1,
+          "x": 11,
+          "y": 18.3
+        },
+        {
+          "n": 2,
+          "x": 11,
+          "y": 40.3
+        },
+        {
+          "n": 3,
+          "x": 11,
+          "y": 62.2
+        },
+        {
+          "n": 4,
+          "x": 11,
+          "y": 79.6
+        }
+      ]
+    },
     "vscode-guide/pipeline-settings-ref-global-user-stories.png": {
       "pills": [
         {
@@ -1592,6 +1635,30 @@
           "n": 2,
           "x": 11.7,
           "y": 39.1
+        }
+      ]
+    },
+    "vscode-guide/pipeline-settings-ref-branch-external-tests.png": {
+      "pills": [
+        {
+          "n": 1,
+          "x": 11,
+          "y": 31
+        },
+        {
+          "n": 2,
+          "x": 11,
+          "y": 53
+        },
+        {
+          "n": 3,
+          "x": 11,
+          "y": 70.3
+        },
+        {
+          "n": 4,
+          "x": 11,
+          "y": 83.1
         }
       ]
     },

@@ -9,6 +9,7 @@ import {
   isBuiltInActionType,
   parseCustomFunctionOutputs,
   readCustomFunctionsFromProjectFile,
+  readLastLineJson,
   resolveRuntimeInterpreter,
   validateCustomFunctionDefinition,
   writeCustomFunctionsToProjectFile,
@@ -296,5 +297,17 @@ describe('customFunctionUtils', () => {
     it('ignores a --function-input value without a name', () => {
       expect(parseFunctionInputFlags(['=novalue', 'noequals'])).to.deep.equal({});
     });
+  });
+});
+
+describe('readLastLineJson', () => {
+  it('returns the object of the last non-empty line, and what was printed before it', () => {
+    expect(readLastLineJson('log 1\nlog 2\n{"status":"passed"}\n\n')).to.deep.equal({ kind: 'object', value: { status: 'passed' }, logOutput: 'log 1\nlog 2' });
+  });
+
+  it('says why the last line is not an object', () => {
+    expect(readLastLineJson('').kind).to.equal('empty');
+    expect(readLastLineJson('done').kind).to.equal('not-json');
+    expect(readLastLineJson('[1,2]').kind).to.equal('not-object');
   });
 });

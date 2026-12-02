@@ -82,6 +82,19 @@ Scope **Global Settings**. They are written in `config/.sfdx-hardis.yml`.
 | **(1)** | Actions Pre-Deployment | `commandsPreDeploy` | List of actions to run before a deployment |
 | **(2)** | Actions Post-Deployment | `commandsPostDeploy` | List of actions to run after a deployment |
 
+### External tests
+
+![Pipeline Settings, External tests](assets/images/annotated/vscode-guide/pipeline-settings-ref-global-external-tests.png)
+
+![Pipeline Settings, External tests](assets/images/annotated/vscode-guide/pipeline-settings-ref-global-external-tests-2.png)
+
+| | Setting | Key | What it does |
+|:-:|---------|-----|--------------|
+| **(1)** | External test tools | `externalTestProviders` | The test tools the external tests of the project may use, in the project config only. An external test whose provider is not declared here is refused. Each declared tool is shown in VS Code with its connection status, checked by sf hardis:project:connection:check, and checked once before its external tests run in a validation or a deployment job. Secrets stay in CI/CD variables (TESTZEUS_TOKEN, XRAY_CLIENT_ID...), and a variable wins over a setting written here. [Docs](salesforce-devops-external-tests.md#declare-the-test-tools) |
+| **(2)** | Pre-deployment external tests | `externalTestsPreDeploy` | External tests checked before a deployment, on the org of the source branch of the Pull Request: the latest results in the test tool must be green (mode check), or sfdx-hardis runs the tests and waits (mode run). An external test that does not pass blocks the validation of the Pull Request, unless allowFailure is set or the Pull Request is a draft; in a deployment job it only warns. Declared in the project config, a branch config and a Pull Request config (scripts/actions/.sfdx-hardis.&lt;PR&gt;.yml): the three levels add up. [Docs](salesforce-devops-external-tests.md) |
+| **(3)** | Post-deployment external tests | `externalTestsPostDeploy` | External tests started after a deployment (never after a validation), on the org of the target branch. sfdx-hardis does not wait for them and they never block: their results stay in the test tool, where the next pre-deployment external tests read them. Declared in the project config, a branch config and a Pull Request config: the three levels add up. [Docs](salesforce-devops-external-tests.md) |
+| **(4)** | External test username | `externalTestUsername` | User the external tests run as, given to the test tool as a plain value: credentials always stay in the test tool. Set it in the project config, a branch config or a Pull Request config. Default: the targetUsername of the org. [Docs](salesforce-devops-external-tests.md) |
+
 ### User Stories
 
 ![Pipeline Settings, User Stories](assets/images/annotated/vscode-guide/pipeline-settings-ref-global-user-stories.png)
@@ -240,6 +253,17 @@ The tab shows these settings once you click **Edit**:
 |:-:|---------|-----|--------------|
 | **(1)** | Actions Pre-Deployment | `commandsPreDeploy` | List of actions to run before a deployment |
 | **(2)** | Actions Post-Deployment | `commandsPostDeploy` | List of actions to run after a deployment |
+
+### External tests of a branch
+
+![Pipeline Settings, External tests of a branch](assets/images/annotated/vscode-guide/pipeline-settings-ref-branch-external-tests.png)
+
+| | Setting | Key | What it does |
+|:-:|---------|-----|--------------|
+| **(1)** | Pre-deployment external tests | `externalTestsPreDeploy` | External tests checked before a deployment, on the org of the source branch of the Pull Request: the latest results in the test tool must be green (mode check), or sfdx-hardis runs the tests and waits (mode run). An external test that does not pass blocks the validation of the Pull Request, unless allowFailure is set or the Pull Request is a draft; in a deployment job it only warns. Declared in the project config, a branch config and a Pull Request config (scripts/actions/.sfdx-hardis.&lt;PR&gt;.yml): the three levels add up. [Docs](salesforce-devops-external-tests.md) |
+| **(2)** | Post-deployment external tests | `externalTestsPostDeploy` | External tests started after a deployment (never after a validation), on the org of the target branch. sfdx-hardis does not wait for them and they never block: their results stay in the test tool, where the next pre-deployment external tests read them. Declared in the project config, a branch config and a Pull Request config: the three levels add up. [Docs](salesforce-devops-external-tests.md) |
+| **(3)** | External test username | `externalTestUsername` | User the external tests run as, given to the test tool as a plain value: credentials always stay in the test tool. Set it in the project config, a branch config or a Pull Request config. Default: the targetUsername of the org. [Docs](salesforce-devops-external-tests.md) |
+| **(4)** | External test environment | `externalTestEnvironment` | In a branch config: the name or id of the environment of this org in the test tools (TestZeus environment, Xray Test Environment, Azure DevOps test configuration). Default: &lt;projectName&gt;_&lt;branch&gt;, so several projects can share one account of a test tool (the branch name when projectName is not set). [Docs](salesforce-devops-external-tests.md) |
 
 ### Agent of a branch
 

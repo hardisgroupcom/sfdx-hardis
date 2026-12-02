@@ -70,7 +70,11 @@ export type InheritedCustomBehavior = {
   fromPullRequests: string[];
 };
 
-const CUSTOM_BEHAVIOR_KEYWORDS: Record<keyof CommonPullRequestInfo['customBehaviors'], string> = {
+// Behaviors a promotion Pull Request inherits from its stories. The test run skips are not
+// inherited: a story skipping its gates must not skip the gates of the whole promotion.
+type InheritableCustomBehavior = 'noDeltaDeployment' | 'purgeFlowVersions' | 'destructiveChangesAfterDeployment' | 'flowDeleteInterviews';
+
+const CUSTOM_BEHAVIOR_KEYWORDS: Record<InheritableCustomBehavior, string> = {
   noDeltaDeployment: 'NO_DELTA',
   purgeFlowVersions: 'PURGE_FLOW_VERSIONS',
   destructiveChangesAfterDeployment: 'DESTRUCTIVE_CHANGES_AFTER_DEPLOYMENT',
@@ -535,7 +539,7 @@ export function mergeInheritedCustomBehaviors(
 ): InheritedCustomBehavior[] {
   const inherited: InheritedCustomBehavior[] = [];
   target.customBehaviors = target.customBehaviors || {};
-  for (const behavior of Object.keys(CUSTOM_BEHAVIOR_KEYWORDS) as Array<keyof CommonPullRequestInfo['customBehaviors']>) {
+  for (const behavior of Object.keys(CUSTOM_BEHAVIOR_KEYWORDS) as InheritableCustomBehavior[]) {
     const fromPullRequests = sources
       .filter((source) => source.idNumber !== target.idNumber && source.customBehaviors?.[behavior] === true)
       .map((source) => source.idStr);
