@@ -67,3 +67,28 @@ reason = "minimatch DoS needs an attacker-supplied pattern; sfdx-hardis matches 
 [[IgnoredVulns]]
 id = "GHSA-3g3m-2fjr-6pw4"
 reason = "glob walk not stopped on abort: sfdx-hardis never aborts a glob walk. The fix is glob 14, whose matching changes need their own upgrade."
+
+# https://github.com/advisories/GHSA-c859-jr93-m5j4 (CVE-2026-140006)
+# minimatch 7.4.0 to 11.0.7: minimatch.escape() leaves a leading "!" or "#" and some other characters
+# unescaped, so the escaped pattern matches more or less than the literal input. Fixed only in 11.0.8,
+# with no backport to 9.x / 10.x. The 9.0.3, 9.0.9 and 10.2.6 copies come from
+# @salesforce/source-deploy-retrieve, @cparra/apexdocs, @oclif/core and dev tooling (typescript-eslint,
+# glob 10 / 13, typedoc). The runtime ones only call minimatch() with patterns from their own code and
+# the project's own config, never minimatch.escape(); the glob versions that call escape() on these
+# majors are dev tooling, and glob 14 used at runtime is on the fixed minimatch 11.0.9. Moving the others
+# to minimatch 11 means one or two majors past the ranges they declare. Remove once they move to
+# minimatch 11.0.8. Added 2026-12-02.
+[[IgnoredVulns]]
+id = "GHSA-c859-jr93-m5j4"
+reason = "minimatch.escape() output not fully escaped: the runtime dependencies on minimatch 9 / 10 never call escape(), only dev tooling does. Fixed only in 11.0.8, one or two majors past the ranges they declare."
+
+# https://github.com/advisories/GHSA-qxr8-q827-836c (CVE-2026-137196)
+# glob 13.0.5 to 14.0.5: ignore patterns miss the braceExpandMax limit applied to the other patterns, so
+# a crafted ignore pattern burns more CPU (DoS only). Fixed only in 14.0.6, no 13.x release has it.
+# sfdx-hardis itself is on glob 14.0.6. The 13.0.7 copy is dev tooling only: test-exclude (c8 coverage)
+# and ts-json-schema-generator (@oclif/plugin-command-snapshot), whose ignore patterns come from this
+# repository's own config. Forcing them to glob 14 is a major past what they declare, with matching
+# changes. Remove once they move to glob 14.0.6. Added 2026-12-02.
+[[IgnoredVulns]]
+id = "GHSA-qxr8-q827-836c"
+reason = "glob ignore patterns without braceExpandMax (DoS): the remaining glob 13 copy is dev tooling (c8 test-exclude, ts-json-schema-generator) fed only with this repository's own patterns. Fixed only in glob 14.0.6, a major past what they declare."
