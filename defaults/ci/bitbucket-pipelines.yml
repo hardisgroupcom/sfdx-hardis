@@ -39,6 +39,11 @@ pipelines:
           # Simulate deployment
           - step:
               name: Simulate SFDX deployment
+              # Optional: one job at a time per org. Uncomment the line below, and the same block in the steps
+              # "Check Major Branch Deployment" and "Deploy to major org": the deployment checks and deployments
+              # of an org then run one at a time, first in, first out.
+              # Doc: https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-bitbucket/#one-job-at-a-time-per-org
+              # concurrency-group: deploy-$BITBUCKET_PR_DESTINATION_BRANCH
               # Maximum duration of the step, in minutes. Bitbucket Cloud does not allow more than 120,
               # so SFDX_DEPLOY_WAIT_MINUTES must stay below this value.
               max-time: 120
@@ -156,6 +161,11 @@ pipelines:
     check-major-branch-deployment:
       - step:
           name: Check Major Branch Deployment
+          # Optional: one job at a time per org. Uncomment the line below, and the same block in the steps
+          # "Simulate SFDX deployment" and "Deploy to major org": the deployment checks and deployments
+          # of an org then run one at a time, first in, first out.
+          # Doc: https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-bitbucket/#one-job-at-a-time-per-org
+          # concurrency-group: deploy-$BITBUCKET_BRANCH
           max-time: 120
           clone:
             depth: full
@@ -185,9 +195,11 @@ pipelines:
       - step:
           name: Deploy to major org
           # Two merges close together run their deployments at the same time, in no guaranteed order.
-          # To deploy every merge one at a time and in order (first in, first out), uncomment the line below.
-          # The group is shared by all the major branches: use one group per branch if you prefer.
-          # concurrency-group: sfdx-hardis-deployment
+          # Optional: one job at a time per org. Uncomment the line below, and the same block in the steps
+          # "Simulate SFDX deployment" and "Check Major Branch Deployment": the deployment checks and deployments
+          # of an org then run one at a time, first in, first out, so every merge is deployed in merge order.
+          # Doc: https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-bitbucket/#one-job-at-a-time-per-org
+          # concurrency-group: deploy-$BITBUCKET_BRANCH
           # Maximum duration of the step, in minutes. Bitbucket Cloud does not allow more than 120,
           # so SFDX_DEPLOY_WAIT_MINUTES must stay below this value.
           max-time: 120

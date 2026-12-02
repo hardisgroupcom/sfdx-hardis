@@ -35,6 +35,30 @@ Notes:
   - BITBUCKET_PR_ID
   - BITBUCKET_BUILD_NUMBER
 
+## One job at a time per org (optional) { #one-job-at-a-time-per-org }
+
+Salesforce runs one deployment at a time in an org. With this setting, the deployment checks, the [major branch deployment check](salesforce-devops-setup-major-branch-check.md) and the deployments of an org wait for each other in the CI queue, instead of waiting in the org while their job runs. More details in [One job at a time per org](salesforce-devops-setup-init-project.md#one-job-at-a-time-per-org).
+
+It is off by default. To turn it on, in `bitbucket-pipelines.yml`, uncomment the `concurrency-group` line of the steps **Simulate SFDX deployment**, **Check Major Branch Deployment** and **Deploy to major org**. The jobs of a group run one at a time, first in, first out.
+
+If your pipeline files were created with an older version of sfdx-hardis, add the lines below to them.
+
+`bitbucket-pipelines.yml`, one line in each of the three steps, at the level of `name`:
+
+```yaml
+          - step:
+              name: Simulate SFDX deployment
+              concurrency-group: deploy-$BITBUCKET_PR_DESTINATION_BRANCH
+
+      - step:
+          name: Check Major Branch Deployment
+          concurrency-group: deploy-$BITBUCKET_BRANCH
+
+      - step:
+          name: Deploy to major org
+          concurrency-group: deploy-$BITBUCKET_BRANCH
+```
+
 ## Using Bitbucket integration from Jenkins
 
 When running on **Jenkins**, sfdx-hardis automatically detects the Jenkins environment and maps its variables to Bitbucket equivalents. You only need to set:

@@ -43,6 +43,27 @@ Notes:
   - CI_JOB_URL (provided by GitLab CI)
   - GITLAB_API_REJECT_UNAUTHORIZED: set to `"false"` to allow the connection even without a valid certificate (can be useful on on-premise GitLab instances)
 
+## One job at a time per org (optional) { #one-job-at-a-time-per-org }
+
+Salesforce runs one deployment at a time in an org. With this setting, the deployment checks, the [major branch deployment check](salesforce-devops-setup-major-branch-check.md) and the deployments of an org wait for each other in the CI queue, instead of waiting in the org while their job runs. More details in [One job at a time per org](salesforce-devops-setup-init-project.md#one-job-at-a-time-per-org).
+
+It is on in the default `.gitlab-ci.yml`: the deployment check jobs and `deploy_to_org` share the resource group `deploy-<branch>`. GitLab runs the waiting jobs of a resource group in any order: set it to run them in pipeline order, as described in [Cancelled pipelines](salesforce-devops-setup-init-project.md#cancelled-pipelines).
+
+If your pipeline files were created with an older version of sfdx-hardis, add the lines below to them.
+
+`.gitlab-ci.yml`, one line in each of the three jobs:
+
+```yaml
+check_deploy_to_target_branch_org:
+  resource_group: deploy-$CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+
+check_deploy_to_current_branch_org:
+  resource_group: deploy-$CI_COMMIT_REF_NAME
+
+deploy_to_org:
+  resource_group: deploy-$CI_COMMIT_REF_NAME
+```
+
 ## Using GitLab integration from Jenkins
 
 When running on **Jenkins**, sfdx-hardis automatically detects the Jenkins environment and maps its variables to GitLab CI equivalents. You only need to set:

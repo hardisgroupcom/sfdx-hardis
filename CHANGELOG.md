@@ -2,7 +2,9 @@
 
 ## [beta] (main)
 
-- GitLab: deployment checks and deployments targeting the same org no longer run at the same time.
+- [One job at a time per org](https://sfdx-hardis.cloudity.com/salesforce-devops-setup-init-project/#one-job-at-a-time-per-org):
+  - GitHub, Azure, Bitbucket and Jenkins: optional settings in the CI/CD templates, so deployment checks and deployments of the same org wait for each other.
+  - GitLab: deployment checks and deployments targeting the same org no longer run at the same time.
 - Docker images: the Salesforce CLI plugins that publish an Experience Cloud site and manage scratch org shapes and snapshots are included, so CI jobs no longer download them.
 - Doc: the npm downloads, GitHub stars and contributors numbers of the [home page](https://sfdx-hardis.cloudity.com/) link to their pages.
 

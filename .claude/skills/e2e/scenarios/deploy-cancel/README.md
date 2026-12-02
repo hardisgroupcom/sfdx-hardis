@@ -23,6 +23,11 @@ What it proves:
   as the documentation says.
 - A simulation that fails keeps its job id file, and a later cancel logs that it is already
   completed.
+- Opt-in, only when `STEPS` names `org-lock`: the optional "one job at a time per org" of the
+  templates (GitHub, GitLab, Bitbucket). Turned on in the throwaway repository, two checks of the same
+  org run one after the other, checks of two branches do not wait for each other, a deployment waits
+  for the check before it and is never cancelled by the check after it (the GitHub `queue: max`
+  trap), and the major branch check waits for the check running in its org.
 - A check job killed by its timeout: what happens to its simulation, per provider. This is
   recorded as found, OK when the simulation is cancelled, FAIL otherwise (a GitLab job killed by
   its timeout may end `failed`, not `canceled`).
@@ -33,7 +38,7 @@ The feature: `sf hardis:project:deploy:cancel` (`src/commands/hardis/project/dep
 `check-deploy.yml` (step `if: cancelled()`) and `process-deploy.yml` (`cancel-in-progress: false`),
 GitLab `.gitlab-ci.yml` (`.cancel_deployment_simulation_on_job_cancel`, `resource_group` of
 `deploy_to_org`), Azure `azure-pipelines-checks.yml` (step `condition: canceled()`). Jenkins is not
-covered (no Jenkins in the shared harness), and Bitbucket runs no script when a step is stopped.
+covered (no Jenkins in the shared harness), and Bitbucket runs no script when a step is stopped: there, only `org`, `repo`, `org-lock`, `failed-sim` and `report` run, the others say SKIP. The `org-lock` step covers the `Optional: one job at a time per org` blocks of the GitHub and Bitbucket templates (`ci-workflows-prepare.cjs --org-lock` uncomments them) and the `resource_group` of the GitLab jobs; Azure says SKIP, its lock is an Exclusive lock check set up by hand.
 
 ## What this scenario contains
 
@@ -64,12 +69,17 @@ merge a Pull Request) and `section-lib.sh` (`assert_log`).
 PROVIDER=github DC_ORG=<org> bash .claude/skills/e2e/scenarios/deploy-cancel/scripts/dc-e2e.sh
 PROVIDER=gitlab DC_ORG=<org> bash .claude/skills/e2e/scenarios/deploy-cancel/scripts/dc-e2e.sh
 PROVIDER=azure DC_ORG=<org> bash .claude/skills/e2e/scenarios/deploy-cancel/scripts/dc-e2e.sh
+# one job at a time per org, opt-in (about 1h): GitHub and GitLab with STEPS, Bitbucket by default
+PROVIDER=github STEPS="org repo org-lock report" DC_ORG=<org> bash .claude/skills/e2e/scenarios/deploy-cancel/scripts/dc-e2e.sh
+PROVIDER=bitbucket DC_ORG=<org> bash .claude/skills/e2e/scenarios/deploy-cancel/scripts/dc-e2e.sh
 # replay steps of a run (its settings are kept in $LOGS/run.env and $LOGS/ci-vars.sh)
 PROVIDER=github RUN=dc-e2e-github-20261121-0140 STEPS="timeout report" bash .../dc-e2e.sh
 ```
 
 Run one provider at a time, in the background, and watch the `[FAIL]` lines. Settings: `PROVIDER`
-(default `github`), `DEVHUB` (default `DevHub`), `DC_ORG` (default a new scratch org),
+(default `github`; `bitbucket` runs `org repo org-lock report` by default, and its
+`BB_CI_PAUSE_SECONDS` defaults to 3600 here: a step waiting for its concurrency group must not be read
+as the build minutes running out), `DEVHUB` (default `DevHub`), `DC_ORG` (default a new scratch org),
 `SFDX_HARDIS_BRANCH` (default: the current branch), `SFDX_HARDIS_REPO`, `RUN`, `DC_TEST_CLASSES` and
 `DC_TEST_METHODS` (default 8 x 8), `DC_PROVIDER_CANCEL_SECONDS` (default 300), `DC_TIMEOUT_MINUTES`
 (default: computed by `new-commit`), and the provider settings of
@@ -87,6 +97,7 @@ Run one provider at a time, in the background, and watch the `[FAIL]` lines. Set
 | `deploy-order-check` | The second deployment job started once the first ended (job times, not run times: a GitHub run waiting for its concurrency group gets its start time when it is created), and the org holds two deployments `Succeeded`, none `Canceled`. Apart from `deploy-order`, so it can be replayed without merging again.                                                                                                                                                                                 |
 | `timeout`            | The check job of a story gets a timeout a little after the moment its simulation starts (`new-commit` measured it). The job is killed while the simulation runs; the result says how the job ended, whether the hook ran, what the GitLab `after_script` saw, and the final status of the simulation.                                                                                                                                                                                             |
 | `failed-sim`         | From the workstation (`bin/dev.js`, `CI=true`): a check-only `deploy:smart` of a class that does not compile fails, its job id stays in `.cache/sfdx-hardis/running-deployment-simulation.json` (a failure can be the cancellation of the job, whose hook needs it), the DeployRequest is `Failed`, and a later `deploy:cancel` logs "already completed (Failed): nothing to cancel" and deletes the file. Provider independent: a CI job would need a step of its own after a failed simulation. |
+| `org-lock`           | Opt-in. Turns the lock on in every major branch (CI files written again with `--org-lock`, pushed with `[skip ci]`, `OL-TEMPLATE`). Stories A and B into integration: both checks succeed and their DeployRequests never overlap (`OL-CHECKS`). Stories G into uat and H into integration at the same time: the second DeployRequest is created while the first runs (`OL-PER-BRANCH`: one lock per branch; on Bitbucket, the proof that the variable of `concurrency-group` is expanded). While C's check runs, A is merged and E opened: the deployment of A succeeds, never cancelled, with its pre and post-deployment markers (`OL-DEPLOY-WAITS`), and the DeployRequests of C, the deployment and E never overlap (`OL-NO-OVERLAP`). While F's check runs, the major branch check of integration starts after F's job ended (`OL-MBC-WAITS`, job times). `OL-QUEUE-WAIT` records how long each job waited, `OL-REAL-CI` that none was simulated. Azure: SKIP. |
 | `report`             | `$LOGS/report.md`, with the CI jobs and the DeployRequest records of each step.                                                                                                                                                                                                                                                                                                                                                                                                                   |
 
 A check that cannot run says SKIP with the reason, never OK.
@@ -135,6 +146,13 @@ A check that cannot run says SKIP with the reason, never OK.
   minutes.
 - The cancel is asynchronous: a DeployRequest can stay `Canceling` for a minute. The steps wait up to
   4 minutes for `Canceled`.
+- `org-lock`, GitHub: `OL-MBC-WAITS` compares the `started_at` of the jobs. If GitHub set it for a job
+  still waiting for its concurrency group, the check fails while the org shows no overlap: compare with
+  `ol-mbc.dr`. The dispatched major branch check runs every major branch, all in the same org: only the
+  integration job is compared.
+- `org-lock`, Bitbucket: the MegaLinter step and the `parallel` block around the simulate step are left
+  out by `ci-workflows-prepare.cjs` (build minutes): a `concurrency-group` inside a `parallel` block is
+  not proven here.
 - GitHub reads the check job timeout from the repository variable `CI_JOB_TIMEOUT_MINUTES`: the
   `timeout` step sets it, then deletes it. GitLab and Azure: the timeout is edited in the CI file of
   the story branch only.

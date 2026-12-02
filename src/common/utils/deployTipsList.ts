@@ -1819,7 +1819,8 @@ A validation (check only deployment) can not make this change: the real deployme
       expressionString: ["ALREADY_IN_PROCESS"],
       tip: `Another deployment or setup change is running in the target org, often the deployment simulation of an older job of the same Pull Request.
 - Wait for it to finish (Setup -> Deployment Status), then run the job again
-- Call sf hardis:project:deploy:cancel from the cancellation hook of your CI jobs: when a new commit cancels a job, its deployment simulation is cancelled in the org too (${docRoot}/hardis/project/deploy/cancel/)`,
+- Call sf hardis:project:deploy:cancel from the cancellation hook of your CI jobs: when a new commit cancels a job, its deployment simulation is cancelled in the org too (${docRoot}/hardis/project/deploy/cancel/)
+- Turn on the optional "one job at a time per org" setting of your CI/CD files, so the deployment checks and deployments of an org wait for each other (${docRoot}/salesforce-devops-setup-init-project/#one-job-at-a-time-per-org)`,
     },
     {
       name: "request-too-large",
@@ -1840,7 +1841,8 @@ A validation (check only deployment) can not make this change: the real deployme
       expressionString: ["Your deployment exceeded its maximum retry limit"],
       tip: `Several deployments or validations ran against the target org at the same time.
 - Run them one after the other, then run the job again
-- Call sf hardis:project:deploy:cancel from the cancellation hook of your CI jobs, so a cancelled job does not leave its deployment simulation running (${docRoot}/hardis/project/deploy/cancel/)`,
+- Call sf hardis:project:deploy:cancel from the cancellation hook of your CI jobs, so a cancelled job does not leave its deployment simulation running (${docRoot}/hardis/project/deploy/cancel/)
+- Turn on the optional "one job at a time per org" setting of your CI/CD files, so the deployment checks and deployments of an org wait for each other (${docRoot}/salesforce-devops-setup-init-project/#one-job-at-a-time-per-org)`,
     },
     {
       name: "no-test-run-in-production",

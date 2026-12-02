@@ -20,4 +20,5 @@ description: "How to solve Salesforce deployment error \"LIMIT_EXCEEDED: Try dep
 Several deployments or validations ran against the target org at the same time.
 - Run them one after the other, then run the job again
 - Call sf hardis:project:deploy:cancel from the cancellation hook of your CI jobs, so a cancelled job does not leave its deployment simulation running (https://sfdx-hardis.cloudity.com/hardis/project/deploy/cancel/)
+- Turn on the optional "one job at a time per org" setting of your CI/CD files, so the deployment checks and deployments of an org wait for each other (https://sfdx-hardis.cloudity.com/salesforce-devops-setup-init-project/#one-job-at-a-time-per-org)
 ```

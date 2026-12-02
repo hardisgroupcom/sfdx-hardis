@@ -42,6 +42,8 @@ The default CI/CD files of sfdx-hardis hold the job. Projects created before it 
 
 On GitLab, a job started with **Run pipeline** on a major branch also runs `deploy_to_org`: to check a branch by hand without deploying it, play its schedule instead.
 
+The check simulates a deployment in the org of the branch, like the deployment checks of Pull Requests and the deployments. On GitLab they run one at a time per org. To do the same on the other platforms, turn on the optional [One job at a time per org](salesforce-devops-setup-init-project.md#one-job-at-a-time-per-org).
+
 ### See the result in VS Code
 
 Define in `config/.sfdx-hardis.yml`:

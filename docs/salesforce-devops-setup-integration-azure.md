@@ -73,6 +73,30 @@ This pipeline should run automatically when changes are pushed (merged) to major
    - **Include** all your major branches (e.g., `integration`, `uat`, `production`...)
    - **Save**
 
+## One job at a time per org (optional) { #one-job-at-a-time-per-org }
+
+Salesforce runs one deployment at a time in an org. With this setting, the deployment checks, the [major branch deployment check](salesforce-devops-setup-major-branch-check.md) and the deployments of an org wait for each other in the CI queue, instead of waiting in the org while their job runs. More details in [One job at a time per org](salesforce-devops-setup-init-project.md#one-job-at-a-time-per-org).
+
+It is off by default. On Azure, the lock is an [Exclusive lock](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals#exclusive-lock) check, shared by the "Deploy to org" pipeline and the major branch check pipeline:
+
+1. In **Pipelines -> Library**, create one variable group per major branch, named `deploy-<branch>` (`deploy-integration`, `deploy-uat`...).
+2. Open the menu **⋮** of each variable group, select **Approvals and checks**, and add an **Exclusive lock** check.
+3. In `azure-pipelines-deployment.yml` and `azure-pipelines-major-branch-check.yml`, uncomment `lockBehavior: sequential` and the `group` line of the variables. Without `sequential`, Azure only gives the lock to the latest waiting run.
+
+The "Check Pull Request" pipeline cannot take part: the target branch of a Pull Request is not known yet when Azure reads the file, and the name of a variable group must be. Its deployment checks still wait in the org.
+
+If your pipeline files were created with an older version of sfdx-hardis, add the lines below to them.
+
+`azure-pipelines-deployment.yml` and `azure-pipelines-major-branch-check.yml`, at the top level of the file, and at the end of its `variables` list:
+
+```yaml
+lockBehavior: sequential
+
+variables:
+  # ... the variables of the file
+  - group: deploy-${{ variables['Build.SourceBranchName'] }}
+```
+
 ## Azure Pull Request notes
 
 To avoid having to open job logs to see deployment errors, sfdx-hardis can post them as a thread on the Pull Request UI.

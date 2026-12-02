@@ -25,11 +25,19 @@
 #   - "Include" all your major branches
 #   - With Quick Deploy or delta deployments after merge, every merge must run its own deployment:
 #     do not tick "Batch changes while a build is in progress", as a batched run only deploys the last merge.
-#     To also run them one at a time and in order, add an Exclusive Lock check on a resource this
-#     pipeline uses (a variable group for example), and set lockBehavior: sequential at the top of this file
-#     (https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals#exclusive-lock)
+#   - Optional: one job at a time per org. The deployments of a branch then run one at a time and in order, and
+#     never at the same time as the major branch check of the same org:
+#     - Create one variable group per major branch, named deploy-<branch> (Pipelines -> Library)
+#     - Add an "Exclusive lock" check to each of them (menu ⋮ of the variable group -> Approvals and checks)
+#     - Uncomment "lockBehavior: sequential" and the "group" line of the variables below
+#     - Do the same in azure-pipelines-major-branch-check.yml, which uses the same variable groups
+#     Doc: https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-azure/#one-job-at-a-time-per-org
 
 name: Deploy to org
+
+# Optional: one job at a time per org (see the setup above). Without "sequential", Azure uses "runLatest":
+# only the latest waiting run gets the lock, the other waiting runs do not deploy their merge.
+# lockBehavior: sequential
 
 # Mandatory variables, used by jobs
 variables:
@@ -37,6 +45,8 @@ variables:
     value: "1"
   - name: BRANCH_NAME
     value: $[replace(variables['Build.SourceBranch'], 'refs/heads/', '')]
+  # Optional: one job at a time per org (see the setup above): the variable group of the branch, with its Exclusive lock check
+  # - group: deploy-${{ variables['Build.SourceBranchName'] }}
 
 jobs:
   # Deploy source with SFDX

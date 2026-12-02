@@ -38,6 +38,54 @@ Notes:
 
   - GITHUB_TOKEN (provided by GitHub, but it has to be passed as an environment variable to the deployment jobs)
 
+## One job at a time per org (optional) { #one-job-at-a-time-per-org }
+
+Salesforce runs one deployment at a time in an org. With this setting, the deployment checks, the [major branch deployment check](salesforce-devops-setup-major-branch-check.md) and the deployments of an org wait for each other in the CI queue, instead of waiting in the org while their job runs. More details in [One job at a time per org](salesforce-devops-setup-init-project.md#one-job-at-a-time-per-org).
+
+It is off by default. To turn it on, in `.github/workflows/check-deploy.yml`, `process-deploy.yml` and `check-major-branch-deploy.yml`, uncomment the `concurrency` block that follows the comment "Optional: one job at a time per org", and the `queue: max` line of the workflow `concurrency` at the top of `process-deploy.yml`.
+
+- Turn on the three files together, each block with its `queue: max` line. Without it, GitHub keeps only one waiting job per group: a deployment check joining the group cancels the deployment that was waiting, and that merge is never deployed.
+- `queue: max` needs GitHub.com, or a GitHub Enterprise Server version that supports it. Up to 100 jobs wait per group.
+- GitHub does not guarantee in which order the waiting jobs of a group run.
+
+If your pipeline files were created with an older version of sfdx-hardis, add the lines below to them.
+
+`check-deploy.yml`, in the job `check_deployment`, at the level of `runs-on`:
+
+```yaml
+    concurrency:
+      group: deploy-${{ github.event.pull_request.base.ref }}
+      cancel-in-progress: false
+      queue: max
+```
+
+`process-deploy.yml`, in the workflow `concurrency` at the top of the file:
+
+```yaml
+concurrency:
+  group: ${{ github.ref }}-${{ github.workflow }}
+  cancel-in-progress: false
+  queue: max
+```
+
+and in the job `process_deployment`, at the level of `runs-on`:
+
+```yaml
+    concurrency:
+      group: deploy-${{ github.ref_name }}
+      cancel-in-progress: false
+      queue: max
+```
+
+`check-major-branch-deploy.yml`, in the job `check_major_branch`, at the level of `runs-on`:
+
+```yaml
+    concurrency:
+      group: deploy-${{ matrix.branch }}
+      cancel-in-progress: false
+      queue: max
+```
+
 ## Using GitHub integration without GitHub Actions
 
 You might want to use the GitHub integration with tools other than GitHub Actions, like Jenkins or Codefresh.

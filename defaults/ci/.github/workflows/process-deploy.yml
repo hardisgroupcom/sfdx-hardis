@@ -37,6 +37,16 @@ jobs:
     # Job timeout, in minutes: define the repository variable CI_JOB_TIMEOUT_MINUTES to change it.
     # Keep it above SFDX_DEPLOY_WAIT_MINUTES (120 by default) to leave room for checkout, login and the delta computation.
     timeout-minutes: ${{ fromJSON(vars.CI_JOB_TIMEOUT_MINUTES || '150') }}
+    # Optional: one job at a time per org. Uncomment the 4 lines below, and the same block in check-deploy.yml and
+    # check-major-branch-deploy.yml: the deployment checks and deployments of an org then never run at the same time.
+    # Keep "queue: max" in each of them: without it, a job joining the group cancels the job already waiting there,
+    # and that job can be a deployment. Also uncomment "queue: max" of the workflow concurrency above,
+    # or a third quick merge still cancels the waiting run.
+    # Doc: https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-github/#one-job-at-a-time-per-org
+    # concurrency:
+    #   group: deploy-${{ github.ref_name }}
+    #   cancel-in-progress: false
+    #   queue: max
     # Job runs in sfdx-hardis docker image, that includes Salesforce CLI and all required plugins & dependencies.
     # You can use latest, beta or a version number (ex: v7.23.0), and pin a version if you need reproducible runs.
     # Images are also mirrored on Docker Hub, if your infrastructure can only pull from docker.io: hardisgroupcom/sfdx-hardis-ubuntu:latest

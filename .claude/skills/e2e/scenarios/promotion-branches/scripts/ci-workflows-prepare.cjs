@@ -12,7 +12,7 @@
  *     Azure: secret pipeline variables mapped in the env block; Bitbucket: secured repository
  *     variables, which reach the steps with no change to the YAML).
  *
- *   node ci-workflows-prepare.cjs [--provider github|gitlab|azure|bitbucket] [--bundle <file>] \
+ *   node ci-workflows-prepare.cjs [--provider github|gitlab|azure|bitbucket] [--bundle <file>] [--org-lock] \
  *     <sfdx-hardis root> <repository root> <sfdx-hardis branch>
  *
  * Every file written is parsed back as YAML and checked (the link step is there, the logins are
@@ -62,6 +62,13 @@
  * ($CI_BUILDS_DIR), and the after_script of that template prints CI_JOB_STATUS and links the build again: the
  * Docker executor runs it in a new container, where /tmp/sfdx-hardis and the link are gone.
  *
+ * --org-lock turns on the optional "one job at a time per org" blocks of the templates: in each block
+ * (a comment holding "Optional: one job at a time per org" and the count of lines to uncomment, then a
+ * "Doc:" line), the lines after the Doc line are uncommented; on GitHub, the workflow "# queue: max" of
+ * process-deploy.yml too. It stops when a file of the provider holds fewer blocks than expected, so a
+ * reworded template cannot leave the lock off. GitLab: nothing to do, the lock is on in the template.
+ * Azure: refused, the lock is an Exclusive lock check set up by hand.
+ *
  * With SFDX_HARDIS_IMAGE set (ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:beta for instance), the jobs
  * run in that image instead of `:latest`, and the branch argument may be `-`: no link step, the jobs
  * run the release the image holds. A step prints `sf plugins` so the version can be asserted.
@@ -97,12 +104,20 @@ const GITLAB_PERSISTED_BUILD = '$CI_BUILDS_DIR/.e2e-sfdx-hardis-$CI_JOB_ID';
 // user, root creates ~/.sf and the next sf command of the job cannot write its log there
 const AZURE_LINK_PREFIX = 'sudo env "PATH=$PATH" "SF_DATA_DIR=$SF_DATA_DIR" HOME=/root ';
 const image = process.env.SFDX_HARDIS_IMAGE || '';
+// --org-lock: the "one job at a time per org" blocks each template file must hold, by provider
+const ORG_LOCK_HEADER = 'Optional: one job at a time per org';
+const ORG_LOCK_EXPECTED = {
+  github: { 'check-deploy.yml': 1, 'process-deploy.yml': 1, [GITHUB_MAJOR_CHECK]: 1 },
+  bitbucket: { 'bitbucket-pipelines.yml': 3 },
+  gitlab: {},
+};
+const orgLockFound = {};
 
-const { provider, bundle, positional } = parseArgs(process.argv.slice(2));
+const { provider, bundle, orgLock, positional } = parseArgs(process.argv.slice(2));
 const [root, target, branch] = positional;
 if (!root || !target || !branch) {
   console.error(
-    'usage: ci-workflows-prepare.cjs [--provider github|gitlab|azure|bitbucket] [--bundle <file>] <sfdx-hardis root> <repository root> <sfdx-hardis branch>',
+    'usage: ci-workflows-prepare.cjs [--provider github|gitlab|azure|bitbucket] [--bundle <file>] [--org-lock] <sfdx-hardis root> <repository root> <sfdx-hardis branch>',
   );
   process.exit(2);
 }
@@ -111,14 +126,22 @@ if (!WRITERS[provider]) {
   console.error(`unknown provider ${provider}: ${Object.keys(WRITERS).join(', ')}`);
   process.exit(2);
 }
+if (orgLock && !ORG_LOCK_EXPECTED[provider]) {
+  fail(`--org-lock: not available for ${provider}, its lock is set up by hand (see the doc of one job at a time per org)`);
+}
 const written = WRITERS[provider](root, target, branch) || [];
+if (orgLock) {
+  checkOrgLockFound();
+}
 checkWrittenFiles(written, provider === 'bitbucket').catch((e) => fail(`YAML check failed: ${e.message}`));
 
 function parseArgs(args) {
-  const result = { provider: 'github', bundle: '', positional: [] };
+  const result = { provider: 'github', bundle: '', orgLock: false, positional: [] };
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--provider') {
       result.provider = args[++i] || '';
+    } else if (args[i] === '--org-lock') {
+      result.orgLock = true;
     } else if (args[i] === '--bundle') {
       result.bundle = args[++i] || '';
     } else {
@@ -709,7 +732,54 @@ function linkCommands(sfdxHardisBranch, backTo, options = {}) {
 }
 
 function readTemplate(file) {
-  return fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').split('\n');
+  const lines = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').split('\n');
+  return orgLock ? uncommentOrgLock(lines, path.basename(file)) : lines;
+}
+
+// --org-lock: uncomment the code lines of each "one job at a time per org" block of a template. Its
+// header says how many ("Uncomment the line below", "Uncomment the N lines below"): they follow the
+// Doc line of the block
+function uncommentOrgLock(lines, name) {
+  let found = 0;
+  for (let i = 0; i < lines.length; i++) {
+    if (!/^\s*#/.test(lines[i]) || !lines[i].includes(ORG_LOCK_HEADER)) {
+      continue;
+    }
+    const count = /Uncomment the line below/.test(lines[i]) ? 1 : Number((lines[i].match(/Uncomment the (\d+) lines below/) || [])[1] || 0);
+    const docIndex = lines.findIndex((l, j) => j > i && /^\s*# Doc: https:\/\/sfdx-hardis\.cloudity\.com\/.*#one-job-at-a-time-per-org/.test(l));
+    if (count === 0 || docIndex < 0 || lines.slice(i + 1, docIndex).some((l) => !/^\s*#/.test(l))) {
+      // a comment that only points to the blocks (Azure, setup notes), not a block
+      continue;
+    }
+    for (let k = docIndex + 1; k <= docIndex + count; k++) {
+      if (!/^\s*# /.test(lines[k] || '')) {
+        fail(`${name}: line ${k + 1} of the block at line ${i + 1} is not a commented line: "${lines[k]}"`);
+      }
+      lines[k] = lines[k].replace(/^(\s*)# /, '$1');
+    }
+    found++;
+    i = docIndex + count;
+  }
+  if (name === 'process-deploy.yml') {
+    const queueIndex = lines.findIndex((l) => /^ {2}# queue: max\s*$/.test(l));
+    if (queueIndex < 0) {
+      fail(`${name}: no "# queue: max" in the workflow concurrency`);
+    }
+    lines[queueIndex] = '  queue: max';
+  }
+  orgLockFound[name] = (orgLockFound[name] || 0) + found;
+  if (found > 0) {
+    console.log(`${name}: ${found} "one job at a time per org" block(s) turned on`);
+  }
+  return lines;
+}
+
+function checkOrgLockFound() {
+  for (const [name, expected] of Object.entries(ORG_LOCK_EXPECTED[provider])) {
+    if ((orgLockFound[name] || 0) < expected) {
+      fail(`--org-lock: ${name} holds ${orgLockFound[name] || 0} "${ORG_LOCK_HEADER}" block(s), ${expected} expected: update the template or this script`);
+    }
+  }
 }
 
 // The text of a written file holds the link step (or the version step) and the expected lines

@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # sf hardis:project:deploy:cancel, end to end, in REAL CI jobs (GitHub Actions, GitLab CI or Azure
-# Pipelines) running sfdx-hardis built from the branch under test, against one throwaway org.
+# Pipelines) running sfdx-hardis built from the branch under test, against one throwaway org. The
+# opt-in step org-lock also proves the optional "one job at a time per org" of the templates
+# (GitHub, GitLab, Bitbucket).
 #
 # The sample project runs about 7 minutes of Apex tests in each deployment simulation, so a CI job
 # can be cancelled while its simulation runs in the org. Each step reads the DeployRequest records
@@ -8,11 +10,15 @@
 #
 #   PROVIDER=github bash dc-e2e.sh                       # the whole run (github, gitlab, azure)
 #   PROVIDER=github RUN=<run> STEPS="timeout report" bash dc-e2e.sh   # replay steps of a run
+#   PROVIDER=github STEPS="org repo org-lock report" bash dc-e2e.sh    # one job at a time per org
+#   PROVIDER=bitbucket bash dc-e2e.sh                    # Bitbucket: org repo org-lock report
 #
 # Steps, in order: org repo new-commit other-pr deploy-order deploy-order-check timeout failed-sim report
+# Opt-in step, run only when STEPS names it: org-lock (before report). Bitbucket runs no script for a
+# stopped step: there, only org, repo, org-lock, failed-sim and report run, the others say SKIP.
 #
 # Settings (environment, then the .env of the sfdx-hardis working copy):
-#   PROVIDER            github (default), gitlab or azure
+#   PROVIDER            github (default), gitlab, azure, or bitbucket (org-lock only)
 #   DEVHUB              Dev Hub that creates the scratch org (default DevHub)
 #   DC_ORG              org of the three major branches (default: a new scratch org dc-e2e-<provider>-<date>)
 #   SFDX_HARDIS_BRANCH  branch the jobs build (default: current, pushed)
@@ -25,7 +31,8 @@
 #   DC_TIMEOUT_MINUTES  timeout of the check job of the timeout step (default: computed from the
 #                       new-commit step, the time a job takes to start its simulation plus 90 seconds)
 #   GitHub: GH_E2E_OWNER. GitLab: GITLAB_E2E_HOST, GITLAB_E2E_GROUP. Azure: AZ_ORG, AZ_PROJECT,
-#   AZURE_PERSONAL_ACCESS_TOKEN (see ../../promotion-branches/scripts/ci-provider-<provider>.sh)
+#   AZURE_PERSONAL_ACCESS_TOKEN. Bitbucket: BB_WORKSPACE, BB_PROJECT_KEY and the token settings
+#   (see ../../promotion-branches/scripts/ci-provider-<provider>.sh)
 #
 # Results: $LOGS/results.tsv (id, OK|FAIL|SKIP, detail), report in $LOGS/report.md
 set -uo pipefail
@@ -36,7 +43,7 @@ export PROVIDER="${PROVIDER:-github}"
 # shellcheck source=/dev/null
 source "$PROMO_SCRIPTS/env-lib.sh"
 e2e_defaults
-e2e_load_env DEVHUB DC_ORG SFDX_HARDIS_REPO GH_E2E_OWNER GITLAB_E2E_HOST GITLAB_E2E_GROUP AZ_ORG AZ_PROJECT
+e2e_load_env DEVHUB DC_ORG SFDX_HARDIS_REPO GH_E2E_OWNER GITLAB_E2E_HOST GITLAB_E2E_GROUP AZ_ORG AZ_PROJECT BB_WORKSPACE BB_PROJECT_KEY
 ROOT="$E2E_ROOT"
 DEVHUB="${DEVHUB:-DevHub}"
 STAMP="$(date +%m%d%H%M)"
@@ -45,7 +52,11 @@ export WORK="${DC_WORK:-$E2E_TMP/$RUN}"
 export LOGS="${DC_LOGS:-$E2E_TMP/$RUN-logs}"
 SFDX_HARDIS_BRANCH="${SFDX_HARDIS_BRANCH:-$(git -C "$ROOT" branch --show-current)}"
 export SFDX_HARDIS_REPO="${SFDX_HARDIS_REPO:-https://github.com/hardisgroupcom/sfdx-hardis.git}"
-STEPS="${STEPS:-org repo new-commit other-pr deploy-order deploy-order-check timeout failed-sim report}"
+if [ "$PROVIDER" = "bitbucket" ]; then
+  STEPS="${STEPS:-org repo org-lock report}"
+else
+  STEPS="${STEPS:-org repo new-commit other-pr deploy-order deploy-order-check timeout failed-sim report}"
+fi
 DC_PROVIDER_CANCEL_SECONDS="${DC_PROVIDER_CANCEL_SECONDS:-300}"
 mkdir -p "$LOGS/bodies"
 export RESULTS="$LOGS/results.tsv"
@@ -70,8 +81,13 @@ azure)
   [ -n "${AZ_REPO_NAME:-}" ] || AZ_REPO_NAME="sfdx-hardis-dc-e2e-az-$STAMP"
   export AZ_REPO_NAME
   ;;
+bitbucket)
+  # A step waiting for its concurrency group may show as paused: the harness must not read it as the
+  # build minutes running out (BB_CI_PAUSE_SECONDS, 90 by default there)
+  export BB_CI_PAUSE_SECONDS="${BB_CI_PAUSE_SECONDS:-3600}"
+  ;;
 *)
-  echo "PROVIDER=$PROVIDER: github, gitlab or azure (Bitbucket runs no script for a stopped step, see the README)"
+  echo "PROVIDER=$PROVIDER: github, gitlab, azure or bitbucket"
   exit 2
   ;;
 esac
@@ -88,6 +104,18 @@ record() {
   echo "[$2] $1 - $3"
 }
 ci_tick_in_file() { :; } # no checkbox in this scenario
+# Bitbucket runs no script when a step is stopped (after-script only runs after a success or a
+# failure): the steps about a cancelled job cannot run there
+if [ "$PROVIDER" = "bitbucket" ]; then
+  for s in new-commit other-pr deploy-order deploy-order-check timeout; do
+    case " $STEPS " in *" $s "*)
+      record "$(echo "$s" | tr '[:lower:]' '[:upper:]')" SKIP "Bitbucket runs no script when a step is stopped: only org, repo, org-lock, failed-sim and report run there"
+      STEPS=" $STEPS "
+      STEPS="${STEPS// $s / }"
+      ;;
+    esac
+  done
+fi
 
 save() {
   printf 'export %s=%q\n' "$1" "$2" >>"$LOGS/run.env"
@@ -190,14 +218,22 @@ dc_find_check() {
     gl_api GET "projects/$PROJECT_ID/pipelines/$pipeline/jobs?per_page=100" | _glci_json "(d.filter(j=>j.name==='$CI_CHECK_JOB').sort((a,b)=>b.id-a.id)[0]||{}).id"
     ;;
   azure) _azci_find_build check "$1" "$2" 0 | awk '{print $1}' ;;
+  bitbucket) _bbci_find_pipeline check "$1" "$2" ;;
   esac
 }
 # Wait until the check job of a commit exists, print its id. Usage: dc_wait_find <pr> <sha> [seconds]
+# Bitbucket does not always start the pipeline of a Pull Request: started through the API after
+# CI_WAIT_REQUEUE_SECONDS, as _bbci_wait_pipeline does
 dc_wait_find() {
-  local id waited=0 t0w=$SECONDS limit="${3:-900}"
+  local id waited=0 t0w=$SECONDS limit="${3:-900}" triggered=""
   while [ "$waited" -lt "$limit" ]; do
     id=$(dc_find_check "$1" "$2")
     [ -n "$id" ] && echo "$id" && return 0
+    if [ "$PROVIDER" = "bitbucket" ] && [ -z "$triggered" ] && [ "$waited" -ge "${CI_WAIT_REQUEUE_SECONDS:-240}" ]; then
+      triggered=yes
+      id=$(_bbci_trigger_pr_pipeline "$1" "$2" 2>/dev/null | tail -1)
+      [ -n "$id" ] && echo "$id" && return 0
+    fi
     sleep 15
     waited=$((SECONDS - t0w))
   done
@@ -239,7 +275,7 @@ dc_wait_sim() {
 }
 # dc_state <id>: pending, running, or done:<provider conclusion>
 dc_state() {
-  local answer
+  local answer stage result
   case "$PROVIDER" in
   github)
     answer=$(gh run view "$1" -R "$REPO" --json status,conclusion --jq '.status+" "+.conclusion' 2>/dev/null)
@@ -253,6 +289,15 @@ dc_state() {
     answer=$(_azci_api GET "$AZ_PROJECT_URL/_apis/build/builds/$1?api-version=7.1" | _azci_json 'd.status+" "+(d.result||"")')
     case "$answer" in "completed "*) echo "done:${answer#completed }" ;; inProgress* | cancelling*) echo running ;; *) echo pending ;; esac
     ;;
+  bitbucket)
+    IFS='|' read -r answer stage result _ <<<"$(_bbci_state "$1")"
+    case "$answer:$stage" in
+    COMPLETED:*) echo "done:$(echo "$result" | tr '[:upper:]' '[:lower:]')" ;;
+    PENDING:* | IN_PROGRESS:PAUSED | IN_PROGRESS:HALTED) echo pending ;;
+    IN_PROGRESS:*) echo running ;;
+    *) echo pending ;;
+    esac
+    ;;
   esac
 }
 # Cancel a check job the way a person does from the provider UI
@@ -261,6 +306,7 @@ dc_cancel() {
   github) gh run cancel "$1" -R "$REPO" >/dev/null 2>&1 ;;
   gitlab) gl_api POST "projects/$PROJECT_ID/jobs/$1/cancel" >/dev/null ;;
   azure) _azci_api PATCH "$AZ_PROJECT_URL/_apis/build/builds/$1?api-version=7.1" -d '{"status":"cancelling"}' >/dev/null ;;
+  bitbucket) bb_api POST "$BB_API/pipelines/$1/stopPipeline" >/dev/null ;;
   esac
 }
 # Wait for a check job given by id, keep its log: same .log, .code, .mode and ci-jobs.tsv line as
@@ -282,6 +328,10 @@ dc_wait_id() {
     done
     _azci_finish_build "$id" "$label" "$status"
     ;;
+  bitbucket)
+    echo "$id" >"$LOGS/$label.pipeline"
+    BBCI_NO_SIMULATE=1 _bbci_wait_pipeline check - - "$label" "$id"
+    ;;
   esac
 }
 # The provider conclusion of a job given by id once it ended (cancelled / canceled / success...)
@@ -290,24 +340,35 @@ dc_conclusion() {
   s=$(dc_state "$1")
   echo "${s#done:}"
 }
-dc_is_cancelled() { case "$(dc_conclusion "$1")" in cancelled | canceled) return 0 ;; *) return 1 ;; esac }
+dc_is_cancelled() { case "$(dc_conclusion "$1")" in cancelled | canceled | stopped) return 0 ;; *) return 1 ;; esac }
 # When the job started running (ISO). GitHub: the job of the run, not the run
 dc_started_at() {
   case "$PROVIDER" in
   github) gh api "repos/$REPO/actions/runs/$1/jobs" --jq '[.jobs[] | select(.started_at != null)][0].started_at // empty' 2>/dev/null ;;
   gitlab) gl_api GET "projects/$PROJECT_ID/jobs/$1" | _glci_json 'd.started_at' ;;
   azure) _azci_api GET "$AZ_PROJECT_URL/_apis/build/builds/$1?api-version=7.1" | _azci_json 'd.startTime' ;;
+  bitbucket) dc_job_times "$1" | awk '{print $1}' ;;
   esac
 }
-# "start end" (ISO) of a finished deployment job of a label
-dc_times() {
-  local label="$1"
+# "start end" (ISO) of a job given by id. GitHub: the first job of the run that started and was not
+# skipped (the job, not the run: a run waiting for its concurrency group gets its start time when it
+# is created); Bitbucket: the steps of the pipeline
+dc_job_times() {
   case "$PROVIDER" in
-  # the job, not the run: a run waiting for its concurrency group gets its start time when it is created
-  github) gh api "repos/$REPO/actions/runs/$(cat "$LOGS/$label.run")/jobs" --jq '[.jobs[] | select(.started_at != null)][0] | .started_at+" "+.completed_at' 2>/dev/null ;;
-  gitlab) gl_api GET "projects/$PROJECT_ID/jobs/$(cat "$LOGS/$label.job")" | _glci_json 'd.started_at+" "+d.finished_at' ;;
-  azure) _azci_api GET "$AZ_PROJECT_URL/_apis/build/builds/$(cat "$LOGS/$label.build")?api-version=7.1" | _azci_json 'd.startTime+" "+d.finishTime' ;;
+  github) gh api "repos/$REPO/actions/runs/$1/jobs" --jq '[.jobs[] | select(.started_at != null and .conclusion != "skipped")][0] | .started_at+" "+(.completed_at // "")' 2>/dev/null ;;
+  gitlab) gl_api GET "projects/$PROJECT_ID/jobs/$1" | _glci_json 'd.started_at+" "+(d.finished_at||"")' ;;
+  azure) _azci_api GET "$AZ_PROJECT_URL/_apis/build/builds/$1?api-version=7.1" | _azci_json 'd.startTime+" "+(d.finishTime||"")' ;;
+  bitbucket)
+    bb_api GET "$BB_API/pipelines/$1/steps/?pagelen=100" |
+      _bbci_json "(()=>{const s=(d.values||[]).filter(x=>x.started_on);return s.length?s.map(x=>x.started_on).sort()[0]+' '+s.map(x=>x.completed_on||'').sort().pop():''})()"
+    ;;
   esac
+}
+# "start end" (ISO) of a finished job of a label
+dc_times() {
+  local f
+  case "$PROVIDER" in github) f=run ;; gitlab) f=job ;; azure) f=build ;; bitbucket) f=pipeline ;; esac
+  dc_job_times "$(cat "$LOGS/$1.$f" 2>/dev/null)"
 }
 # Cancel every check job still queued or running for a Pull Request (the checks the deploy-order step
 # does not need: they would keep the org busy)
@@ -328,6 +389,12 @@ dc_cancel_pr_checks() {
     for id in $(_azci_api GET "$AZ_PROJECT_URL/_apis/build/builds?definitions=$AZ_CHECK_DEF_ID&reasonFilter=pullRequest&statusFilter=notStarted,inProgress&api-version=7.1" |
       PR="$pr" _azci_json "(d.value||[]).filter(b=>String((b.triggerInfo||{})['pr.number'])===process.env.PR).map(b=>b.id).join(' ')"); do
       dc_cancel "$id" && say "build $id of PR $pr cancelled"
+    done
+    ;;
+  bitbucket)
+    for id in $(bb_api GET "$BB_API/pipelines/?sort=-created_on&pagelen=50" |
+      PR="$pr" _bbci_json "(d.values||[]).filter(p=>{const t=p.target||{};return t.type==='pipeline_pullrequest_target'&&String((t.pullrequest||{}).id)===process.env.PR&&(p.state||{}).name!=='COMPLETED'}).map(p=>p.uuid).join(' ')"); do
+      dc_cancel "$id" && say "pipeline $id of PR $pr stopped"
     done
     ;;
   esac
@@ -388,10 +455,12 @@ story_amend() {
   printf '// %s\n' "$2" >>"force-app/main/default/classes/DCStory$3.cls"
   git add -A && git commit -qm "chore: $2" && git push -q origin "$1"
 }
+# Usage: open_story <branch> <target branch, or x for integration> <title> <body>
 open_story() {
-  local body="$LOGS/bodies/${1//\//-}.md"
+  local body="$LOGS/bodies/${1//\//-}.md" target="$2"
+  [ "$target" = "x" ] && target=integration
   printf '%s\n' "$4" >"$body"
-  p_open "$1" integration "$3" "$body"
+  p_open "$1" "$target" "$3" "$body"
 }
 # The timeout of the check job, for the timeout step (GitHub: the repository variable the template
 # reads; GitLab and Azure: the YAML of the story branch, which its Pull Request pipeline runs)
@@ -419,6 +488,66 @@ l[t]='    timeoutInMinutes: '+process.argv[2]+' # E2E ONLY: the timeout step of 
 dc_reset_timeout() {
   [ "$PROVIDER" = "github" ] && gh variable delete CI_JOB_TIMEOUT_MINUTES -R "$REPO" >/dev/null 2>&1
   return 0
+}
+
+# ------------------------------------------------------------------ org-lock helpers
+# Turn the optional "one job at a time per org" on in every major branch of the repository: the CI
+# files written again with --org-lock, committed with [skip ci] so the push deploys nothing
+ol_turn_on() {
+  local b
+  cd "$WORK" || return 1
+  git fetch -q origin
+  for b in main preprod uat integration; do
+    git ls-remote --exit-code --heads origin "$b" >/dev/null 2>&1 || continue
+    git checkout -q -f -B "$b" "origin/$b" || return 1
+    SFDX_HARDIS_REPO="$SFDX_HARDIS_REPO" node "$PROMO_SCRIPTS/ci-workflows-prepare.cjs" --provider "$PROVIDER" --org-lock "$ROOT" "$(native "$WORK")" "$SFDX_HARDIS_BRANCH" >>"$LOGS/build.log" 2>&1 || {
+      record OL-TEMPLATE FAIL "CI files not written with --org-lock on $b, see build.log"
+      return 1
+    }
+    git add -A
+    git diff --cached --quiet || git commit -qm "chore: one job at a time per org [skip ci]"
+    git push -q origin "$b" || {
+      record OL-TEMPLATE FAIL "push of the CI files to $b"
+      return 1
+    }
+  done
+  local found expected
+  case "$PROVIDER" in
+  github)
+    found=$(cat .github/workflows/check-deploy.yml .github/workflows/process-deploy.yml .github/workflows/check-major-branch-deploy.yml | grep -cE '^      queue: max$')
+    grep -qE '^  queue: max$' .github/workflows/process-deploy.yml && found=$((found + 1))
+    expected=4
+    ;;
+  gitlab) found=$(grep -cE '^  resource_group: deploy-' .gitlab-ci.yml) expected=3 ;;
+  bitbucket) found=$(grep -cE '^ +concurrency-group: deploy-' bitbucket-pipelines.yml) expected=3 ;;
+  esac
+  if [ "${found:-0}" -ge "$expected" ]; then
+    record OL-TEMPLATE OK "one job at a time per org is on in the CI files of every major branch ($found lock lines)"
+  else
+    record OL-TEMPLATE FAIL "$found lock lines in the CI files, $expected expected"
+    return 1
+  fi
+}
+# The DeployRequests of a step never ran at the same time: each one was created once the one before
+# it completed (5 seconds of tolerance). Usage: ol_no_overlap <id> <dr label> <expected count> <what>
+ol_no_overlap() {
+  local verdict
+  verdict=$(node -e "
+const rows=require('fs').readFileSync(process.argv[1],'utf8').trim().split('\n').filter(Boolean).map(l=>l.split(' '));
+const n=Number(process.argv[2]);
+if(rows.length<n){console.log('FAIL '+rows.length+' DeployRequest(s), '+n+' expected');process.exit(0)}
+for(let i=1;i<rows.length;i++){const c=Date.parse(rows[i][3]),p=Date.parse(rows[i-1][5]);
+if(isNaN(p)||c<p-5000){console.log('FAIL '+rows[i][0]+' created at '+rows[i][3]+' while '+rows[i-1][0]+' ran (completed '+rows[i-1][5]+')');process.exit(0)}}
+console.log('OK '+rows.map(r=>r[0]+':'+r[1]).join(' ')+', each created once the previous one completed')" "$(native "$LOGS/$2.dr")" "$3")
+  record "$1" "${verdict%% *}" "$4: ${verdict#* }"
+}
+# "start end" (ISO) of the major branch check job of a label
+mbc_times() {
+  case "$PROVIDER" in
+  github) gh api "repos/$REPO/actions/jobs/$(cat "$LOGS/$1.job")" --jq '.started_at+" "+(.completed_at // "")' 2>/dev/null ;;
+  gitlab) dc_job_times "$(cat "$LOGS/$1.job")" ;;
+  bitbucket) dc_job_times "$(cat "$LOGS/$1.pipeline")" ;;
+  esac
 }
 
 say "run $RUN - provider $PROVIDER - work $WORK - logs $LOGS - branch under test $SFDX_HARDIS_BRANCH from $SFDX_HARDIS_REPO - org $ORG"
@@ -469,11 +598,14 @@ if step repo; then
   gitlab) grep -q "sf hardis:project:deploy:cancel" .gitlab-ci.yml || missing=".gitlab-ci.yml" ;;
   azure) grep -q "sf hardis:project:deploy:cancel" azure-pipelines-checks.yml || missing="azure-pipelines-checks.yml" ;;
   esac
-  if [ -n "$missing" ]; then
+  if [ "$PROVIDER" = "bitbucket" ]; then
+    record REPO-TEMPLATE SKIP "Bitbucket runs no script when a step is stopped: no cancellation hook in the template"
+  elif [ -n "$missing" ]; then
     record REPO-TEMPLATE FAIL "$missing of the branch under test does not call sf hardis:project:deploy:cancel"
     exit 1
+  else
+    record REPO-TEMPLATE OK "the check job of the template calls sf hardis:project:deploy:cancel when it is cancelled"
   fi
-  record REPO-TEMPLATE OK "the check job of the template calls sf hardis:project:deploy:cancel when it is cancelled"
   # The scheduled major branch check (cron 1am UTC) would start simulations of every major branch in
   # the same org during the run (2026-11-21): not part of this scenario
   rm -f .github/workflows/check-major-branch-deploy.yml
@@ -486,7 +618,7 @@ if step repo; then
   # shellcheck source=/dev/null
   source "$LOGS/ci-vars.sh"
   save REPO_READY 1
-  record REPO OK "repository ${REPO:-${PROJECT_PATH:-${AZ_REPO_NAME:-?}}} with main integration uat, the CI files of $SFDX_HARDIS_BRANCH ($SFDX_HARDIS_REPO), the logins"
+  record REPO OK "repository ${REPO:-${PROJECT_PATH:-${AZ_REPO_NAME:-${BB_REPO:-?}}}} with main integration uat, the CI files of $SFDX_HARDIS_BRANCH ($SFDX_HARDIS_REPO), the logins"
 fi
 if [ -n "${REPO_READY:-}" ]; then provider_lib; fi
 
@@ -819,6 +951,148 @@ if step failed-sim; then
   fi
 fi
 
+# ------------------------------------------------------------------ org-lock: one job at a time per org (opt-in step)
+# Not in the default steps of GitHub, GitLab and Azure: STEPS="org repo org-lock report". It turns the
+# optional blocks of the templates on in the repository itself, so it can run after the other steps
+# or alone. GitLab: the lock is on in the template already, the step proves it.
+if step org-lock; then
+  if [ "$PROVIDER" = "azure" ]; then
+    record OL SKIP "Azure: the lock is an Exclusive lock check set up by hand, the templates only hold comments"
+  else
+    say "org-lock: the deployment checks and deployments of an org run one at a time"
+    OL_BRANCHES="feature/dc-ol-a feature/dc-ol-b feature/dc-ol-c feature/dc-ol-e feature/dc-ol-f feature/dc-ol-g feature/dc-ol-h"
+    # shellcheck disable=SC2086
+    reset_step $OL_BRANCHES
+    ol_turn_on || exit 1
+
+    # Two checks into integration: the second one waits for the first one before it starts
+    T0=$(iso_ago 60)
+    new_story feature/dc-ol-a OlA >>"$LOGS/build.log" 2>&1
+    SHA_OA=$(git -C "$WORK" rev-parse HEAD)
+    new_story feature/dc-ol-b OlB >>"$LOGS/build.log" 2>&1
+    SHA_OB=$(git -C "$WORK" rev-parse HEAD)
+    PR_OA=$(open_story feature/dc-ol-a x "DC-OL-A" "Story A: its check and the one of B use the same org.")
+    PR_OB=$(open_story feature/dc-ol-b x "DC-OL-B" "Story B: its check waits for the one of A.")
+    save PR_OA "$PR_OA"
+    save PR_OB "$PR_OB"
+    JOA=$(dc_wait_find "$PR_OA" "$SHA_OA")
+    JOB=$(dc_wait_find "$PR_OB" "$SHA_OB")
+    if [ -z "$JOA" ] || [ -z "$JOB" ]; then
+      record OL-CHECKS FAIL "no check job for A (${JOA:-none}) or B (${JOB:-none}): see the CI of the repository (a lock setting the provider refuses makes the file invalid)"
+      exit 1
+    fi
+    dc_wait_id "$JOA" ol-a
+    dc_wait_id "$JOB" ol-b
+    assert_log OL-CHECK-A ol-a 0 "the check job of A succeeds" "DC_PRE_DEPLOY_MARKER"
+    assert_log OL-CHECK-B ol-b 0 "the check job of B succeeds" "DC_PRE_DEPLOY_MARKER"
+    dr_dump "$T0" ol-checks
+    ol_no_overlap OL-CHECKS ol-checks 2 "the checks of A and B, both into integration"
+
+    # One lock per branch: a check into uat does not wait for a check into integration (the org is
+    # the same in this test, so Salesforce queues the second one: it is created while the first runs)
+    org_idle
+    T1=$(iso_ago 30)
+    new_story feature/dc-ol-g OlG >>"$LOGS/build.log" 2>&1
+    SHA_OG=$(git -C "$WORK" rev-parse HEAD)
+    new_story feature/dc-ol-h OlH >>"$LOGS/build.log" 2>&1
+    SHA_OH=$(git -C "$WORK" rev-parse HEAD)
+    PR_OG=$(open_story feature/dc-ol-g uat "DC-OL-G" "Story G into uat: its lock is not the one of integration.")
+    PR_OH=$(open_story feature/dc-ol-h x "DC-OL-H" "Story H into integration, at the same time as G.")
+    save PR_OG "$PR_OG"
+    save PR_OH "$PR_OH"
+    JOG=$(dc_wait_find "$PR_OG" "$SHA_OG")
+    JOH=$(dc_wait_find "$PR_OH" "$SHA_OH")
+    [ -n "$JOG" ] && dc_wait_id "$JOG" ol-g
+    [ -n "$JOH" ] && dc_wait_id "$JOH" ol-h
+    assert_log OL-CHECK-G ol-g 0 "the check job of G (into uat) succeeds" "DC_PRE_DEPLOY_MARKER"
+    assert_log OL-CHECK-H ol-h 0 "the check job of H (into integration) succeeds" "DC_PRE_DEPLOY_MARKER"
+    dr_dump "$T1" ol-branches
+    verdict=$(node -e "
+const rows=require('fs').readFileSync(process.argv[1],'utf8').trim().split('\n').filter(Boolean).map(l=>l.split(' '));
+if(rows.length<2){console.log('FAIL '+rows.length+' DeployRequest(s), 2 expected');process.exit(0)}
+const c=Date.parse(rows[1][3]),p=Date.parse(rows[0][5]);
+console.log(c<p-5000?'OK '+rows[1][0]+' was created at '+rows[1][3]+', while '+rows[0][0]+' ran: one lock per branch'
+:'FAIL '+rows[1][0]+' was created once '+rows[0][0]+' completed: the checks of uat and integration waited for each other, the lock name is the same for every branch')" "$(native "$LOGS/ol-branches.dr")")
+    record OL-PER-BRANCH "${verdict%% *}" "checks into uat and integration at the same time: ${verdict#* }"
+
+    # A deployment waits for the check running in its org, and the check that comes after it waits
+    # too: never cancelled (GitHub: the trap of a group without queue: max)
+    org_idle
+    T2=$(iso_ago 30)
+    new_story feature/dc-ol-c OlC >>"$LOGS/build.log" 2>&1
+    SHA_OC=$(git -C "$WORK" rev-parse HEAD)
+    PR_OC=$(open_story feature/dc-ol-c x "DC-OL-C" "Story C: its check runs while A is merged.")
+    save PR_OC "$PR_OC"
+    out=$(dc_wait_sim "$PR_OC" "$SHA_OC" "$T2" "" "InProgress" 1800)
+    JOC="${out%% *}"
+    if [ "$out" = "$JOC" ]; then
+      record OL-DEPLOY-WAITS FAIL "the simulation of C never ran in the org (check job ${JOC:-none})"
+      exit 1
+    fi
+    p_close "$PR_OB" >/dev/null 2>&1
+    p_merge "$PR_OA" >/dev/null || {
+      record OL-DEPLOY-WAITS FAIL "merge of A (#$PR_OA)"
+      exit 1
+    }
+    MOA=$(ci_merge_sha "$PR_OA")
+    save MOA "$MOA"
+    sleep 20
+    new_story feature/dc-ol-e OlE >>"$LOGS/build.log" 2>&1
+    SHA_OE=$(git -C "$WORK" rev-parse HEAD)
+    PR_OE=$(open_story feature/dc-ol-e x "DC-OL-E" "Story E: its check comes after the deployment of A.")
+    save PR_OE "$PR_OE"
+    JOE=$(dc_wait_find "$PR_OE" "$SHA_OE")
+    ci_wait_deploy integration "$MOA" ol-deploy
+    assert_log OL-DEPLOY-WAITS ol-deploy 0 "the deployment of A succeeds, never cancelled by the check before it nor the one after it, and runs its pre and post-deployment commands" \
+      "DC_PRE_DEPLOY_MARKER" "DC_POST_DEPLOY_MARKER"
+    dc_wait_id "$JOC" ol-c
+    [ -n "$JOE" ] && dc_wait_id "$JOE" ol-e
+    assert_log OL-CHECK-C ol-c 0 "the check job of C succeeds" "DC_PRE_DEPLOY_MARKER"
+    assert_log OL-CHECK-E ol-e 0 "the check job of E, opened while the deployment waited, succeeds" "DC_PRE_DEPLOY_MARKER"
+    dr_dump "$T2" ol-deploy
+    ol_no_overlap OL-NO-OVERLAP ol-deploy 3 "the check of C, the deployment of A and the check of E"
+
+    # The major branch check of integration waits for the check running in its org
+    if ci_prepare_major_branch_check >>"$LOGS/build.log" 2>&1; then
+      org_idle
+      T3=$(iso_ago 30)
+      new_story feature/dc-ol-f OlF >>"$LOGS/build.log" 2>&1
+      SHA_OF=$(git -C "$WORK" rev-parse HEAD)
+      PR_OF=$(open_story feature/dc-ol-f x "DC-OL-F" "Story F: its check runs when the major branch check starts.")
+      save PR_OF "$PR_OF"
+      out=$(dc_wait_sim "$PR_OF" "$SHA_OF" "$T3" "" "InProgress" 1800)
+      JOF="${out%% *}"
+      start_major_branch_check integration ol-mbc
+      ci_wait_major_branch_check integration ol-mbc
+      [ -n "$JOF" ] && dc_wait_id "$JOF" ol-f
+      assert_log OL-MBC ol-mbc 0 "the major branch check of integration succeeds"
+      dr_dump "$T3" ol-mbc
+      read -r _ fe <<<"$(dc_job_times "$JOF")"
+      read -r ms _ <<<"$(mbc_times ol-mbc)"
+      after=$(secs "$fe" "$ms")
+      if [ -n "$after" ] && [ "$after" -ge -5 ]; then
+        record OL-MBC-WAITS OK "the major branch check of integration started ${after}s after the check of F ended (job times)"
+      else
+        record OL-MBC-WAITS FAIL "check of F ended ${fe:-?}, major branch check started ${ms:-?}: they ran at the same time (job times; on GitHub, see the README if started_at counts the wait)"
+      fi
+    else
+      record OL-MBC SKIP "no major branch check in the CI files of the repository"
+    fi
+
+    # Found, not judged: how long each job waited for its turn, and how each one ran
+    waits=$(awk -F'\t' '$1 ~ /^ol-/ {printf "%s=%ss ", $1, ($6 == "" ? "?" : $6)}' "$LOGS/ci-jobs.tsv")
+    record OL-QUEUE-WAIT OK "time each job waited before it started (ci-jobs.tsv): $waits"
+    simulated=$(awk -F'\t' '$1 ~ /^ol-/ && $3 != "real CI" {printf "%s(%s) ", $1, $3}' "$LOGS/ci-jobs.tsv")
+    if [ -z "$simulated" ]; then
+      record OL-REAL-CI OK "every job of the step ran in real CI"
+    else
+      record OL-REAL-CI FAIL "jobs not run in real CI: $simulated"
+    fi
+    # shellcheck disable=SC2086
+    reset_step $OL_BRANCHES
+  fi
+fi
+
 # ------------------------------------------------------------------ report
 if step report; then
   {
@@ -826,7 +1100,7 @@ if step report; then
     echo
     echo "- Provider: $PROVIDER"
     echo "- Branch under test: $SFDX_HARDIS_BRANCH ($SFDX_HARDIS_REPO)"
-    echo "- Repository: ${REPO:-${PROJECT_PATH:-${AZ_REPO_NAME:-?}}}"
+    echo "- Repository: ${REPO:-${PROJECT_PATH:-${AZ_REPO_NAME:-${BB_REPO:-?}}}}"
     echo "- Org: a throwaway scratch org"
     echo "- Simulation length: ${DC_TEST_CLASSES:-8} x ${DC_TEST_METHODS:-8} slow test methods; a job starts its simulation ${DC_SIM_OFFSET:-?}s after it starts"
     echo
@@ -841,7 +1115,7 @@ if step report; then
     echo '```'
     echo
     echo "## DeployRequest records of each step (Id Status CheckOnly Created Start Completed)"
-    for s in new-commit other-pr deploy-order timeout; do
+    for s in new-commit other-pr deploy-order timeout ol-checks ol-branches ol-deploy ol-mbc; do
       [ -f "$LOGS/$s.dr" ] || continue
       echo
       echo "### $s"
