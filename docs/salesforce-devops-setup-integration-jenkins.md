@@ -25,6 +25,7 @@ Make sure the following plugins are installed on your Jenkins instance (**Manage
 | [Credentials Binding](https://plugins.jenkins.io/credentials-binding/) >= 1.24 | Inject credentials as environment variables (required for `optional: true` support) |
 | [Pipeline](https://plugins.jenkins.io/workflow-aggregator/)                    | Declarative / scripted pipeline support                                             |
 | [Multibranch Pipeline](https://plugins.jenkins.io/workflow-multibranch/)       | Automatically create one sub-job per branch                                         |
+| [Lockable Resources](https://plugins.jenkins.io/lockable-resources/)           | Optional: [one job at a time per org](#one-job-at-a-time-per-org)                   |
 
 Docker must also be available on the Jenkins node (the pipeline mounts `/var/run/docker.sock` for MegaLinter).
 
@@ -121,6 +122,43 @@ Commit the updated `Jenkinsfile` and push. Jenkins will pick up the changes on t
 |-------------------------------|------------------------------------------------------------------------------------|
 | Pull Request opened / updated | **MegaLinter** (code quality) + **Validation** (check-only deploy) run in parallel |
 | Push to a deployment branch   | **Deployment** (real deploy to the target org)                                     |
+
+## One job at a time per org (optional) { #one-job-at-a-time-per-org }
+
+Salesforce runs one deployment at a time in an org. With this setting, the deployment checks, the [major branch deployment check](salesforce-devops-setup-major-branch-check.md) and the deployments of an org wait for each other in the CI queue, instead of waiting in the org while their job runs. More details in [One job at a time per org](salesforce-devops-setup-init-project.md#one-job-at-a-time-per-org).
+
+It is off by default. To turn it on, install the [Lockable Resources](https://plugins.jenkins.io/lockable-resources/) plugin, then, in the `Jenkinsfile`:
+
+1. Uncomment `ORG_LOCK_PREFIX` after `DEPLOYMENT_BRANCHES`, and give it a name that no other repository of your Jenkins uses: the locks are shared by all its jobs.
+2. In the stages **Validation**, **Check Major Branch Deployment** and **Deployment**, replace the `sf hardis:auth:login` and `sf hardis:project:deploy:smart` lines by the `lock` block commented above them.
+
+The wait for the lock counts in the `timeout` of the build (`options` block): raise it if the builds of an org often wait for each other.
+
+If your pipeline files were created with an older version of sfdx-hardis, add the lines below to them.
+
+After `DEPLOYMENT_BRANCHES`:
+
+```groovy
+def ORG_LOCK_PREFIX = 'my-salesforce-project'
+```
+
+In the stage **Validation**, the target branch of the Pull Request names the lock:
+
+```groovy
+lock("${ORG_LOCK_PREFIX}-deploy-${env.CHANGE_TARGET}") {
+    sh 'sf hardis:auth:login'
+    sh 'sf hardis:project:deploy:smart --check'
+}
+```
+
+In the stages **Check Major Branch Deployment** and **Deployment**, the branch names it (keep the `sf hardis:project:deploy:smart` options of each stage):
+
+```groovy
+lock("${ORG_LOCK_PREFIX}-deploy-${env.BRANCH_NAME_CLEAN}") {
+    sh 'sf hardis:auth:login'
+    sh 'sf hardis:project:deploy:smart'
+}
+```
 
 ## Git provider integration
 

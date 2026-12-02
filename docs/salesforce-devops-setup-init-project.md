@@ -98,12 +98,28 @@ The resource group exists after the first check or deployment job for the branch
 
 **GitHub**: a workflow keeps only one waiting run per branch. When a third merge arrives while a deployment runs and a second one waits, the waiting run is cancelled before it starts. Its pre-deployment and post-deployment actions are not run and, with Quick Deploy or delta deployments, its metadata may never reach the org. To deploy every merge, uncomment `queue: max` in `process-deploy.yml`: up to 100 runs wait for their turn.
 
-**Azure**: do not tick **Batch changes while a build is in progress** in the triggers of the pipeline, as a batched run only deploys the last merge. To run the deployments one at a time, add an [Exclusive lock](https://learn.microsoft.com/en-us/azure/devops/pipelines/process/approvals#exclusive-lock) check on a resource the pipeline uses, such as a variable group, and set `lockBehavior: sequential` at the top of `azure-pipelines-deployment.yml`.
+**Azure**: do not tick **Batch changes while a build is in progress** in the triggers of the pipeline, as a batched run only deploys the last merge. To run the deployments one at a time, set up the optional [one job at a time per org](#one-job-at-a-time-per-org).
 
-**Bitbucket**: to run the deployments one at a time, first in, first out, uncomment `concurrency-group` in the deployment step of `bitbucket-pipelines.yml`.
+**Bitbucket**: to run the deployments one at a time, first in, first out, set up the optional [one job at a time per org](#one-job-at-a-time-per-org).
 
 **Jenkins**: queued builds of a branch can be folded into one build of its latest commit. With Quick Deploy or delta deployments, check that no merge was skipped, or deploy in full.
 
 If your project was created with an older version of sfdx-hardis, bring these parts into your workflow files: see [Upgrade the CI/CD files](#upgrade-the-cicd-files).
+
+## One job at a time per org (optional) { #one-job-at-a-time-per-org }
+
+Salesforce runs one deployment at a time in an org. When the deployment check of a Pull Request starts while another check or a deployment runs in the same org, Salesforce keeps it `Pending` until the other one ends. Its CI job is already running: the wait counts in the job timeout and in `SFDX_DEPLOY_WAIT_MINUTES`, and a long queue can make the job fail.
+
+This setting is optional. It is on by default on GitLab only: on GitHub, Azure, Bitbucket and Jenkins, the templates hold it commented out, and nothing changes until you turn it on as described below.
+
+With one job at a time per org, the deployment checks, the [major branch deployment check](salesforce-devops-setup-major-branch-check.md) and the deployments of an org share a lock named `deploy-<branch>`. A job waits for the lock before it starts, so it never waits in the org. A job cancelled while it waits, by a new commit on its Pull Request for example, never reaches the org.
+
+To turn it on, follow the page of your platform. Each one also gives the lines to add to pipeline files created with an older version of sfdx-hardis.
+
+- [GitLab](salesforce-devops-setup-integration-gitlab.md#one-job-at-a-time-per-org): on by default
+- [GitHub](salesforce-devops-setup-integration-github.md#one-job-at-a-time-per-org)
+- [Azure DevOps](salesforce-devops-setup-integration-azure.md#one-job-at-a-time-per-org): the deployments only, not the Pull Request checks nor the major branch checks
+- [Bitbucket](salesforce-devops-setup-integration-bitbucket.md#one-job-at-a-time-per-org)
+- [Jenkins](salesforce-devops-setup-integration-jenkins.md#one-job-at-a-time-per-org)
 
 You can now go to step [4. Configure CI authentication](salesforce-devops-setup-auth.md).

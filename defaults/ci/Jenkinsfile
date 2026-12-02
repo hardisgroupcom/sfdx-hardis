@@ -40,6 +40,12 @@ def DEPLOYMENT_BRANCHES = [
     'main',         // Example
 ]
 
+// Optional: one job at a time per org, with the Lockable Resources plugin. Uncomment the line below, then follow the
+// "Optional: one job at a time per org" comments of the stages Validation, Check Major Branch Deployment and Deployment.
+// MANUAL: the locks are shared by all the jobs of your Jenkins: use a name that only this repository uses.
+// Doc: https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-jenkins/#one-job-at-a-time-per-org
+// def ORG_LOCK_PREFIX = 'my-salesforce-project'
+
 pipeline {
 
     agent {
@@ -182,6 +188,14 @@ pipeline {
                                     //         echo "[sfdx-hardis] Coding-agent git auth prerequisites found"
                                     //     fi
                                     // '''
+                                    // Optional: one job at a time per org. Replace the two sh lines below by the block below them
+                                    // (needs ORG_LOCK_PREFIX, defined at the top of this file). The build waits for the checks and
+                                    // deployments of the target org to end: the wait counts in the timeout of the build (options).
+                                    // Doc: https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-jenkins/#one-job-at-a-time-per-org
+                                    // lock("${ORG_LOCK_PREFIX}-deploy-${env.CHANGE_TARGET}") {
+                                    //     sh 'sf hardis:auth:login'
+                                    //     sh 'sf hardis:project:deploy:smart --check'
+                                    // }
                                     sh 'sf hardis:auth:login'
                                     sh 'sf hardis:project:deploy:smart --check'
                                 }
@@ -336,6 +350,14 @@ pipeline {
                     // ----------------------------------------------------------------
                     string(credentialsId: 'SFDX_AUTH_URL_TECHNICAL_ORG',    variable: 'SFDX_AUTH_URL_TECHNICAL_ORG',    optional: true),
                 ]) {
+                    // Optional: one job at a time per org. Replace the two sh lines below by the block below them
+                    // (needs ORG_LOCK_PREFIX, defined at the top of this file). The build waits for the checks and
+                    // deployments of the org to end: the wait counts in the timeout of the build (options).
+                    // Doc: https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-jenkins/#one-job-at-a-time-per-org
+                    // lock("${ORG_LOCK_PREFIX}-deploy-${env.BRANCH_NAME_CLEAN}") {
+                    //     sh 'sf hardis:auth:login'
+                    //     sh 'sf hardis:project:deploy:smart --check --major-branch-check'
+                    // }
                     sh 'sf hardis:auth:login'
                     sh 'sf hardis:project:deploy:smart --check --major-branch-check'
                 }
@@ -424,6 +446,14 @@ pipeline {
                             //         echo "[sfdx-hardis] Coding-agent git auth prerequisites found"
                             //     fi
                             // '''
+                            // Optional: one job at a time per org. Replace the two sh lines below by the block below them
+                            // (needs ORG_LOCK_PREFIX, defined at the top of this file). The build waits for the checks and
+                            // deployments of the org to end: the wait counts in the timeout of the build (options).
+                            // Doc: https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-jenkins/#one-job-at-a-time-per-org
+                            // lock("${ORG_LOCK_PREFIX}-deploy-${env.BRANCH_NAME_CLEAN}") {
+                            //     sh 'sf hardis:auth:login'
+                            //     sh 'sf hardis:project:deploy:smart'
+                            // }
                             sh 'sf hardis:auth:login'
                             sh 'sf hardis:project:deploy:smart'
                         }
