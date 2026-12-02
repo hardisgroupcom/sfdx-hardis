@@ -5049,6 +5049,8 @@
   "workBranchRemoteCheckFailed": "Nie można sprawdzić na remote, czy branch {{branch}} istnieje ({{message}}). Sprawdzane są tylko branche z ostatniego fetch, które mogą go nie zawierać.",
   "workInDeveloperSandboxDescription": "Pracuj w sandbox deweloperskim dostarczonym przez Twojego Release Managera",
   "workNewBackpromoteHint": "Aby wprowadzić do sandbox metadane scalone przez zespół w {{branch}}, należy uruchomić backpromote (panel Backpromote w VS Code lub sf hardis:work:backpromote): {{docUrl}}",
+  "workNewOrgTypeNeedsTargetOrg": "org-type=\"currentOrg\" wymaga docelowej org: należy podać --target-org lub ustawić domyślną org (sf config set target-org)",
+  "workNewOrgTypeNotAllowed": "org-type=\"{{orgType}}\" nie jest dozwolony przez allowedOrgTypes. Dostępne: {{available}}",
   "workRefreshDeprecatedUseBackpromote": "To polecenie jest przestarzale. Nalezy uzyc \"sf hardis:work:backpromote\".",
   "workSaveOnBackpromoteBranch": "{{branch}} to branch backpromote: zawiera tylko reczne merge backpromote do sandbox i nigdy nie jest publikowany jako User Story. Najpierw nalezy wrocic na wlasny branch (git checkout <branch>, potem git stash pop, jesli backpromote odlozyl zmiany do stash), a nastepnie zmergowac do niego {{parentBranch}}.",
   "workSaveOnPromotionBranch": "Branch {{branch}} jest promotion branch, złożonym przez cherry-pick zmergowanych User Stories. Czyszczenie i aktualizacje manifestu wykonywane przez to polecenie nie są dla niego przeznaczone: przed commitem należy sprawdzić wprowadzone zmiany.",

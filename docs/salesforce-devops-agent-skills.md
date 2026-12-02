@@ -56,12 +56,13 @@ sf hardis:work:new --agent --task-name "MYPROJECT-123 My User Story" --target-br
 | Flag              | Description                                                                                                                  |
 |-------------------|------------------------------------------------------------------------------------------------------------------------------|
 | `--branch-prefix` | Branch prefix for the created branch. Must be in configured `branchPrefixChoices` (usually `feature`, `fix`, or `retrofit`). |
+| `--org-type`      | `scratch`, `sandbox`, `currentOrg` or `noOrg`. `scratch` and `sandbox` must be allowed by `allowedOrgTypes`.                 |
 | `--open-org`      | Open the org in a browser after creation.                                                                                    |
 
 ### Behavior in agent mode
 
 - **Branch prefix**: uses `--branch-prefix` when provided, otherwise the first configured `branchPrefixChoices` value, with `feature` as fallback.
-- **Org type**: computed automatically from `allowedOrgTypes` in `config/.sfdx-hardis.yml`.
+- **Org type**: uses `--org-type` when provided, otherwise the first value of `allowedOrgTypes` in `config/.sfdx-hardis.yml`, with `currentOrg` as fallback. A sandbox cannot be chosen or created without a prompt, so `sandbox` works in the `--target-org` org, like `currentOrg`: both need a target org, passed with `--target-org` or set as the default org (`sf config set target-org`).
 - **Scratch mode**: always creates a new scratch org (when applicable).
 - **Skips**: sandbox initialization and the update of the default target branch in the user config.
 

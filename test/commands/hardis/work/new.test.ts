@@ -136,3 +136,147 @@ describe('hardis:work:new User Story name', () => {
     });
   });
 });
+
+/**
+ * --agent mode must never open a prompt. A sandbox can only be listed, chosen or created
+ * through prompts, so an --agent run that would select "sandbox" works in the --target-org
+ * org instead. It used to do so only when allowedOrgTypes contained nothing but sandbox:
+ * with [sandbox, scratch] the run opened the sandbox prompt and exited 1.
+ */
+describe('hardis:work:new org type', () => {
+  const orgType = (config: any, requested: string | null = null): string => command.computeAgentOrgType(config, requested);
+  const targetOrg = { getUsername: () => 'dev@example.com' };
+  const baseFlags = { 'task-name': 'MYPROJECT-123 test', 'target-branch': 'integration' };
+  const baseConfig = { availableTargetBranches: ['integration'] };
+  const agentError = async (flags: any, config: any): Promise<string> => {
+    try {
+      await command.validateAgentInputs(flags, config);
+    } catch (e: any) {
+      return e.message;
+    }
+    return '';
+  };
+
+  describe('in --agent mode, without --org-type', () => {
+    it('works in the target org when allowedOrgTypes is not set', () => {
+      expect(orgType({})).to.equal('currentOrg');
+    });
+
+    it('works in the target org when sandbox is the only allowed type', () => {
+      expect(orgType({ allowedOrgTypes: ['sandbox'] })).to.equal('currentOrg');
+    });
+
+    it('works in the target org when sandbox comes first among several types', () => {
+      expect(orgType({ allowedOrgTypes: ['sandbox', 'scratch'] })).to.equal('currentOrg');
+    });
+
+    it('creates a scratch org when scratch comes first', () => {
+      expect(orgType({ allowedOrgTypes: ['scratch', 'sandbox'] })).to.equal('scratch');
+    });
+
+    it('works without an org when noOrg comes first', () => {
+      expect(orgType({ allowedOrgTypes: ['noOrg', 'sandbox'] })).to.equal('noOrg');
+    });
+
+    it('asks for --target-org when sandbox comes first and none is given', async () => {
+      const message = await agentError({ ...baseFlags }, { ...baseConfig, allowedOrgTypes: ['sandbox', 'scratch'] });
+      expect(message).to.contain('a target org is required');
+    });
+
+    it('refuses an unknown type in allowedOrgTypes instead of working without an org', async () => {
+      const message = await agentError(
+        { ...baseFlags, 'target-org': targetOrg },
+        { ...baseConfig, allowedOrgTypes: ['sandboxes', 'scratch'] }
+      );
+      expect(message).to.contain(
+        'allowedOrgTypes contains unknown org type "sandboxes". Known: sandbox, scratch, currentOrg, noOrg. Pass --org-type or fix .sfdx-hardis.yml'
+      );
+    });
+  });
+
+  describe('in --agent mode, with --org-type', () => {
+    it('takes the requested type over the first allowed one', () => {
+      expect(orgType({ allowedOrgTypes: ['sandbox', 'scratch'] }, 'scratch')).to.equal('scratch');
+    });
+
+    it('turns a requested sandbox into the target org', () => {
+      expect(orgType({ allowedOrgTypes: ['sandbox', 'scratch'] }, 'sandbox')).to.equal('currentOrg');
+    });
+
+    it('accepts sandbox with --target-org, when allowedOrgTypes starts with sandbox', async () => {
+      const inputs = await command.validateAgentInputs(
+        { ...baseFlags, 'org-type': 'sandbox', 'target-org': targetOrg },
+        { ...baseConfig, allowedOrgTypes: ['sandbox', 'scratch'] }
+      );
+      expect(inputs.selectedOrgType).to.equal('currentOrg');
+    });
+
+    it('asks for --target-org when sandbox is requested without it', async () => {
+      const message = await agentError(
+        { ...baseFlags, 'org-type': 'sandbox' },
+        { ...baseConfig, allowedOrgTypes: ['sandbox', 'scratch'] }
+      );
+      expect(message).to.contain('a target org is required');
+    });
+
+    it('refuses a type allowedOrgTypes does not allow, listing the allowed ones', async () => {
+      const message = await agentError(
+        { ...baseFlags, 'org-type': 'scratch', 'target-org': targetOrg },
+        { ...baseConfig, allowedOrgTypes: ['sandbox'] }
+      );
+      expect(message).to.contain('org-type="scratch" is not allowed by allowedOrgTypes. Available: sandbox, currentOrg, noOrg');
+    });
+
+    it('always accepts noOrg, without a target org', async () => {
+      const inputs = await command.validateAgentInputs(
+        { ...baseFlags, 'org-type': 'noOrg' },
+        { ...baseConfig, allowedOrgTypes: ['sandbox'] }
+      );
+      expect(inputs.selectedOrgType).to.equal('noOrg');
+    });
+
+    it('reports a missing --target-org for currentOrg only once', async () => {
+      const message = await agentError({ ...baseFlags, 'org-type': 'currentOrg' }, baseConfig);
+      expect(message.match(/a target org is required/g)?.length).to.equal(1);
+      expect(message).to.not.contain('needs a target org');
+    });
+  });
+
+  describe('--org-type without --agent', () => {
+    const check = (requested: string, config: any, hasTargetOrg: boolean): string | null =>
+      command.checkRequestedOrgType(requested, config, hasTargetOrg);
+
+    it('accepts what the org type prompt would offer', () => {
+      expect(check('sandbox', {}, false)).to.equal(null);
+      expect(check('scratch', { allowedOrgTypes: ['scratch'] }, false)).to.equal(null);
+      expect(check('currentOrg', { allowedOrgTypes: ['scratch'] }, true)).to.equal(null);
+      expect(check('noOrg', { allowedOrgTypes: ['scratch'] }, false)).to.equal(null);
+    });
+
+    it('refuses a type allowedOrgTypes does not allow', () => {
+      expect(check('sandbox', { allowedOrgTypes: ['scratch'] }, false)).to.equal(
+        'org-type="sandbox" is not allowed by allowedOrgTypes. Available: scratch, noOrg'
+      );
+    });
+
+    it('asks for a target org for currentOrg', () => {
+      expect(check('currentOrg', {}, false)).to.contain('pass --target-org or set a default org');
+    });
+  });
+
+  describe('safety net', () => {
+    it('stops an --agent run at a step that would prompt', () => {
+      const agentCommand = Object.create(NewTask.prototype) as any;
+      agentCommand.agentMode = true;
+      expect(() => agentCommand.ensureNotAgentMode('Sandbox selection')).to.throw(
+        /Sandbox selection needs an interactive prompt, which --agent mode never opens/
+      );
+    });
+
+    it('lets an interactive run through', () => {
+      const interactiveCommand = Object.create(NewTask.prototype) as any;
+      interactiveCommand.agentMode = false;
+      expect(() => interactiveCommand.ensureNotAgentMode('Sandbox selection')).to.not.throw();
+    });
+  });
+});
