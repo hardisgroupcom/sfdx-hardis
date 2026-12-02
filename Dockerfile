@@ -112,6 +112,11 @@ RUN npm install --no-cache yarn -g && \
     rm -rf /tmp/* && \
     npm cache clean --force
 
+# Salesforce CLI JIT plugins called by sfdx-hardis, so a CI job never downloads them on first use.
+# Separate step: the cleanup above empties /tmp, where the script is mounted.
+RUN --mount=type=bind,source=ref/docker/install-jit-plugins.sh,target=/tmp/install-jit-plugins.sh \
+    sh /tmp/install-jit-plugins.sh
+
 # Optionally install coding agent CLIs for auto-fix feature
 # Note: some agents may crash on Alpine/musl at runtime. If so, use the Ubuntu-based image instead.
 # Use --build-arg INSTALL_AGENTS=true to include agent CLIs (sfdx-hardis-with-agents images)

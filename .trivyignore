@@ -487,3 +487,61 @@ CVE-2026-118773
 # Go stdlib v1.27.3 compiled into the pebble binary of the Ubuntu base image (usr/bin/pebble), fixed in Go 1.26.11 / 1.27.4. net/http DoS: when MaxBytesReader's limit is exceeded, the "Connection: close" header is set without synchronization and can crash an HTTP/1 server whose handler reads the body while writing headers.
 # Same situation as the pebble entries above: the Go runtime is statically linked into a binary Canonical ships in ubuntu:latest (last pushed 2026-11-12, pebble still built with Go 1.27.3), so nothing in this repo can upgrade it. It goes away when the base image is rebuilt with a patched Go. It needs the binary to run an HTTP server; pebble is Canonical's service manager, never invoked by sfdx-hardis (one-shot CI/CD CLI), so no HTTP server ever exists. Added 2026-11-19.
 CVE-2026-97054
+
+# https://avd.aquasec.com/nvd/cve-2026-137199 (GHSA-ghv9-86vm-4v8m)
+# cross-spawn < 7.1.0: on Windows, a crafted argument passed to a batch file (.bat / .cmd) other than an npm cmd-shim breaks out of its cmd.exe quoting and runs commands (CRITICAL). Fixed in 7.1.0.
+# sfdx-hardis own tree is patched: yarn.lock resolves cross-spawn to 7.1.2. The 7.0.6 copy left in both images belongs to the npm-shrinkwrapped @salesforce/cli (latest 2.159.7 still pins it).
+# The flaw only exists on Windows, where cross-spawn goes through cmd.exe. Both images are Linux (Alpine and Ubuntu), where cross-spawn calls child_process.spawn directly and no cmd.exe parsing ever happens. Remove once @salesforce/cli ships cross-spawn 7.1.0 or later. Added 2026-12-02.
+CVE-2026-137199
+
+# https://avd.aquasec.com/nvd/cve-2026-140004 + cve-2026-140001 + cve-2026-140002 + cve-2026-140003 + cve-2026-140005
+# websocket-driver 0.7.5, five findings from the same batch, fixed in 0.8.0 / 0.8.1:
+#   CVE-2026-140004 draft75/draft76 message parsing corrupts messages or crashes the server (CRITICAL)
+#   CVE-2026-140001 a client sending endless zero-length fragments exhausts the memory of the server (HIGH)
+#   CVE-2026-140002 a client keeping its side open after a close frame makes the server buffer data forever (HIGH)
+#   CVE-2026-140003 a crafted draft76 Sec-WebSocket-Key1 / Key2 handshake header crashes the server (HIGH)
+#   CVE-2026-140005 a pong frame naming an Object method crashes the peer, on Node.js 22 and below only (HIGH)
+# sfdx-hardis own tree is patched: yarn.lock resolves websocket-driver to 0.8.3. The 0.7.5 copies left in both images belong to the npm-shrinkwrapped @salesforce/cli and to sfdx-git-delta (latest 6.45.1), both through @jsforce/jsforce-node > faye > faye-websocket.
+# There, faye is the Streaming API client of jsforce: it only opens client connections to the user's own Salesforce org, and the websocket-driver client always speaks hybi (RFC 6455), never draft75/76. The first four need a hostile client connecting to a websocket-driver server, and no WebSocket server ever runs in the images. The pong crash needs Node.js 22 or below, and both images run Node.js 24. Remove once @salesforce/cli and sfdx-git-delta ship websocket-driver 0.8.1 or later. Added 2026-12-02.
+CVE-2026-140004
+CVE-2026-140001
+CVE-2026-140002
+CVE-2026-140003
+CVE-2026-140005
+
+# https://avd.aquasec.com/nvd/cve-2026-140009 (GHSA-37g9-w4hg-h9qr)
+# ws < 8.23.0: a peer flooding Ping frames while it stops reading makes the other side buffer automatic Pong frames until it runs out of memory (DoS, HIGH). Fixed in 8.23.0.
+# sfdx-hardis own tree is patched: the ws resolution of package.json pins 8.23.0. The 8.21.x copies left in both images belong to the npm-shrinkwrapped @salesforce/cli and to sfdx-git-delta (latest 6.45.1).
+# It needs a hostile WebSocket peer: these copies only talk to the user's own Salesforce org and to local tooling, and the worst case is a crashed one-shot CI job. Remove once @salesforce/cli and sfdx-git-delta ship ws 8.23.0 or later. Added 2026-12-02.
+CVE-2026-140009
+
+# https://avd.aquasec.com/nvd/cve-2026-140006 (GHSA-c859-jr93-m5j4) + cve-2026-140008 (GHSA-cf2h-pxjq-68xw)
+# minimatch, two findings from the same batch:
+#   CVE-2026-140006 minimatch 7.4.0 to 11.0.7: minimatch.escape() leaves a leading "!" or "#" and some other characters unescaped, so the escaped pattern matches more or less than the literal input (MEDIUM). Fixed only in 11.0.8, no backport to 9.x / 10.x.
+#   CVE-2026-140008 minimatch 11.0.0 to 11.0.6: compiling a pattern made of thousands of wildcard path parts takes quadratic time (DoS, HIGH). Fixed in 11.0.7.
+# CVE-2026-140006 is reported on yarn.lock (minimatch 9.0.9 from @salesforce/source-deploy-retrieve, 10.2.6 from @cparra/apexdocs and @oclif/core) and on the same copies in the images. These dependencies only call minimatch() with patterns from their own code and the project's own config, never minimatch.escape(): the only callers of escape() on these majors are glob 10 and 13, which are dev tooling (glob 14, used at runtime, is on the fixed minimatch 11.0.9). Moving them to minimatch 11 means one or two majors past the ranges they declare.
+# CVE-2026-140008 only hits the 11.0.5 copy of @oclif/core inside the npm-shrinkwrapped @salesforce/cli, which matches plugin names against patterns of its own config, never a pattern from an attacker. Remove once the dependencies move to minimatch 11.0.8 and @salesforce/cli ships it. Added 2026-12-02.
+CVE-2026-140006
+CVE-2026-140008
+
+# https://avd.aquasec.com/nvd/cve-2026-140234 to cve-2026-140252
+# node-tar 7.5.22, seventeen findings from the same batch (HIGH), fixed in 8.0.0 / 8.0.2 (7.5.24 for CVE-2026-140242 only): PAX header parsing differentials and forged fields, symlink and linkpath containment bypasses letting tar.x() write links outside the extraction directory, and crashes, deadlocks or memory exhaustion on crafted archives.
+# sfdx-hardis does not depend on tar any more: the dead tar resolution was removed from package.json and yarn.lock. The copies left in both images are the npm bundled with the Node.js runtime and the npm-shrinkwrapped @salesforce/cli (its own tar and its bundled npm). npm latest (12.2.3) still declares tar ^7.5.22 and @salesforce/cli latest (2.159.7) still pins 7.5.22, so there is nothing to upgrade to yet.
+# All of them need a crafted archive. These copies only extract package tarballs that npm install and sf plugins install download from the npm registry, for packages the image build or the project already chose to trust, which can run their own install scripts anyway. sfdx-hardis never hands them an archive from an untrusted source. Remove once npm and @salesforce/cli ship tar 8.0.2 or later. Added 2026-12-02.
+CVE-2026-140234
+CVE-2026-140235
+CVE-2026-140236
+CVE-2026-140238
+CVE-2026-140239
+CVE-2026-140240
+CVE-2026-140241
+CVE-2026-140242
+CVE-2026-140244
+CVE-2026-140245
+CVE-2026-140246
+CVE-2026-140247
+CVE-2026-140248
+CVE-2026-140249
+CVE-2026-140250
+CVE-2026-140251
+CVE-2026-140252

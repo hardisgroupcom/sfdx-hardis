@@ -3,6 +3,7 @@
 ## [beta] (main)
 
 - GitLab: deployment checks and deployments targeting the same org no longer run at the same time.
+- Docker images: the Salesforce CLI plugins that publish an Experience Cloud site and manage scratch org shapes and snapshots are included, so CI jobs no longer download them.
 - Doc: the npm downloads, GitHub stars and contributors numbers of the [home page](https://sfdx-hardis.cloudity.com/) link to their pages.
 
 ## [8.28.0] 2026-11-29

@@ -198,6 +198,8 @@ If you are using CI/CD scripts, use `echo y | sf plugins install ...` to bypass 
 
 For pipelines: the images already contain Node.js, the Salesforce CLI, sfdx-hardis and its plugins, so a job starts without installing anything.
 
+The plugins are sfdx-git-delta, SFDMU, Browserforce, and the Salesforce CLI plugins `@salesforce/plugin-community` and `@salesforce/plugin-signups`, which the Salesforce CLI would otherwise download in every job the first time sfdx-hardis publishes an Experience Cloud site or uses scratch org shapes and snapshots.
+
 > All our Docker images are checked for security issues with [MegaLinter by OX Security](https://megalinter.io/latest/)
 
 > Images are published on both **GitHub Container Registry (ghcr.io)** and **Docker Hub**. Prefer the **ghcr.io** images: their publication does not rely on any long-lived token (it is secured with the workflow's ephemeral credentials), so they have the most secure supply chain. Use the Docker Hub mirror images when your infrastructure can only pull from `docker.io`.
