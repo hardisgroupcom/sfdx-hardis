@@ -86,7 +86,7 @@ Real deployments, after a merge, are not cancelled by the next merge. On GitLab,
 
 With Quick Deploy or delta deployments after merge, every merge must run its own deployment: the next one only deploys its own Pull Request, so the metadata of a skipped merge may never reach the org.
 
-**GitLab**: the `deploy_to_org` jobs of a branch share a resource group. GitLab runs the waiting jobs of a resource group in any order by default, so an older merge could be deployed after a newer one. Set the resource group to run them in pipeline order, once per major branch (`integration`, `uat`, `preprod`, `main`...):
+**GitLab**: the deployment checks and `deploy_to_org` jobs share a resource group for each target branch. Only one simulation or deployment can use that branch's org at a time. GitLab runs waiting jobs in any order by default, so an older merge could be deployed after a newer one. Set the resource group to run them in pipeline order, once per major branch (`integration`, `uat`, `preprod`, `main`...):
 
 ```shell
 curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
@@ -94,7 +94,7 @@ curl --request PUT --header "PRIVATE-TOKEN: <your_access_token>" \
   "https://gitlab.example.com/api/v4/projects/<project_id>/resource_groups/deploy-<branch>"
 ```
 
-The resource group exists once a first `deploy_to_org` job of the branch has run.
+The resource group exists after the first check or deployment job for the branch has run.
 
 **GitHub**: a workflow keeps only one waiting run per branch. When a third merge arrives while a deployment runs and a second one waits, the waiting run is cancelled before it starts. Its pre-deployment and post-deployment actions are not run and, with Quick Deploy or delta deployments, its metadata may never reach the org. To deploy every merge, uncomment `queue: max` in `process-deploy.yml`: up to 100 runs wait for their turn.
 
