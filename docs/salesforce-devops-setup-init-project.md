@@ -118,7 +118,7 @@ To turn it on, follow the page of your platform. Each one also gives the lines t
 
 - [GitLab](salesforce-devops-setup-integration-gitlab.md#one-job-at-a-time-per-org): on by default
 - [GitHub](salesforce-devops-setup-integration-github.md#one-job-at-a-time-per-org)
-- [Azure DevOps](salesforce-devops-setup-integration-azure.md#one-job-at-a-time-per-org): the deployments and major branch checks only, not the Pull Request checks
+- [Azure DevOps](salesforce-devops-setup-integration-azure.md#one-job-at-a-time-per-org): the deployments only, not the Pull Request checks nor the major branch checks
 - [Bitbucket](salesforce-devops-setup-integration-bitbucket.md#one-job-at-a-time-per-org)
 - [Jenkins](salesforce-devops-setup-integration-jenkins.md#one-job-at-a-time-per-org)
 

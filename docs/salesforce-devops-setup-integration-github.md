@@ -45,7 +45,7 @@ Salesforce runs one deployment at a time in an org. With this setting, the deplo
 It is off by default. To turn it on, in `.github/workflows/check-deploy.yml`, `process-deploy.yml` and `check-major-branch-deploy.yml`, uncomment the `concurrency` block that follows the comment "Optional: one job at a time per org", and the `queue: max` line of the workflow `concurrency` at the top of `process-deploy.yml`.
 
 - Turn on the three files together, each block with its `queue: max` line. Without it, GitHub keeps only one waiting job per group: a deployment check joining the group cancels the deployment that was waiting, and that merge is never deployed.
-- `queue: max` needs GitHub.com, or a GitHub Enterprise Server version that supports it. Up to 100 jobs wait per group.
+- `queue: max` is documented for GitHub.com only, not for GitHub Enterprise Server: do not turn this setting on there. Up to 100 jobs wait per group.
 - GitHub does not guarantee in which order the waiting jobs of a group run.
 
 If your pipeline files were created with an older version of sfdx-hardis, add the lines below to them.

@@ -20,10 +20,6 @@
 #     as in the branch filter of the deployment pipeline
 #   - Define enableMajorBranchDeploymentCheck: true in config/.sfdx-hardis.yml to see the result of each
 #     branch in the VS Code DevOps Pipeline
-#   - Optional: one job at a time per org, so the check never runs at the same time as a deployment of the
-#     same org: set up the deploy-<branch> variable groups and their "Exclusive lock" check as described in
-#     azure-pipelines-deployment.yml, then uncomment "lockBehavior: sequential" and the "group" line of the variables below
-#     Doc: https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-azure/#one-job-at-a-time-per-org
 #
 # More info at https://sfdx-hardis.cloudity.com/salesforce-devops-setup-major-branch-check/
 
@@ -33,18 +29,12 @@ name: Check Major Branch Deployment
 trigger: none
 pr: none
 
-# Optional: one job at a time per org (see the setup above). Without "sequential", Azure uses "runLatest":
-# only the latest waiting run gets the lock, the other waiting runs do not run.
-# lockBehavior: sequential
-
 # Mandatory variables, used by jobs
 variables:
   - name: FORCE_COLOR
     value: "1"
   - name: BRANCH_NAME
     value: $[replace(variables['Build.SourceBranch'], 'refs/heads/', '')]
-  # Optional: one job at a time per org (see the setup above): the variable group of the branch, with its Exclusive lock check
-  # - group: deploy-${{ variables['Build.SourceBranchName'] }}
 
 jobs:
   - job: MajorBranchDeploymentCheck

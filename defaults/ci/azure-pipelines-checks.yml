@@ -29,8 +29,7 @@
 #     need to manually select it again) and keep the default settings for the other options then save.
 #         This causes the pipeline to be triggered on Pull Requests even if we previously disabled it.
 #
-#   One job at a time per org: the deployment and major branch check pipelines can share an Exclusive lock per org,
-#   but this pipeline cannot take it. The target branch of a Pull Request is not known yet when Azure reads this
+#   One job at a time per org: the deployment pipeline can take an Exclusive lock per org, but this pipeline cannot. The target branch of a Pull Request is not known yet when Azure reads this
 #   file, and the name of a variable group must be. A deployment check that targets a busy org waits in the org.
 #   Doc: https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-azure/#one-job-at-a-time-per-org
 
