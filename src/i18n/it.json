@@ -5049,6 +5049,8 @@
   "workBranchRemoteCheckFailed": "Impossibile chiedere al remote se il branch {{branch}} esiste ({{message}}). Vengono controllati solo i branch dell'ultimo fetch, che potrebbero non includerlo.",
   "workInDeveloperSandboxDescription": "Lavora in una sandbox per sviluppatori fornita dal tuo Release Manager",
   "workNewBackpromoteHint": "Per portare nella tua sandbox i metadati che il team ha unito in {{branch}}, esegui un backpromote (pannello Backpromote in VS Code, o sf hardis:work:backpromote): {{docUrl}}",
+  "workNewOrgTypeNeedsTargetOrg": "org-type=\"currentOrg\" richiede una org di destinazione: passa --target-org",
+  "workNewOrgTypeNotAllowed": "org-type=\"{{orgType}}\" non è consentito da allowedOrgTypes. Disponibili: {{available}}",
   "workRefreshDeprecatedUseBackpromote": "Questo comando e' obsoleto. Usa \"sf hardis:work:backpromote\" al suo posto.",
   "workSaveOnBackpromoteBranch": "{{branch}} è un branch di backpromote: contiene solo i merge manuali di un backpromote verso una sandbox e non viene mai pubblicato come User Story. Torna prima sul tuo branch (git checkout <il tuo branch>, poi git stash pop se il backpromote ha messo da parte le tue modifiche) e fai il merge di {{parentBranch}} al suo interno.",
   "workSaveOnPromotionBranch": "Il branch {{branch}} è un promotion branch, assemblato con cherry-pick di User Story mergiate. La pulizia e gli aggiornamenti del manifest di questo comando non sono pensati per esso: controlla le modifiche apportate prima di fare commit.",

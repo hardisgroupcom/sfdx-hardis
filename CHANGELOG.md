@@ -2,6 +2,7 @@
 
 ## [beta] (main)
 
+- [hardis:work:new](https://sfdx-hardis.cloudity.com/hardis/work/new/): agent mode never waits for an answer anymore, and the org type can be chosen up front.
 - Doc: the npm downloads, GitHub stars and contributors numbers of the [home page](https://sfdx-hardis.cloudity.com/) link to their pages.
 
 ## [8.28.0] 2026-11-29

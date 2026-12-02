@@ -5046,6 +5046,8 @@
   "workBranchRemoteCheckFailed": "ブランチ {{branch}} がリモートに存在するか確認できませんでした ({{message}})。最後の fetch のブランチのみを確認するため、見落とす可能性があります。",
   "workInDeveloperSandboxDescription": "リリースマネージャーから提供された開発者 Sandbox で作業する",
   "workNewBackpromoteHint": "チームが {{branch}} にマージしたメタデータを sandbox に取り込むには、backpromote を実行してください (VS Code の Backpromote パネル、または sf hardis:work:backpromote): {{docUrl}}",
+  "workNewOrgTypeNeedsTargetOrg": "org-type=\"currentOrg\" にはターゲット組織が必要です: --target-org を指定してください",
+  "workNewOrgTypeNotAllowed": "org-type=\"{{orgType}}\" は allowedOrgTypes で許可されていません。利用可能: {{available}}",
   "workRefreshDeprecatedUseBackpromote": "このコマンドは非推奨です。代わりに \"sf hardis:work:backpromote\" を使用してください。",
   "workSaveOnBackpromoteBranch": "{{branch}} は backpromote branch です: sandbox への backpromote の手動 merge のみを保持し、User Story として公開されることはありません。まずご自身の branch に戻り (git checkout <your branch>、backpromote が変更を stash した場合は git stash pop)、そこに {{parentBranch}} を merge してください。",
   "workSaveOnPromotionBranch": "ブランチ {{branch}} は、merge 済みのユーザーストーリーを cherry-pick して組み立てたプロモーションブランチです。このコマンドのクリーニングとマニフェスト更新はこのブランチ向けではありません: commit する前に加えられた変更を確認してください。",

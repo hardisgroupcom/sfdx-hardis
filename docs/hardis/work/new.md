@@ -18,7 +18,7 @@ This command guides you through the process of preparing your local environment 
 
 Key features include:
 
-- **Git Branch Management:** Creates a new Git branch with a formatted name based on your User Story details, based on the latest version of the target branch. The new branch is created from `origin/<target>` instead of checking out the target branch locally, so it works even when the target branch is already checked out in another git worktree. Branch naming conventions can be customized via the `branchPrefixChoices` property in `.sfdx-hardis.yml`. A new User Story never reuses an existing branch: if a branch with the same name already exists, locally or on the remote, the command says so and asks for another name (in `--agent` mode or in CI, where nobody can answer, it adds a number suffix instead: `-2`, `-3`...). When the remote can not be reached, only the branches of the last fetch are checked, with a warning.
+- **Git Branch Management:** Creates a new Git branch with a formatted name based on your User Story details, based on the latest version of the target branch. The new branch is created from `origin/<target>` instead of checking out the target branch locally, so it works even when the target branch is already checked out in another git worktree. Branch naming conventions can be customized via the `branchPrefixChoices` property in `.sfdx-hardis.yml`. A new User Story never reuses an existing branch: if a branch with the same name already exists, locally or on the remote, the command says so and asks for another name (in `--agent` mode or in CI, where nobody can answer, it adds a number suffix instead: `-2`, `-3`...). When the remote cannot be reached, only the branches of the last fetch are checked, with a warning.
 
 - **Org Provisioning & Initialization:** Facilitates the creation and initialization of either a scratch org or a source-tracked sandbox. The configuration for org initialization (e.g., package installation, source push, permission set assignments, Apex script execution, data loading) can be defined in `config/.sfdx-hardis.yml
 - **Project-Specific Configuration:** Supports defining multiple target branches (`availableTargetBranches`) and projects (`availableProjects`) in `.sfdx-hardis.yml`, allowing for tailored User Stories workflows.
@@ -47,12 +47,11 @@ Required in agent mode:
 Optional in agent mode:
 
 - `--branch-prefix` (must be one of configured `branchPrefixChoices` values, usually `feature`, `fix`, or `retrofit`)
+- `--org-type` (`scratch`, `sandbox`, `currentOrg` or `noOrg`: `scratch` and `sandbox` must be allowed by `allowedOrgTypes`)
 
-In `--agent` mode, org type is computed automatically:
+In `--agent` mode, the org type is the value of `--org-type`, otherwise the first value of `allowedOrgTypes`, otherwise `currentOrg`. A sandbox cannot be chosen or created without a prompt, so `sandbox` works in the `--target-org` org, like `currentOrg`: both need `--target-org`. A step that would still need a prompt stops the command with an error instead of waiting for an answer.
 
-- `currentOrg` when `allowedOrgTypes` is missing
-- `currentOrg` when `allowedOrgTypes` only contains `sandbox`
-- otherwise first value of `allowedOrgTypes`
+Without `--agent`, `--org-type` skips the org type prompt.
 
 In `--agent` mode, the command also computes automatically:
 
@@ -113,20 +112,21 @@ _A new User Story branch created from integration, with the developer sandbox it
 
 ## Parameters
 
-| Name                  |  Type   | Description                                                                                   | Default | Required | Options |
-|:----------------------|:-------:|:----------------------------------------------------------------------------------------------|:-------:|:--------:|:-------:|
-| agent                 | boolean | Run in non-interactive mode for agents and automation                                         |         |          |         |
-| branch-prefix         | option  | Branch prefix to use (must be in configured branchPrefixChoices, e.g. feature, fix, retrofit) |         |          |         |
-| debug<br/>-d          | boolean | Activate debug mode (more logs)                                                               |         |          |         |
-| flags-dir             | option  | Import flag values from a directory.                                                          |         |          |         |
-| json                  | boolean | Format output as json.                                                                        |         |          |         |
-| open-org              | boolean | Open the selected org in browser                                                              |         |          |         |
-| skipauth              | boolean | Skip authentication check when a default username is required                                 |         |          |         |
-| target-branch         | option  | Target branch to branch from                                                                  |         |          |         |
-| target-dev-hub<br/>-v | option  | Username or alias of the Dev Hub org.                                                         |         |          |         |
-| target-org<br/>-o     | option  | Username or alias of the target org.                                                          |         |          |         |
-| task-name             | option  | Task name used in created branch name                                                         |         |          |         |
-| websocket             | option  | Websocket host:port for VsCode SFDX Hardis UI integration                                     |         |          |         |
+| Name                  |  Type   | Description                                                                                                                                                                                           | Default | Required |                   Options                    |
+|:----------------------|:-------:|:------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:-------:|:--------:|:--------------------------------------------:|
+| agent                 | boolean | Run in non-interactive mode for agents and automation                                                                                                                                                 |         |          |                                              |
+| branch-prefix         | option  | Branch prefix to use (must be in configured branchPrefixChoices, e.g. feature, fix, retrofit)                                                                                                         |         |          |                                              |
+| debug<br/>-d          | boolean | Activate debug mode (more logs)                                                                                                                                                                       |         |          |                                              |
+| flags-dir             | option  | Import flag values from a directory.                                                                                                                                                                  |         |          |                                              |
+| json                  | boolean | Format output as json.                                                                                                                                                                                |         |          |                                              |
+| open-org              | boolean | Open the selected org in browser                                                                                                                                                                      |         |          |                                              |
+| org-type              | option  | Type of org to work in, instead of the org type prompt. scratch and sandbox must be allowed by allowedOrgTypes, currentOrg needs --target-org. In --agent mode, sandbox works in the --target-org org |         |          | sandbox<br/>scratch<br/>currentOrg<br/>noOrg |
+| skipauth              | boolean | Skip authentication check when a default username is required                                                                                                                                         |         |          |                                              |
+| target-branch         | option  | Target branch to branch from                                                                                                                                                                          |         |          |                                              |
+| target-dev-hub<br/>-v | option  | Username or alias of the Dev Hub org.                                                                                                                                                                 |         |          |                                              |
+| target-org<br/>-o     | option  | Username or alias of the target org.                                                                                                                                                                  |         |          |                                              |
+| task-name             | option  | Task name used in created branch name                                                                                                                                                                 |         |          |                                              |
+| websocket             | option  | Websocket host:port for VsCode SFDX Hardis UI integration                                                                                                                                             |         |          |                                              |
 
 ## Examples
 
@@ -140,6 +140,10 @@ $ sf hardis:work:new --agent --task-name "MYPROJECT-123 My Story" --target-branc
 
 ```shell
 $ sf hardis:work:new --agent --task-name "MYPROJECT-123 My Story" --target-branch integration --branch-prefix retrofit
+```
+
+```shell
+$ sf hardis:work:new --agent --task-name "MYPROJECT-123 My Story" --target-branch integration --org-type sandbox --target-org my-dev-sandbox
 ```
 
 

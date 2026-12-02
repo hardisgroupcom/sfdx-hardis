@@ -48,7 +48,7 @@ This command guides you through the process of preparing your local environment 
 
 Key features include:
 
-- **Git Branch Management:** Creates a new Git branch with a formatted name based on your User Story details, based on the latest version of the target branch. The new branch is created from \`origin/<target>\` instead of checking out the target branch locally, so it works even when the target branch is already checked out in another git worktree. Branch naming conventions can be customized via the \`branchPrefixChoices\` property in \`.sfdx-hardis.yml\`. A new User Story never reuses an existing branch: if a branch with the same name already exists, locally or on the remote, the command says so and asks for another name (in \`--agent\` mode or in CI, where nobody can answer, it adds a number suffix instead: \`-2\`, \`-3\`...). When the remote can not be reached, only the branches of the last fetch are checked, with a warning.
+- **Git Branch Management:** Creates a new Git branch with a formatted name based on your User Story details, based on the latest version of the target branch. The new branch is created from \`origin/<target>\` instead of checking out the target branch locally, so it works even when the target branch is already checked out in another git worktree. Branch naming conventions can be customized via the \`branchPrefixChoices\` property in \`.sfdx-hardis.yml\`. A new User Story never reuses an existing branch: if a branch with the same name already exists, locally or on the remote, the command says so and asks for another name (in \`--agent\` mode or in CI, where nobody can answer, it adds a number suffix instead: \`-2\`, \`-3\`...). When the remote cannot be reached, only the branches of the last fetch are checked, with a warning.
 
 - **Org Provisioning & Initialization:** Facilitates the creation and initialization of either a scratch org or a source-tracked sandbox. The configuration for org initialization (e.g., package installation, source push, permission set assignments, Apex script execution, data loading) can be defined in \`config/.sfdx-hardis.yml\
 
@@ -78,12 +78,11 @@ Required in agent mode:
 Optional in agent mode:
 
 - \`--branch-prefix\` (must be one of configured \`branchPrefixChoices\` values, usually \`feature\`, \`fix\`, or \`retrofit\`)
+- \`--org-type\` (\`scratch\`, \`sandbox\`, \`currentOrg\` or \`noOrg\`: \`scratch\` and \`sandbox\` must be allowed by \`allowedOrgTypes\`)
 
-In \`--agent\` mode, org type is computed automatically:
+In \`--agent\` mode, the org type is the value of \`--org-type\`, otherwise the first value of \`allowedOrgTypes\`, otherwise \`currentOrg\`. A sandbox cannot be chosen or created without a prompt, so \`sandbox\` works in the \`--target-org\` org, like \`currentOrg\`: both need \`--target-org\`. A step that would still need a prompt stops the command with an error instead of waiting for an answer.
 
-- \`currentOrg\` when \`allowedOrgTypes\` is missing
-- \`currentOrg\` when \`allowedOrgTypes\` only contains \`sandbox\`
-- otherwise first value of \`allowedOrgTypes\`
+Without \`--agent\`, \`--org-type\` skips the org type prompt.
 
 In \`--agent\` mode, the command also computes automatically:
 
@@ -134,10 +133,13 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
   public static examples = [
     '$ sf hardis:work:new',
     '$ sf hardis:work:new --agent --task-name "MYPROJECT-123 My Story" --target-branch integration',
-    '$ sf hardis:work:new --agent --task-name "MYPROJECT-123 My Story" --target-branch integration --branch-prefix retrofit'
+    '$ sf hardis:work:new --agent --task-name "MYPROJECT-123 My Story" --target-branch integration --branch-prefix retrofit',
+    '$ sf hardis:work:new --agent --task-name "MYPROJECT-123 My Story" --target-branch integration --org-type sandbox --target-org my-dev-sandbox'
   ];
 
   // public static args = [{name: 'file'}];
+
+  private static readonly ORG_TYPES = ['sandbox', 'scratch', 'currentOrg', 'noOrg'] as const;
 
   public static flags: any = {
     agent: Flags.boolean({
@@ -152,6 +154,11 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     }),
     'branch-prefix': Flags.string({
       description: 'Branch prefix to use (must be in configured branchPrefixChoices, e.g. feature, fix, retrofit)',
+    }),
+    'org-type': Flags.string({
+      description:
+        'Type of org to work in, instead of the org type prompt. scratch and sandbox must be allowed by allowedOrgTypes, currentOrg needs --target-org. In --agent mode, sandbox works in the --target-org org',
+      options: [...NewTask.ORG_TYPES],
     }),
     'open-org': Flags.boolean({
       default: false,
@@ -177,6 +184,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
 
   protected targetBranch: string;
   protected debugMode = false;
+  protected agentMode = false;
 
   /* jscpd:ignore-end */
 
@@ -185,18 +193,27 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     this.debugMode = flags.debug || false;
 
     const config = await getConfig('project');
-    const agentMode = flags.agent === true;
-    const agentInputs = agentMode ? await this.validateAgentInputs(flags, config) : null;
+    this.agentMode = flags.agent === true;
+    const hasTargetOrg = Boolean(flags['target-org']?.getUsername());
+    const agentInputs = this.agentMode ? await this.validateAgentInputs(flags, config) : null;
+    // Checked before anything is created, like --branch-prefix (validateAgentInputs covers --agent mode)
+    const requestedOrgType = flags['org-type'];
+    if (!this.agentMode && requestedOrgType) {
+      const orgTypeError = this.checkRequestedOrgType(requestedOrgType, config, hasTargetOrg);
+      if (orgTypeError) {
+        throw new SfError(orgTypeError);
+      }
+    }
 
     uxLog("action", this, c.cyan(t('creatingNewUserStoryDevOrConfig')));
-    if (!agentMode) {
+    if (!this.agentMode) {
       uxLog("log", this, c.grey(t('whenUnsurePressEnterToUseThe')));
     }
 
     // Make sure the git status is clean, to not delete uncommitted updates
     await checkGitClean({ allowStash: true });
 
-    this.targetBranch = agentMode
+    this.targetBranch = this.agentMode
       ? agentInputs.targetBranch
       : (flags['target-branch'] || await selectTargetBranch());
 
@@ -229,7 +246,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     // Select project if multiple projects are defined in availableProjects .sfdx-hardis.yml property
     let projectBranchPart = '';
     const availableProjects = config.availableProjects || [];
-    if (!agentMode && availableProjects.length > 1) {
+    if (!this.agentMode && availableProjects.length > 1) {
       const projectResponse = await prompts({
         type: 'select',
         name: 'project',
@@ -247,7 +264,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     }
 
     // Request info to build branch name. ex features/config/MYTASK
-    const response = agentMode
+    const response = this.agentMode
       ? { branch: agentInputs.branchPrefix }
       : requestedBranchPrefix
         ? { branch: requestedBranchPrefix }
@@ -267,7 +284,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     // newTaskNameRegex is always checked against the name as typed by the user: the normalization
     // into a git-compatible branch name (spaces become "-") happens only once the name is validated.
     let taskName: string;
-    if (agentMode) {
+    if (this.agentMode) {
       // Already validated against newTaskNameRegex in validateAgentInputs
       taskName = agentInputs.normalizedTaskName;
     } else if (flags['task-name']) {
@@ -288,7 +305,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     // carry its commits into the new Pull Request. The user picks another name instead, and when
     // nobody can be asked (CI, --agent) a number suffix makes the name free.
     let branchName = `${projectBranchPart}${response.branch || 'feature'}/${taskName}`;
-    if (agentMode || isCI) {
+    if (this.agentMode || isCI) {
       const freeBranchName = await firstFreeWorkBranchName(branchName);
       if (freeBranchName !== branchName) {
         uxLog("warning", this, c.yellow(t('workBranchAlreadyExistsUsingSuffix', { branch: branchName, newBranch: freeBranchName })));
@@ -312,7 +329,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     // Update config if necessary
     if (config.developmentBranch !== this.targetBranch && (config.availableTargetBranches || null) == null) {
       let shouldUpdateDefaultTargetBranch = false;
-      if (agentMode) {
+      if (this.agentMode) {
         shouldUpdateDefaultTargetBranch = false;
       } else {
         const updateDefaultBranchRes = await prompts({
@@ -335,25 +352,26 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     await setConfig('user', { localStorageBranchTargets: localStorageBranchTargets });
 
     // Get allowed work org types from config if possible
-    const allowedOrgTypes = config?.allowedOrgTypes || [];
+    const allowedOrgTypes = this.readAllowedOrgTypes(config);
     let selectedOrgType = allowedOrgTypes.length == 1 ? allowedOrgTypes[0] : null;
     // If necessary, Prompt if you want to use a scratch org or a tracked sandbox org, or no org
+    const selectableOrgTypes = this.listSelectableOrgTypes(config, hasTargetOrg);
     const orgTypeChoices: any[] = [];
-    if (allowedOrgTypes.includes('sandbox') || allowedOrgTypes.length === 0) {
+    if (selectableOrgTypes.includes('sandbox')) {
       orgTypeChoices.push({
         title: t('choiceSandboxOrgWithSourceTracking'),
         value: 'sandbox',
         description: t('workInDeveloperSandboxDescription'),
       });
     }
-    if (allowedOrgTypes.includes('scratch') || allowedOrgTypes.length === 0) {
+    if (selectableOrgTypes.includes('scratch')) {
       orgTypeChoices.push({
         title: t('choiceScratchOrg'),
         value: 'scratch',
         description: t('scratchOrgsConfiguredCreateOrReuse'),
       });
     }
-    if (flags['target-org'] && flags['target-org']?.getConnection()) {
+    if (selectableOrgTypes.includes('currentOrg')) {
       orgTypeChoices.push({
         title: `😎 Current org ${flags['target-org']?.getConnection().instanceUrl.replace("https://", "")}`,
         value: 'currentOrg',
@@ -365,8 +383,10 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
       value: 'noOrg',
       description: t('workWithXmlAndSfdxHardisConfigOnly'),
     });
-    if (agentMode) {
+    if (this.agentMode) {
       selectedOrgType = agentInputs.selectedOrgType;
+    } else if (requestedOrgType) {
+      selectedOrgType = requestedOrgType;
     } else {
       const orgTypeResponse = await prompts({
         type: 'select',
@@ -440,10 +460,12 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
       '  --task-name <name>',
       '  --target-branch <branch>',
       '  --branch-prefix <prefix> (optional, must be in configured branchPrefixChoices)',
+      '  --org-type <scratch|sandbox|currentOrg|noOrg> (optional, scratch and sandbox must be allowed by allowedOrgTypes)',
       '  --open-org (optional, opens org in browser when set)',
       '  branch-prefix in --agent mode: value from --branch-prefix, else first configured prefix, else feature',
       '  project is never used in --agent mode',
-      '  org-type is auto-selected in --agent mode: currentOrg when allowedOrgTypes is missing or starts with sandbox, else first allowedOrgTypes value',
+      '  org-type in --agent mode: value from --org-type, else first allowedOrgTypes value, else currentOrg',
+      '  sandbox in --agent mode works in the --target-org org (currentOrg): a sandbox cannot be chosen or created without a prompt',
       '  scratch mode is auto-selected in --agent mode: always new',
       'In --agent mode, sandbox init and updating default target branch are always skipped.',
     ].join('\n');
@@ -469,18 +491,6 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     ];
     const branchPrefixChoices = config.branchPrefixChoices || defaultBranchPrefixChoices;
     return branchPrefixChoices[0]?.value || 'feature';
-  }
-
-  private computeAgentOrgType(config: any): 'scratch' | 'sandbox' | 'currentOrg' | 'noOrg' {
-    const allowedOrgTypes = config?.allowedOrgTypes || [];
-    if (!Array.isArray(allowedOrgTypes) || allowedOrgTypes.length === 0) {
-      return 'currentOrg';
-    }
-    // Force currentOrg only when sandbox is the ONLY allowed type (can't create sandbox non-interactively)
-    if (allowedOrgTypes.every((t: string) => t === 'sandbox')) {
-      return 'currentOrg';
-    }
-    return allowedOrgTypes[0];
   }
 
   private parseProjectValue(project: string): string {
@@ -551,8 +561,24 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
       available.push(`project: ignored in --agent mode. Configured values: ${this.toOptionList(availableProjects)}`);
     }
 
-    const orgType = this.computeAgentOrgType(config);
-    available.push(`org-type: auto-selected as ${orgType}`);
+    const hasTargetOrg = Boolean(flags['target-org']?.getUsername());
+    const requestedOrgType = flags['org-type'] || null;
+    // A missing --target-org for currentOrg is reported once, below, with the org type actually used
+    if (requestedOrgType && requestedOrgType !== 'currentOrg') {
+      const orgTypeError = this.checkRequestedOrgType(requestedOrgType, config, hasTargetOrg);
+      if (orgTypeError) {
+        missing.push(orgTypeError);
+      }
+    }
+    const orgType = this.computeAgentOrgType(config, requestedOrgType);
+    if (!(NewTask.ORG_TYPES as readonly string[]).includes(orgType)) {
+      missing.push(
+        `allowedOrgTypes contains unknown org type "${orgType}". Known: ${this.toOptionList([...NewTask.ORG_TYPES])}. Pass --org-type or fix .sfdx-hardis.yml`
+      );
+    }
+    available.push(
+      `org-type: ${requestedOrgType ? `selected ${requestedOrgType}` : 'auto-selected'}, works in ${orgType}. Available: ${this.toOptionList(this.listSelectableOrgTypes(config, hasTargetOrg))}`
+    );
 
     const taskNameRaw = flags['task-name'];
     if (!taskNameRaw) {
@@ -592,8 +618,8 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     }
     available.push(`open-org: ${flags['open-org'] === true ? 'enabled' : 'disabled'}`);
 
-    if (orgType === 'currentOrg' && !flags['target-org']?.getUsername()) {
-      missing.push('target-org is required because selected org-type is currentOrg');
+    if (orgType === 'currentOrg' && !hasTargetOrg) {
+      missing.push('target-org is required: in --agent mode, org-type currentOrg and sandbox work in the --target-org org');
     }
 
     if (missing.length > 0) {
@@ -615,10 +641,47 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     };
   }
 
+  // Error message when --org-type is not one of the org types the prompt would offer, else null
+  private checkRequestedOrgType(requestedOrgType: string, config: any, hasTargetOrg: boolean): string | null {
+    const selectableOrgTypes = this.listSelectableOrgTypes(config, hasTargetOrg);
+    if (selectableOrgTypes.includes(requestedOrgType)) {
+      return null;
+    }
+    if (requestedOrgType === 'currentOrg') {
+      return t('workNewOrgTypeNeedsTargetOrg');
+    }
+    return t('workNewOrgTypeNotAllowed', { orgType: requestedOrgType, available: this.toOptionList(selectableOrgTypes) });
+  }
+
+  // Returns the raw allowedOrgTypes value when it is not a known org type, so the caller can report it
+  private computeAgentOrgType(config: any, requestedOrgType: string | null = null): string {
+    const orgType = requestedOrgType || this.readAllowedOrgTypes(config)[0] || 'currentOrg';
+    // A sandbox cannot be listed, chosen or created without a prompt: in --agent mode,
+    // the developer sandbox is the --target-org org
+    return orgType === 'sandbox' ? 'currentOrg' : orgType;
+  }
+
+  // The org types the org type prompt offers: sandbox and scratch when allowedOrgTypes allows them
+  // (all of them when it is not set), currentOrg with a target org, noOrg always
+  private listSelectableOrgTypes(config: any, hasTargetOrg: boolean): string[] {
+    const allowedOrgTypes = this.readAllowedOrgTypes(config);
+    return NewTask.ORG_TYPES.filter((orgType) => {
+      if (orgType === 'sandbox' || orgType === 'scratch') {
+        return allowedOrgTypes.length === 0 || allowedOrgTypes.includes(orgType);
+      }
+      return orgType === 'noOrg' || hasTargetOrg;
+    });
+  }
+
+  private readAllowedOrgTypes(config: any): string[] {
+    return Array.isArray(config?.allowedOrgTypes) ? config.allowedOrgTypes : [];
+  }
+
   async promptTaskName(validationRegex: string | null, taskNameExample: string | null) {
     if (taskNameExample == null) {
       taskNameExample = 'MYPROJECT-123 Update account status validation rule';
     }
+    this.ensureNotAgentMode('User Story name');
     const taskResponse = await prompts({
       type: 'text',
       name: 'taskName',
@@ -664,6 +727,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
         : null;
     }
 
+    this.ensureNotAgentMode('Scratch org selection');
     const hubOrgUsername = flags['target-dev-hub']?.getUsername();
     // A scratch org a major branch deploys to is not a place to build a User Story in
     const majorOrgUsernames = (await listMajorOrgs()).map((majorOrg: any) => majorOrg.targetUsername).filter(Boolean);
@@ -786,6 +850,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
       if (agentInputs) {
         shouldOpenOrg = agentInputs.openOrg === true;
       } else {
+        this.ensureNotAgentMode('Opening the org');
         const openOrgRes = await prompts({
           type: 'confirm',
           name: 'value',
@@ -811,6 +876,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
   }
 
   private async promptSandbox(flags: any, branchName: any) {
+    this.ensureNotAgentMode('Sandbox selection');
     const hubOrgUsername = flags['target-dev-hub']?.getUsername();
     const sandboxOrgList = await MetadataUtils.listLocalOrgs('devSandbox', { devHubUsername: hubOrgUsername });
     const defaultSandbox = sandboxOrgList.find((org: any) => {
@@ -892,5 +958,12 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
       openOrg = true;
     }
     return { orgUsername, instanceUrl, openOrg };
+  }
+
+  // Safety net: a step that would open a prompt stops an --agent run with a clear error instead
+  private ensureNotAgentMode(step: string): void {
+    if (this.agentMode) {
+      this.throwAgentValidationError([`${step} needs an interactive prompt, which --agent mode never opens`], []);
+    }
   }
 }
