@@ -80,7 +80,7 @@ Optional in agent mode:
 - \`--branch-prefix\` (must be one of configured \`branchPrefixChoices\` values, usually \`feature\`, \`fix\`, or \`retrofit\`)
 - \`--org-type\` (\`scratch\`, \`sandbox\`, \`currentOrg\` or \`noOrg\`: \`scratch\` and \`sandbox\` must be allowed by \`allowedOrgTypes\`)
 
-In \`--agent\` mode, the org type is the value of \`--org-type\`, otherwise the first value of \`allowedOrgTypes\`, otherwise \`currentOrg\`. A sandbox cannot be chosen or created without a prompt, so \`sandbox\` works in the \`--target-org\` org, like \`currentOrg\`: both need \`--target-org\`. A step that would still need a prompt stops the command with an error instead of waiting for an answer.
+In \`--agent\` mode, the org type is the value of \`--org-type\`, otherwise the first value of \`allowedOrgTypes\`, otherwise \`currentOrg\`. A sandbox cannot be chosen or created without a prompt, so \`sandbox\` works in the \`--target-org\` org, like \`currentOrg\`: both need a target org, passed with \`--target-org\` or set as the default org (\`sf config set target-org\`). A step that would still need a prompt stops the command with an error instead of waiting for an answer.
 
 Without \`--agent\`, \`--org-type\` skips the org type prompt.
 
@@ -157,7 +157,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     }),
     'org-type': Flags.string({
       description:
-        'Type of org to work in, instead of the org type prompt. scratch and sandbox must be allowed by allowedOrgTypes, currentOrg needs --target-org. In --agent mode, sandbox works in the --target-org org',
+        'Type of org to work in, instead of the org type prompt. scratch and sandbox must be allowed by allowedOrgTypes, currentOrg needs a target org (--target-org or the default org). In --agent mode, sandbox works in that org',
       options: [...NewTask.ORG_TYPES],
     }),
     'open-org': Flags.boolean({
@@ -465,7 +465,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
       '  branch-prefix in --agent mode: value from --branch-prefix, else first configured prefix, else feature',
       '  project is never used in --agent mode',
       '  org-type in --agent mode: value from --org-type, else first allowedOrgTypes value, else currentOrg',
-      '  sandbox in --agent mode works in the --target-org org (currentOrg): a sandbox cannot be chosen or created without a prompt',
+      '  sandbox in --agent mode works in the target org (currentOrg, from --target-org or the default org): a sandbox cannot be chosen or created without a prompt',
       '  scratch mode is auto-selected in --agent mode: always new',
       'In --agent mode, sandbox init and updating default target branch are always skipped.',
     ].join('\n');
@@ -619,7 +619,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     available.push(`open-org: ${flags['open-org'] === true ? 'enabled' : 'disabled'}`);
 
     if (orgType === 'currentOrg' && !hasTargetOrg) {
-      missing.push('target-org is required: in --agent mode, org-type currentOrg and sandbox work in the --target-org org');
+      missing.push('a target org is required: in --agent mode, org-type currentOrg and sandbox work in the target org. Pass --target-org or set a default org (sf config set target-org)');
     }
 
     if (missing.length > 0) {

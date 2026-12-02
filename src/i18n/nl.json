@@ -5049,7 +5049,7 @@
   "workBranchRemoteCheckFailed": "Kon de remote niet vragen of branch {{branch}} bestaat ({{message}}). Alleen de branches van de laatste fetch worden gecontroleerd, en daarin kan hij ontbreken.",
   "workInDeveloperSandboxDescription": "Werken in een developer sandbox aangeleverd door je Release Manager",
   "workNewBackpromoteHint": "Om de metadata die het team in {{branch}} heeft gemerged naar je sandbox te halen, voer je een backpromote uit (Backpromote-paneel in VS Code, of sf hardis:work:backpromote): {{docUrl}}",
-  "workNewOrgTypeNeedsTargetOrg": "org-type=\"currentOrg\" heeft een doel-org nodig: geef --target-org mee",
+  "workNewOrgTypeNeedsTargetOrg": "org-type=\"currentOrg\" heeft een doel-org nodig: geef --target-org mee of stel een standaard-org in (sf config set target-org)",
   "workNewOrgTypeNotAllowed": "org-type=\"{{orgType}}\" is niet toegestaan door allowedOrgTypes. Beschikbaar: {{available}}",
   "workRefreshDeprecatedUseBackpromote": "Dit commando is verouderd. Gebruik \"sf hardis:work:backpromote\" in plaats daarvan.",
   "workSaveOnBackpromoteBranch": "{{branch}} is een backpromote branch: die bevat alleen de handmatige merges van een backpromote naar een sandbox en wordt nooit als User Story gepubliceerd. Ga eerst terug naar je eigen branch (git checkout <je branch>, daarna git stash pop als de backpromote je wijzigingen heeft gestasht) en merge {{parentBranch}} erin.",

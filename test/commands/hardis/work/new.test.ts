@@ -180,7 +180,7 @@ describe('hardis:work:new org type', () => {
 
     it('asks for --target-org when sandbox comes first and none is given', async () => {
       const message = await agentError({ ...baseFlags }, { ...baseConfig, allowedOrgTypes: ['sandbox', 'scratch'] });
-      expect(message).to.contain('target-org is required');
+      expect(message).to.contain('a target org is required');
     });
 
     it('refuses an unknown type in allowedOrgTypes instead of working without an org', async () => {
@@ -216,7 +216,7 @@ describe('hardis:work:new org type', () => {
         { ...baseFlags, 'org-type': 'sandbox' },
         { ...baseConfig, allowedOrgTypes: ['sandbox', 'scratch'] }
       );
-      expect(message).to.contain('target-org is required');
+      expect(message).to.contain('a target org is required');
     });
 
     it('refuses a type allowedOrgTypes does not allow, listing the allowed ones', async () => {
@@ -237,7 +237,7 @@ describe('hardis:work:new org type', () => {
 
     it('reports a missing --target-org for currentOrg only once', async () => {
       const message = await agentError({ ...baseFlags, 'org-type': 'currentOrg' }, baseConfig);
-      expect(message.match(/target-org is required/g)?.length).to.equal(1);
+      expect(message.match(/a target org is required/g)?.length).to.equal(1);
       expect(message).to.not.contain('needs a target org');
     });
   });
@@ -260,7 +260,7 @@ describe('hardis:work:new org type', () => {
     });
 
     it('asks for a target org for currentOrg', () => {
-      expect(check('currentOrg', {}, false)).to.contain('pass --target-org');
+      expect(check('currentOrg', {}, false)).to.contain('pass --target-org or set a default org');
     });
   });
 

@@ -5048,7 +5048,7 @@
   "workBranchRemoteCheckFailed": "Der Remote konnte nicht gefragt werden, ob der Branch {{branch}} existiert ({{message}}). Nur die Branches des letzten Fetch werden geprüft, und darin kann er fehlen.",
   "workInDeveloperSandboxDescription": "Arbeiten Sie in einer Developer Sandbox, die von Ihrem Release Manager bereitgestellt wird",
   "workNewBackpromoteHint": "Um die Metadaten, die das Team in {{branch}} gemergt hat, in Ihre Sandbox zu bringen, führen Sie einen Backpromote aus (Backpromote-Panel in VS Code oder sf hardis:work:backpromote): {{docUrl}}",
-  "workNewOrgTypeNeedsTargetOrg": "org-type=\"currentOrg\" benötigt eine Ziel-Org: Übergeben Sie --target-org",
+  "workNewOrgTypeNeedsTargetOrg": "org-type=\"currentOrg\" benötigt eine Ziel-Org: Übergeben Sie --target-org oder legen Sie eine Standard-Org fest (sf config set target-org)",
   "workNewOrgTypeNotAllowed": "org-type=\"{{orgType}}\" ist durch allowedOrgTypes nicht erlaubt. Verfügbar: {{available}}",
   "workRefreshDeprecatedUseBackpromote": "Dieser Befehl ist veraltet. Verwenden Sie stattdessen \"sf hardis:work:backpromote\".",
   "workSaveOnBackpromoteBranch": "{{branch}} ist ein Backpromote-Branch: er enthält nur die manuellen Merges eines Backpromotes in eine Sandbox und wird nie als User Story veröffentlicht. Wechseln Sie zuerst zu Ihrem eigenen Branch (git checkout <Ihr Branch>, dann git stash pop, falls das Backpromote Ihre Änderungen gestasht hat) und mergen Sie {{parentBranch}} hinein.",
