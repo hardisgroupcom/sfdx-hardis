@@ -3,6 +3,7 @@ import {
   applyRefreshedExternalTestResult,
   buildExternalTestCommentBody,
   buildExternalTestStateEntry,
+  describeExternalTestStateEntry,
   EXTERNAL_TESTS_STATE_MARKER,
   getExternalTestStateEntries,
   latestExternalTestEntriesInOrg,
@@ -128,6 +129,12 @@ describe('externalTestStateUtils', () => {
     expect(parsedOld.passed).to.equal(150);
     expect(parsedOld.testsLeftOut).to.equal(150);
     expect(parsed.find((entry) => entry.id === 'recent')!.tests).to.have.length(5);
+  });
+
+  it('reports the tickets without a test apart from the tests that never ran', () => {
+    const entry = buildExternalTestStateEntry(gateResult({ tests: [{ name: 'Create Opportunity', status: 'passed', ticket: 'SFBUTECH-262' }], ticketsWithoutTests: ['MKTCRMHG-1004', 'MKTCRMHG-1005'] }), { orgBranch: 'uat', prNumber: 516 });
+    expect(entry).to.include({ passed: 1, missing: 0, withoutTests: 2 });
+    expect(describeExternalTestStateEntry(entry)).to.equal('1 passed, no test for 2 tickets');
   });
 
   it('keeps a label with a column separator inside its table cell', () => {

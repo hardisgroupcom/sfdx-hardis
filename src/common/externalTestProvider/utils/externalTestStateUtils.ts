@@ -63,6 +63,8 @@ export interface ExternalTestStateEntry {
   failed: number;
   missing: number;
   running: number;
+  // Tickets of the deployment with no test in the tool: only reported, unless requireTestsPerTicket
+  withoutTests?: number;
   date: string;
   jobUrl?: string;
   // Set when a check replaced a started run with its final result
@@ -243,6 +245,7 @@ export function describeExternalTestStateEntry(entry: ExternalTestStateEntry): s
   if (entry.failed > 0) parts.push(`${entry.failed} failed`);
   if (entry.missing > 0) parts.push(`${entry.missing} never ran`);
   if (entry.running > 0) parts.push(`${entry.running} still running`);
+  if (entry.withoutTests && entry.withoutTests > 0) parts.push(`no test for ${entry.withoutTests} ticket${entry.withoutTests > 1 ? 's' : ''}`);
   return parts.length > 0 ? parts.join(', ') : entry.message || 'no test';
 }
 
@@ -327,7 +330,8 @@ export function buildExternalTestStateEntry(result: ExternalTestGateResult, targ
     status: result.status === 'skipped' || result.status === 'unknown' ? 'error' : result.status,
     passed: count('passed'),
     failed: count('failed'),
-    missing: count('missing') + (result.ticketsWithoutTests?.length || 0),
+    missing: count('missing'),
+    withoutTests: result.ticketsWithoutTests?.length || undefined,
     running: count('running'),
     date: new Date().toISOString(),
     jobUrl: target.jobUrl || undefined,
@@ -381,7 +385,7 @@ function sameCell(a: ExternalTestStateEntry, b: ExternalTestStateEntry): boolean
 // The same outcome, whatever the date it was stored and the job that stored it
 function sameResult(a: ExternalTestStateEntry, b: ExternalTestStateEntry): boolean {
   const outcome = (entry: ExternalTestStateEntry) =>
-    JSON.stringify([entry.status, entry.passed, entry.failed, entry.missing, entry.running, entry.environment, entry.message || '', entry.runs, entry.tests, entry.testsLeftOut || 0]);
+    JSON.stringify([entry.status, entry.passed, entry.failed, entry.missing, entry.running, entry.withoutTests || 0, entry.environment, entry.message || '', entry.runs, entry.tests, entry.testsLeftOut || 0]);
   return outcome(a) === outcome(b);
 }
 
