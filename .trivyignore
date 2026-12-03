@@ -545,3 +545,12 @@ CVE-2026-140249
 CVE-2026-140250
 CVE-2026-140251
 CVE-2026-140252
+
+# https://avd.aquasec.com/nvd/cve-2026-140230 (GHSA-xm6h-2993-3ch9) + cve-2026-140231 (GHSA-9hmx-4f52-v64x)
+# node-tar 7.5.22, two more findings of the same batch published 2026-12-02 (HIGH), fixed only in 8.0.0 (no 7.5.x backport, 7.5.24 is still affected):
+#   CVE-2026-140230: a symlink entry with a very deep linkpath skips the maxDepth check, and PathReservations builds every parent prefix of it, so a tiny crafted archive exhausts the heap during tar.x() (DoS).
+#   CVE-2026-140231: data inflated within the maxDecompressionRatio limit and zero-size entries are buffered without backpressure while reading a crafted archive, so memory grows well past the archive size (DoS).
+# Same copies as the block above: the npm bundled with the Node.js runtime, and the tar and npm bundled in @salesforce/cli (7.5.22 in latest 2.160.6, 7.5.24 in nightly 2.162.0). npm latest (12.2.3) still declares tar ^7.5.22, so there is nothing to upgrade to yet, and sfdx-hardis has no tar in yarn.lock.
+# Memory exhaustion only, from a crafted archive: these copies only extract package tarballs that npm install and sf plugins install download from the npm registry, never an archive from an untrusted source. Remove once npm and @salesforce/cli ship tar 8.0.0 or later. Added 2026-12-03.
+CVE-2026-140230
+CVE-2026-140231
