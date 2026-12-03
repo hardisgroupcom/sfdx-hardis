@@ -509,6 +509,12 @@ CVE-2026-140002
 CVE-2026-140003
 CVE-2026-140005
 
+# https://avd.aquasec.com/nvd/cve-2026-140000 (GHSA-j7r2-xppq-m353)
+# websocket-driver 0.7.5, one more finding of the same batch (HIGH), fixed in 0.8.2: a client sending 1-byte fragment frames padded with pong frames makes the server keep every TCP read buffer alive until the message ends, so the server runs out of memory (DoS).
+# Same copies as the block above: sfdx-hardis own tree is on websocket-driver 0.8.3, and the 0.7.5 copies belong to @salesforce/cli (latest 2.160.6 still bundles 0.7.5, only nightly 2.162.0 bundles 0.8.3) and to the npm-shrinkwrapped sfdx-git-delta (latest 6.45.1).
+# It needs a hostile client connecting to a websocket-driver server. faye only opens client connections to the user's own Salesforce org for the Streaming API, and no WebSocket server ever runs in the images. Remove once @salesforce/cli latest and sfdx-git-delta latest ship websocket-driver 0.8.2 or later. Added 2026-12-03.
+CVE-2026-140000
+
 # https://avd.aquasec.com/nvd/cve-2026-140009 (GHSA-37g9-w4hg-h9qr)
 # ws < 8.23.0: a peer flooding Ping frames while it stops reading makes the other side buffer automatic Pong frames until it runs out of memory (DoS, HIGH). Fixed in 8.23.0.
 # sfdx-hardis own tree is patched: the ws resolution of package.json pins 8.23.0. The 8.21.x copies left in both images belong to the npm-shrinkwrapped @salesforce/cli and to sfdx-git-delta (latest 6.45.1).
