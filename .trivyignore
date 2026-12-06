@@ -494,6 +494,12 @@ CVE-2026-97054
 # The flaw only exists on Windows, where cross-spawn goes through cmd.exe. Both images are Linux (Alpine and Ubuntu), where cross-spawn calls child_process.spawn directly and no cmd.exe parsing ever happens. Remove once @salesforce/cli ships cross-spawn 7.1.0 or later. Added 2026-12-02.
 CVE-2026-137199
 
+# https://avd.aquasec.com/nvd/cve-2026-137198 (published 2026-12-04)
+# cross-spawn 7.0.4 to < 7.1.0: on Windows, runs of backslashes before a double quote are not doubled when an argument goes through cmd.exe, so an untrusted argument can escape its closing quote and inject or swallow arguments of the target command (HIGH). Fixed in 7.1.0.
+# Same 7.0.6 copy as CVE-2026-137199 above: the npm-shrinkwrapped @salesforce/cli in both images (latest 2.160.6 still bundles 7.0.6, the fix only reached latest-rc 2.161.16 with 7.1.2). sfdx-hardis own tree resolves cross-spawn to 7.1.2.
+# Windows only: both images are Linux (Alpine and Ubuntu), where cross-spawn calls child_process.spawn directly and no cmd.exe quoting ever happens. Remove once @salesforce/cli latest ships cross-spawn 7.1.0 or later. Added 2026-12-06.
+CVE-2026-137198
+
 # https://avd.aquasec.com/nvd/cve-2026-140004 + cve-2026-140001 + cve-2026-140002 + cve-2026-140003 + cve-2026-140005
 # websocket-driver 0.7.5, five findings from the same batch, fixed in 0.8.0 / 0.8.1:
 #   CVE-2026-140004 draft75/draft76 message parsing corrupts messages or crashes the server (CRITICAL)
