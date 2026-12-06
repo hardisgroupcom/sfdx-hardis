@@ -494,6 +494,15 @@ CVE-2026-97054
 # The flaw only exists on Windows, where cross-spawn goes through cmd.exe. Both images are Linux (Alpine and Ubuntu), where cross-spawn calls child_process.spawn directly and no cmd.exe parsing ever happens. Remove once @salesforce/cli ships cross-spawn 7.1.0 or later. Added 2026-12-02.
 CVE-2026-137199
 
+# https://avd.aquasec.com/nvd/cve-2026-137198 (published 2026-12-04) + cve-2026-137197
+# cross-spawn, two Windows-only findings on the same 7.0.6 copy (HIGH):
+#   CVE-2026-137198 cross-spawn 7.0.4 to < 7.1.0: on Windows, runs of backslashes before a double quote are not doubled when an argument goes through cmd.exe, so an untrusted argument can escape its closing quote and inject or swallow arguments of the target command. Fixed in 7.1.0.
+#   CVE-2026-137197 cross-spawn < 6.0.8 / 7.1.1: on Windows, a command with quotes, command-name delimiters, trailing whitespace or a child-specific PATHEXT hides that cmd.exe will run a batch file, so its arguments are escaped as for a regular program and cmd.exe metacharacters in them run commands. Fixed in 6.0.8 and 7.1.1.
+# Same 7.0.6 copy as CVE-2026-137199 above: the npm-shrinkwrapped @salesforce/cli in both images (latest 2.160.6 still bundles 7.0.6, the fix only reached latest-rc 2.161.16 and nightly 2.162.3 with 7.1.2). sfdx-hardis own tree resolves cross-spawn to 7.1.2.
+# Windows only: both images are Linux (Alpine and Ubuntu), where cross-spawn calls child_process.spawn directly and no cmd.exe quoting or batch file resolution ever happens. Remove once @salesforce/cli latest ships cross-spawn 7.1.1 or later. Added 2026-12-06.
+CVE-2026-137198
+CVE-2026-137197
+
 # https://avd.aquasec.com/nvd/cve-2026-140004 + cve-2026-140001 + cve-2026-140002 + cve-2026-140003 + cve-2026-140005
 # websocket-driver 0.7.5, five findings from the same batch, fixed in 0.8.0 / 0.8.1:
 #   CVE-2026-140004 draft75/draft76 message parsing corrupts messages or crashes the server (CRITICAL)
@@ -560,3 +569,24 @@ CVE-2026-140252
 # Memory exhaustion only, from a crafted archive: these copies only extract package tarballs that npm install and sf plugins install download from the npm registry, never an archive from an untrusted source. Remove once npm and @salesforce/cli ship tar 8.0.0 or later. Added 2026-12-03.
 CVE-2026-140230
 CVE-2026-140231
+
+# https://avd.aquasec.com/nvd/cve-2026-140229
+# node-tar 7.5.22: on a compressed archive, node zlib can produce the whole inflated output before the maxDecompressionRatio guard looks at it, so the guard sees the allocation after it happened and a crafted archive exhausts memory (DoS, HIGH). Fixed only in 8.0.0.
+# Same copies as the node-tar blocks above: the npm bundled with the Node.js runtime, and the tar and npm bundled in @salesforce/cli (7.5.22 in latest 2.160.6, 7.5.24 for its own tar in latest-rc 2.161.16 and nightly 2.162.3, whose bundled npm still has 7.5.22). npm latest (12.2.3) still declares tar ^7.5.22, so there is nothing to upgrade to yet, and sfdx-hardis has no tar in yarn.lock.
+# Memory exhaustion only, from a crafted archive: these copies only extract package tarballs that npm install and sf plugins install download from the npm registry, never an archive from an untrusted source. Remove once npm and @salesforce/cli ship tar 8.0.0 or later. Added 2026-12-06.
+CVE-2026-140229
+
+# https://avd.aquasec.com/nvd/cve-2026-144302 + cve-2026-144303
+# websocket-driver 0.7.5, two more server-side findings (HIGH), fixed in 0.8.3:
+#   CVE-2026-144302 after a server calls close(), the parser keeps accepting client message data without the maxLength limit, so a client ignoring the Close frame makes the server buffer until it runs out of memory.
+#   CVE-2026-144303 a server following the documented Node HTTP upgrade integration hands the upgrade body to the driver before driver.start(), so frame data sent in the same TCP chunk as the handshake hits an uninitialized parser and crashes the process.
+# Same copies as the websocket-driver blocks above: sfdx-hardis own tree is on websocket-driver 0.8.3, and the 0.7.5 copies belong to the npm-shrinkwrapped @salesforce/cli (latest 2.160.6 still bundles 0.7.5, latest-rc 2.161.16 and nightly bundle 0.8.3) and to the npm-shrinkwrapped sfdx-git-delta (latest 6.45.1), both through @jsforce/jsforce-node > faye > faye-websocket.
+# Both need a hostile client connecting to a websocket-driver server. faye only opens client connections to the user's own Salesforce org for the Streaming API, and no WebSocket server ever runs in the images. Remove once @salesforce/cli latest and sfdx-git-delta latest ship websocket-driver 0.8.3 or later. Added 2026-12-06.
+CVE-2026-144302
+CVE-2026-144303
+
+# https://avd.aquasec.com/nvd/cve-2026-144291 (GHSA-c6wh-w8c3-cv3g)
+# glob < 14.0.6: an absolute ignore pattern is anchored by pasting the root/cwd path into a glob string that minimatch re-parses without escaping braces, so a root/cwd path containing braces is brace-expanded, the ignore rule stops matching and the excluded file is returned (MEDIUM). Fixed only in 14.0.6.
+# sfdx-hardis itself is on glob 14.0.6. The 7.2.3 copy reported here comes in at runtime through exceljs (archiver-utils, and rimraf under unzipper > fstream), which never pass an ignore option to glob, and otherwise through dev tooling (nyc, shelljs of @salesforce/dev-scripts). Moving them to glob 14 means several majors past the ranges they declare.
+# It needs an ignore option combined with a root/cwd path built from untrusted data; the remaining callers use no ignore option or only this repository's own paths and patterns. Remove once those dependencies move to glob 14.0.6. Added 2026-12-06.
+CVE-2026-144291
