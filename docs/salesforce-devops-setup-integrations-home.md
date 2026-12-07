@@ -89,7 +89,7 @@ The **Deployment actions** and **Backpromotes** comments are still written: they
 Two reasons to use it:
 
 - The Pull Requests of the project are easier to read without them.
-- The CI pipeline splits a deployment into several jobs (pre-deployment actions, deployment, post-deployment actions). Each job builds the results comment from what it did alone, so the last one to run overwrites the comment of the previous ones with its own partial content. See [Split the deployment into several jobs](salesforce-devops-work-on-user-story-deployment-actions.md#split-the-deployment-into-several-jobs).
+- The CI pipeline splits a deployment into several jobs (pre-deployment actions, deployment, post-deployment actions). Each job builds the results comment from what it did alone, so the last one to run overwrites the comment of the previous ones with its own partial content. See [Split a deployment into several jobs](salesforce-devops-split-deployment-jobs.md), not recommended.
 
 `SFDX_HARDIS_DISABLE_PULL_REQUEST_COMMENTS=true` does the same for a single job, and wins over the config property.
 

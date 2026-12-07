@@ -322,19 +322,7 @@ commandsPostDeploy:
 
 ### Split the deployment into several jobs
 
-By default a single job runs the pre-deployment actions, the metadata deployment and the post-deployment actions. A CI pipeline can run them as three jobs instead, for example to give the deployment job its own timeout, or to let an operator approve the deployment between the two action jobs:
-
-| Job | Command |
-| --- | --- |
-| Pre-deployment actions | \`sf hardis:project:deploy:smart --pre-deploy-actions-only\` |
-| Metadata deployment | \`sf hardis:project:deploy:smart --skip-pre-deploy-actions --skip-post-deploy-actions\` |
-| Post-deployment actions | \`sf hardis:project:deploy:smart --post-deploy-actions-only\` |
-
-The three jobs must run on the same commit, in that order, and the deployment job must not start when the pre-deployment job failed.
-
-- \`--skip-pre-deploy-actions\` still runs the actions that change the content of this deployment (\`remove-packagexml-items\`): they filter the package.xml the job is about to send, so they can only run there. The job says which ones it kept. \`--pre-deploy-actions-only\` leaves exactly those to the deployment job, so the two jobs together run every pre-deployment action, once.
-- Each job records its own actions in the "Deployment Actions" comment of the Pull Request, which is re-read and merged before each write: the three jobs do not overwrite each other, and \`runOnlyOnceByOrg\`, the manual action checkboxes and \`sf hardis:project:action:run\` keep working.
-- The **Validation** and **Deployment** results comments are different: each job builds one from what it did alone, so the last job to run replaces the comment of the previous ones with its own partial content. Set \`disablePullRequestComments: true\` to stop posting them. The jobs warn when it is not set.
+Not recommended and not officially supported: by default a single job runs the pre-deployment actions, the metadata deployment and the post-deployment actions. The flags \`--pre-deploy-actions-only\`, \`--skip-pre-deploy-actions\`, \`--skip-post-deploy-actions\` and \`--post-deploy-actions-only\` run them as three jobs, at the cost of the Validation and Deployment results comments. See [Split a deployment into several jobs](${CONSTANTS.DOC_URL_ROOT}/salesforce-devops-split-deployment-jobs/).
 
 ### Flow deletion in destructive changes
 

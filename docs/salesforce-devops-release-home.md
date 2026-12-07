@@ -57,6 +57,7 @@ To understand what the CI jobs do during a validation or a deployment, read [Sma
 - [Managed packages (ISV)](salesforce-devops-packaging.md): create and promote package versions with sfdx-hardis.
 - [Conga Composer](salesforce-devops-conga.md): deploy Conga configuration.
 - [Salesforce CPQ](salesforce-devops-cpq.md): deploy CPQ configuration as data.
+- [Split a deployment into several jobs](salesforce-devops-split-deployment-jobs.md): run the deployment actions and the metadata deployment as separate CI jobs. Not recommended.
 
 <!-- training-links:start -->
 

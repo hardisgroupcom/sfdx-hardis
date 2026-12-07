@@ -205,6 +205,7 @@ nav:
               - Managed packages (ISV): salesforce-devops-packaging.md
               - Conga Composer: salesforce-devops-conga.md
               - Salesforce CPQ: salesforce-devops-cpq.md
+              - Split a deployment into several jobs: salesforce-devops-split-deployment-jobs.md
       - Setup Guide:
           - Overview: salesforce-devops-setup-home.md
           - 1. Create the Git repository: salesforce-devops-setup-git.md
