@@ -1750,6 +1750,23 @@
             "type": "string",
             "default": "utility:apps"
           },
+          "welcomeIconClass": {
+            "$id": "#/properties/customCommands/items/properties/welcomeIconClass",
+            "description": "Color of the custom menu tile on the VS Code Welcome page: one of the hues of the Welcome page tiles",
+            "title": "Welcome page tile color",
+            "type": "string",
+            "examples": [
+              "amber",
+              "cyan",
+              "green",
+              "indigo",
+              "pink",
+              "red",
+              "slate",
+              "teal",
+              "violet"
+            ]
+          },
           "commands": {
             "$id": "#/properties/customCommands/items/properties/commands",
             "description": "List of commands of the menu",
@@ -1790,6 +1807,23 @@
                   "title": "SLDS icon",
                   "type": "string",
                   "default": "utility:apex"
+                },
+                "welcomeIconClass": {
+                  "$id": "#/properties/customCommands/items/properties/commands/items/properties/welcomeIconClass",
+                  "description": "Color of the command tile on the VS Code Welcome page: one of the hues of the Welcome page tiles",
+                  "title": "Welcome page tile color",
+                  "type": "string",
+                  "examples": [
+                    "amber",
+                    "cyan",
+                    "green",
+                    "indigo",
+                    "pink",
+                    "red",
+                    "slate",
+                    "teal",
+                    "violet"
+                  ]
                 },
                 "tooltip": {
                   "$id": "#/properties/customCommands/items/properties/commands/items/properties/tooltip",
