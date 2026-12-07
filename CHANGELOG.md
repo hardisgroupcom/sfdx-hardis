@@ -10,7 +10,9 @@
   - Azure: optional setting so the deployments of a branch run one at a time and in order.
   - GitLab: deployment checks and deployments targeting the same org no longer run at the same time.
 - Docker images: the Salesforce CLI plugins that publish an Experience Cloud site and manage scratch org shapes and snapshots are included, so CI jobs no longer download them.
-- Settings JSON schema: `commandsPreDeploy[].customUsername` no longer reuses the `$id` of its `commandsPostDeploy` twin, so schema validators that resolve `$id` (Ajv 8, v8r, MegaLinter `YAML_V8R`) accept `.sfdx-hardis.yml` again.
+- Settings JSON schema:
+  - Schema validators (v8r, MegaLinter) accept `.sfdx-hardis.yml` again.
+  - Custom menus and commands accept `welcomeIconClass`, the color of their VS Code Welcome page tile.
 - Doc: new [Danger Zone settings](https://sfdx-hardis.cloudity.com/salesforce-devops-config-danger-zone/) page, with why each setting is not recommended and when to use it anyway.
 - Doc: the npm downloads, GitHub stars and contributors numbers of the [home page](https://sfdx-hardis.cloudity.com/) link to their pages.
 
