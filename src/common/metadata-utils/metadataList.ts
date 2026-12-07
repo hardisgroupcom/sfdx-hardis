@@ -100,6 +100,13 @@ export function listMetadataTypes() {
         xmlName: 'ActivationPlatform',
       },
       {
+        directoryName: 'activationTargets',
+        inFolder: false,
+        metaFile: false,
+        suffix: 'json',
+        xmlName: 'ActivationTarget',
+      },
+      {
         directoryName: 'actnblListKeyPrfmIndDefs',
         inFolder: false,
         metaFile: false,
@@ -599,6 +606,13 @@ export function listMetadataTypes() {
         metaFile: false,
         suffix: 'businessProcessTypeDefinition',
         xmlName: 'BusinessProcessTypeDefinition',
+      },
+      {
+        directoryName: 'calculatedInsights',
+        inFolder: false,
+        metaFile: false,
+        suffix: 'json',
+        xmlName: 'CalculatedInsight',
       },
       {
         directoryName: 'callCenters',
@@ -1235,6 +1249,20 @@ export function listMetadataTypes() {
         xmlName: 'DashboardFolder',
       },
       {
+        directoryName: 'dataActions',
+        inFolder: false,
+        metaFile: false,
+        suffix: 'json',
+        xmlName: 'DataAction',
+      },
+      {
+        directoryName: 'dataActionTargets',
+        inFolder: false,
+        metaFile: false,
+        suffix: 'json',
+        xmlName: 'DataActionTarget',
+      },
+      {
         directoryName: 'dataCalcInsightTemplates',
         inFolder: false,
         metaFile: false,
@@ -1247,6 +1275,13 @@ export function listMetadataTypes() {
         metaFile: false,
         suffix: 'datacategorygroup',
         xmlName: 'DataCategoryGroup',
+      },
+      {
+        directoryName: 'dataConnections',
+        inFolder: false,
+        metaFile: false,
+        suffix: 'json',
+        xmlName: 'DataConnection',
       },
       {
         directoryName: 'dataconnectors',
@@ -1270,6 +1305,13 @@ export function listMetadataTypes() {
         xmlName: 'DataConnectorS3',
       },
       {
+        directoryName: 'dataGraphs',
+        inFolder: false,
+        metaFile: false,
+        suffix: 'json',
+        xmlName: 'DataGraph',
+      },
+      {
         directoryName: 'dataKitObjectDependencies',
         inFolder: false,
         metaFile: false,
@@ -1284,11 +1326,39 @@ export function listMetadataTypes() {
         xmlName: 'DataKitObjectTemplate',
       },
       {
+        directoryName: 'dataLakeObjects',
+        inFolder: false,
+        metaFile: false,
+        suffix: 'json',
+        xmlName: 'DataLakeObject',
+      },
+      {
         directoryName: 'dataMapperDefinitions',
         inFolder: false,
         metaFile: false,
         suffix: 'dataMapperDefinition',
         xmlName: 'DataMapperDefinition',
+      },
+      {
+        directoryName: 'dataModelObjects',
+        inFolder: false,
+        metaFile: false,
+        suffix: 'json',
+        xmlName: 'DataModelObject',
+      },
+      {
+        directoryName: 'dataModelObjectMappings',
+        inFolder: false,
+        metaFile: false,
+        suffix: 'json',
+        xmlName: 'DataModelObjectMapping',
+      },
+      {
+        directoryName: 'dataModelObjectRelationships',
+        inFolder: false,
+        metaFile: false,
+        suffix: 'json',
+        xmlName: 'DataModelObjectRelationship',
       },
       {
         directoryName: 'dataObjectBuildOrgTemplates',
@@ -1354,11 +1424,25 @@ export function listMetadataTypes() {
         xmlName: 'DataSourceTenant',
       },
       {
+        directoryName: 'dataspaceMembers',
+        inFolder: false,
+        metaFile: false,
+        suffix: 'json',
+        xmlName: 'DataspaceMember',
+      },
+      {
         directoryName: 'dataSrcDataModelFieldMaps',
         inFolder: false,
         metaFile: false,
         suffix: 'dataSrcDataModelFieldMap',
         xmlName: 'DataSrcDataModelFieldMap',
+      },
+      {
+        directoryName: 'dataStreams',
+        inFolder: false,
+        metaFile: false,
+        suffix: 'json',
+        xmlName: 'DataStream',
       },
       {
         directoryName: 'dataStreamDefinitions',
@@ -1373,6 +1457,13 @@ export function listMetadataTypes() {
         metaFile: false,
         suffix: 'dataStreamTemplate',
         xmlName: 'DataStreamTemplate',
+      },
+      {
+        directoryName: 'dataTransforms',
+        inFolder: false,
+        metaFile: false,
+        suffix: 'json',
+        xmlName: 'DataTransform',
       },
       {
         directoryName: 'dw',
@@ -2348,6 +2439,13 @@ export function listMetadataTypes() {
         xmlName: 'Icon',
       },
       {
+        directoryName: 'identityResolutions',
+        inFolder: false,
+        metaFile: false,
+        suffix: 'json',
+        xmlName: 'IdentityResolution',
+      },
+      {
         directoryName: 'IdentityVerificationProcDefs',
         inFolder: false,
         metaFile: false,
@@ -2662,6 +2760,20 @@ export function listMetadataTypes() {
         metaFile: false,
         suffix: 'marketingResourceType',
         xmlName: 'MarketingResourceType',
+      },
+      {
+        directoryName: 'marketSegments',
+        inFolder: false,
+        metaFile: false,
+        suffix: 'json',
+        xmlName: 'MarketSegment',
+      },
+      {
+        directoryName: 'marketSegmentActivations',
+        inFolder: false,
+        metaFile: false,
+        suffix: 'json',
+        xmlName: 'MarketSegmentActivation',
       },
       {
         directoryName: 'marketSegmentDefinitions',
@@ -3526,6 +3638,13 @@ export function listMetadataTypes() {
         metaFile: false,
         suffix: 'searchOrgWideObjectConfig',
         xmlName: 'SearchOrgWideObjectConfig',
+      },
+      {
+        directoryName: 'secondaryIndexes',
+        inFolder: false,
+        metaFile: false,
+        suffix: 'json',
+        xmlName: 'SecondaryIndex',
       },
       {
         directoryName: 'serviceAISetupDescriptions',
