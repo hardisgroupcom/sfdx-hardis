@@ -321,6 +321,13 @@ export function listMetadataTypes() {
         xmlName: 'ApiNamedQuery',
       },
       {
+        directoryName: 'appContainers',
+        inFolder: false,
+        metaFile: false,
+        suffix: 'appContainer',
+        xmlName: 'AppContainer',
+      },
+      {
         directoryName: 'appTemplates',
         inFolder: false,
         metaFile: false,
@@ -1158,6 +1165,13 @@ export function listMetadataTypes() {
         suffix: 'webLink',
         xmlName: 'WebLink',
         parentXmlName: 'CustomObject',
+      },
+      {
+        directoryName: 'objects/enrichments/aiGeneratedDescriptions',
+        inFolder: false,
+        metaFile: false,
+        suffix: 'aigenerateddescription',
+        xmlName: 'CustomObject.PilotAIGeneratedDescriptionEnrichment',
       },
       {
         directoryName: 'objectTranslations',
