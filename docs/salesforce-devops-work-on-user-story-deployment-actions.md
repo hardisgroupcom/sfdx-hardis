@@ -426,7 +426,7 @@ Things to know:
 
 ### Disable deployment actions
 
-On some projects you may want to turn the whole feature off: for example when the repository has a very long Pull Request history and the git provider API takes too long to process it, or when your pipelines must not call the git provider at all.
+On some projects you may want to turn the whole feature off: for example when the repository has a very long Pull Request history and the git provider API takes too long to process it, or when your pipelines must not call the git provider at all. This setting is in the [Danger Zone](salesforce-devops-config-danger-zone.md#disable-deployment-actions): not recommended, use it only in those cases.
 
 Set the `disableDeploymentActions` property in `config/.sfdx-hardis.yml` (or in a branch-scoped config file to disable it only for some target branches):
 

@@ -11777,6 +11777,51 @@ Example: availableTargetBranches: [preprod, integration] and availableTargetBran
         </div>
     </div>
 </div>
+<div class="accordion" id="accordiondisablePullRequestComments">
+    <div class="card">
+        <div class="card-header" id="headingdisablePullRequestComments">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#disablePullRequestComments"
+                        aria-expanded="" aria-controls="disablePullRequestComments" onclick="setAnchor('#disablePullRequestComments')"><span class="property-name">disablePullRequestComments</span></button>
+            </h2>
+        </div>
+
+        <div id="disablePullRequestComments"
+             class="collapse property-definition-div" aria-labelledby="headingdisablePullRequestComments"
+             data-parent="#accordiondisablePullRequestComments">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#disablePullRequestComments" onclick="anchorLink('disablePullRequestComments')">disablePullRequestComments</a></div><h4>Disable Pull Request comments</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: false</span><br/>
+<div class="description collapse" id="collapseDescription_disablePullRequestComments">
+            <p>Do not post the Pull Request comments that report a result: the validation and deployment results comments, their Flow diff comments, and the comments of the installed sf plugins. The "Deployment Actions" and "Backpromotes" comments are not affected: they store the state of the deployment actions. Use it to keep Pull Requests short, or when the CI pipeline splits a deployment into several jobs, each of which would overwrite the results comment of the previous one. Can also be set with the SFDX<em>HARDIS</em>DISABLE<em>PULL</em>REQUEST_COMMENTS env variable, which wins over this property.</p>
+
+        </div>
+        <div>
+            <a class="collapse-description-link collapsed" data-toggle="collapse" href="#collapseDescription_disablePullRequestComments"
+               aria-expanded="false" aria-controls="collapseDescriptiondisablePullRequestComments"
+            ></a>
+        </div>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><div id="disablePullRequestComments_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="kc">true</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="accordion" id="accordionfailValidationOnPendingManualActions">
     <div class="card">
         <div class="card-header" id="headingfailValidationOnPendingManualActions">
@@ -12312,6 +12357,44 @@ While the list is missing, sf hardis:project:promotion:create stops and asks for
 <br/><div id="enablePromotionBranches_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="kc">true</span>
 </pre></div>
 </div><div id="enablePromotionBranches_ex2" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="kc">false</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionenableSplitDeploymentJobs">
+    <div class="card">
+        <div class="card-header" id="headingenableSplitDeploymentJobs">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#enableSplitDeploymentJobs"
+                        aria-expanded="" aria-controls="enableSplitDeploymentJobs" onclick="setAnchor('#enableSplitDeploymentJobs')"><span class="property-name">enableSplitDeploymentJobs</span></button>
+            </h2>
+        </div>
+
+        <div id="enableSplitDeploymentJobs"
+             class="collapse property-definition-div" aria-labelledby="headingenableSplitDeploymentJobs"
+             data-parent="#accordionenableSplitDeploymentJobs">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#enableSplitDeploymentJobs" onclick="anchorLink('enableSplitDeploymentJobs')">enableSplitDeploymentJobs</a></div><h4>Enable split deployment jobs (NOT RECOMMENDED)</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: false</span><br/>
+<span class="description"><p>Not recommended and not officially supported. Allows the --pre-deploy-actions-only, --skip-pre-deploy-actions, --skip-post-deploy-actions and --post-deploy-actions-only flags of sf hardis:project:deploy:smart, which run the pre-deployment actions, the metadata deployment and the post-deployment actions of one deployment as separate CI jobs. Without it, these flags fail. Also set disablePullRequestComments: true: each job would overwrite the results comment of the previous one.</p>
+</span>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><div id="enableSplitDeploymentJobs_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="kc">true</span>
 </pre></div>
 </div>
             </div>

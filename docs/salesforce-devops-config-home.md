@@ -55,3 +55,7 @@ When `hardis:scratch:pull` misses some metadata types, see [Source retrieve issu
 #### Repository clean up
 
 To remove files from the repository without deleting them from the orgs, see [Repository clean up](salesforce-devops-manual-repo-clean.md).
+
+#### Danger Zone settings
+
+Some settings move a project away from DevOps best practices, like delta deployments between major branches or a coverage that does not block deployments. See [Danger Zone settings](salesforce-devops-config-danger-zone.md) for why each one is not recommended, and when to use it anyway.

@@ -261,6 +261,14 @@ export abstract class ActionsProvider {
     return true;
   }
 
+  // Override and return true for action types that change the content of the deployment of the
+  // current job (for example the package.xml it is about to send). Such an action means nothing
+  // outside of the deployment job, so a pipeline that runs its deployment actions in separate jobs
+  // keeps it in the deployment job.
+  public requiresDeploymentContext(): boolean {
+    return false;
+  }
+
   // Phases an action of this type may run in, or null when it may run in both
   public getAllowedWhen(): ActionWhen[] | null {
     return null;

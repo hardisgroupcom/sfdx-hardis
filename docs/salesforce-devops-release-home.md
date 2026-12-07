@@ -31,6 +31,7 @@ DevOps practices work best when one or two team members take the role of **relea
 - [**Generate Release Notes**](hardis/doc/salesforce-devops-release-notes.md): document the tickets, Pull Requests, metadata changes, deployment actions and contributors of a release.
 - [**Follow DORA Metrics**](hardis/doc/salesforce-devops-dora-report.md): measure deployment frequency, lead time, change failure rate and time to restore.
 - [**Configure the project**](salesforce-devops-config-home.md): package.xml, overwrite management, delta deployments, automated cleaning and the other `.sfdx-hardis.yml` settings.
+- [**Danger Zone settings**](salesforce-devops-config-danger-zone.md): the settings that move away from DevOps best practices, why, and when to use them anyway.
 
 ---
 

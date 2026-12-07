@@ -76,6 +76,20 @@ The description is only modified between the sfdx-hardis navigation markers: the
 
 On Azure DevOps, the description of a completed Pull Request can no longer be edited, so the validation job creates the deployment comment right away, with a "Waiting for the Pull Request to be merged" note and no banner. The deployment job updates that same comment once the merge happened, which keeps the Deployment entry of the navigation valid from the start.
 
+### Disable the Pull Request comments
+
+Set `disablePullRequestComments: true` in `config/.sfdx-hardis.yml`, or in a branch config file, to stop posting the comments that report a result: **Validation**, **Deployment**, the Flow diff comments that follow them, and the comments of the installed sf plugins.
+
+```yaml
+disablePullRequestComments: true
+```
+
+The **Deployment actions** and **Backpromotes** comments are still written: they are not reports, they store the state of the deployment actions (which action ran in which org, the manual action checkboxes, the retry of a failed action). Turning them off would break `runOnlyOnceByOrg`, the checkboxes and `sf hardis:project:action:run`.
+
+This setting is in the Danger Zone: it is not recommended, as the team then reads the validation and deployment results in the CI logs only. See [Danger Zone settings](salesforce-devops-config-danger-zone.md#disable-pull-request-comments) for the cases where it is used anyway, like [split deployment jobs](salesforce-devops-config-danger-zone.md#split-deployment-jobs).
+
+`SFDX_HARDIS_DISABLE_PULL_REQUEST_COMMENTS=true` does the same for a single job, and wins over the config property.
+
 ### Environment variables
 
 | Variable                         | Effect when set to `false`                                                                                    |

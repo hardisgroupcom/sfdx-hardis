@@ -200,6 +200,7 @@ nav:
                   - Built-in rules: salesforce-devops-config-replacement-rules-builtin.md
               - Source retrieve issues: salesforce-devops-retrieve.md
               - Repository clean up: salesforce-devops-manual-repo-clean.md
+              - Danger Zone settings: salesforce-devops-config-danger-zone.md
               - Environment variables: all-env-variables.md
           - Special cases:
               - Managed packages (ISV): salesforce-devops-packaging.md
