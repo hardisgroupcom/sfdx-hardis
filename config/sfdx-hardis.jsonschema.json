@@ -2608,6 +2608,17 @@
       "title": "Disable plugin events",
       "type": "boolean"
     },
+    "disablePullRequestComments": {
+      "$id": "#/properties/disablePullRequestComments",
+      "default": false,
+      "description": "Do not post the Pull Request comments that report a result: the validation and deployment results comments, their Flow diff comments, and the comments of the installed sf plugins. The \"Deployment Actions\" and \"Backpromotes\" comments are not affected: they store the state of the deployment actions. Use it to keep Pull Requests short, or when the CI pipeline splits a deployment into several jobs, each of which would overwrite the results comment of the previous one. Can also be set with the SFDX_HARDIS_DISABLE_PULL_REQUEST_COMMENTS env variable, which wins over this property.",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integrations-home/#disable-the-pull-request-comments",
+      "examples": [
+        true
+      ],
+      "title": "Disable Pull Request comments",
+      "type": "boolean"
+    },
     "failValidationOnPendingManualActions": {
       "$id": "#/properties/failValidationOnPendingManualActions",
       "default": false,

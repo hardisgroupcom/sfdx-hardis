@@ -19,6 +19,7 @@ import { isMajorBranchCheckMode } from './majorBranchCheckUtils.js';
 import { ActionWhen, DEV_SANDBOXES_BRANCH_NAME, buildActionTargetBranchCandidates, evaluateActionBranchFilter, getEffectiveActionContext, getPrIdFromUserConfig, normalizeMovedFrom } from './actionUtils.js';
 // Re-exported: its callers import it from here
 export { getEffectiveActionContext } from './actionUtils.js';
+import { getActionsPhaseScope, isSplitDeploymentJob, splitActionsForPhaseScope } from './deploymentActionsPhaseUtils.js';
 import { recordExecutedDeploymentActions } from './deploymentActionsRegistry.js';
 import {
   ActionInterpolationError,
@@ -137,6 +138,12 @@ async function executeDeploymentActionsOfPhase(property: 'commandsPreDeploy' | '
     }
     return;
   }
+  // The pipeline runs this phase in another job (sf hardis:project:deploy:smart --skip-*-deploy-actions)
+  const phaseScope = getActionsPhaseScope(deployWhen);
+  if (phaseScope === 'none') {
+    uxLog("action", this, c.cyan(`[DeploymentActions] ${t('deploymentActionsPhaseSkipped', { actionLabel })}`));
+    return;
+  }
   uxLog("action", this, c.cyan(`[DeploymentActions] ${t('deploymentActionsListing', { actionLabel })}`));
   const commands: PrePostCommand[] = [...(branchConfig[property] || []), ...(extraCommands || [])];
   // When the lookup fails, the actions of the Pull Requests in scope are unknown:
@@ -157,6 +164,16 @@ async function executeDeploymentActionsOfPhase(property: 'commandsPreDeploy' | '
   commands.splice(0, commands.length, ...keptCommands);
   for (const cmd of commands) {
     cmd.when ??= deployWhen;
+  }
+  // Split pipeline: the actions that change the content of the deployment stay in the deployment
+  // job, the others run in the job dedicated to the phase. Nothing is recorded for the ones left
+  // out: the other job runs them and records them.
+  if (phaseScope !== 'all') {
+    const { kept, leftOut } = await splitActionsForPhaseScope(commands, phaseScope);
+    commands.splice(0, commands.length, ...kept);
+    if (leftOut.length > 0) {
+      uxLog("warning", this, c.yellow(`[DeploymentActions] ${t('deploymentActionsLeftToAnotherJob', { count: leftOut.length, actionLabel, labels: leftOut.map((cmd) => cmd.label).join(', ') })}`));
+    }
   }
   // Explain in the Pull Request comment which Pull Requests the actions and test classes come from,
   // so nobody wonders why actions of other Pull Requests are listed on this one.
@@ -230,6 +247,12 @@ async function executeDeploymentActionsOfPhase(property: 'commandsPreDeploy' | '
     // newly done on every job, overwriting its original completion date and job link.
     const allPrNumbers = await buildPrNumbersToScan(sourcePrNumbers);
     await loadDeploymentActionsState(allPrNumbers);
+    // Split pipeline: the actions of the other phase ran in another job, so what they returned is
+    // not in this process. Replay what they persisted, so an action of this job referencing
+    // ${{ actions.<id>.outputs.<name> }} still resolves.
+    if (isSplitDeploymentJob()) {
+      replayOutputsOfActionsRunInAnotherJob(allPrNumbers, orgBranchName, commands);
+    }
     try {
       await syncManualActionCheckboxes(allPrNumbers);
     } catch (e) {
@@ -602,6 +625,27 @@ export function dropActionsMovedToAnotherPullRequest(commands: PrePostCommand[])
  * Only a successful action, or the copy of one, publishes outputs; anything else records why there
  * are none.
  */
+/**
+ * Make the outputs persisted by the actions another job of the pipeline ran available again.
+ * Only for the actions this job does not run: the ones it runs publish their own fresh outputs.
+ */
+function replayOutputsOfActionsRunInAnotherJob(prNumbers: number[], orgBranch: string, commands: PrePostCommand[]): void {
+  const idsRunHere = new Set(commands.map((cmd) => cmd.id));
+  for (const prNumber of prNumbers) {
+    for (const entry of getStateEntriesForPr(prNumber)) {
+      if (entry.orgBranch !== orgBranch || idsRunHere.has(entry.actionId)) {
+        continue;
+      }
+      if (entry.outputs && Object.keys(entry.outputs).length > 0) {
+        replayActionOutputs(entry.actionId, entry.outputs);
+        uxLog("log", this, c.grey(
+          `[DeploymentActions] ${t('actionOutputsReplayed', { label: entry.actionLabel, names: Object.keys(entry.outputs).join(', ') })}`
+        ));
+      }
+    }
+  }
+}
+
 function registerActionOutcome(cmd: PrePostCommand): void {
   const outputs = cmd.result?.outputs;
   // A copy feeds the references to its own id with what its identical action produced

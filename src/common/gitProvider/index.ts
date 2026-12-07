@@ -26,6 +26,7 @@ import { cleanFlowDiffMarkdownForPrComment, removeMermaidLinks } from "../utils/
 import { buildDeploymentPrCommentSections, DeploymentCommentOutcome, getDeploymentCommentOutcome } from "./utils/utilsPrCommentLayout.js";
 import { fitPrCommentSections, PR_COMMENT_FRAME_RESERVE } from "./utils/utilsPrCommentSizeGuard.js";
 import { getPullRequestData } from "../utils/gitUtils.js";
+import { arePullRequestCommentsDisabled } from "../utils/prCommentsConfigUtils.js";
 import { t } from '../utils/i18n.js';
 import { SfError } from "@salesforce/core";
 import {
@@ -331,6 +332,12 @@ export abstract class GitProvider {
     // branch check would comment the Pull Request merged last on the branch
     if (isMajorBranchCheckMode()) {
       uxLog("log", this, c.grey('[Git Provider] ' + t('majorBranchCheckSkippingPrComment')));
+      return;
+    }
+    // The project does not want the results comments. The "Deployment Actions" comment is not one
+    // of them: it holds the state of the actions, and is still written.
+    if (await arePullRequestCommentsDisabled()) {
+      uxLog("log", this, c.grey('[Git Provider] ' + t('pullRequestCommentsDisabled')));
       return;
     }
     const gitProvider = await GitProvider.getInstance();
