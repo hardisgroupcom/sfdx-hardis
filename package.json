@@ -9,7 +9,7 @@
     "@gitbeaker/rest": "43.8.0",
     "@inquirer/checkbox": "5.3.0",
     "@inquirer/input": "5.2.0",
-    "@inquirer/number": "4.3.0",
+    "@inquirer/number": "4.3.1",
     "@inquirer/select": "5.3.0",
     "@oclif/core": "4.14.0",
     "@salesforce/core": "8.32.6",
