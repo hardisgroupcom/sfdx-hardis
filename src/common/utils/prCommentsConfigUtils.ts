@@ -15,15 +15,12 @@
  * the state of the deployment actions (runOnlyOnceByOrg, manual action checkboxes, retries of a
  * failed action), so they are never turned off by this property.
  */
-import { getConfig, getEnvVar } from '../../config/index.js';
+import { getConfig, getEnvVarBoolean } from '../../config/index.js';
 
 export async function arePullRequestCommentsDisabled(): Promise<boolean> {
-  const envVarValue = (getEnvVar('SFDX_HARDIS_DISABLE_PULL_REQUEST_COMMENTS') || '').toLowerCase();
-  if (['true', '1'].includes(envVarValue)) {
-    return true;
-  }
-  if (['false', '0'].includes(envVarValue)) {
-    return false;
+  const envVarValue = getEnvVarBoolean('SFDX_HARDIS_DISABLE_PULL_REQUEST_COMMENTS');
+  if (envVarValue !== null) {
+    return envVarValue;
   }
   const branchConfig = await getConfig('branch');
   return branchConfig?.disablePullRequestComments === true;

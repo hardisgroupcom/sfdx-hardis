@@ -18,7 +18,7 @@ import c from 'chalk';
 import * as path from 'path';
 import type { Config } from '@oclif/core';
 import fs from './fsUtils.js';
-import { getConfig, getEnvVar, getReportDirectory } from '../../config/index.js';
+import { getConfig, getEnvVarBoolean, getReportDirectory } from '../../config/index.js';
 import { GitProvider } from '../gitProvider/index.js';
 import { getCurrentGitBranch, uxLog } from './index.js';
 import { t } from './i18n.js';
@@ -320,12 +320,9 @@ export function countEventListeners(oclifConfig: any, event: string): number {
 // Kill switch of the plugin events. The env var wins over the config property, so a single CI job
 // can be unblocked without committing a config change
 export async function isPluginEventsDisabled(): Promise<boolean> {
-  const envVarValue = (getEnvVar('SFDX_HARDIS_DISABLE_PLUGIN_EVENTS') || '').toLowerCase();
-  if (['true', '1'].includes(envVarValue)) {
-    return true;
-  }
-  if (['false', '0'].includes(envVarValue)) {
-    return false;
+  const envVarValue = getEnvVarBoolean('SFDX_HARDIS_DISABLE_PLUGIN_EVENTS');
+  if (envVarValue !== null) {
+    return envVarValue;
   }
   const config = await getConfig('branch');
   return config?.disablePluginEvents === true;

@@ -4339,6 +4339,7 @@
   "sourcesHaveBeenPulledNowStageAndCommit": "Fontes obtidas de {{username}}, agora você pode preparar e fazer commit das suas atualizações!",
   "specifyPackageSourceCodePath": "Especifique o caminho do diretório onde o código-fonte do pacote está localizado",
   "specifyPackageXmlFileForMetadataRetrieval": "Especifique o arquivo package.xml que define quais metadados recuperar da org",
+  "splitDeploymentJobsNotEnabled": "{{flags}}: dividir uma implantação em vários jobs de CI não é recomendado nem oficialmente suportado. Para usar mesmo assim, defina enableSplitDeploymentJobs: true em config/.sfdx-hardis.yml. Veja {{docUrl}}",
   "stageAndCommitAllFiles": "Preparar e fazer commit de todos os arquivos... ",
   "stageAndCommitOnlyUpdatedFiles": "Preparar e fazer commit somente dos arquivos atualizados... ",
   "stagedEcaCredentialDeleted": "Credencial em staged existente excluída para {{appName}}",

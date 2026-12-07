@@ -86,10 +86,7 @@ disablePullRequestComments: true
 
 The **Deployment actions** and **Backpromotes** comments are still written: they are not reports, they store the state of the deployment actions (which action ran in which org, the manual action checkboxes, the retry of a failed action). Turning them off would break `runOnlyOnceByOrg`, the checkboxes and `sf hardis:project:action:run`.
 
-Two reasons to use it:
-
-- The Pull Requests of the project are easier to read without them.
-- The CI pipeline splits a deployment into several jobs (pre-deployment actions, deployment, post-deployment actions). Each job builds the results comment from what it did alone, so the last one to run overwrites the comment of the previous ones with its own partial content. See [Split a deployment into several jobs](salesforce-devops-split-deployment-jobs.md), not recommended.
+This setting is in the Danger Zone: it is not recommended, as the team then reads the validation and deployment results in the CI logs only. See [Danger Zone settings](salesforce-devops-config-danger-zone.md#disable-pull-request-comments) for the cases where it is used anyway, like [split deployment jobs](salesforce-devops-config-danger-zone.md#split-deployment-jobs).
 
 `SFDX_HARDIS_DISABLE_PULL_REQUEST_COMMENTS=true` does the same for a single job, and wins over the config property.
 

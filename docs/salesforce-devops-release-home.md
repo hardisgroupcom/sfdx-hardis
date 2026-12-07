@@ -31,6 +31,7 @@ DevOps practices work best when one or two team members take the role of **relea
 - [**Generate Release Notes**](hardis/doc/salesforce-devops-release-notes.md): document the tickets, Pull Requests, metadata changes, deployment actions and contributors of a release.
 - [**Follow DORA Metrics**](hardis/doc/salesforce-devops-dora-report.md): measure deployment frequency, lead time, change failure rate and time to restore.
 - [**Configure the project**](salesforce-devops-config-home.md): package.xml, overwrite management, delta deployments, automated cleaning and the other `.sfdx-hardis.yml` settings.
+- [**Danger Zone settings**](salesforce-devops-config-danger-zone.md): the settings that move away from DevOps best practices, why, and when to use them anyway.
 
 ---
 
@@ -57,7 +58,6 @@ To understand what the CI jobs do during a validation or a deployment, read [Sma
 - [Managed packages (ISV)](salesforce-devops-packaging.md): create and promote package versions with sfdx-hardis.
 - [Conga Composer](salesforce-devops-conga.md): deploy Conga configuration.
 - [Salesforce CPQ](salesforce-devops-cpq.md): deploy CPQ configuration as data.
-- [Split a deployment into several jobs](salesforce-devops-split-deployment-jobs.md): run the deployment actions and the metadata deployment as separate CI jobs. Not recommended.
 
 <!-- training-links:start -->
 

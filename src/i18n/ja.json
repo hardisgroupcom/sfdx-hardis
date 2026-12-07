@@ -4369,6 +4369,7 @@
   "sourcesHaveBeenPulledNowStageAndCommit": "{{username}} からソースがpullされました。更新をステージしてcommitしてください！",
   "specifyPackageSourceCodePath": "パッケージのソースコードが格納されているディレクトリパスを指定してください",
   "specifyPackageXmlFileForMetadataRetrieval": "組織から取得するメタデータを定義する package.xml ファイルを指定してください",
+  "splitDeploymentJobsNotEnabled": "{{flags}}: デプロイを複数の CI ジョブに分割することは推奨されておらず、公式にはサポートされていません。それでも使用する場合は、config/.sfdx-hardis.yml に enableSplitDeploymentJobs: true を設定してください。詳細: {{docUrl}}",
   "stageAndCommitAllFiles": "すべてのファイルをステージしてcommitしています...",
   "stageAndCommitOnlyUpdatedFiles": "更新されたファイルのみをステージしてcommitしています...",
   "stagedEcaCredentialDeleted": "{{appName}} の既存のステージング済み資格情報を削除しました",

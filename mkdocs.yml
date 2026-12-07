@@ -200,12 +200,12 @@ nav:
                   - Built-in rules: salesforce-devops-config-replacement-rules-builtin.md
               - Source retrieve issues: salesforce-devops-retrieve.md
               - Repository clean up: salesforce-devops-manual-repo-clean.md
+              - Danger Zone settings: salesforce-devops-config-danger-zone.md
               - Environment variables: all-env-variables.md
           - Special cases:
               - Managed packages (ISV): salesforce-devops-packaging.md
               - Conga Composer: salesforce-devops-conga.md
               - Salesforce CPQ: salesforce-devops-cpq.md
-              - Split a deployment into several jobs: salesforce-devops-split-deployment-jobs.md
       - Setup Guide:
           - Overview: salesforce-devops-setup-home.md
           - 1. Create the Git repository: salesforce-devops-setup-git.md

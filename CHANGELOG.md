@@ -2,15 +2,15 @@
 
 ## [beta] (main)
 
+- [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/): the pre-deployment actions, the metadata deployment and the post-deployment actions can run as [separate CI jobs](https://sfdx-hardis.cloudity.com/salesforce-devops-config-danger-zone/#split-deployment-jobs), a Danger Zone setting that is not recommended.
+- New [disablePullRequestComments](https://sfdx-hardis.cloudity.com/salesforce-devops-config-danger-zone/#disable-pull-request-comments) setting to stop posting the Validation and Deployment results comments on Pull Requests.
 - [hardis:work:new](https://sfdx-hardis.cloudity.com/hardis/work/new/): agent mode never waits for an answer anymore, and the org type can be chosen up front.
-- GitLab: deployment checks and deployments targeting the same org no longer run at the same time.
 - [One job at a time per org](https://sfdx-hardis.cloudity.com/salesforce-devops-setup-init-project/#one-job-at-a-time-per-org):
   - GitHub, Bitbucket and Jenkins: optional settings in the CI/CD templates, so deployment checks and deployments of the same org wait for each other.
   - Azure: optional setting so the deployments of a branch run one at a time and in order.
   - GitLab: deployment checks and deployments targeting the same org no longer run at the same time.
 - Docker images: the Salesforce CLI plugins that publish an Experience Cloud site and manage scratch org shapes and snapshots are included, so CI jobs no longer download them.
-- [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/): new flags to [split a deployment into three CI jobs](https://sfdx-hardis.cloudity.com/salesforce-devops-split-deployment-jobs/) (not recommended) - pre-deployment actions, metadata deployment, post-deployment actions: `--pre-deploy-actions-only`, `--post-deploy-actions-only`, `--skip-pre-deploy-actions` and `--skip-post-deploy-actions`. The actions that filter the package.xml of the deployment stay in the deployment job, where they are the only ones that can run.
-- New [disablePullRequestComments](https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integrations-home/#disable-the-pull-request-comments) property (env variable `SFDX_HARDIS_DISABLE_PULL_REQUEST_COMMENTS`): do not post the Validation and Deployment results comments, their Flow diff comments and the comments of the installed plugins. The Deployment actions and Backpromotes comments are still written, they hold the state of the deployment actions.
+- Doc: new [Danger Zone settings](https://sfdx-hardis.cloudity.com/salesforce-devops-config-danger-zone/) page, with why each setting is not recommended and when to use it anyway.
 - Doc: the npm downloads, GitHub stars and contributors numbers of the [home page](https://sfdx-hardis.cloudity.com/) link to their pages.
 
 ## [8.28.0] 2026-11-29

@@ -9,7 +9,10 @@
  * mode: a plugin runs sfdx-hardis code from its own node_modules copy, whose module variables are
  * not the ones of the running sfdx-hardis.
  */
+import { SfError } from '@salesforce/core';
+import { CONSTANTS, getConfig } from '../../config/index.js';
 import { ActionWhen, ActionsProvider, PrePostCommand } from '../actionsProvider/actionsProvider.js';
+import { t } from './i18n.js';
 
 export type ActionsPhaseScope =
   // Every action of the phase: what a job that deploys on its own does
@@ -25,6 +28,28 @@ export type ActionsPhaseScope =
 declare global {
   // eslint-disable-next-line no-var
   var sfdxHardisActionsPhaseScopes: { 'pre-deploy'?: ActionsPhaseScope; 'post-deploy'?: ActionsPhaseScope } | undefined;
+}
+
+/**
+ * Splitting a deployment into several jobs is not recommended and not officially supported, so the
+ * flags that do it only work once the project opted in with `enableSplitDeploymentJobs: true`.
+ * Read from the project config only: the decision belongs to the whole project, and the check runs
+ * before --target-branch selects the branch config.
+ */
+export async function assertSplitDeploymentJobsAllowed(usedFlags: string[]): Promise<void> {
+  if (usedFlags.length === 0) {
+    return;
+  }
+  const projectConfig = await getConfig('project');
+  if (projectConfig?.enableSplitDeploymentJobs === true) {
+    return;
+  }
+  throw new SfError(
+    t('splitDeploymentJobsNotEnabled', {
+      flags: usedFlags.map((flag) => `--${flag}`).join(', '),
+      docUrl: `${CONSTANTS.DOC_URL_ROOT}/salesforce-devops-config-danger-zone/#split-deployment-jobs`,
+    }),
+  );
 }
 
 export function setActionsPhaseScope(phase: ActionWhen, scope: ActionsPhaseScope): void {

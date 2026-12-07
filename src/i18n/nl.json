@@ -4372,6 +4372,7 @@
   "sourcesHaveBeenPulledNowStageAndCommit": "Bronnen zijn opgehaald van {{username}}, nu kun je je updates stagen en committen!",
   "specifyPackageSourceCodePath": "Geef het mappad op waar de broncode van het pakket zich bevindt",
   "specifyPackageXmlFileForMetadataRetrieval": "Geef het package.xml-bestand op dat bepaalt welke metadata uit de org moet worden opgehaald",
+  "splitDeploymentJobsNotEnabled": "{{flags}}: een implementatie opsplitsen in meerdere CI-jobs wordt niet aanbevolen en wordt officieel niet ondersteund. Wil je het toch gebruiken, zet dan enableSplitDeploymentJobs: true in config/.sfdx-hardis.yml. Zie {{docUrl}}",
   "stageAndCommitAllFiles": "Alle bestanden stagen en committen... ",
   "stageAndCommitOnlyUpdatedFiles": "Alleen bijgewerkte bestanden stagen en committen... ",
   "stagedEcaCredentialDeleted": "Bestaande gestagede inloggegevens voor {{appName}} verwijderd",

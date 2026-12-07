@@ -4376,6 +4376,7 @@
   "sourcesHaveBeenPulledNowStageAndCommit": "Sources have been pulled from {{username}}, now you can stage and commit your updates!",
   "specifyPackageSourceCodePath": "Specify the directory path where the package source code is located",
   "specifyPackageXmlFileForMetadataRetrieval": "Specify the package.xml file that defines which metadata to retrieve from the org",
+  "splitDeploymentJobsNotEnabled": "{{flags}}: splitting a deployment into several CI jobs is not recommended and not officially supported. To use it anyway, set enableSplitDeploymentJobs: true in config/.sfdx-hardis.yml. See {{docUrl}}",
   "stageAndCommitAllFiles": "Stage and commit all files... ",
   "stageAndCommitOnlyUpdatedFiles": "Stage and commit only updated files... ",
   "stagedEcaCredentialDeleted": "Existing staged credential deleted for {{appName}}",
