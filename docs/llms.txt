@@ -102,11 +102,11 @@ Each link is the Markdown source of a page: `docs/<page>.md` is published at `ht
 - [Built-in replacement rules](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-devops-config-replacement-rules-builtin.md): The XML elements and user permissions sfdx-hardis removes before deploying, when the target org does not accept them
 - [Source retrieve issues](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-devops-retrieve.md): Learn how to retrieve the metadata that sf hardis:scratch:pull sometimes misses, like CustomApplication or RecordType, with the Metadata Retriever or autoRetrieveWhenPull
 - [Repository clean up](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-devops-manual-repo-clean.md): With sfdx-hardis, learn how to remove files from your Salesforce CI/CD repository without deleting the related metadata from the orgs
+- [Danger Zone settings of a Salesforce CI/CD project](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-devops-config-danger-zone.md): Why each setting of the sfdx-hardis Danger Zone moves away from DevOps best practices, and in which cases to use it anyway
 - [All Environment Variables](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/all-env-variables.md): Complete list of all environment variables used in sfdx-hardis
 - [Generate packages and package versions](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-devops-packaging.md): Learn how to generate Salesforce 2nd generation packages (2GP) with sfdx-hardis
 - [Configure Conga Composer management on a Salesforce CI/CD Project](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-devops-conga.md): Learn how to deploy Conga Composer configuration with sfdx-hardis
 - [Configure Salesforce CPQ management on a Salesforce CI/CD Project](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-devops-cpq.md): Learn how to deploy Salesforce CPQ configuration with sfdx-hardis and SFDMU data workspaces
-- [Split a Salesforce deployment into several CI jobs](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-devops-split-deployment-jobs.md): Run the pre-deployment actions, the metadata deployment and the post-deployment actions of sfdx-hardis as three CI jobs, and what you lose by doing so
 
 ### Setup Guide
 
