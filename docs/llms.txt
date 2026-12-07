@@ -106,6 +106,7 @@ Each link is the Markdown source of a page: `docs/<page>.md` is published at `ht
 - [Generate packages and package versions](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-devops-packaging.md): Learn how to generate Salesforce 2nd generation packages (2GP) with sfdx-hardis
 - [Configure Conga Composer management on a Salesforce CI/CD Project](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-devops-conga.md): Learn how to deploy Conga Composer configuration with sfdx-hardis
 - [Configure Salesforce CPQ management on a Salesforce CI/CD Project](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-devops-cpq.md): Learn how to deploy Salesforce CPQ configuration with sfdx-hardis and SFDMU data workspaces
+- [Split a Salesforce deployment into several CI jobs](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-devops-split-deployment-jobs.md): Run the pre-deployment actions, the metadata deployment and the post-deployment actions of sfdx-hardis as three CI jobs, and what you lose by doing so
 
 ### Setup Guide
 
