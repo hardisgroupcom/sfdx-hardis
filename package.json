@@ -40,7 +40,7 @@
     "simple-git": "4.1.0",
     "undici": "8.13.1",
     "ws": "8.23.0",
-    "xpath": "0.0.36",
+    "xpath": "0.1.0",
     "yaml": "2.9.1"
   },
   "resolutions": {
