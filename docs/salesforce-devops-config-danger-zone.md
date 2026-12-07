@@ -19,19 +19,19 @@ Each of them exists because some projects have a constraint that leaves no other
 
 Most of them are project settings, in `config/.sfdx-hardis.yml`. Those marked **branch** can also, or only, be set in the config file of a major branch (`config/branches/.sfdx-hardis.<branch>.yml`): the panel shows them in the **Danger Zone of a branch**.
 
-| Setting | Key | Scope | Not recommended because | Use it anyway when |
-| ------- | --- | ----- | ----------------------- | ------------------ |
-| [Promotion branches](#promotion-branches) | `enablePromotionBranches`, `allowedPromotionSteps`, `detectManualCherryPicks`, `promotionConflictMarkersIgnoredFiles` | project | A subset of stories reaches the next org without having been tested together | Approved stories must reach the next org while others of the same branch are not ready |
-| [Delta deployments between major branches](#delta-deployments-between-major-branches) | `enableDeltaDeploymentBetweenMajorBranches` | project | A delta leaves in the org what was changed there directly | Full deployments between major branches are too slow for the metadata base |
-| [Custom Apex test classes](#custom-apex-test-classes) | `enableDeploymentApexTestClasses`, `deploymentApexTestClasses` | project, branch | A hand-picked list misses the tests of code a change affects indirectly | Running all local tests takes too long, and the team maintains the list |
-| [Test level](#test-level) | `testLevel` | branch | It changes which regressions a deployment catches | Test classes that only pass in some orgs, like `SeeAllData=true` ones |
-| [Test coverage not blocking](#test-coverage-not-blocking) | `testCoverageNotBlocking` | branch | Untested code is deployed, and the real deployment then runs no test | A non-production org whose coverage is below the threshold for reasons outside the project |
-| [Skip code coverage](#skip-code-coverage) | `skipCodeCoverage` | branch | Coverage is neither checked nor reported | A non-production org that does not need a coverage check |
-| [Deprecated deployment plan](#deprecated-deployment-plan) | `enableDeprecatedDeploymentPlan` | project | Deprecated, replaced by deployment actions | A project that still has a `deploymentPlan`, until it moves to deployment actions |
-| [Delete Flow interviews](#delete-flow-interviews) | `flowDeleteInterviews` | project | Irreversible: in-flight processes are lost | A Flow must be deleted, and its paused interviews can be thrown away |
-| [Disable deployment actions](#disable-deployment-actions) | `disableDeploymentActions` | project, branch | No deployment action runs, no manual action is listed | The git provider cannot process the Pull Request history, or must not be called |
-| [Disable Pull Request comments](#disable-pull-request-comments) | `disablePullRequestComments` | project, branch | Validation and deployment results are only in the CI logs | Split deployment jobs, or a team that reads the results elsewhere |
-| [Split deployment jobs](#split-deployment-jobs) | `enableSplitDeploymentJobs` | project | Not officially supported, results comments and notifications lose information | A CI platform constraint: separate timeouts, runners or an approval between the jobs |
+| Setting                                                                               | Key                                                                                                                   | Scope           | Not recommended because                                                       | Use it anyway when                                                                         |
+|---------------------------------------------------------------------------------------|-----------------------------------------------------------------------------------------------------------------------|-----------------|-------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------|
+| [Promotion branches](#promotion-branches)                                             | `enablePromotionBranches`, `allowedPromotionSteps`, `detectManualCherryPicks`, `promotionConflictMarkersIgnoredFiles` | project         | A subset of stories reaches the next org without having been tested together  | Approved stories must reach the next org while others of the same branch are not ready     |
+| [Delta deployments between major branches](#delta-deployments-between-major-branches) | `enableDeltaDeploymentBetweenMajorBranches`                                                                           | project         | A delta leaves in the org what was changed there directly                     | Full deployments between major branches are too slow for the metadata base                 |
+| [Custom Apex test classes](#custom-apex-test-classes)                                 | `enableDeploymentApexTestClasses`, `deploymentApexTestClasses`                                                        | project, branch | A hand-picked list misses the tests of code a change affects indirectly       | Running all local tests takes too long, and the team maintains the list                    |
+| [Test level](#test-level)                                                             | `testLevel`                                                                                                           | branch          | It changes which regressions a deployment catches                             | Test classes that only pass in some orgs, like `SeeAllData=true` ones                      |
+| [Test coverage not blocking](#test-coverage-not-blocking)                             | `testCoverageNotBlocking`                                                                                             | branch          | Untested code is deployed, and the real deployment then runs no test          | A non-production org whose coverage is below the threshold for reasons outside the project |
+| [Skip code coverage](#skip-code-coverage)                                             | `skipCodeCoverage`                                                                                                    | branch          | Coverage is neither checked nor reported                                      | A non-production org that does not need a coverage check                                   |
+| [Deprecated deployment plan](#deprecated-deployment-plan)                             | `enableDeprecatedDeploymentPlan`                                                                                      | project         | Deprecated, replaced by deployment actions                                    | A project that still has a `deploymentPlan`, until it moves to deployment actions          |
+| [Delete Flow interviews](#delete-flow-interviews)                                     | `flowDeleteInterviews`                                                                                                | project         | Irreversible: in-flight processes are lost                                    | A Flow must be deleted, and its paused interviews can be thrown away                       |
+| [Disable deployment actions](#disable-deployment-actions)                             | `disableDeploymentActions`                                                                                            | project, branch | No deployment action runs, no manual action is listed                         | The git provider cannot process the Pull Request history, or must not be called            |
+| [Disable Pull Request comments](#disable-pull-request-comments)                       | `disablePullRequestComments`                                                                                          | project, branch | Validation and deployment results are only in the CI logs                     | Split deployment jobs, or a team that reads the results elsewhere                          |
+| [Split deployment jobs](#split-deployment-jobs)                                       | `enableSplitDeploymentJobs`                                                                                           | project         | Not officially supported, results comments and notifications lose information | A CI platform constraint: separate timeouts, runners or an approval between the jobs       |
 
 ___
 
@@ -182,11 +182,11 @@ disablePullRequestComments: true
 
 By default one CI job runs the pre-deployment actions, deploys the metadata, then runs the post-deployment actions. A pipeline can split that into three jobs, for example to give the deployment its own timeout, to run the action jobs on a different runner, or to let an operator approve the deployment between them.
 
-| Job | Command |
-| --- | --- |
-| Pre-deployment actions | `sf hardis:project:deploy:smart --pre-deploy-actions-only` |
-| Metadata deployment | `sf hardis:project:deploy:smart --skip-pre-deploy-actions --skip-post-deploy-actions` |
-| Post-deployment actions | `sf hardis:project:deploy:smart --post-deploy-actions-only` |
+| Job                     | Command                                                                               |
+|-------------------------|---------------------------------------------------------------------------------------|
+| Pre-deployment actions  | `sf hardis:project:deploy:smart --pre-deploy-actions-only`                            |
+| Metadata deployment     | `sf hardis:project:deploy:smart --skip-pre-deploy-actions --skip-post-deploy-actions` |
+| Post-deployment actions | `sf hardis:project:deploy:smart --post-deploy-actions-only`                           |
 
 The three jobs run on the same commit, in that order, and the deployment job must not start when the pre-deployment job failed. The same flags work with `--check` for a validation pipeline.
 
