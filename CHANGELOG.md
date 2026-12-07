@@ -2,6 +2,7 @@
 
 ## [beta] (main)
 
+- Settings JSON schema: `commandsPreDeploy[].customUsername` no longer reuses the `$id` of its `commandsPostDeploy` twin, so schema validators that resolve `$id` (Ajv 8, v8r, MegaLinter `YAML_V8R`) accept `.sfdx-hardis.yml` again.
 - [hardis:work:new](https://sfdx-hardis.cloudity.com/hardis/work/new/): agent mode never waits for an answer anymore, and the org type can be chosen up front.
 - GitLab: deployment checks and deployments targeting the same org no longer run at the same time.
 - [One job at a time per org](https://sfdx-hardis.cloudity.com/salesforce-devops-setup-init-project/#one-job-at-a-time-per-org):
