@@ -222,6 +222,24 @@ describe('GithubProvider (native fetch client)', () => {
     expect(JSON.parse(requests[1].init.body)).to.deep.equal({ title: 'T2', body: 'B2' });
   });
 
+  it('creates the Release of a plain version as a full release', async () => {
+    mockFetch(jsonResponse({ html_url: 'https://github.com/acme/widgets/releases/tag/v1.5.0', upload_url: '' }, 201));
+    const provider = new GithubProvider();
+    const release = await provider.createRelease({ tagName: 'v1.5.0', title: 'v1.5.0', bodyMarkdown: 'notes', assets: [] });
+    expect(release.url).to.equal('https://github.com/acme/widgets/releases/tag/v1.5.0');
+    expect(requests[0].url).to.equal('https://api.github.com/repos/acme/widgets/releases');
+    expect(JSON.parse(requests[0].init.body)).to.deep.equal({ tag_name: 'v1.5.0', name: 'v1.5.0', body: 'notes', draft: false, prerelease: false });
+  });
+
+  it('creates the Release of a release candidate as a pre-release that never takes the Latest badge', async () => {
+    mockFetch(jsonResponse({ html_url: 'https://github.com/acme/widgets/releases/tag/v1.5.0-rc.3', upload_url: '' }, 201));
+    const provider = new GithubProvider();
+    await provider.createRelease({ tagName: 'v1.5.0-rc.3', title: 'v1.5.0-rc.3', bodyMarkdown: 'notes', assets: [], prerelease: true });
+    const payload = JSON.parse(requests[0].init.body);
+    expect(payload.prerelease).to.be.true;
+    expect(payload.make_latest).to.equal('false');
+  });
+
   it('lists pull requests page by page and maps them to the common shape', async () => {
     mockFetch(jsonResponse([
       { number: 1, title: 'merged one', body: 'd', head: { ref: 'f1' }, base: { ref: 'main' }, user: { login: 'bob' }, html_url: 'h1', created_at: '2026-01-02T00:00:00Z', updated_at: '2026-01-03T00:00:00Z', merged_at: '2026-01-03T00:00:00Z', merge_commit_sha: 'abc' },

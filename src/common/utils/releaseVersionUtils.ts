@@ -21,6 +21,7 @@ import {
   buildVersionedBranchGraph,
   compareTagsNewestFirst,
   computeNextReleaseVersion,
+  createsGitProviderRelease,
   DEFAULT_INITIAL_RELEASE_VERSION,
   DEFAULT_TAG_FORMAT,
   findLatestVersionTagOfBranch,
@@ -28,6 +29,7 @@ import {
   formatReleaseVersion,
   formatVersionTagMessage,
   isValidTagVariableValue,
+  listReleaseBranches,
   listTagVariableEnvNames,
   parseReleaseVersion,
   parseTagFormat,
@@ -39,6 +41,7 @@ import {
   VersionedBranchGraph,
   VersionedBranchRole,
   VersionTag,
+  versionTagHasRelease,
 } from './releaseVersionRules.js';
 
 /** What a deployment on a versioned branch tagged */
@@ -205,13 +208,20 @@ export async function handlePostDeploymentReleaseVersion(options: { branch: stri
 }
 
 /**
- * After a production version is tagged: generates its release notes and creates the Release of the
- * git provider with them (the Markdown as body, the PDF and XLSX attached), then sends the release
+ * After a version is tagged: generates its release notes and creates the Release of the git
+ * provider with them (the Markdown as body, the PDF and XLSX attached), then sends the release
  * notes notification with a link to the Release. On a provider without Releases, the notes stay in
  * the job reports. When the notes fail, the Release links to the comparison with the previous version.
+ * Only the plain version of the highest versioned branch is published, unless the branch config
+ * says otherwise with `releaseVersioningCreateRelease`.
  */
-export async function publishProductionRelease(result: ReleaseVersionResult | null, commandRef: any): Promise<void> {
-  if (!result || !result.final) {
+export async function publishVersionRelease(result: ReleaseVersionResult | null, commandRef: any): Promise<void> {
+  if (!result) {
+    return;
+  }
+  // The role is all createsGitProviderRelease needs of the graph here: the deployed branch is the
+  // highest versioned one exactly when its version is a plain one
+  if (!createsGitProviderRelease(await getConfig('branch'), result.final ? 'final' : 'first')) {
     return;
   }
   // A production job run again on a tagged commit publishes only what is missing: the Release of a
@@ -246,19 +256,25 @@ export async function publishProductionRelease(result: ReleaseVersionResult | nu
       uxLog("warning", commandRef, c.yellow(t('releaseVersionReleaseNotesFailed', { tag: result.tag, message: e?.message || String(e) })));
       bodyMarkdown = await buildFallbackReleaseBody(result, gitProvider);
     }
+    // Opt-in: the data dictionary of the released version, with its change log since the previous one
+    const dictionaryAsset = await buildReleaseDataDictionaryAsset(result, commandRef);
+    if (dictionaryAsset) {
+      assets.push(dictionaryAsset);
+    }
     if (!gitProvider || !gitProvider.supportsReleases()) {
       uxLog("log", commandRef, c.grey(t('releaseVersionReleaseNotSupported', { provider: gitProvider?.getLabel() || 'Git', tag: result.tag })));
     } else {
-      const release = await gitProvider.createRelease({ tagName: result.tag, title: result.tag, bodyMarkdown, assets });
+      const release = await gitProvider.createRelease({ tagName: result.tag, title: result.tag, bodyMarkdown, assets, prerelease: !result.final });
       releaseUrl = release.url;
       uxLog("success", commandRef, c.green(t('releaseVersionReleaseCreated', { provider: gitProvider.getLabel(), tag: result.tag, url: release.url || '' })));
     }
   } catch (e: any) {
     uxLog("warning", commandRef, c.yellow(t('releaseVersionReleaseFailed', { tag: result.tag, message: e?.message || String(e) })));
   }
-  // The release notes notification (Slack, Teams, email...) goes last, to link the Release
-  if (notes?.data) {
-    await sendReleaseNotification(notes.data, notes.pdfFile, notes.xlsxFile, commandRef, { finalVersion: true, releaseUrl });
+  // The release notes notification (Slack, Teams, email...) goes last, to link the Release. It
+  // announces a production version: a release candidate gets its Release, never this notification
+  if (notes?.data && result.final) {
+    await sendReleaseNotification(notes.data, notes.pdfFile, notes.xlsxFile, commandRef, { finalVersion: result.final, releaseUrl });
   }
 }
 
@@ -285,13 +301,15 @@ export async function describeReleaseVersions(options: { fetch: boolean; history
       // Without a git provider the entries have no links
     }
   }
+  // The branches whose versions carry a Release: only they get a Release link on their entries
+  const releaseBranches = listReleaseBranches(majorOrgs, await getConfig('project'), graph);
   const branches: ReleaseVersionsDescription['branches'] = [];
   for (const branch of graph.versioned) {
     const current = findLatestVersionTagOfBranch(tags, branch);
     branches.push({
       branchName: toGitBranchName(branch),
       role: graph.roles[branch],
-      current: current ? toVersionEntry(current, gitProvider) : null,
+      current: current ? toVersionEntry(current, gitProvider, releaseBranches) : null,
       nextOnPromotion: await simulatePromotions(branch, majorOrgs, tags, graph, settings),
     });
   }
@@ -301,7 +319,7 @@ export async function describeReleaseVersions(options: { fetch: boolean; history
     // The value the computation uses: an invalid one in the config is ignored there, and here
     minimumVersion: settings.minimumVersion ? formatReleaseVersion(settings.minimumVersion, false) : null,
     branches,
-    history: [...tags].sort(compareTagsNewestFirst).slice(0, options.historyLimit).map((tag) => toVersionEntry(tag, gitProvider)),
+    history: [...tags].sort(compareTagsNewestFirst).slice(0, options.historyLimit).map((tag) => toVersionEntry(tag, gitProvider, releaseBranches)),
   };
 }
 
@@ -355,6 +373,88 @@ async function isReleaseMissing(tagName: string): Promise<boolean> {
     return (await gitProvider.releaseExists(tagName)) === false;
   } catch {
     return false;
+  }
+}
+
+/**
+ * Builds the data dictionary of the released version when releaseVersioningDataDictionary is on:
+ * the objects of the repository at the released tag, and the change log of their fields since the
+ * previous version tag of the branch. Returns the XLSX to attach to the Release, or null when the
+ * setting is off or the workbook could not be produced. Never throws: a Release without its
+ * dictionary is better than a Release that fails. It rides on the Release, so a branch that
+ * publishes one for its release candidates attaches a dictionary to each of them too.
+ */
+async function buildReleaseDataDictionaryAsset(result: ReleaseVersionResult, commandRef: any): Promise<ReleaseAsset | null> {
+  const config = await getConfig('branch');
+  if (config.releaseVersioningDataDictionary !== true) {
+    return null;
+  }
+  try {
+    uxLog("action", commandRef, c.cyan(t('releaseVersionDataDictionaryBuilding', { tag: result.tag })));
+    // Loaded when needed: the data dictionary modules are not used by any other deployment path
+    const { collectSourceDataDictionary } = await import('./dataDictionarySourceUtils.js');
+    const { buildDataDictionaryChangeLog, CHANGE_LOG_SHEET_NAME, CHANGE_LOG_SUMMARY_SHEET_NAME, withGitWorktree } =
+      await import('./dataDictionaryDiffUtils.js');
+    const { writeDataDictionaryReports } = await import('./dataDictionaryUtils.js');
+
+    const sourceResult = await withGitWorktree(result.tag, (worktreeDir) =>
+      collectSourceDataDictionary({ projectRoot: worktreeDir }, commandRef)
+    );
+    if (sourceResult.objectDicts.length === 0) {
+      uxLog("warning", commandRef, c.yellow(t('releaseVersionDataDictionaryNoObjects', { tag: result.tag })));
+      return null;
+    }
+
+    // The previous version tag of the same branch: what the change log compares the release with
+    const previousTag = findPreviousVersionTag(result.tag, await listVersionTags());
+    let changeLogSheets: any = null;
+    if (previousTag) {
+      const changeLog = await buildDataDictionaryChangeLog(
+        {
+          projectRoot: process.cwd(),
+          baseRef: previousTag.name,
+          headRefLabel: result.tag,
+          headObjectDicts: sourceResult.objectDicts,
+        },
+        commandRef
+      );
+      if (changeLog) {
+        changeLogSheets = {
+          rows: changeLog.rows,
+          summaryRows: changeLog.summaryRows,
+          sheetName: CHANGE_LOG_SHEET_NAME,
+          summarySheetName: CHANGE_LOG_SUMMARY_SHEET_NAME,
+        };
+      }
+    }
+
+    const reportFiles = await writeDataDictionaryReports(
+      commandRef,
+      sourceResult.objectDicts,
+      sourceResult.validationRules,
+      sourceResult.recordTypes,
+      null,
+      [],
+      changeLogSheets
+    );
+    const xlsxFile = reportFiles.find((reportFile: any) => reportFile?.type === 'xlsx')?.file;
+    if (!xlsxFile) {
+      uxLog("warning", commandRef, c.yellow(t('releaseVersionDataDictionaryNoFile', { tag: result.tag })));
+      return null;
+    }
+    uxLog("success", commandRef, c.green(t('releaseVersionDataDictionaryBuilt', { tag: result.tag, file: xlsxFile })));
+    return {
+      file: xlsxFile,
+      name: `data-dictionary-${result.tag}.xlsx`,
+      contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    };
+  } catch (e: any) {
+    uxLog(
+      "warning",
+      commandRef,
+      c.yellow(t('releaseVersionDataDictionaryFailed', { tag: result.tag, message: e?.message || String(e) }))
+    );
+    return null;
   }
 }
 
@@ -555,7 +655,8 @@ async function simulatePromotions(
   return promotions;
 }
 
-function toVersionEntry(tag: VersionTag, gitProvider: GitProviderRoot | null): ReleaseVersionEntry {
+function toVersionEntry(tag: VersionTag, gitProvider: GitProviderRoot | null, releaseBranches: Set<string>): ReleaseVersionEntry {
+  const hasRelease = versionTagHasRelease(tag, releaseBranches);
   return {
     tag: tag.name,
     version: formatReleaseVersion(tag.version, false),
@@ -568,7 +669,7 @@ function toVersionEntry(tag: VersionTag, gitProvider: GitProviderRoot | null): R
     pullRequest: tag.pullRequest,
     jobUrl: tag.jobUrl,
     tagUrl: gitProvider?.getTagUrl(tag.name) || null,
-    releaseUrl: tag.version.rc === null && gitProvider?.supportsReleases() ? gitProvider.getReleaseUrl(tag.name) : null,
+    releaseUrl: hasRelease && gitProvider?.supportsReleases() ? gitProvider.getReleaseUrl(tag.name) : null,
   };
 }
 

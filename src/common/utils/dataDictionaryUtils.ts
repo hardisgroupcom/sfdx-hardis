@@ -66,6 +66,14 @@ const DATA_CLOUD_CARDINALITY_LABELS: Record<string, string> = {
 
 export const DATA_CLOUD_RELATIONSHIPS_SHEET_NAME = 'Data Cloud Relationships';
 
+/** Change log sheets added to the workbook when a base git ref is compared with the documented one */
+export interface DataDictionaryChangeLogSheets {
+  rows: Record<string, string>[];
+  summaryRows: Record<string, string>[];
+  sheetName: string;
+  summarySheetName: string;
+}
+
 const NUMERIC_FIELD_TYPES = new Set(['currency', 'double', 'int', 'percent', 'long']);
 
 const yesNo = (value: boolean): string => (value ? 'Yes' : 'No');
@@ -521,6 +529,13 @@ export function buildDataCloudRelationshipRow(relationship: any): Record<string,
 // Blue underlined style matching Excel's default hyperlink look.
 const HYPERLINK_FONT = { color: { argb: 'FF0563C1' }, underline: true };
 
+// Background of the Change column of the Change Log sheet, one color per kind of change
+const CHANGE_TYPE_FILL_COLORS: Record<string, string> = {
+  ADDED: 'FFC6EFCE',
+  MODIFIED: 'FFFFEB9C',
+  REMOVED: 'FFFFC7CE',
+};
+
 // Adds in-workbook navigation: from the Index sheet to each object / Validation Rules / Record Types
 // sheet, and a "Back to Index" link below every other sheet. Runs after the workbook is built so it
 // can resolve the final (truncated and de-duplicated) worksheet names.
@@ -533,6 +548,7 @@ function addDataDictionaryNavigation(
     vrPath: string | null;
     rtPath: string | null;
     relPath: string | null;
+    changeLogPath?: string | null;
   }
 ): void {
   const indexName = worksheetNameByCsvFile[nav.indexPath];
@@ -605,6 +621,27 @@ function addDataDictionaryNavigation(
     }
   }
 
+  // Color the Change column of the Change Log sheet, so added / modified / removed read at a glance.
+  const changeLogName = nav.changeLogPath ? worksheetNameByCsvFile[nav.changeLogPath] : null;
+  const changeLogWs = changeLogName ? workbook.getWorksheet(changeLogName) : null;
+  if (changeLogWs) {
+    let changeCol = 0;
+    changeLogWs.getRow(1).eachCell((cell: any, colNumber: number) => {
+      if ((cell.text ?? cell.value ?? '').toString().trim() === 'Change') {
+        changeCol = colNumber;
+      }
+    });
+    if (changeCol > 0) {
+      for (let rowNumber = 2; rowNumber <= changeLogWs.rowCount; rowNumber++) {
+        const cell = changeLogWs.getRow(rowNumber).getCell(changeCol);
+        const color = CHANGE_TYPE_FILL_COLORS[(cell.text ?? cell.value ?? '').toString().trim()];
+        if (color) {
+          cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: color } };
+        }
+      }
+    }
+  }
+
   // "Back to Index" link a couple of rows below the data of every other sheet.
   if (indexName) {
     workbook.eachSheet((sheet: any) => {
@@ -624,7 +661,8 @@ export async function writeDataDictionaryReports(
   validationRules: Record<string, string>[],
   recordTypes: Record<string, string>[],
   outputFile: string | null,
-  dataCloudRelationships: Record<string, string>[] = []
+  dataCloudRelationships: Record<string, string>[] = [],
+  changeLog: DataDictionaryChangeLogSheets | null = null
 ): Promise<any[]> {
   const reportFiles: any[] = [];
   const csvFiles: string[] = [];
@@ -699,6 +737,22 @@ export async function writeDataDictionaryReports(
     reportFiles.push({ type: 'csv', file: relPath });
   }
 
+  // Change log sheets, when the run compared the documented dictionary with a past git ref
+  let changeLogPath: string | null = null;
+  if (changeLog && changeLog.rows.length > 0) {
+    changeLogPath = await generateReportPath('data-dictionary-change-log', '', { withDate: true });
+    await writeSheetCsv(changeLog.rows, changeLogPath);
+    worksheetNames[changeLogPath] = changeLog.sheetName;
+    csvFiles.push(changeLogPath);
+    reportFiles.push({ type: 'csv', file: changeLogPath });
+
+    const summaryPath = await generateReportPath('data-dictionary-change-log-summary', '', { withDate: true });
+    await writeSheetCsv(changeLog.summaryRows, summaryPath);
+    worksheetNames[summaryPath] = changeLog.summarySheetName;
+    csvFiles.push(summaryPath);
+    reportFiles.push({ type: 'csv', file: summaryPath });
+  }
+
   const consolidatedBase =
     outputFile || (await generateReportPath('data-dictionary', '', { withDate: true }));
   // Wrapped columns are capped in height, so top-align them: when the content is taller than the cap
@@ -710,6 +764,8 @@ export async function writeDataDictionaryReports(
     'help text': { wrap: true, width: 35, maxHeight: 120, verticalAlignment: 'top' },
     'error message': { wrap: true, width: 45, maxHeight: 120, verticalAlignment: 'top' },
     'reference to': { wrap: true, width: 25 },
+    'old value': { wrap: true, width: 40, maxHeight: 120, verticalAlignment: 'top' },
+    'new value': { wrap: true, width: 40, maxHeight: 120, verticalAlignment: 'top' },
     // Length/Precision holds composite values like "18,2" (precision,scale); keep it text so Excel
     // does not read it as a number, but right-align it so it still reads like numeric data.
     'length/precision': { horizontalAlignment: 'right' },
@@ -729,6 +785,7 @@ export async function writeDataDictionaryReports(
         vrPath,
         rtPath,
         relPath,
+        changeLogPath,
       }),
   });
   if (consolidatedXlsx) {

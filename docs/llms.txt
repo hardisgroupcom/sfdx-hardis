@@ -295,7 +295,7 @@ Each link is the Markdown source of a page: `docs/<page>.md` is published at `ht
 
 ### hardis:doc
 
-- [hardis:doc:data-dictionary](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/hardis/doc/data-dictionary.md): Generates an Excel (.xlsx) data dictionary for one or more Salesforce objects, read live from the target org, including Data Cloud (Data 360) Data Model Objects and Data Lake Objects.
+- [hardis:doc:data-dictionary](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/hardis/doc/data-dictionary.md): Generates an Excel (.xlsx) data dictionary for one or more Salesforce objects, read live from the target org or from the metadata files of the repository, including Data Cloud (Data 360) Data Model Objects and Data Lake Objects.
 - [hardis:doc:extract:permsetgroups - Generate project documentation](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/hardis/doc/extract/permsetgroups.md): Extracts and documents Salesforce Permission Set Groups and their assigned Permission Sets.
 - [hardis:doc:fieldusage](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/hardis/doc/fieldusage.md): Retrieves and displays the usage of custom fields within a Salesforce org, based on metadata dependencies.
 - [hardis:doc:flow2markdown - Flow to Markdown](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/hardis/doc/flow2markdown.md): Generates comprehensive Markdown documentation from a Salesforce Flow metadata file.

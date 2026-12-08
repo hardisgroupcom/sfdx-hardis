@@ -176,6 +176,58 @@ export function buildVersionedBranchGraph(
   return { versioned, roles, reachableUp, above, below };
 }
 
+/**
+ * The versioned branches whose versions carry a Release, in the config file form (release__uat).
+ * Each branch reads releaseVersioningCreateRelease from its branch config over the project config,
+ * the merge a deployment of that branch reads with getConfig('branch').
+ */
+export function listReleaseBranches(
+  majorOrgs: Array<{ branchName: string; releaseVersioningCreateRelease?: boolean }>,
+  projectConfig: { releaseVersioningCreateRelease?: boolean } | null | undefined,
+  graph: VersionedBranchGraph
+): Set<string> {
+  const releaseBranches = new Set<string>();
+  for (const majorOrg of majorOrgs || []) {
+    const branch = toConfigBranchName(majorOrg.branchName);
+    // An unversioned branch has no version, whatever its config says
+    if (graph.roles[branch] && createsGitProviderRelease({ ...(projectConfig || {}), ...majorOrg }, graph.roles[branch])) {
+      releaseBranches.add(branch);
+    }
+  }
+  return releaseBranches;
+}
+
+/**
+ * Whether the versions of a branch are published as a Release of the git provider. By default only
+ * the plain versions of the highest versioned branch are, so a release candidate gets none. A branch
+ * setting `releaseVersioningCreateRelease: true` publishes a Release for its release candidates too,
+ * and the highest versioned branch stops publishing one when it sets it to `false`. The config
+ * passed is the branch config over the project config, so a project-level value applies to every
+ * branch that does not set its own.
+ */
+export function createsGitProviderRelease(
+  branchConfig: { releaseVersioningCreateRelease?: boolean } | null | undefined,
+  role: VersionedBranchRole | null | undefined
+): boolean {
+  if (branchConfig?.releaseVersioningCreateRelease === true) {
+    return true;
+  }
+  if (branchConfig?.releaseVersioningCreateRelease === false) {
+    return false;
+  }
+  return role === 'final';
+}
+
+/**
+ * Whether a version tag carries a Release. A tag of a known branch has one when that branch
+ * publishes them (releaseBranches from listReleaseBranches); a tag left by something else than a
+ * deployment names no branch, and only a plain version then carries one. The tag holds the git name
+ * of its branch (release/uat), releaseBranches the config file form (release__uat).
+ */
+export function versionTagHasRelease(tag: VersionTag, releaseBranches: Set<string>): boolean {
+  return tag.branch ? releaseBranches.has(toConfigBranchName(tag.branch)) : tag.version.rc === null;
+}
+
 /** Reads the sfdx-hardis message of a version tag, null for any other message */
 export function parseVersionTagMessage(message: string | null | undefined): VersionTagMetadata | null {
   const lines = (message || '').split(/\r?\n/);
