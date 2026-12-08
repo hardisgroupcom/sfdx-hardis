@@ -21,6 +21,7 @@ import {
   buildVersionedBranchGraph,
   compareTagsNewestFirst,
   computeNextReleaseVersion,
+  createsGitProviderRelease,
   DEFAULT_INITIAL_RELEASE_VERSION,
   DEFAULT_TAG_FORMAT,
   findLatestVersionTagOfBranch,
@@ -205,13 +206,20 @@ export async function handlePostDeploymentReleaseVersion(options: { branch: stri
 }
 
 /**
- * After a production version is tagged: generates its release notes and creates the Release of the
- * git provider with them (the Markdown as body, the PDF and XLSX attached), then sends the release
+ * After a version is tagged: generates its release notes and creates the Release of the git
+ * provider with them (the Markdown as body, the PDF and XLSX attached), then sends the release
  * notes notification with a link to the Release. On a provider without Releases, the notes stay in
  * the job reports. When the notes fail, the Release links to the comparison with the previous version.
+ * Only the plain version of the highest versioned branch is published, unless the branch config
+ * says otherwise with `releaseVersioningCreateRelease`.
  */
-export async function publishProductionRelease(result: ReleaseVersionResult | null, commandRef: any): Promise<void> {
-  if (!result || !result.final) {
+export async function publishVersionRelease(result: ReleaseVersionResult | null, commandRef: any): Promise<void> {
+  if (!result) {
+    return;
+  }
+  // The role is all createsGitProviderRelease needs of the graph here: the deployed branch is the
+  // highest versioned one exactly when its version is a plain one
+  if (!createsGitProviderRelease(await getConfig('branch'), result.final ? 'final' : 'first')) {
     return;
   }
   // A production job run again on a tagged commit publishes only what is missing: the Release of a
@@ -290,13 +298,21 @@ export async function describeReleaseVersions(options: { fetch: boolean; history
       // Without a git provider the entries have no links
     }
   }
+  // The branches whose versions carry a Release: only they get a Release link on their entries
+  const releaseBranches = new Set<string>();
+  for (const majorOrg of majorOrgs) {
+    const branch = toConfigBranchName(majorOrg.branchName);
+    if (createsGitProviderRelease(majorOrg, graph.roles[branch])) {
+      releaseBranches.add(branch);
+    }
+  }
   const branches: ReleaseVersionsDescription['branches'] = [];
   for (const branch of graph.versioned) {
     const current = findLatestVersionTagOfBranch(tags, branch);
     branches.push({
       branchName: toGitBranchName(branch),
       role: graph.roles[branch],
-      current: current ? toVersionEntry(current, gitProvider) : null,
+      current: current ? toVersionEntry(current, gitProvider, releaseBranches) : null,
       nextOnPromotion: await simulatePromotions(branch, majorOrgs, tags, graph, settings),
     });
   }
@@ -306,7 +322,7 @@ export async function describeReleaseVersions(options: { fetch: boolean; history
     // The value the computation uses: an invalid one in the config is ignored there, and here
     minimumVersion: settings.minimumVersion ? formatReleaseVersion(settings.minimumVersion, false) : null,
     branches,
-    history: [...tags].sort(compareTagsNewestFirst).slice(0, options.historyLimit).map((tag) => toVersionEntry(tag, gitProvider)),
+    history: [...tags].sort(compareTagsNewestFirst).slice(0, options.historyLimit).map((tag) => toVersionEntry(tag, gitProvider, releaseBranches)),
   };
 }
 
@@ -368,7 +384,8 @@ async function isReleaseMissing(tagName: string): Promise<boolean> {
  * the objects of the repository at the released tag, and the change log of their fields since the
  * previous version tag of the branch. Returns the XLSX to attach to the Release, or null when the
  * setting is off or the workbook could not be produced. Never throws: a Release without its
- * dictionary is better than a Release that fails.
+ * dictionary is better than a Release that fails. It rides on the Release, so a branch that
+ * publishes one for its release candidates attaches a dictionary to each of them too.
  */
 async function buildReleaseDataDictionaryAsset(result: ReleaseVersionResult, commandRef: any): Promise<ReleaseAsset | null> {
   const config = await getConfig('branch');
@@ -641,7 +658,10 @@ async function simulatePromotions(
   return promotions;
 }
 
-function toVersionEntry(tag: VersionTag, gitProvider: GitProviderRoot | null): ReleaseVersionEntry {
+function toVersionEntry(tag: VersionTag, gitProvider: GitProviderRoot | null, releaseBranches: Set<string>): ReleaseVersionEntry {
+  // A tag of a known branch has a Release when that branch publishes them; a tag left by something
+  // else than a deployment names no branch, and only a plain version then carries one
+  const hasRelease = tag.branch ? releaseBranches.has(tag.branch) : tag.version.rc === null;
   return {
     tag: tag.name,
     version: formatReleaseVersion(tag.version, false),
@@ -654,7 +674,7 @@ function toVersionEntry(tag: VersionTag, gitProvider: GitProviderRoot | null): R
     pullRequest: tag.pullRequest,
     jobUrl: tag.jobUrl,
     tagUrl: gitProvider?.getTagUrl(tag.name) || null,
-    releaseUrl: tag.version.rc === null && gitProvider?.supportsReleases() ? gitProvider.getReleaseUrl(tag.name) : null,
+    releaseUrl: hasRelease && gitProvider?.supportsReleases() ? gitProvider.getReleaseUrl(tag.name) : null,
   };
 }
 

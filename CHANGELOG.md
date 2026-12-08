@@ -3,7 +3,8 @@
 ## [beta] (main)
 
 - [hardis:doc:data-dictionary](https://sfdx-hardis.cloudity.com/hardis/doc/data-dictionary/): new `--source` mode reads the objects, fields, validation rules and record types from the metadata files of the repository, with no org and no authentication. `--base-ref` (or `--auto-base` on the last release tag) adds a **Change Log** sheet listing the fields added, modified and removed since a past git ref, compared on the parsed metadata so a reformatted file is not a change.
-- [Release versioning](https://sfdx-hardis.cloudity.com/salesforce-ci-cd-release-versioning/): with `releaseVersioningDataDictionary: true`, the data dictionary of a production version and its change log since the previous version are attached to the Release, next to the release notes.
+- [Release versioning](https://sfdx-hardis.cloudity.com/salesforce-ci-cd-release-versioning/): with `releaseVersioningDataDictionary: true`, the data dictionary of a released version and its change log since the previous version are attached to the Release, next to the release notes.
+- [Release versioning](https://sfdx-hardis.cloudity.com/salesforce-ci-cd-release-versioning/): the branch setting `releaseVersioningCreateRelease` chooses which branches publish a Release. Only the highest versioned branch does by default; set it to `true` on a validation branch to get a Release, its release notes and its data dictionary on each release candidate, or to `false` on the highest one to publish none.
 - Settings JSON schema: `commandsPreDeploy[].customUsername` no longer reuses the `$id` of its `commandsPostDeploy` twin, so schema validators that resolve `$id` (Ajv 8, v8r, MegaLinter `YAML_V8R`) accept `.sfdx-hardis.yml` again.
 - [hardis:work:new](https://sfdx-hardis.cloudity.com/hardis/work/new/): agent mode never waits for an answer anymore, and the org type can be chosen up front.
 - GitLab: deployment checks and deployments targeting the same org no longer run at the same time.

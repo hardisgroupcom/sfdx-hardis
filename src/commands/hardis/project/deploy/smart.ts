@@ -45,7 +45,7 @@ import { t } from '../../../../common/utils/i18n.js';
 import { getTargetOrg, isFlagTyped, resolveTargetUsername } from '../../../../common/utils/targetOrgUtils.js';
 import { assertMajorBranchCheckAllowed, enableMajorBranchCheckMode, isMajorBranchCheckMode } from '../../../../common/utils/majorBranchCheckUtils.js';
 import { updateDevOrgsAfterMerge } from '../../../../common/utils/devOrgsRegistry.js';
-import { handlePostDeploymentReleaseVersion, isReleaseVersioningActive, publishProductionRelease } from '../../../../common/utils/releaseVersionUtils.js';
+import { handlePostDeploymentReleaseVersion, isReleaseVersioningActive, publishVersionRelease } from '../../../../common/utils/releaseVersionUtils.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('sfdx-hardis', 'org');
@@ -467,7 +467,7 @@ The default CI/CD templates hold this job, ready to be scheduled. With \`enableM
 
 ### Release versioning
 
-When the branch config of the deployed branch declares \`releaseVersioning: true\`, each successful deployment creates a semver tag on the deployed commit, through the API of the git provider. The highest versioned branch of the chain (usually main) gets plain versions (\`v1.5.0\`), the other versioned branches get release candidates (\`v1.5.0-rc.3\`, or the name set by \`releaseVersioningTagFormat\`, like \`v1.5.0-pi2-it4-uat-rc3\`). The Pull Request comment, the notification and the tickets show the version. On the highest versioned branch, the release notes are generated and published as a GitHub or GitLab Release. A failure there never fails the deployment. [More info](${CONSTANTS.DOC_URL_ROOT}/salesforce-ci-cd-release-versioning/)
+When the branch config of the deployed branch declares \`releaseVersioning: true\`, each successful deployment creates a semver tag on the deployed commit, through the API of the git provider. The highest versioned branch of the chain (usually main) gets plain versions (\`v1.5.0\`), the other versioned branches get release candidates (\`v1.5.0-rc.3\`, or the name set by \`releaseVersioningTagFormat\`, like \`v1.5.0-pi2-it4-uat-rc3\`). The Pull Request comment, the notification and the tickets show the version. On the highest versioned branch, the release notes are generated and published as a GitHub or GitLab Release; a branch whose config sets \`releaseVersioningCreateRelease: true\` publishes one for its release candidates too. A failure there never fails the deployment. [More info](${CONSTANTS.DOC_URL_ROOT}/salesforce-ci-cd-release-versioning/)
 
 ### Development orgs list
 
@@ -807,8 +807,9 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
         flowsNotDeleted: this.flowDeletion.flowsNotDeleted,
         releaseVersion: releaseVersion ? { tag: releaseVersion.tag, final: releaseVersion.final } : null,
       });
-      // The highest versioned branch publishes the Release, with the release notes of the version
-      await publishProductionRelease(releaseVersion, this);
+      // The Release of the version, with its release notes: the highest versioned branch by
+      // default, any branch whose config sets releaseVersioningCreateRelease
+      await publishVersionRelease(releaseVersion, this);
       // The development orgs that target this branch now miss what was just merged
       await updateDevOrgsAfterMerge(currentGitBranch || '', this);
     }

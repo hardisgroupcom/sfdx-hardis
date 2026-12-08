@@ -176,6 +176,25 @@ export function buildVersionedBranchGraph(
   return { versioned, roles, reachableUp, above, below };
 }
 
+/**
+ * Whether the versions of a branch are published as a Release of the git provider. By default only
+ * the plain versions of the highest versioned branch are, so a release candidate gets none. A branch
+ * config setting `releaseVersioningCreateRelease: true` publishes a Release for its release
+ * candidates too, and the highest versioned branch stops publishing one when it sets it to `false`.
+ */
+export function createsGitProviderRelease(
+  branchConfig: { releaseVersioningCreateRelease?: boolean } | null | undefined,
+  role: VersionedBranchRole | null | undefined
+): boolean {
+  if (branchConfig?.releaseVersioningCreateRelease === true) {
+    return true;
+  }
+  if (branchConfig?.releaseVersioningCreateRelease === false) {
+    return false;
+  }
+  return role === 'final';
+}
+
 /** Reads the sfdx-hardis message of a version tag, null for any other message */
 export function parseVersionTagMessage(message: string | null | undefined): VersionTagMetadata | null {
   const lines = (message || '').split(/\r?\n/);

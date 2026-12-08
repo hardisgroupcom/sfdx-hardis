@@ -4,6 +4,7 @@ import {
   buildVersionedBranchGraph,
   compareReleaseVersions,
   computeNextReleaseVersion,
+  createsGitProviderRelease,
   findLatestVersionTagOfBranch,
   findPreviousVersionTag,
   formatReleaseVersion,
@@ -125,6 +126,30 @@ describe('releaseVersionRules', () => {
         { branchName: 'main', mergeTargets: [], releaseVersioning: true },
       ]);
       expect(graph.roles.release__uat).to.equal('first');
+    });
+  });
+
+  describe('createsGitProviderRelease', () => {
+    it('publishes a Release only on the highest versioned branch by default', () => {
+      expect(createsGitProviderRelease({}, 'final')).to.be.true;
+      expect(createsGitProviderRelease({}, 'first')).to.be.false;
+      expect(createsGitProviderRelease({}, 'middle')).to.be.false;
+    });
+
+    it('publishes a Release for the release candidates of a branch that asks for one', () => {
+      expect(createsGitProviderRelease({ releaseVersioningCreateRelease: true }, 'first')).to.be.true;
+      expect(createsGitProviderRelease({ releaseVersioningCreateRelease: true }, 'middle')).to.be.true;
+    });
+
+    it('turns the Release off where it happens by default', () => {
+      expect(createsGitProviderRelease({ releaseVersioningCreateRelease: false }, 'final')).to.be.false;
+    });
+
+    it('falls back to the default on a missing config or an unversioned branch', () => {
+      expect(createsGitProviderRelease(null, 'final')).to.be.true;
+      expect(createsGitProviderRelease(undefined, 'final')).to.be.true;
+      expect(createsGitProviderRelease({}, null)).to.be.false;
+      expect(createsGitProviderRelease({}, undefined)).to.be.false;
     });
   });
 

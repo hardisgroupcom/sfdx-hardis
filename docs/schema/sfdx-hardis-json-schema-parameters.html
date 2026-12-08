@@ -18011,6 +18011,46 @@ In that case, set the path to a custom package-no-overwrite XML file in a branch
         </div>
     </div>
 </div>
+<div class="accordion" id="accordionreleaseVersioningCreateRelease">
+    <div class="card">
+        <div class="card-header" id="headingreleaseVersioningCreateRelease">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#releaseVersioningCreateRelease"
+                        aria-expanded="" aria-controls="releaseVersioningCreateRelease" onclick="setAnchor('#releaseVersioningCreateRelease')"><span class="property-name">releaseVersioningCreateRelease</span></button>
+            </h2>
+        </div>
+
+        <div id="releaseVersioningCreateRelease"
+             class="collapse property-definition-div" aria-labelledby="headingreleaseVersioningCreateRelease"
+             data-parent="#accordionreleaseVersioningCreateRelease">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#releaseVersioningCreateRelease" onclick="anchorLink('releaseVersioningCreateRelease')">releaseVersioningCreateRelease</a></div><h4>Release versioning: publish a Release for this branch</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: false</span><br/>
+<span class="description"><p>Branch config (config/branches/.sfdx-hardis.&lt;branch&gt;.yml). Publish a GitHub or GitLab Release for the versions of this branch, with their release notes. By default only the plain versions of the highest versioned branch get one: set it to true on a branch to publish a Release for its release candidates too, false on the highest one to stop publishing any.</p>
+</span>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Examples:</div>
+<br/><div id="releaseVersioningCreateRelease_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="kc">true</span>
+</pre></div>
+</div><div id="releaseVersioningCreateRelease_ex2" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="kc">false</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="accordion" id="accordionreleaseVersioningDataDictionary">
     <div class="card">
         <div class="card-header" id="headingreleaseVersioningDataDictionary">
@@ -18034,7 +18074,7 @@ In that case, set the path to a custom package-no-overwrite XML file in a branch
         </svg>
     <a href="#releaseVersioningDataDictionary" onclick="anchorLink('releaseVersioningDataDictionary')">releaseVersioningDataDictionary</a></div><h4>Release versioning: attach the data dictionary</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: false</span><br/>
 <div class="description collapse" id="collapseDescription_releaseVersioningDataDictionary">
-            <p>When a plain version is published on the highest versioned branch, generate the data dictionary of the repository at that tag and attach it to the Release, next to the release notes. The workbook holds the objects, fields, validation rules and record types read from the source metadata, plus a Change Log sheet listing the fields added, modified and removed since the previous version. Release candidates do not produce one. Requires the full git history in the job (GIT_DEPTH 0 on GitLab, fetch-depth 0 on GitHub Actions) so the previous version tag can be read.</p>
+            <p>When a version is published as a Release, generate the data dictionary of the repository at that tag and attach it to the Release, next to the release notes. The workbook holds the objects, fields, validation rules and record types read from the source metadata, plus a Change Log sheet listing the fields added, modified and removed since the previous version. It follows the Release, so only the branches that publish one produce it: the highest versioned branch, plus any branch setting releaseVersioningCreateRelease. Requires the full git history in the job (GIT_DEPTH 0 on GitLab, fetch-depth 0 on GitHub Actions) so the previous version tag can be read.</p>
 
         </div>
         <div>

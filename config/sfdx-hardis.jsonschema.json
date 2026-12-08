@@ -3928,9 +3928,21 @@
       "title": "Handle release versioning",
       "type": "boolean"
     },
+    "releaseVersioningCreateRelease": {
+      "$id": "#/properties/releaseVersioningCreateRelease",
+      "description": "Branch config (config/branches/.sfdx-hardis.<branch>.yml). Publish a GitHub or GitLab Release for the versions of this branch, with their release notes. By default only the plain versions of the highest versioned branch get one: set it to true on a branch to publish a Release for its release candidates too, false on the highest one to stop publishing any.",
+      "default": false,
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-ci-cd-release-versioning/",
+      "examples": [
+        true,
+        false
+      ],
+      "title": "Release versioning: publish a Release for this branch",
+      "type": "boolean"
+    },
     "releaseVersioningDataDictionary": {
       "$id": "#/properties/releaseVersioningDataDictionary",
-      "description": "When a plain version is published on the highest versioned branch, generate the data dictionary of the repository at that tag and attach it to the Release, next to the release notes. The workbook holds the objects, fields, validation rules and record types read from the source metadata, plus a Change Log sheet listing the fields added, modified and removed since the previous version. Release candidates do not produce one. Requires the full git history in the job (GIT_DEPTH 0 on GitLab, fetch-depth 0 on GitHub Actions) so the previous version tag can be read.",
+      "description": "When a version is published as a Release, generate the data dictionary of the repository at that tag and attach it to the Release, next to the release notes. The workbook holds the objects, fields, validation rules and record types read from the source metadata, plus a Change Log sheet listing the fields added, modified and removed since the previous version. It follows the Release, so only the branches that publish one produce it: the highest versioned branch, plus any branch setting releaseVersioningCreateRelease. Requires the full git history in the job (GIT_DEPTH 0 on GitLab, fetch-depth 0 on GitHub Actions) so the previous version tag can be read.",
       "default": false,
       "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-ci-cd-release-versioning/",
       "examples": [
