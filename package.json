@@ -10,7 +10,7 @@
     "@inquirer/checkbox": "5.3.1",
     "@inquirer/input": "5.2.1",
     "@inquirer/number": "4.3.1",
-    "@inquirer/select": "5.3.0",
+    "@inquirer/select": "5.3.1",
     "@oclif/core": "4.14.0",
     "@salesforce/core": "8.32.6",
     "@salesforce/sf-plugins-core": "11.3.12",
