@@ -192,7 +192,7 @@ export async function findLatestTagMatching(pattern: string): Promise<string | n
  * change log while its own checkout stays on the deployed commit.
  */
 export async function withGitWorktree<T>(ref: string, fn: (worktreeDir: string) => Promise<T>): Promise<T> {
-  const worktreeDir = await fs.mkdtemp(path.join(os.tmpdir(), 'sfdx-hardis-dico-'));
+  const worktreeDir = await fs.mkdtemp(path.join(os.tmpdir(), 'sfdx-hardis-data-dictionary-'));
   try {
     await git({ output: false }).raw(['worktree', 'add', '--detach', worktreeDir, ref]);
     return await fn(worktreeDir);

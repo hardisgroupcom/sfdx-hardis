@@ -45,7 +45,7 @@ describe('dataDictionarySourceUtils', () => {
   let tmpDir: string;
 
   beforeEach(async () => {
-    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'dico-source-'));
+    tmpDir = await fs.mkdtemp(path.join(os.tmpdir(), 'data-dictionary-source-'));
     await writeProject(tmpDir);
   });
 

@@ -590,3 +590,9 @@ CVE-2026-144303
 # sfdx-hardis itself is on glob 14.0.6. The 7.2.3 copy reported here comes in at runtime through exceljs (archiver-utils, and rimraf under unzipper > fstream), which never pass an ignore option to glob, and otherwise through dev tooling (nyc, shelljs of @salesforce/dev-scripts). Moving them to glob 14 means several majors past the ranges they declare.
 # It needs an ignore option combined with a root/cwd path built from untrusted data; the remaining callers use no ignore option or only this repository's own paths and patterns. Remove once those dependencies move to glob 14.0.6. Added 2026-12-06.
 CVE-2026-144291
+
+# https://avd.aquasec.com/nvd/cve-2026-59972 (GHSA-2756-j7rr-9464)
+# unzipper 0.10.14: Extract checks the entry path with a plain string prefix, so an entry like ../dest-evil/x escapes into a sibling directory sharing the extraction directory's name prefix (Zip Slip, HIGH). Fixed in 0.12.4.
+# unzipper comes only from exceljs 4.4.0 (latest, declares unzipper ^0.10.11). exceljs calls only unzipper.Parse in its streaming WorkbookReader, never Extract, and sfdx-hardis does not use that reader (it writes reports with the regular Workbook API). Forcing unzipper 0.12.x breaks the exceljs streaming reader.
+# No archive is ever extracted to disk through this copy. Remove when exceljs depends on unzipper >= 0.12.4. Added 2026-12-08.
+CVE-2026-59972
