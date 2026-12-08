@@ -3928,6 +3928,18 @@
       "title": "Handle release versioning",
       "type": "boolean"
     },
+    "releaseVersioningDataDictionary": {
+      "$id": "#/properties/releaseVersioningDataDictionary",
+      "description": "When a plain version is published on the highest versioned branch, generate the data dictionary of the repository at that tag and attach it to the Release, next to the release notes. The workbook holds the objects, fields, validation rules and record types read from the source metadata, plus a Change Log sheet listing the fields added, modified and removed since the previous version. Release candidates do not produce one. Requires the full git history in the job (GIT_DEPTH 0 on GitLab, fetch-depth 0 on GitHub Actions) so the previous version tag can be read.",
+      "default": false,
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-ci-cd-release-versioning/",
+      "examples": [
+        true,
+        false
+      ],
+      "title": "Release versioning: attach the data dictionary",
+      "type": "boolean"
+    },
     "releaseVersioningInitialVersion": {
       "$id": "#/properties/releaseVersioningInitialVersion",
       "description": "Version of the first release when the repository has no semver tag yet. A repository that already has semver tags (v1.3.0 or 1.3.0) carries on from the highest one.",

@@ -14230,7 +14230,7 @@ Each preset needs an id, a label and a list of Metadata API types (xmlName). A u
             />
         </svg>
     <a href="#monitoringBackupSkipDataCloud" onclick="anchorLink('monitoringBackupSkipDataCloud')">monitoringBackupSkipDataCloud</a></div><h4>Skip Data Cloud objects backup</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: false</span><br/>
-<span class="description"><p>Set to true to skip the backup of Data Cloud objects (<em>_dlm and _</em>dll CustomObjects) during hardis:org:monitor:backup. Can also be set via MONITORING<em>BACKUP</em>SKIP<em>DATA</em>CLOUD env variable.</p>
+<span class="description"><p>Set to true to skip the backup of Data Cloud objects (__dlm and __dll CustomObjects) during hardis:org:monitor:backup. Can also be set via MONITORING<em>BACKUP</em>SKIP<em>DATA</em>CLOUD env variable.</p>
 </span>
         
 
@@ -18005,6 +18005,53 @@ In that case, set the path to a custom package-no-overwrite XML file in a branch
 <br/><div id="releaseVersioning_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="kc">true</span>
 </pre></div>
 </div><div id="releaseVersioning_ex2" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="kc">false</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionreleaseVersioningDataDictionary">
+    <div class="card">
+        <div class="card-header" id="headingreleaseVersioningDataDictionary">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#releaseVersioningDataDictionary"
+                        aria-expanded="" aria-controls="releaseVersioningDataDictionary" onclick="setAnchor('#releaseVersioningDataDictionary')"><span class="property-name">releaseVersioningDataDictionary</span></button>
+            </h2>
+        </div>
+
+        <div id="releaseVersioningDataDictionary"
+             class="collapse property-definition-div" aria-labelledby="headingreleaseVersioningDataDictionary"
+             data-parent="#accordionreleaseVersioningDataDictionary">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#releaseVersioningDataDictionary" onclick="anchorLink('releaseVersioningDataDictionary')">releaseVersioningDataDictionary</a></div><h4>Release versioning: attach the data dictionary</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: false</span><br/>
+<div class="description collapse" id="collapseDescription_releaseVersioningDataDictionary">
+            <p>When a plain version is published on the highest versioned branch, generate the data dictionary of the repository at that tag and attach it to the Release, next to the release notes. The workbook holds the objects, fields, validation rules and record types read from the source metadata, plus a Change Log sheet listing the fields added, modified and removed since the previous version. Release candidates do not produce one. Requires the full git history in the job (GIT_DEPTH 0 on GitLab, fetch-depth 0 on GitHub Actions) so the previous version tag can be read.</p>
+
+        </div>
+        <div>
+            <a class="collapse-description-link collapsed" data-toggle="collapse" href="#collapseDescription_releaseVersioningDataDictionary"
+               aria-expanded="false" aria-controls="collapseDescriptionreleaseVersioningDataDictionary"
+            ></a>
+        </div>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Examples:</div>
+<br/><div id="releaseVersioningDataDictionary_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="kc">true</span>
+</pre></div>
+</div><div id="releaseVersioningDataDictionary_ex2" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="kc">false</span>
 </pre></div>
 </div>
             </div>

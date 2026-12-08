@@ -246,6 +246,11 @@ export async function publishProductionRelease(result: ReleaseVersionResult | nu
       uxLog("warning", commandRef, c.yellow(t('releaseVersionReleaseNotesFailed', { tag: result.tag, message: e?.message || String(e) })));
       bodyMarkdown = await buildFallbackReleaseBody(result, gitProvider);
     }
+    // Opt-in: the data dictionary of the released version, with its change log since the previous one
+    const dictionaryAsset = await buildReleaseDataDictionaryAsset(result, commandRef);
+    if (dictionaryAsset) {
+      assets.push(dictionaryAsset);
+    }
     if (!gitProvider || !gitProvider.supportsReleases()) {
       uxLog("log", commandRef, c.grey(t('releaseVersionReleaseNotSupported', { provider: gitProvider?.getLabel() || 'Git', tag: result.tag })));
     } else {
@@ -355,6 +360,87 @@ async function isReleaseMissing(tagName: string): Promise<boolean> {
     return (await gitProvider.releaseExists(tagName)) === false;
   } catch {
     return false;
+  }
+}
+
+/**
+ * Builds the data dictionary of the released version when releaseVersioningDataDictionary is on:
+ * the objects of the repository at the released tag, and the change log of their fields since the
+ * previous version tag of the branch. Returns the XLSX to attach to the Release, or null when the
+ * setting is off or the workbook could not be produced. Never throws: a Release without its
+ * dictionary is better than a Release that fails.
+ */
+async function buildReleaseDataDictionaryAsset(result: ReleaseVersionResult, commandRef: any): Promise<ReleaseAsset | null> {
+  const config = await getConfig('branch');
+  if (config.releaseVersioningDataDictionary !== true) {
+    return null;
+  }
+  try {
+    uxLog("action", commandRef, c.cyan(t('releaseVersionDataDictionaryBuilding', { tag: result.tag })));
+    // Loaded when needed: the data dictionary modules are not used by any other deployment path
+    const { collectSourceDataDictionary } = await import('./dataDictionarySourceUtils.js');
+    const { buildDataDictionaryChangeLog, CHANGE_LOG_SHEET_NAME, CHANGE_LOG_SUMMARY_SHEET_NAME, withGitWorktree } =
+      await import('./dataDictionaryDiffUtils.js');
+    const { writeDataDictionaryReports } = await import('./dataDictionaryUtils.js');
+
+    const sourceResult = await withGitWorktree(result.tag, (worktreeDir) =>
+      collectSourceDataDictionary({ projectRoot: worktreeDir }, commandRef)
+    );
+    if (sourceResult.objectDicts.length === 0) {
+      uxLog("warning", commandRef, c.yellow(t('releaseVersionDataDictionaryNoObjects', { tag: result.tag })));
+      return null;
+    }
+
+    // The previous version tag of the same branch: what the change log compares the release with
+    const previousTag = findPreviousVersionTag(result.tag, await listVersionTags());
+    let changeLogSheets: any = null;
+    if (previousTag) {
+      const changeLog = await buildDataDictionaryChangeLog(
+        {
+          projectRoot: process.cwd(),
+          baseRef: previousTag.name,
+          headRefLabel: result.tag,
+          headObjectDicts: sourceResult.objectDicts,
+        },
+        commandRef
+      );
+      if (changeLog) {
+        changeLogSheets = {
+          rows: changeLog.rows,
+          summaryRows: changeLog.summaryRows,
+          sheetName: CHANGE_LOG_SHEET_NAME,
+          summarySheetName: CHANGE_LOG_SUMMARY_SHEET_NAME,
+        };
+      }
+    }
+
+    const reportFiles = await writeDataDictionaryReports(
+      commandRef,
+      sourceResult.objectDicts,
+      sourceResult.validationRules,
+      sourceResult.recordTypes,
+      null,
+      [],
+      changeLogSheets
+    );
+    const xlsxFile = reportFiles.find((reportFile: any) => reportFile?.type === 'xlsx')?.file;
+    if (!xlsxFile) {
+      uxLog("warning", commandRef, c.yellow(t('releaseVersionDataDictionaryNoFile', { tag: result.tag })));
+      return null;
+    }
+    uxLog("success", commandRef, c.green(t('releaseVersionDataDictionaryBuilt', { tag: result.tag, file: xlsxFile })));
+    return {
+      file: xlsxFile,
+      name: `data-dictionary-${result.tag}.xlsx`,
+      contentType: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    };
+  } catch (e: any) {
+    uxLog(
+      "warning",
+      commandRef,
+      c.yellow(t('releaseVersionDataDictionaryFailed', { tag: result.tag, message: e?.message || String(e) }))
+    );
+    return null;
   }
 }
 
