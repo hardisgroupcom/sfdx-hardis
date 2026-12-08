@@ -18032,8 +18032,8 @@ In that case, set the path to a custom package-no-overwrite XML file in a branch
                 d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
             />
         </svg>
-    <a href="#releaseVersioningCreateRelease" onclick="anchorLink('releaseVersioningCreateRelease')">releaseVersioningCreateRelease</a></div><h4>Release versioning: publish a Release for this branch</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: false</span><br/>
-<span class="description"><p>Branch config (config/branches/.sfdx-hardis.&lt;branch&gt;.yml). Publish a GitHub or GitLab Release for the versions of this branch, with their release notes. By default only the plain versions of the highest versioned branch get one: set it to true on a branch to publish a Release for its release candidates too, false on the highest one to stop publishing any.</p>
+    <a href="#releaseVersioningCreateRelease" onclick="anchorLink('releaseVersioningCreateRelease')">releaseVersioningCreateRelease</a></div><h4>Release versioning: publish a Release for this branch</h4><span class="badge badge-dark value-type">Type: boolean</span><br/>
+<span class="description"><p>Branch config (config/branches/.sfdx-hardis.&lt;branch&gt;.yml). Publish a GitHub or GitLab Release for the versions of this branch, with their release notes. Left unset, only the plain versions of the highest versioned branch get one: set it to true on a branch to publish a Release for its release candidates too, false on the highest one to stop publishing any. It has no default value: unset is not the same as false.</p>
 </span>
         
 
