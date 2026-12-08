@@ -576,6 +576,13 @@ CVE-2026-140231
 # Memory exhaustion only, from a crafted archive: these copies only extract package tarballs that npm install and sf plugins install download from the npm registry, never an archive from an untrusted source. Remove once npm and @salesforce/cli ship tar 8.0.0 or later. Added 2026-12-06.
 CVE-2026-140229
 
+# https://avd.aquasec.com/nvd/cve-2026-140118 + cve-2026-140119
+# node-tar 7.5.22: on POSIX hosts, asynchronous extraction of a crafted archive with a deeply nested linkpath reaches the quadratic PathReservations.getDirs() path, so the Node.js heap runs out and the process stops (DoS, HIGH). Fixed only in 8.0.0.
+# Same copies as the node-tar blocks above: the npm bundled with the Node.js runtime, and the tar and npm bundled in @salesforce/cli (latest 2.160.6, latest-rc 2.161.16, nightly 2.162.5). npm latest (12.2.3) still declares tar ^7.5.22, so there is nothing to upgrade to yet, and sfdx-hardis has no tar in yarn.lock.
+# Memory exhaustion only, from a crafted archive: these copies only extract package tarballs that npm install and sf plugins install download from the npm registry, never an archive from an untrusted source. Remove once npm and @salesforce/cli ship tar 8.0.0 or later. Added 2026-12-08.
+CVE-2026-140118
+CVE-2026-140119
+
 # https://avd.aquasec.com/nvd/cve-2026-144302 + cve-2026-144303
 # websocket-driver 0.7.5, two more server-side findings (HIGH), fixed in 0.8.3:
 #   CVE-2026-144302 after a server calls close(), the parser keeps accepting client message data without the maxLength limit, so a client ignoring the Close frame makes the server buffer until it runs out of memory.
