@@ -9,6 +9,7 @@ import c from 'chalk';
 import { uxLog } from '../../utils/index.js';
 import { t } from '../../utils/i18n.js';
 import { isMajorBranchCheckMode } from '../../utils/majorBranchCheckUtils.js';
+import { arePullRequestCommentsDisabled } from '../../utils/prCommentsConfigUtils.js';
 import { GitProvider } from '../index.js';
 
 export type PluginPullRequestCommentRequest = {
@@ -23,7 +24,7 @@ export type PluginPullRequestCommentRequest = {
 
 export type PluginPullRequestCommentResult = {
   posted: boolean;
-  reason?: 'invalid-request' | 'major-branch-check' | 'no-git-provider' | 'not-posted';
+  reason?: 'invalid-request' | 'major-branch-check' | 'comments-disabled' | 'no-git-provider' | 'not-posted';
 };
 
 /**
@@ -42,6 +43,11 @@ export async function postPullRequestComment(request: PluginPullRequestCommentRe
   if (isMajorBranchCheckMode()) {
     uxLog("log", null, c.grey('[Git Provider] ' + t('majorBranchCheckSkippingPrComment')));
     return { posted: false, reason: 'major-branch-check' };
+  }
+  // The project turned the reporting Pull Request comments off: the plugin ones go with them
+  if (await arePullRequestCommentsDisabled()) {
+    uxLog("log", null, c.grey('[Git Provider] ' + t('pullRequestCommentsDisabled')));
+    return { posted: false, reason: 'comments-disabled' };
   }
   try {
     const gitProvider = await GitProvider.getInstance();

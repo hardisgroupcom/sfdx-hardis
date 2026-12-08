@@ -78,6 +78,11 @@ export class RemovePackageXmlItemsAction extends ActionsProvider {
     return false;
   }
 
+  // The package.xml files to filter only exist inside the deployment job
+  public requiresDeploymentContext(): boolean {
+    return true;
+  }
+
   public async checkParameters(cmd: PrePostCommand): Promise<ActionResult | null> {
     const items = normalizePackageXmlItems(cmd.parameters?.packageXmlItems);
     if (items.length === 0) {

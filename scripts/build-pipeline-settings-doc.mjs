@@ -50,6 +50,11 @@ const ANONYMIZATION_ROWS = {
   Messaging: ["channels", "messaging"],
 };
 
+// Line written under the heading of a tab, before its captures
+const TAB_INTRODUCTIONS = {
+  "Danger Zone":
+    "Why these settings are not recommended, and when to use them anyway: [Danger Zone settings](salesforce-devops-config-danger-zone.md).",
+};
 // Colors of the numbered pills, PILL_PALETTE of scripts/annotate-doc-images.mjs
 const MAX_PILLS = 10;
 // How far left of a setting label its pill sits, in pixels of the capture
@@ -134,6 +139,9 @@ function scopeIntroduction(scope) {
 function tabSection(tab, schema, reference, pills) {
   const heading = tab.scope === "global" ? tab.tab : `${tab.tab} of a branch`;
   const out = [`### ${heading}`, ""];
+  if (TAB_INTRODUCTIONS[tab.tab]) {
+    out.push(TAB_INTRODUCTIONS[tab.tab], "");
+  }
   const rows = tab.rows.map((label, index) => describeRow(label, index + 1, tab, schema));
   const shown = new Set(rows.map((row) => row.key));
   const shots = tab.shots.filter((shot) => shot.rows.length > 0);

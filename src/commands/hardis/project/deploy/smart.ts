@@ -38,7 +38,9 @@ import { GitProvider } from '../../../../common/gitProvider/index.js';
 import { buildCheckDeployCommitSummary, callSfdxGitDelta, getGitDeltaScope, handlePostDeploymentNotifications } from '../../../../common/utils/gitUtils.js';
 import { parsePackageXmlFile } from '../../../../common/utils/xmlUtils.js';
 import { applyPromotionInheritedBehaviors, listAllPullRequestsForCurrentScope } from '../../../../common/utils/pullRequestUtils.js';
-import { isDeploymentActionsDisabled } from '../../../../common/utils/prePostCommandUtils.js';
+import { executePrePostCommands, isDeploymentActionsDisabled } from '../../../../common/utils/prePostCommandUtils.js';
+import { assertSplitDeploymentJobsAllowed, setActionsPhaseScope } from '../../../../common/utils/deploymentActionsPhaseUtils.js';
+import { arePullRequestCommentsDisabled } from '../../../../common/utils/prCommentsConfigUtils.js';
 import { assertNoPromotionConflictMarkers, assertPromotionBranchIsNotDeployed } from '../../../../common/utils/promotionCreateUtils.js';
 import { FlowDeletionHandler } from '../../../../common/utils/flowDeletionHandler.js';
 import { t } from '../../../../common/utils/i18n.js';
@@ -318,6 +320,10 @@ commandsPostDeploy:
     runOnlyOnceByOrg: true
 \`\`\`
 
+### Split the deployment into several jobs
+
+Not recommended and not officially supported: by default a single job runs the pre-deployment actions, the metadata deployment and the post-deployment actions. The flags \`--pre-deploy-actions-only\`, \`--skip-pre-deploy-actions\`, \`--skip-post-deploy-actions\` and \`--post-deploy-actions-only\` run them as three jobs, at the cost of the Validation and Deployment results comments. They fail unless \`enableSplitDeploymentJobs: true\` is set in \`config/.sfdx-hardis.yml\`. See [Split deployment jobs](${CONSTANTS.DOC_URL_ROOT}/salesforce-devops-config-danger-zone/#split-deployment-jobs).
+
 ### Flow deletion in destructive changes
 
 Deleting a Flow through a metadata deployment is possible, but only if the org is already in the right state before the deployment runs:
@@ -533,6 +539,9 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     '$ GITHUB_TOKEN=xxxx GITHUB_REPOSITORY=my-user/my-repo FORCE_TARGET_BRANCH=uat NODE_OPTIONS=--inspect-brk sf hardis:project:deploy:smart --check --websocket localhost:2702 --skipauth --target-org my-salesforce-org@client.com',
     '$ sf hardis:project:deploy:smart --agent --check',
     '$ sf hardis:project:deploy:smart --agent --check --source-branch feature/my-feature --target-branch integration --target-org deploy@myclient.com.integration',
+    '$ sf hardis:project:deploy:smart --pre-deploy-actions-only',
+    '$ sf hardis:project:deploy:smart --skip-pre-deploy-actions --skip-post-deploy-actions',
+    '$ sf hardis:project:deploy:smart --post-deploy-actions-only',
   ];
 
 
@@ -571,6 +580,22 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
     'major-branch-check': Flags.boolean({
       default: false,
       description: 'Checks that the current major branch can be deployed to its own org: full simulation (implies --check), without reading any Pull Request nor running deployment actions. Meant for a scheduled job',
+    }),
+    'pre-deploy-actions-only': Flags.boolean({
+      default: false,
+      description: 'Runs only the pre-deployment actions, with no metadata deployment and no post-deployment action. For a CI pipeline that splits a deployment into several jobs. Requires enableSplitDeploymentJobs: true (not recommended)',
+    }),
+    'post-deploy-actions-only': Flags.boolean({
+      default: false,
+      description: 'Runs only the post-deployment actions, with no metadata deployment and no pre-deployment action. For a CI pipeline that splits a deployment into several jobs. Requires enableSplitDeploymentJobs: true (not recommended)',
+    }),
+    'skip-pre-deploy-actions': Flags.boolean({
+      default: false,
+      description: 'Does not run the pre-deployment actions: another job of the pipeline runs them. The actions that change the content of this deployment (remove-packagexml-items) are still run, they can not run anywhere else. Requires enableSplitDeploymentJobs: true (not recommended)',
+    }),
+    'skip-post-deploy-actions': Flags.boolean({
+      default: false,
+      description: 'Does not run the post-deployment actions: another job of the pipeline runs them. Requires enableSplitDeploymentJobs: true (not recommended)',
     }),
     debug: Flags.boolean({
       char: 'd',
@@ -617,6 +642,8 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
     replacementRules?: { targetBranch: string | null } | false;
   };
   protected packageXmlFile: string;
+  // Set by --pre-deploy-actions-only / --post-deploy-actions-only: the only phase this job runs
+  protected actionsOnlyPhase: 'commandsPreDeploy' | 'commandsPostDeploy' | null = null;
   protected delta = false;
   protected debugMode = false;
   // Handles the Flow members of the destructive manifests, deleted outside the metadata deploy
@@ -658,6 +685,7 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
     const deltaFromArgs = flags.delta || false;
     const packageXml = flags.packagexml || null;
     this.debugMode = flags.debug || false;
+    this.actionsOnlyPhase = await this.applyDeploymentActionsSplit(flags);
     const currentGitBranch = await getCurrentGitBranch();
     // Set before anything reads a Pull Request: on a major branch, the commit fallback of the git
     // providers would find the last merged one, then comment it and run its deployment actions
@@ -713,6 +741,12 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
     // commit-with-markers): stop here while the markers are still in the sources, after saying so
     // in a Pull Request comment (nothing is deployed, so no other comment would ever be posted)
     await assertNoPromotionConflictMarkers(this, this.configInfo, this.checkOnly);
+
+    // The pipeline split this deployment into several jobs: this one only runs the actions of one
+    // phase, and leaves the metadata to the deployment job
+    if (this.actionsOnlyPhase) {
+      return await this.runDeploymentActionsOnly(this.actionsOnlyPhase);
+    }
 
     await this.initTestLevelAndTestClasses(flags.testlevel, flags.runtests);
 
@@ -815,6 +849,65 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
     }
     // Return result
     return { orgId: this.targetOrg.getOrgId(), outputString: messages.join('\n') };
+  }
+
+  /**
+   * Apply the --pre-deploy-actions-only / --post-deploy-actions-only / --skip-*-deploy-actions
+   * flags, which let a CI pipeline split one deployment into three jobs: the pre-deployment
+   * actions, the metadata deployment, then the post-deployment actions.
+   * Not recommended: the flags fail unless the project set enableSplitDeploymentJobs: true.
+   * Returns the only phase this job runs, or null when it deploys the metadata.
+   */
+  private async applyDeploymentActionsSplit(flags: any): Promise<'commandsPreDeploy' | 'commandsPostDeploy' | null> {
+    const splitFlags = ['pre-deploy-actions-only', 'post-deploy-actions-only', 'skip-pre-deploy-actions', 'skip-post-deploy-actions'];
+    const usedFlags = splitFlags.filter((flag) => flags[flag] === true);
+    const preOnly = usedFlags.includes('pre-deploy-actions-only');
+    const postOnly = usedFlags.includes('post-deploy-actions-only');
+    const skipPre = usedFlags.includes('skip-pre-deploy-actions');
+    const skipPost = usedFlags.includes('skip-post-deploy-actions');
+    if (preOnly && postOnly) {
+      throw new SfError(t('deploySmartActionsOnlyFlagsConflict'));
+    }
+    if ((preOnly || postOnly) && (skipPre || skipPost)) {
+      throw new SfError(t('deploySmartActionsSplitFlagsConflict'));
+    }
+    await assertSplitDeploymentJobsAllowed(usedFlags);
+    if (preOnly) {
+      // The actions that change the content of the deployment are left to the deployment job
+      setActionsPhaseScope('pre-deploy', 'outside-deployment-only');
+      setActionsPhaseScope('post-deploy', 'none');
+      return 'commandsPreDeploy';
+    }
+    if (postOnly) {
+      setActionsPhaseScope('pre-deploy', 'none');
+      setActionsPhaseScope('post-deploy', 'all');
+      return 'commandsPostDeploy';
+    }
+    if (skipPre) {
+      setActionsPhaseScope('pre-deploy', 'deployment-bound-only');
+    }
+    if (skipPost) {
+      setActionsPhaseScope('post-deploy', 'none');
+    }
+    return null;
+  }
+
+  /**
+   * Job of a split pipeline that only runs the deployment actions of one phase. No metadata is
+   * deployed, no Flow is deleted, no release version is tagged and no deployment notification is
+   * sent: the deployment job of the pipeline does all of that.
+   */
+  private async runDeploymentActionsOnly(property: 'commandsPreDeploy' | 'commandsPostDeploy'): Promise<AnyJson> {
+    const actionLabel = t(property === 'commandsPreDeploy' ? 'preDeploymentActionsLabel' : 'postDeploymentActionsLabel');
+    uxLog("action", this, c.cyan('[SmartDeploy] ' + t('deploySmartActionsOnlyMode', { actionLabel })));
+    // Each job of a split pipeline builds the results comment from what it did alone, so the last
+    // one to run would overwrite the comment of the previous ones with its own partial content
+    if (!(await arePullRequestCommentsDisabled())) {
+      uxLog("warning", this, c.yellow('[SmartDeploy] ' + t('deploySmartActionsOnlyPrCommentWarning')));
+    }
+    await executePrePostCommands(property, { success: true, checkOnly: this.checkOnly });
+    uxLog("success", this, c.green('[SmartDeploy] ' + t('deploySmartActionsOnlyDone', { actionLabel })));
+    return { orgId: this.targetOrg.getOrgId(), outputString: t('deploySmartActionsOnlyDone', { actionLabel }) };
   }
 
   private async setAdditionalOptions(targetUsername: string) {

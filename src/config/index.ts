@@ -406,6 +406,19 @@ export function getEnvVarList(envVarName: string, separator: string = ','): stri
   return null;
 }
 
+// Boolean switch read from an env var: true for 'true' or '1', false for 'false' or '0' (any case), null when
+// unset or anything else, so the caller can fall back to a config property: `getEnvVarBoolean(X) ?? config.x === true`
+export function getEnvVarBoolean(envVarName: string): boolean | null {
+  const varValue = (getEnvVar(envVarName) || '').toLowerCase();
+  if (['true', '1'].includes(varValue)) {
+    return true;
+  }
+  if (['false', '0'].includes(varValue)) {
+    return false;
+  }
+  return null;
+}
+
 export async function promptForProjectName() {
   const projectRes = await prompts({
     type: 'text',

@@ -5,14 +5,18 @@
 - [hardis:doc:data-dictionary](https://sfdx-hardis.cloudity.com/hardis/doc/data-dictionary/): new `--source` mode reads the objects, fields, validation rules and record types from the metadata files of the repository, with no org and no authentication. `--base-ref` (or `--auto-base` on the last release tag) adds a **Change Log** sheet listing the fields added, modified and removed since a past git ref, compared on the parsed metadata so a reformatted file is not a change.
 - [Release versioning](https://sfdx-hardis.cloudity.com/salesforce-ci-cd-release-versioning/): with `releaseVersioningDataDictionary: true`, the data dictionary of a released version and its change log since the previous version are attached to the Release, next to the release notes.
 - [Release versioning](https://sfdx-hardis.cloudity.com/salesforce-ci-cd-release-versioning/): the branch setting `releaseVersioningCreateRelease` chooses which branches publish a Release. Only the highest versioned branch does by default; set it to `true` on a validation branch to get a Release, its release notes and its data dictionary on each release candidate, or to `false` on the highest one to publish none.
-- Settings JSON schema: `commandsPreDeploy[].customUsername` no longer reuses the `$id` of its `commandsPostDeploy` twin, so schema validators that resolve `$id` (Ajv 8, v8r, MegaLinter `YAML_V8R`) accept `.sfdx-hardis.yml` again.
+- [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/): the pre-deployment actions, the metadata deployment and the post-deployment actions can run as [separate CI jobs](https://sfdx-hardis.cloudity.com/salesforce-devops-config-danger-zone/#split-deployment-jobs), a Danger Zone setting that is not recommended.
+- New [disablePullRequestComments](https://sfdx-hardis.cloudity.com/salesforce-devops-config-danger-zone/#disable-pull-request-comments) setting to stop posting the Validation and Deployment results comments on Pull Requests.
 - [hardis:work:new](https://sfdx-hardis.cloudity.com/hardis/work/new/): agent mode never waits for an answer anymore, and the org type can be chosen up front.
-- GitLab: deployment checks and deployments targeting the same org no longer run at the same time.
 - [One job at a time per org](https://sfdx-hardis.cloudity.com/salesforce-devops-setup-init-project/#one-job-at-a-time-per-org):
   - GitHub, Bitbucket and Jenkins: optional settings in the CI/CD templates, so deployment checks and deployments of the same org wait for each other.
   - Azure: optional setting so the deployments of a branch run one at a time and in order.
   - GitLab: deployment checks and deployments targeting the same org no longer run at the same time.
 - Docker images: the Salesforce CLI plugins that publish an Experience Cloud site and manage scratch org shapes and snapshots are included, so CI jobs no longer download them.
+- Settings JSON schema:
+  - Schema validators (v8r, MegaLinter) accept `.sfdx-hardis.yml` again.
+  - Custom menus and commands accept `welcomeIconClass`, the color of their VS Code Welcome page tile.
+- Doc: new [Danger Zone settings](https://sfdx-hardis.cloudity.com/salesforce-devops-config-danger-zone/) page, with why each setting is not recommended and when to use it anyway.
 - Doc: the npm downloads, GitHub stars and contributors numbers of the [home page](https://sfdx-hardis.cloudity.com/) link to their pages.
 
 ## [8.28.0] 2026-11-29

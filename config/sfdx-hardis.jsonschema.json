@@ -1750,6 +1750,23 @@
             "type": "string",
             "default": "utility:apps"
           },
+          "welcomeIconClass": {
+            "$id": "#/properties/customCommands/items/properties/welcomeIconClass",
+            "description": "Color of the custom menu tile on the VS Code Welcome page: one of the hues of the Welcome page tiles",
+            "title": "Welcome page tile color",
+            "type": "string",
+            "examples": [
+              "amber",
+              "cyan",
+              "green",
+              "indigo",
+              "pink",
+              "red",
+              "slate",
+              "teal",
+              "violet"
+            ]
+          },
           "commands": {
             "$id": "#/properties/customCommands/items/properties/commands",
             "description": "List of commands of the menu",
@@ -1790,6 +1807,23 @@
                   "title": "SLDS icon",
                   "type": "string",
                   "default": "utility:apex"
+                },
+                "welcomeIconClass": {
+                  "$id": "#/properties/customCommands/items/properties/commands/items/properties/welcomeIconClass",
+                  "description": "Color of the command tile on the VS Code Welcome page: one of the hues of the Welcome page tiles",
+                  "title": "Welcome page tile color",
+                  "type": "string",
+                  "examples": [
+                    "amber",
+                    "cyan",
+                    "green",
+                    "indigo",
+                    "pink",
+                    "red",
+                    "slate",
+                    "teal",
+                    "violet"
+                  ]
                 },
                 "tooltip": {
                   "$id": "#/properties/customCommands/items/properties/commands/items/properties/tooltip",
@@ -2358,6 +2392,7 @@
     "deploymentApexTestClasses": {
       "$id": "#/properties/deploymentApexTestClasses",
       "description": "List of Apex Test Classes that will be run during deployments. Requires enableDeploymentApexTestClasses and enableDeltaDeploymentBetweenMajorBranches to be set to true (Not recommended, use only if you have specific needs)",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-config-danger-zone/#custom-apex-test-classes",
       "examples": [
         [
           "MyTestClass1",
@@ -2608,6 +2643,17 @@
       "title": "Disable plugin events",
       "type": "boolean"
     },
+    "disablePullRequestComments": {
+      "$id": "#/properties/disablePullRequestComments",
+      "default": false,
+      "description": "Do not post the Pull Request comments that report a result: the validation and deployment results comments, their Flow diff comments, and the comments of the installed sf plugins. The \"Deployment Actions\" and \"Backpromotes\" comments are not affected: they store the state of the deployment actions. Use it to keep Pull Requests short, or when the CI pipeline splits a deployment into several jobs, each of which would overwrite the results comment of the previous one. Can also be set with the SFDX_HARDIS_DISABLE_PULL_REQUEST_COMMENTS env variable, which wins over this property.",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integrations-home/#disable-the-pull-request-comments",
+      "examples": [
+        true
+      ],
+      "title": "Disable Pull Request comments",
+      "type": "boolean"
+    },
     "failValidationOnPendingManualActions": {
       "$id": "#/properties/failValidationOnPendingManualActions",
       "default": false,
@@ -2652,6 +2698,7 @@
     "enableDeltaDeploymentBetweenMajorBranches": {
       "$id": "#/properties/enableDeltaDeploymentBetweenMajorBranches",
       "description": "Enable delta deployments between major branches (ex: integration -> uat). Not recommended, as real DevOps best practice is to deploy full source: use only if you have specific needs.",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-config-danger-zone/#delta-deployments-between-major-branches",
       "default": false,
       "examples": [
         true,
@@ -2757,6 +2804,17 @@
       "title": "Enable promotion branches",
       "type": "boolean"
     },
+    "enableSplitDeploymentJobs": {
+      "$id": "#/properties/enableSplitDeploymentJobs",
+      "default": false,
+      "description": "Not recommended and not officially supported. Allows the --pre-deploy-actions-only, --skip-pre-deploy-actions, --skip-post-deploy-actions and --post-deploy-actions-only flags of sf hardis:project:deploy:smart, which run the pre-deployment actions, the metadata deployment and the post-deployment actions of one deployment as separate CI jobs. Without it, these flags fail. Also set disablePullRequestComments: true: each job would overwrite the results comment of the previous one.",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-config-danger-zone/#split-deployment-jobs",
+      "examples": [
+        true
+      ],
+      "title": "Enable split deployment jobs (NOT RECOMMENDED)",
+      "type": "boolean"
+    },
     "detectManualCherryPicks": {
       "$id": "#/properties/detectManualCherryPicks",
       "description": "Requires enablePromotionBranches. Also recognize the User Stories that reached the next major branch through cherry-picks made by hand instead of a promotion branch: from the `git cherry-pick -x` trailers of the target branch, and from the commits the git provider still lists for a Pull Request squash-merged into it (ex: a release branch of cherry-picks). Those stories are no longer offered by hardis:project:promotion:create and are shown in the branch they reached in the DevOps Pipeline. A story only part of whose commits were found stays where it is, flagged; a story only matched by its commit title is flagged as probably cherry-picked and stays too. Off by default: it costs one git provider call per Pull Request squash-merged into the target branch.",
@@ -2788,6 +2846,7 @@
     "enableDeploymentApexTestClasses": {
       "$id": "#/properties/enableDeploymentApexTestClasses",
       "description": "Enable the use of custom Apex Test Classes list during deployments. Requires enableDeltaDeploymentBetweenMajorBranches to be set to true. Not recommended, as real DevOps best practice is to run all local tests: use only if you have specific needs.",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-config-danger-zone/#custom-apex-test-classes",
       "default": false,
       "examples": [
         true,
@@ -2799,6 +2858,7 @@
     "enableDeprecatedDeploymentPlan": {
       "$id": "#/properties/enableDeprecatedDeploymentPlan",
       "description": "If true, allows the use of the deprecated 'deploymentPlan' configuration for deployments. It's better to use deployment actions at branch or PR level",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-config-danger-zone/#deprecated-deployment-plan",
       "default": false,
       "title": "Enable Deprecated Deployment Plan",
       "type": "boolean"
@@ -4399,6 +4459,7 @@
       "$id": "#/properties/skipCodeCoverage",
       "default": false,
       "description": "WARNING: Use with caution, only in branch scoped config ! Do not check code coverage for a deployment",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-config-danger-zone/#skip-code-coverage",
       "title": "Skip code coverage check",
       "type": "boolean"
     },
@@ -4784,12 +4845,14 @@
       "$id": "#/properties/testCoverageNotBlocking",
       "default": false,
       "description": "Does not make the deployment job fail if apex tests code coverage is failing",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-config-danger-zone/#test-coverage-not-blocking",
       "title": "Test Coverage not blocking (not recommended)",
       "type": "boolean"
     },
     "testLevel": {
       "$id": "#/properties/testLevel",
       "description": "WARNING: Use with caution, only in branch scoped config! You can override default test level for deployments for special use cases, for example when you have SeeAllData=true you can use RunRepositoryTests associated with a regex in runtests option",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-config-danger-zone/#test-level",
       "default": "RunLocalTests",
       "enum": [
         "RunLocalTests",

@@ -107,3 +107,8 @@ reason = "glob ignore patterns without braceExpandMax (DoS): the remaining glob 
 [[IgnoredVulns]]
 id = "GHSA-c6wh-w8c3-cv3g"
 reason = "glob absolute ignore bypassed when root/cwd contains braces: sfdx-hardis is on the fixed glob 14.0.6; the runtime glob 7 copy under exceljs never gets an ignore option, the rest is dev tooling on this repository's own paths. Fixed only in glob 14.0.6, majors past what they declare."
+
+# unzipper under exceljs: no exceljs release takes the fixed unzipper yet. Added 2026-12-08.
+[[IgnoredVulns]]
+id = "GHSA-2756-j7rr-9464"
+reason = "unzipper Zip Slip in Extract (writing entries to disk): unzipper 0.10.14 comes only from exceljs 4.4.0 (latest, requires ^0.10.11), which calls only unzipper.Parse in its streaming WorkbookReader, never Extract, and sfdx-hardis does not use that reader. Forcing unzipper 0.12.x breaks the exceljs streaming reader. Remove when exceljs depends on unzipper >= 0.12.4."
