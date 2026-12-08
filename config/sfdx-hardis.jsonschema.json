@@ -3990,7 +3990,7 @@
     },
     "releaseVersioningCreateRelease": {
       "$id": "#/properties/releaseVersioningCreateRelease",
-      "description": "Branch config (config/branches/.sfdx-hardis.<branch>.yml). Publish a GitHub or GitLab Release for the versions of this branch, with their release notes. Left unset, only the plain versions of the highest versioned branch get one: set it to true on a branch to publish a Release for its release candidates too, false on the highest one to stop publishing any. It has no default value: unset is not the same as false.",
+      "description": "Branch config (config/branches/.sfdx-hardis.<branch>.yml). Publish a GitHub or GitLab Release for the versions of this branch, with their release notes. Left unset, only the plain versions of the highest versioned branch get one: set it to true on a branch to publish a Release for its release candidates too, false on the highest one to stop publishing any. Set in config/.sfdx-hardis.yml, it applies to every versioned branch whose branch config does not set it. It has no default value: unset is not the same as false.",
       "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-ci-cd-release-versioning/",
       "examples": [
         true,

@@ -4,7 +4,7 @@ import c from 'chalk';
 import { git, uxLog } from './index.js';
 import fs from './fsUtils.js';
 import { t } from './i18n.js';
-import { ObjectDataDictionary } from './dataDictionaryUtils.js';
+import { hasLocalCustomizations, ObjectDataDictionary } from './dataDictionaryUtils.js';
 import { collectSourceDataDictionary } from './dataDictionarySourceUtils.js';
 
 export const CHANGE_LOG_SHEET_NAME = 'Change Log';
@@ -25,8 +25,11 @@ export interface BuildChangeLogOptions {
   baseRef: string;
   // Label of the compared version, for the Head Ref column. The head dictionary is already built
   headRefLabel: string;
+  // Every object read on the head side, before the customized-only filter
   headObjectDicts: ObjectDataDictionary[];
   objectsFilter?: string[] | null;
+  // Compare only the objects with local customizations on either side (see keepCustomizedObjects)
+  customizedOnly?: boolean;
 }
 
 // Field attributes a MODIFIED change is reported on, in the order they appear in the sheets
@@ -68,7 +71,10 @@ export async function buildDataDictionaryChangeLog(
       );
       return baseResult.objectDicts;
     });
-    const rows = diffDataDictionaries(baseDicts, options.headObjectDicts, options.baseRef, options.headRefLabel);
+    const compared = options.customizedOnly
+      ? keepCustomizedObjects(baseDicts, options.headObjectDicts)
+      : { baseDicts, headDicts: options.headObjectDicts };
+    const rows = diffDataDictionaries(compared.baseDicts, compared.headDicts, options.baseRef, options.headRefLabel);
     return {
       rows,
       summaryRows: buildChangeLogSummary(rows),
@@ -83,6 +89,26 @@ export async function buildDataDictionaryChangeLog(
     );
     return null;
   }
+}
+
+/**
+ * The customized-only filter of a change log, applied to both sides the same way: an object is
+ * compared when it has local customizations on at least one side, and then with all its fields on
+ * both sides. Filtering each side on its own would report every field of a standard object as
+ * ADDED when its first custom field arrives, and as REMOVED when its last one goes. Here only that
+ * custom field shows, and an object that lost its last custom field still shows the removal.
+ */
+export function keepCustomizedObjects(
+  baseDicts: ObjectDataDictionary[],
+  headDicts: ObjectDataDictionary[]
+): { baseDicts: ObjectDataDictionary[]; headDicts: ObjectDataDictionary[] } {
+  const customizedNames = new Set(
+    [...baseDicts, ...headDicts].filter((dict) => hasLocalCustomizations(dict)).map((dict) => dict.apiName)
+  );
+  return {
+    baseDicts: baseDicts.filter((dict) => customizedNames.has(dict.apiName)),
+    headDicts: headDicts.filter((dict) => customizedNames.has(dict.apiName)),
+  };
 }
 
 /**

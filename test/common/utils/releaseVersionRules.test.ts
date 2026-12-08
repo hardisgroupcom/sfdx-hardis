@@ -11,6 +11,7 @@ import {
   formatTagName,
   formatVersionTagMessage,
   isValidTagVariableValue,
+  listReleaseBranches,
   listTagVariableEnvNames,
   parseReleaseVersion,
   parseTagFormat,
@@ -20,6 +21,7 @@ import {
   ReleaseVersionSettings,
   TagFormat,
   VersionTag,
+  versionTagHasRelease,
 } from '../../../src/common/utils/releaseVersionRules.js';
 
 const PIPELINE = [
@@ -150,6 +152,49 @@ describe('releaseVersionRules', () => {
       expect(createsGitProviderRelease(undefined, 'final')).to.be.true;
       expect(createsGitProviderRelease({}, null)).to.be.false;
       expect(createsGitProviderRelease({}, undefined)).to.be.false;
+    });
+  });
+
+  describe('listReleaseBranches', () => {
+    const graph = buildVersionedBranchGraph(PIPELINE);
+
+    it('lists the highest versioned branch by default', () => {
+      expect([...listReleaseBranches(PIPELINE, {}, graph)]).to.deep.equal(['main']);
+      expect([...listReleaseBranches(PIPELINE, null, graph)]).to.deep.equal(['main']);
+    });
+
+    it('falls back to the project config on the versioned branches that do not set the value', () => {
+      const majorOrgs = PIPELINE.map((org) => (org.branchName === 'preprod' ? { ...org, releaseVersioningCreateRelease: false } : org));
+      const releaseBranches = listReleaseBranches(majorOrgs, { releaseVersioningCreateRelease: true }, graph);
+      // int is not versioned: it has no version to publish
+      expect([...releaseBranches].sort()).to.deep.equal(['main', 'uat']);
+    });
+
+    it('reads the branch config over the project config', () => {
+      const majorOrgs = PIPELINE.map((org) => (org.branchName === 'uat' ? { ...org, releaseVersioningCreateRelease: true } : org));
+      expect([...listReleaseBranches(majorOrgs, { releaseVersioningCreateRelease: false }, graph)]).to.deep.equal(['uat']);
+    });
+
+    it('names a branch with a slash in the config file form', () => {
+      const slashPipeline = [
+        { branchName: 'release__uat', mergeTargets: ['main'], releaseVersioning: true, releaseVersioningCreateRelease: true },
+        { branchName: 'main', mergeTargets: [], releaseVersioning: true },
+      ];
+      const releaseBranches = listReleaseBranches(slashPipeline, {}, buildVersionedBranchGraph(slashPipeline));
+      expect([...releaseBranches].sort()).to.deep.equal(['main', 'release__uat']);
+    });
+  });
+
+  describe('versionTagHasRelease', () => {
+    it('finds the Release of a release candidate whose branch name has a slash', () => {
+      const releaseBranches = new Set(['main', 'release__uat']);
+      expect(versionTagHasRelease(makeTag('v1.5.0-rc.3', 'release/uat', 1), releaseBranches)).to.be.true;
+      expect(versionTagHasRelease(makeTag('v1.5.0-rc.3', 'release/sit', 2), releaseBranches)).to.be.false;
+    });
+
+    it('gives a Release only to the plain versions of a tag that names no branch', () => {
+      expect(versionTagHasRelease(makeTag('v1.5.0', null, 1, false), new Set())).to.be.true;
+      expect(versionTagHasRelease(makeTag('v1.5.0-rc.3', null, 2, false), new Set())).to.be.false;
     });
   });
 

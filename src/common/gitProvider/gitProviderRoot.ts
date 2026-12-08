@@ -680,6 +680,8 @@ export interface CreateReleaseRequest {
   title: string;
   bodyMarkdown: string;
   assets: ReleaseAsset[];
+  // A release candidate: a provider that flags pre-releases does, and keeps it from being the latest Release
+  prerelease?: boolean;
 }
 
 export interface CreateReleaseResult {

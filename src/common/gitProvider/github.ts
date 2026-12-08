@@ -1210,18 +1210,21 @@ ${getBannerMarkdownAndLink()}
     return true;
   }
 
-  // The body of a GitHub Release holds 125,000 characters at most
+  // The body of a GitHub Release holds 125,000 characters at most. A release candidate is a
+  // pre-release, never marked as the latest Release: the Latest badge stays on the production version
   public async createRelease(request: CreateReleaseRequest): Promise<CreateReleaseResult> {
     const maxBodyLength = 125000;
     const body = request.bodyMarkdown.length > maxBodyLength
       ? request.bodyMarkdown.substring(0, maxBodyLength - 200) + "\n\n_The release notes were shortened: the complete version is attached._"
       : request.bodyMarkdown;
+    const prerelease = request.prerelease === true;
     const release = await this.api.post<any>(`${this.repoPath()}/releases`, {
       tag_name: request.tagName,
       name: request.title,
       body,
       draft: false,
-      prerelease: false,
+      prerelease,
+      ...(prerelease ? { make_latest: "false" } : {}),
     });
     const assetsNotAttached: string[] = [];
     for (const asset of request.assets) {

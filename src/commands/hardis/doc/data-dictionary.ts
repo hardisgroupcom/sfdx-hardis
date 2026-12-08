@@ -77,7 +77,7 @@ Each object sheet details its fields (type, required, unique, reference target, 
 - **Reporting:** Each sheet is first written as a CSV, then consolidated into one XLSX via \`createXlsxFromCsvFiles\`, with explicit worksheet names.
 - **Resilience:** Objects that cannot be described, Data Cloud objects the org does not list, and validation rule / record type / Data Cloud relationship retrieval failures are logged as warnings and skipped without aborting the run. On an org without Data Cloud, \`--datacloud\` only logs a warning.
 - **Source mode:** The package directories come from \`sfdx-project.json\` (\`force-app\` when it cannot be read), and every \`objects\` folder below them is read. XML is parsed with \`fast-xml-parser\` and every value is kept as text, so a reformatted file produces no change in the change log. A field file that is not valid XML is a warning and is skipped. The columns are the same as in org mode, so a workbook of either mode reads the same way. Data Cloud objects have no source representation and are only available in org mode.
-- **Change log:** The base ref is materialized in a temporary detached \`git worktree\`, parsed into the same model, then compared in memory: the diff is semantic, never textual. A field present on one side only is one \`ADDED\` or \`REMOVED\` row, a field whose attributes changed is one \`MODIFIED\` row per attribute, and a renamed field reads as a removal plus an addition. The \`Change Log Summary\` sheet counts the fields, not the rows: a field changed on three attributes counts once. A shallow clone cannot reach an older tag, so the job needs the full history (\`GIT_DEPTH: 0\` on GitLab, \`fetch-depth: 0\` on GitHub Actions).
+- **Change log:** The base ref is materialized in a temporary detached \`git worktree\`, parsed into the same model, then compared in memory: the diff is semantic, never textual. A field present on one side only is one \`ADDED\` or \`REMOVED\` row, a field whose attributes changed is one \`MODIFIED\` row per attribute, and a renamed field reads as a removal plus an addition. The \`Change Log Summary\` sheet counts the fields, not the rows: a field changed on three attributes counts once. With \`--customizedonly\`, an object is compared when it has local customizations on either side, with all its fields on both sides: the first custom field of a standard object is one \`ADDED\` row, not its whole field list. A shallow clone cannot reach an older tag, so the job needs the full history (\`GIT_DEPTH: 0\` on GitLab, \`fetch-depth: 0\` on GitHub Actions).
 </details>
 
 ### Agent Mode
@@ -415,8 +415,11 @@ In agent mode:
           projectRoot,
           baseRef,
           headRefLabel,
-          headObjectDicts: dictsToReport,
+          // Every object read, not only the reported ones: the change log applies the
+          // customized-only filter to both sides the same way
+          headObjectDicts: sourceResult.objectDicts,
           objectsFilter: objectNames.length > 0 ? objectNames : null,
+          customizedOnly,
         },
         this
       );

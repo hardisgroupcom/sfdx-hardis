@@ -191,9 +191,9 @@ releaseVersioning: true
 releaseVersioningCreateRelease: true
 ```
 
-Each deployment to that branch then leaves a Release behind, so a branch that receives several merges a day collects one per merge. Set it on the branches a release is actually read on — a validation branch a business team follows, not an integration branch.
+Each deployment to that branch then leaves a Release behind, so a branch that receives several merges a day collects one per merge. Set it on the branches a release is actually read on: a validation branch a business team follows, not an integration branch.
 
-It is a branch setting, so it also turns the Release off where it happens by default: `releaseVersioningCreateRelease: false` on the highest versioned branch keeps the version tags and publishes nothing.
+It is a branch setting, so it also turns the Release off where it happens by default: `releaseVersioningCreateRelease: false` on the highest versioned branch keeps the version tags and publishes nothing. Set in `config/.sfdx-hardis.yml`, it applies to every versioned branch whose branch config does not set it.
 
 ### Data dictionary of a release (optional)
 

@@ -29,6 +29,7 @@ import {
   formatReleaseVersion,
   formatVersionTagMessage,
   isValidTagVariableValue,
+  listReleaseBranches,
   listTagVariableEnvNames,
   parseReleaseVersion,
   parseTagFormat,
@@ -40,6 +41,7 @@ import {
   VersionedBranchGraph,
   VersionedBranchRole,
   VersionTag,
+  versionTagHasRelease,
 } from './releaseVersionRules.js';
 
 /** What a deployment on a versioned branch tagged */
@@ -262,16 +264,17 @@ export async function publishVersionRelease(result: ReleaseVersionResult | null,
     if (!gitProvider || !gitProvider.supportsReleases()) {
       uxLog("log", commandRef, c.grey(t('releaseVersionReleaseNotSupported', { provider: gitProvider?.getLabel() || 'Git', tag: result.tag })));
     } else {
-      const release = await gitProvider.createRelease({ tagName: result.tag, title: result.tag, bodyMarkdown, assets });
+      const release = await gitProvider.createRelease({ tagName: result.tag, title: result.tag, bodyMarkdown, assets, prerelease: !result.final });
       releaseUrl = release.url;
       uxLog("success", commandRef, c.green(t('releaseVersionReleaseCreated', { provider: gitProvider.getLabel(), tag: result.tag, url: release.url || '' })));
     }
   } catch (e: any) {
     uxLog("warning", commandRef, c.yellow(t('releaseVersionReleaseFailed', { tag: result.tag, message: e?.message || String(e) })));
   }
-  // The release notes notification (Slack, Teams, email...) goes last, to link the Release
-  if (notes?.data) {
-    await sendReleaseNotification(notes.data, notes.pdfFile, notes.xlsxFile, commandRef, { finalVersion: true, releaseUrl });
+  // The release notes notification (Slack, Teams, email...) goes last, to link the Release. It
+  // announces a production version: a release candidate gets its Release, never this notification
+  if (notes?.data && result.final) {
+    await sendReleaseNotification(notes.data, notes.pdfFile, notes.xlsxFile, commandRef, { finalVersion: result.final, releaseUrl });
   }
 }
 
@@ -299,13 +302,7 @@ export async function describeReleaseVersions(options: { fetch: boolean; history
     }
   }
   // The branches whose versions carry a Release: only they get a Release link on their entries
-  const releaseBranches = new Set<string>();
-  for (const majorOrg of majorOrgs) {
-    const branch = toConfigBranchName(majorOrg.branchName);
-    if (createsGitProviderRelease(majorOrg, graph.roles[branch])) {
-      releaseBranches.add(branch);
-    }
-  }
+  const releaseBranches = listReleaseBranches(majorOrgs, await getConfig('project'), graph);
   const branches: ReleaseVersionsDescription['branches'] = [];
   for (const branch of graph.versioned) {
     const current = findLatestVersionTagOfBranch(tags, branch);
@@ -659,9 +656,7 @@ async function simulatePromotions(
 }
 
 function toVersionEntry(tag: VersionTag, gitProvider: GitProviderRoot | null, releaseBranches: Set<string>): ReleaseVersionEntry {
-  // A tag of a known branch has a Release when that branch publishes them; a tag left by something
-  // else than a deployment names no branch, and only a plain version then carries one
-  const hasRelease = tag.branch ? releaseBranches.has(tag.branch) : tag.version.rc === null;
+  const hasRelease = versionTagHasRelease(tag, releaseBranches);
   return {
     tag: tag.name,
     version: formatReleaseVersion(tag.version, false),

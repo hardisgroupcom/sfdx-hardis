@@ -3,6 +3,7 @@ import { expect } from 'chai';
 import {
   buildChangeLogSummary,
   diffDataDictionaries,
+  keepCustomizedObjects,
 } from '../../../src/common/utils/dataDictionaryDiffUtils.js';
 import { ObjectDataDictionary } from '../../../src/common/utils/dataDictionaryUtils.js';
 
@@ -91,6 +92,38 @@ describe('dataDictionaryDiffUtils.diffDataDictionaries', () => {
     const head = [dictionary('Zz__c', []), dictionary('Aa__c', [])];
     const rows = diffDataDictionaries(base, head, 'v1.0.0', 'v1.1.0');
     expect(rows.map((row) => `${row['Object']}.${row['API Name']}`)).to.deep.equal(['Aa__c.B__c', 'Zz__c.A__c']);
+  });
+});
+
+describe('dataDictionaryDiffUtils.keepCustomizedObjects', () => {
+  function standardObject(apiName: string, fields: Record<string, string>[]): ObjectDataDictionary {
+    return { apiName, label: apiName, custom: false, keyPrefix: '', fields };
+  }
+  const standardFields = [field('Name', { 'Custom': 'No' }), field('Industry', { 'Custom': 'No' })];
+
+  it('drops an object customized on neither side, so its fields are never reported as removed', () => {
+    const base = [standardObject('Account', standardFields), dictionary('Contract__c', [field('Amount__c')])];
+    const head = [standardObject('Account', standardFields), dictionary('Contract__c', [field('Amount__c')])];
+    const kept = keepCustomizedObjects(base, head);
+    expect(kept.baseDicts.map((dict) => dict.apiName)).to.deep.equal(['Contract__c']);
+    expect(kept.headDicts.map((dict) => dict.apiName)).to.deep.equal(['Contract__c']);
+    expect(diffDataDictionaries(kept.baseDicts, kept.headDicts, 'v1.0.0', 'v1.1.0')).to.deep.equal([]);
+  });
+
+  it('reports only the first custom field of a standard object, not its whole field list', () => {
+    const base = [standardObject('Account', standardFields)];
+    const head = [standardObject('Account', [...standardFields, field('Tier__c')])];
+    const kept = keepCustomizedObjects(base, head);
+    const rows = diffDataDictionaries(kept.baseDicts, kept.headDicts, 'v1.0.0', 'v1.1.0');
+    expect(rows.map((row) => `${row['Change']} ${row['Object']}.${row['API Name']}`)).to.deep.equal(['ADDED Account.Tier__c']);
+  });
+
+  it('still reports the last custom field removed from a standard object', () => {
+    const base = [standardObject('Account', [...standardFields, field('Tier__c')])];
+    const head = [standardObject('Account', standardFields)];
+    const kept = keepCustomizedObjects(base, head);
+    const rows = diffDataDictionaries(kept.baseDicts, kept.headDicts, 'v1.0.0', 'v1.1.0');
+    expect(rows.map((row) => `${row['Change']} ${row['Object']}.${row['API Name']}`)).to.deep.equal(['REMOVED Account.Tier__c']);
   });
 });
 
