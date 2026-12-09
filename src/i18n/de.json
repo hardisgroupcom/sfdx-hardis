@@ -1280,7 +1280,7 @@
   "deploymentFailed": "Deployment fehlgeschlagen:\n{{deployRes}}",
   "deploymentIsNotASimulationNotCancelled": "Deployment {{jobId}} ist keine Simulation: Es wird nicht abgebrochen.",
   "deploymentKeywordIgnoredInComment": "{{keyword}} steht nur in einem HTML-Kommentar oder einem Codeblock der Pull-Request-Beschreibung und wird daher ignoriert. Schreiben Sie es außerhalb, damit es angewendet wird.",
-  "deploymentNotifNoMetadataChanges": "Es wurden keine Metadaten deployt: Der Pull Request hat keine Metadaten geändert. Fügen Sie FORCE_DEPLOY zu seinem Titel oder seiner Beschreibung hinzu, um alles zu deployen.",
+  "deploymentNotifNoMetadataChanges": "Es wurden keine Metadaten deployt: Der Pull Request hat keine Metadaten geändert. Fügen Sie FORCE_DEPLOY zu seinem Titel oder seiner Beschreibung hinzu, um trotzdem zu deployen.",
   "deploymentOfConnectedAppCompletedSuccessfully": "Deployment von {{connectedApps}} Connected App(s) erfolgreich abgeschlossen",
   "deploymentPlanGenerationIsDisabledInProject": "Die Generierung des Deployment-Plans ist in der Projektkonfiguration deaktiviert. Aktivieren Sie ihn mit enableDeprecatedDeploymentPlan: true in .sfdx-hardis.yml",
   "deploymentRepositoryPrompt": "Wie lautet die Adresse des CI/CD-Repositorys, das in diese Org deployt? (optional)",

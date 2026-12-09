@@ -1281,7 +1281,7 @@
   "deploymentFailed": "Déploiement échoué :\n{{deployRes}}",
   "deploymentIsNotASimulationNotCancelled": "Le déploiement {{jobId}} n'est pas une simulation : il n'est pas annulé.",
   "deploymentKeywordIgnoredInComment": "{{keyword}} est écrit uniquement dans un commentaire HTML ou un bloc de code de la description de la Pull Request, il est donc ignoré. Écrivez-le en dehors pour qu'il soit appliqué.",
-  "deploymentNotifNoMetadataChanges": "Aucune métadonnée n'a été déployée : la Pull Request n'a modifié aucune métadonnée. Ajoutez FORCE_DEPLOY à son titre ou à sa description pour tout déployer.",
+  "deploymentNotifNoMetadataChanges": "Aucune métadonnée n'a été déployée : la Pull Request n'a modifié aucune métadonnée. Ajoutez FORCE_DEPLOY à son titre ou à sa description pour déployer quand même.",
   "deploymentOfConnectedAppCompletedSuccessfully": "Déploiement de {{connectedApps}} application(s) connectée(s) terminé avec succès",
   "deploymentPlanGenerationIsDisabledInProject": "La génération du plan de déploiement est désactivée dans la configuration du projet. Activez-la avec enableDeprecatedDeploymentPlan: true dans .sfdx-hardis.yml",
   "deploymentRepositoryPrompt": "Quelle est l'adresse du repository CI/CD qui déploie dans cette org ? (optionnel)",

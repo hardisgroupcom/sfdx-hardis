@@ -1281,7 +1281,7 @@
   "deploymentFailed": "Distribuzione non riuscita:\n{{deployRes}}",
   "deploymentIsNotASimulationNotCancelled": "La distribuzione {{jobId}} non è una simulazione: non viene annullata.",
   "deploymentKeywordIgnoredInComment": "{{keyword}} è scritto solo all'interno di un commento HTML o di un blocco di codice della descrizione della Pull Request, quindi viene ignorato. Scrivilo all'esterno per applicarlo.",
-  "deploymentNotifNoMetadataChanges": "Nessun metadato è stato distribuito: la Pull Request non ha modificato alcun metadato. Aggiungi FORCE_DEPLOY al titolo o alla descrizione per distribuire tutto.",
+  "deploymentNotifNoMetadataChanges": "Nessun metadato è stato distribuito: la Pull Request non ha modificato alcun metadato. Aggiungi FORCE_DEPLOY al titolo o alla descrizione per distribuire comunque.",
   "deploymentOfConnectedAppCompletedSuccessfully": "Distribuzione di {{connectedApps}} Connected App completata con successo",
   "deploymentPlanGenerationIsDisabledInProject": "La generazione del deployment plan è disabilitata nella configurazione del progetto. Abilitala con enableDeprecatedDeploymentPlan: true in .sfdx-hardis.yml",
   "deploymentRepositoryPrompt": "Qual è l'indirizzo del repository CI/CD che distribuisce in questa org? (facoltativo)",

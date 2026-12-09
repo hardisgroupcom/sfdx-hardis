@@ -1043,10 +1043,15 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
    * must not be deleted through the Tooling API either.
    */
   private async handleMetadataChangesSkip(currentGitBranch: string | null, agentMode: boolean) {
+    // An agent asked for this deployment simulation: it runs as asked. Checked before the Pull
+    // Request and the latest commit are read, so a local run calls no git provider API for nothing
+    const ci = isCI && !agentMode;
+    if (!ci) {
+      return;
+    }
     const decision = await resolveMetadataDeploymentSkip({
       checkOnly: this.checkOnly,
-      // An agent asked for this deployment simulation: it runs as asked
-      ci: isCI && !agentMode,
+      ci,
       majorBranchCheck: isMajorBranchCheckMode(),
       configInfo: this.configInfo,
       prInfo: await GitProvider.getPullRequestInfo({ useCache: true }),

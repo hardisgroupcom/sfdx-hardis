@@ -14,7 +14,7 @@ import {
 } from '../../../src/common/utils/metadataChangesUtils.js';
 
 const originalCwd = process.cwd();
-const ENV_VARS = ['SKIP_DEPLOYMENT_WITHOUT_METADATA_CHANGES', 'FORCE_TARGET_BRANCH', 'PACKAGE_XML_TO_DEPLOY', 'CONFIG_BRANCH'];
+const ENV_VARS = ['SKIP_DEPLOYMENT_WITHOUT_METADATA_CHANGES', 'FORCE_TARGET_BRANCH', 'PACKAGE_XML_TO_DEPLOY', 'CONFIG_BRANCH', 'FORCE_DEPLOY', 'FORCE_DEPLOY_integration'];
 
 function options(overrides: Partial<MetadataDeploymentSkipOptions> = {}): MetadataDeploymentSkipOptions {
   return {
@@ -148,6 +148,14 @@ describe('metadataChangesUtils', () => {
       expect(await resolveMetadataDeploymentSkip(options({ latestCommit: { message: 'Update README (force-deploy)' } }))).to.deep.equal({ skip: false, cause: 'force-deploy' });
     });
 
+    it('deploys when a FORCE_DEPLOY env variable is set, even without a Pull Request', async () => {
+      process.env.FORCE_DEPLOY = 'true';
+      expect(await resolveMetadataDeploymentSkip(options())).to.deep.equal({ skip: false, cause: 'force-deploy' });
+      delete process.env.FORCE_DEPLOY;
+      process.env.FORCE_DEPLOY_integration = 'true';
+      expect(await resolveMetadataDeploymentSkip(options())).to.deep.equal({ skip: false, cause: 'force-deploy' });
+    });
+
     it('deploys a check job that has no target branch', async () => {
       expect(await resolveMetadataDeploymentSkip(options({ checkOnly: true, currentGitBranch: 'feature/story' }))).to.deep.equal({ skip: false, cause: 'no-target' });
     });
@@ -209,6 +217,22 @@ describe('metadataChangesUtils', () => {
       expect(await resolveMetadataDeploymentSkip(check)).to.deep.include({ skip: true, changedFiles: ['README.md'] });
       await commit(repo, { 'manifest/package.xml': '<Package><types/></Package>\n' }, 'US-12 Manifest');
       expect(await resolveMetadataDeploymentSkip(check)).to.deep.equal({ skip: false, cause: 'metadata-changed', metadataFiles: ['manifest/package.xml'] });
+    });
+
+    it('counts a source moved out of a package directory by its old path', async () => {
+      await fs.ensureDir(path.join(repo, 'archive'));
+      await simpleGit(repo).mv('force-app/main/default/classes/Invoice.cls', 'archive/Invoice.cls');
+      await simpleGit(repo).commit('Archive Invoice');
+      expect(await resolveMetadataDeploymentSkip(options())).to.deep.equal({
+        skip: false,
+        cause: 'metadata-changed',
+        metadataFiles: ['force-app/main/default/classes/Invoice.cls'],
+      });
+    });
+
+    it('deploys a check job whose source branch has the name of its target branch', async () => {
+      const check = options({ checkOnly: true, prInfo: prInfo({ sourceBranch: 'integration' }) });
+      expect(await resolveMetadataDeploymentSkip(check)).to.deep.equal({ skip: false, cause: 'unknown' });
     });
 
     it('counts a manifest configured outside manifest/', async () => {

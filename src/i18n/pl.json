@@ -1281,7 +1281,7 @@
   "deploymentFailed": "Wdrożenie nie powiodło się:\n{{deployRes}}",
   "deploymentIsNotASimulationNotCancelled": "Wdrożenie {{jobId}} nie jest symulacją: nie zostaje anulowane.",
   "deploymentKeywordIgnoredInComment": "{{keyword}} jest zapisane wyłącznie w komentarzu HTML lub bloku kodu w opisie Pull Request, więc jest ignorowane. Należy zapisać je poza nimi, aby zostało zastosowane.",
-  "deploymentNotifNoMetadataChanges": "Nie wdrożono żadnych metadanych: Pull Request nie zmienił żadnych metadanych. Należy dodać FORCE_DEPLOY do jego tytułu lub opisu, aby wdrożyć wszystko.",
+  "deploymentNotifNoMetadataChanges": "Nie wdrożono żadnych metadanych: Pull Request nie zmienił żadnych metadanych. Należy dodać FORCE_DEPLOY do jego tytułu lub opisu, aby mimo to wdrożyć.",
   "deploymentOfConnectedAppCompletedSuccessfully": "Wdrożenie {{connectedApps}} Connected App(s) zakończone pomyślnie",
   "deploymentPlanGenerationIsDisabledInProject": "Generowanie planu wdrożenia jest wyłączone w konfiguracji projektu. Włącz je za pomocą enableDeprecatedDeploymentPlan: true w .sfdx-hardis.yml",
   "deploymentRepositoryPrompt": "Jaki jest adres repozytorium CI/CD, które wdraża do tej org? (opcjonalnie)",

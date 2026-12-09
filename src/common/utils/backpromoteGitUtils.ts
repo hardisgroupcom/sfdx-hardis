@@ -102,10 +102,11 @@ export function isAncestor(commit: string, ref: string): boolean {
 /**
  * Files changed between two commits, as repository paths. A git failure gives an empty list, unless
  * failOnError is set: a caller that reads "nothing changed" as "nothing to deploy" must not mistake
- * a missing commit for an empty diff.
+ * a missing commit for an empty diff. noRenames lists both sides of a renamed file: without it,
+ * a file moved out of a package directory only shows its new path.
  */
-export function changedFilesBetween(from: string, to: string, options: { failOnError?: boolean } = {}): string[] {
-  const args = ['diff', '--name-only', from, to];
+export function changedFilesBetween(from: string, to: string, options: { failOnError?: boolean; noRenames?: boolean } = {}): string[] {
+  const args = ['diff', '--name-only', ...(options.noRenames === true ? ['--no-renames'] : []), from, to];
   if (options.failOnError === true) {
     const result = runGit(args);
     if (result.error || result.status !== 0) {

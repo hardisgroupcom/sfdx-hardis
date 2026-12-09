@@ -65,13 +65,20 @@ export async function resolveMetadataDeploymentSkip(options: MetadataDeploymentS
     uxLog("log", commandThis, c.grey('[SmartDeploy] ' + t('smartDeployMetadataChangesSkipDisabled')));
     return { skip: false, cause: 'disabled' };
   }
-  if (options.prInfo?.customBehaviors?.forceDeployment === true || commitContainsDeploymentKeyword(options.latestCommit, 'forceDeploy')) {
-    uxLog("action", commandThis, c.cyan('[SmartDeploy] ' + t('smartDeployForceDeployKeyword')));
-    return { skip: false, cause: 'force-deploy' };
-  }
   const targetBranch = options.checkOnly
     ? options.prInfo?.targetBranch || process.env.FORCE_TARGET_BRANCH || null
     : options.currentGitBranch;
+  // The FORCE_DEPLOY variables are also read here: without a Pull Request (direct push, no provider
+  // token) there are no customBehaviors to carry them
+  if (
+    options.prInfo?.customBehaviors?.forceDeployment === true
+    || getEnvVar('FORCE_DEPLOY') === 'true'
+    || (!!targetBranch && getEnvVar('FORCE_DEPLOY_' + targetBranch) === 'true')
+    || commitContainsDeploymentKeyword(options.latestCommit, 'forceDeploy')
+  ) {
+    uxLog("action", commandThis, c.cyan('[SmartDeploy] ' + t('smartDeployForceDeployKeyword')));
+    return { skip: false, cause: 'force-deploy' };
+  }
   if (options.checkOnly && !targetBranch) {
     uxLog("log", commandThis, c.grey('[SmartDeploy] ' + t('smartDeployMetadataChangesNoTarget')));
     return { skip: false, cause: 'no-target' };
@@ -83,7 +90,8 @@ export async function resolveMetadataDeploymentSkip(options: MetadataDeploymentS
   try {
     ({ from, to } = await resolveDiffRange(options, targetBranch || ''));
     // No commit of the source branch is missing from the target branch: the Pull Request changes nothing
-    changedFiles = to ? changedFilesBetween(from, to, { failOnError: true }) : [];
+    // --no-renames: a file moved out of a package directory must still count by its old path
+    changedFiles = to ? changedFilesBetween(from, to, { failOnError: true, noRenames: true }) : [];
     rules = await buildMetadataPathRules(options.configInfo, targetBranch, [from, to || 'HEAD']);
   } catch (e: any) {
     uxLog("warning", commandThis, c.yellow('[SmartDeploy] ' + t('smartDeployMetadataChangesUnknown', { message: e?.message || String(e) })));
@@ -103,23 +111,6 @@ export async function resolveMetadataDeploymentSkip(options: MetadataDeploymentS
     uxLog("log", commandThis, c.grey(t('smartDeployChangedFilesWithoutMetadata', { files: '\n' + formatFileList(changedFiles) })));
   }
   return { skip: true, from, to: to || from, changedFiles };
-}
-
-/** The changed files that can change what is deployed */
-export function listMetadataFiles(changedFiles: string[], rules: MetadataPathRules): string[] {
-  const directories = rules.directories.map(normalizeDirectory);
-  const files = new Set(rules.files.map((file) => normalizeRepoPath(file).toLowerCase()));
-  return changedFiles.filter((changedFile) => {
-    const file = normalizeRepoPath(changedFile);
-    if (directories.some((directory) => directory === '' || file === directory || file.startsWith(directory + '/'))) {
-      return true;
-    }
-    // The older place of package.xml, destructiveChanges.xml, packageDeployOnce.xml...
-    if (/^config\/[^/]+\.xml$/i.test(file)) {
-      return true;
-    }
-    return files.has(file.toLowerCase());
-  });
 }
 
 /**
@@ -143,13 +134,35 @@ export async function buildMetadataPathRules(configInfo: any, targetBranch: stri
     files: [
       'sfdx-project.json',
       '.forceignore',
+      // The project config, at the root or in config/
+      '.sfdx-hardis.yml',
+      '.sfdx-hardis.yaml',
       'config/.sfdx-hardis.yml',
       'config/.sfdx-hardis.yaml',
       // Only the branch of the org the deployment goes to: the config of another branch changes nothing here
       ...(await getBranchConfigFiles(targetBranch || undefined)),
+      // CONFIG_BRANCH (--target-branch, CI templates) selects the config file the job actually reads
+      ...(process.env.CONFIG_BRANCH ? await getBranchConfigFiles(process.env.CONFIG_BRANCH) : []),
       ...configuredManifests,
     ],
   };
+}
+
+/** The changed files that can change what is deployed */
+export function listMetadataFiles(changedFiles: string[], rules: MetadataPathRules): string[] {
+  const directories = rules.directories.map(normalizeDirectory);
+  const files = new Set(rules.files.map((file) => normalizeRepoPath(file).toLowerCase()));
+  return changedFiles.filter((changedFile) => {
+    const file = normalizeRepoPath(changedFile);
+    if (directories.some((directory) => directory === '' || file === directory || file.startsWith(directory + '/'))) {
+      return true;
+    }
+    // The older place of package.xml, destructiveChanges.xml, packageDeployOnce.xml...
+    if (/^config\/[^/]+\.xml$/i.test(file)) {
+      return true;
+    }
+    return files.has(file.toLowerCase());
+  });
 }
 
 // On by default: the env var wins over the config, then only false turns it off
@@ -167,7 +180,13 @@ async function resolveDiffRange(options: MetadataDeploymentSkipOptions, targetBr
   if (!options.checkOnly) {
     return { from: 'HEAD^', to: 'HEAD' };
   }
-  const deltaScope = await getGitDeltaScope(options.prInfo?.sourceBranch || options.currentGitBranch || '', targetBranch);
+  const sourceBranch = options.prInfo?.sourceBranch || options.currentGitBranch || '';
+  // A fork Pull Request from a branch named like its target would compare the target with itself
+  // and read "no commit to merge" as "nothing changed"
+  if (!sourceBranch || sourceBranch === targetBranch) {
+    throw new Error(`the source branch "${sourceBranch}" can not be compared with the target branch "${targetBranch}"`);
+  }
+  const deltaScope = await getGitDeltaScope(sourceBranch, targetBranch);
   return { from: deltaScope.fromCommit, to: deltaScope.toCommit?.hash || '' };
 }
 

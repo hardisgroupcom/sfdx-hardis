@@ -1188,7 +1188,7 @@
   "deltaPackageXmlDiffToBeMerged": "Diff do package.xml Delta a ser mesclado em {{file}}:",
   "deltaTypeItemsKept": "Tipo {{type}}: {{count}} item(ns) modificado(s) entre os commits comparados, mantido(s) no delta",
   "deployAllCertFilesSavedBeforeRefresh": "Isso realizará o deploy de todos os arquivos e definições de certificado salvos antes da atualização.",
-  "deploymentNotifNoMetadataChanges": "Nenhum metadado foi implantado: o Pull Request não alterou nenhum metadado. Adicione FORCE_DEPLOY ao título ou à descrição para implantar tudo.",
+  "deploymentNotifNoMetadataChanges": "Nenhum metadado foi implantado: o Pull Request não alterou nenhum metadado. Adicione FORCE_DEPLOY ao título ou à descrição para implantar mesmo assim.",
   "deploySmartActionsOnlyDone": "{{actionLabel}} concluídas.",
   "deploySmartActionsOnlyFlagsConflict": "Use --pre-deploy-actions-only ou --post-deploy-actions-only, não os dois.",
   "deploySmartActionsOnlyMode": "Executando apenas as {{actionLabel}}: este job não faz deploy de nenhum metadado.",

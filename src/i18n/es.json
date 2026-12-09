@@ -1281,7 +1281,7 @@
   "deploymentFailed": "Despliegue fallido:\n{{deployRes}}",
   "deploymentIsNotASimulationNotCancelled": "El despliegue {{jobId}} no es una simulación: no se cancela.",
   "deploymentKeywordIgnoredInComment": "{{keyword}} está escrito solo dentro de un comentario HTML o un bloque de código de la descripción de la Pull Request, por lo que se ignora. Escríbelo fuera para que se aplique.",
-  "deploymentNotifNoMetadataChanges": "No se desplegaron metadatos: la Pull Request no cambió ningún metadato. Añade FORCE_DEPLOY a su título o descripción para desplegar todo.",
+  "deploymentNotifNoMetadataChanges": "No se desplegaron metadatos: la Pull Request no cambió ningún metadato. Añade FORCE_DEPLOY a su título o descripción para desplegar de todos modos.",
   "deploymentOfConnectedAppCompletedSuccessfully": "Despliegue de {{connectedApps}} Connected App(s) completado correctamente",
   "deploymentPlanGenerationIsDisabledInProject": "La generación del plan de despliegue está desactivada en la configuración del proyecto. Actívela con enableDeprecatedDeploymentPlan: true en .sfdx-hardis.yml",
   "deploymentRepositoryPrompt": "¿Cuál es la dirección del repositorio de CI/CD que despliega en esta org? (opcional)",
