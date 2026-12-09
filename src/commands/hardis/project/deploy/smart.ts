@@ -47,6 +47,7 @@ import { t } from '../../../../common/utils/i18n.js';
 import { getTargetOrg, isFlagTyped, resolveTargetUsername } from '../../../../common/utils/targetOrgUtils.js';
 import { assertMajorBranchCheckAllowed, enableMajorBranchCheckMode, isMajorBranchCheckMode } from '../../../../common/utils/majorBranchCheckUtils.js';
 import { updateDevOrgsAfterMerge } from '../../../../common/utils/devOrgsRegistry.js';
+import { NO_METADATA_CHANGES_COMMENT_REASON, resolveMetadataDeploymentSkip } from '../../../../common/utils/metadataChangesUtils.js';
 import { handlePostDeploymentReleaseVersion, isReleaseVersioningActive, publishVersionRelease } from '../../../../common/utils/releaseVersionUtils.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
@@ -98,6 +99,22 @@ To activate delta deployments, define property \`useDeltaDeployment: true\` in \
 This will activate delta deployments only between minor and major branches (major to major remains full deployment mode)
 
 If you want to force the delta deployment into major orgs (ex: preprod to prod), this is not recommended but you can use env variable ALWAYS_ENABLE_DELTA_DEPLOYMENT=true
+
+### Skip deployments without metadata changes
+
+In a CI job, a Pull Request that changed no metadata deploys no metadata, delta or not. The deployment actions still run, the Pull Request comment says **no metadata to deploy**, and after the merge the release version is still tagged and the notification says that no metadata was deployed.
+
+These changed files count as metadata changes: a file under the \`packageDirectories\` of \`sfdx-project.json\`, anything under \`manifest/\`, the \`.xml\` files directly under \`config/\`, the manifests configured with \`packageXmlToDeploy\`, \`packageXmlToDelete\`, \`packageXmlToDeletePreDeploy\` or \`packageNoOverwritePath\`, \`sfdx-project.json\`, \`.forceignore\`, \`config/.sfdx-hardis.yml\` and the config file of the target branch. A README, a CI file or the deployment actions file of a Pull Request do not.
+
+- The deployment check compares the Pull Request with its target branch, as a delta deployment does. The deployment after the merge compares the merge commit with its first parent: with a rebase or fast-forward merge, only the last commit is seen.
+- A merge without metadata does not deploy again what an earlier failed deployment left out: the next merge with metadata deploys it.
+- When the changed files can not be listed (no target branch, a shallow clone without the parent commit, a git error), the metadata is deployed as before.
+- Local runs, \`--agent\` runs and \`--major-branch-check\` always deploy.
+
+To deploy anyway:
+
+- For one Pull Request: add **FORCE_DEPLOY** to its title or description (or to the latest commit message), or set env variable \`FORCE_DEPLOY=true\` (\`FORCE_DEPLOY_<target branch>=true\` for one target branch)
+- For every Pull Request: define \`skipDeploymentWithoutMetadataChanges: false\` in \`config/.sfdx-hardis.yml\` (or in a branch config file), or set env variable \`SKIP_DEPLOYMENT_WITHOUT_METADATA_CHANGES=false\`
 
 ### Smart Deployments Tests
 
@@ -368,11 +385,12 @@ Notes:
 
 If some words are found **in the Pull Request description**, special behaviors will be applied.
 
-Keywords match in any case. NO_DELTA also accepts its words joined by \`-\`, a space or nothing (\`no_delta\`, \`No-Delta\`, \`no delta\` and \`nodelta\` all work). PURGE_FLOW_VERSIONS and DESTRUCTIVE_CHANGES_AFTER_DEPLOYMENT start destructive steps, so they keep their underscores (\`purge_flow_versions\` works, \`purge flow versions\` does not). A keyword inside a path or a branch name does not count, nor one inside an HTML comment (\`<!-- -->\`) or a fenced code block: a Pull Request template can list them without applying them, and the job log warns when a keyword is found only there.
+Keywords match in any case. NO_DELTA and FORCE_DEPLOY also accept their words joined by \`-\`, a space or nothing (\`no_delta\`, \`No-Delta\`, \`no delta\` and \`nodelta\` all work). PURGE_FLOW_VERSIONS and DESTRUCTIVE_CHANGES_AFTER_DEPLOYMENT start destructive steps, so they keep their underscores (\`purge_flow_versions\` works, \`purge flow versions\` does not). A keyword inside a path or a branch name does not count, nor one inside an HTML comment (\`<!-- -->\`) or a fenced code block: a Pull Request template can list them without applying them, and the job log warns when a keyword is found only there.
 
 | Word | Behavior |
 | :--- | :--- |
 | NO_DELTA | Even if delta deployments are activated, a deployment in mode **full** will be performed for this Pull Request. Also works in the latest commit message. |
+| FORCE_DEPLOY | The metadata is deployed even if the Pull Request changed none (see [Skip deployments without metadata changes](#skip-deployments-without-metadata-changes)). Also works in the Pull Request title and in the latest commit message. |
 | PURGE_FLOW_VERSIONS | After deployment, inactive and obsolete Flow Versions will be deleted (equivalent to command sf hardis:org:purge:flow)<br/>**Caution: This will also purge active Flow Interviews !** |
 | DESTRUCTIVE_CHANGES_AFTER_DEPLOYMENT | If a file manifest/destructiveChanges.xml is found, it will be executed in a separate step, after the deployment of the main package |
 | FLOW_DELETE_INTERVIEWS | Authorizes deleting the Flow Interviews that block the deletion of a Flow listed in destructive changes. The directive must be on its own line (or in a checked Markdown checkbox).<br/>**Caution: deleting Flow Interviews is irreversible and destroys in-flight process state !** |
@@ -640,11 +658,14 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
     deferSuccessPullRequestComment?: boolean;
     testSelectionPlugin?: string;
     replacementRules?: { targetBranch: string | null } | false;
+    skipMetadataDeployment?: { reason: string };
   };
   protected packageXmlFile: string;
   // Set by --pre-deploy-actions-only / --post-deploy-actions-only: the only phase this job runs
   protected actionsOnlyPhase: 'commandsPreDeploy' | 'commandsPostDeploy' | null = null;
   protected delta = false;
+  // The Pull Request changed no metadata: only the deployment actions run
+  protected metadataDeploymentSkipped = false;
   protected debugMode = false;
   // Handles the Flow members of the destructive manifests, deleted outside the metadata deploy
   protected flowDeletion: FlowDeletionHandler;
@@ -761,8 +782,14 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
     // Get package.xml & destructiveChanges.xml
     await this.initPackageXmlAndDestructiveChanges(packageXml, targetUsername);
 
+    // A Pull Request that changed no metadata deploys none, delta or not: decided before the delta,
+    // so sfdx-git-delta does not run for nothing
+    await this.handleMetadataChangesSkip(currentGitBranch, agentMode);
+
     // Compute and apply delta if required
-    await this.handleDeltaDeployment(deltaFromArgs, targetUsername, currentGitBranch);
+    if (!this.metadataDeploymentSkipped) {
+      await this.handleDeltaDeployment(deltaFromArgs, targetUsername, currentGitBranch);
+    }
 
     // Take Flow deletions out of the metadata deploy (they run as a Tooling API step outside it)
     this.flowDeletion = new FlowDeletionHandler({
@@ -777,8 +804,11 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
     // Set smart deploy options
     await this.setAdditionalOptions(targetUsername);
 
-    // The package.xml to deploy is final: a plugin can now choose the Apex tests to run
-    await this.applyPluginTestSelection(targetUsername);
+    // The package.xml to deploy is final: a plugin can now choose the Apex tests to run (none run
+    // when no metadata is deployed)
+    if (!this.metadataDeploymentSkipped) {
+      await this.applyPluginTestSelection(targetUsername);
+    }
 
     // Pre-destructive Flows must be gone before the constructive metadata is deployed
     if (!this.checkOnly) {
@@ -840,6 +870,7 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
       await handlePostDeploymentNotifications(this.targetOrg, targetUsername, quickDeploy, this.delta, this.debugMode, "", deploymentMetrics, {
         flowsNotDeleted: this.flowDeletion.flowsNotDeleted,
         releaseVersion: releaseVersion ? { tag: releaseVersion.tag, final: releaseVersion.final } : null,
+        metadataSkipped: this.metadataDeploymentSkipped,
       });
       // The Release of the version, with its release notes: the highest versioned branch by
       // default, any branch whose config sets releaseVersioningCreateRelease
@@ -924,7 +955,8 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
         })
         uxLog("action", this, c.cyan('[SmartDeploy] ' + t('smartDeployPurgeFlowVersionsAdded')));
       }
-      if (prInfo.customBehaviors?.destructiveChangesAfterDeployment === true) {
+      // Nothing is deployed when the Pull Request changed no metadata, destructive changes included
+      if (prInfo.customBehaviors?.destructiveChangesAfterDeployment === true && !this.metadataDeploymentSkipped) {
         if (this.smartDeployOptions.postDestructiveChanges) {
           this.smartDeployOptions.destructiveChangesAfterDeployment = prInfo.customBehaviors?.destructiveChangesAfterDeployment;
           const emptyPackageXml = await createEmptyPackageXml();
@@ -1003,6 +1035,38 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
       this,
       c.cyan('[RestDeployment] ' + t(useRestDeploy ? 'restDeploymentActivated' : 'soapDeploymentActivated'))
     );
+  }
+
+  /**
+   * Skip the metadata deployment when the Pull Request changed no metadata (CI only, on by default).
+   * The destructive manifests are dropped too: nothing about them changed, and the Flows they list
+   * must not be deleted through the Tooling API either.
+   */
+  private async handleMetadataChangesSkip(currentGitBranch: string | null, agentMode: boolean) {
+    // An agent asked for this deployment simulation: it runs as asked. Checked before the Pull
+    // Request and the latest commit are read, so a local run calls no git provider API for nothing
+    const ci = isCI && !agentMode;
+    if (!ci) {
+      return;
+    }
+    const decision = await resolveMetadataDeploymentSkip({
+      checkOnly: this.checkOnly,
+      ci,
+      majorBranchCheck: isMajorBranchCheckMode(),
+      configInfo: this.configInfo,
+      prInfo: await GitProvider.getPullRequestInfo({ useCache: true }),
+      latestCommit: await getLatestGitCommit(),
+      currentGitBranch,
+      commandThis: this,
+    });
+    if (!decision.skip) {
+      return;
+    }
+    this.metadataDeploymentSkipped = true;
+    this.delta = false;
+    delete this.smartDeployOptions.preDestructiveChanges;
+    delete this.smartDeployOptions.postDestructiveChanges;
+    this.smartDeployOptions.skipMetadataDeployment = { reason: NO_METADATA_CHANGES_COMMENT_REASON };
   }
 
   private async handleDeltaDeployment(deltaFromArgs: any, targetUsername: string, currentGitBranch: string | null) {

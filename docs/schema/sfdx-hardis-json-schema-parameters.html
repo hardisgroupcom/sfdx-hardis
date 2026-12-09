@@ -14463,7 +14463,7 @@ Each preset needs an id, a label and a list of Metadata API types (xmlName). A u
             />
         </svg>
     <a href="#monitoringBackupSkipDataCloud" onclick="anchorLink('monitoringBackupSkipDataCloud')">monitoringBackupSkipDataCloud</a></div><h4>Skip Data Cloud objects backup</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: false</span><br/>
-<span class="description"><p>Set to true to skip the backup of Data Cloud objects (__dlm and __dll CustomObjects) during hardis:org:monitor:backup. Can also be set via MONITORING<em>BACKUP</em>SKIP<em>DATA</em>CLOUD env variable.</p>
+<span class="description"><p>Set to true to skip the backup of Data Cloud objects (<em>_dlm and _</em>dll CustomObjects) during hardis:org:monitor:backup. Can also be set via MONITORING<em>BACKUP</em>SKIP<em>DATA</em>CLOUD env variable.</p>
 </span>
         
 
@@ -18266,7 +18266,7 @@ In that case, set the path to a custom package-no-overwrite XML file in a branch
             />
         </svg>
     <a href="#releaseVersioningCreateRelease" onclick="anchorLink('releaseVersioningCreateRelease')">releaseVersioningCreateRelease</a></div><h4>Release versioning: publish a Release for this branch</h4><span class="badge badge-dark value-type">Type: boolean</span><br/>
-<span class="description"><p>Branch config (config/branches/.sfdx-hardis.&lt;branch&gt;.yml). Publish a GitHub or GitLab Release for the versions of this branch, with their release notes. Left unset, only the plain versions of the highest versioned branch get one: set it to true on a branch to publish a Release for its release candidates too, false on the highest one to stop publishing any. It has no default value: unset is not the same as false.</p>
+<span class="description"><p>Branch config (config/branches/.sfdx-hardis.&lt;branch&gt;.yml). Publish a GitHub or GitLab Release for the versions of this branch, with their release notes. Left unset, only the plain versions of the highest versioned branch get one: set it to true on a branch to publish a Release for its release candidates too, false on the highest one to stop publishing any. Set in config/.sfdx-hardis.yml, it applies to every versioned branch whose branch config does not set it. It has no default value: unset is not the same as false.</p>
 </span>
         
 
@@ -20856,6 +20856,48 @@ Deprecated: use orgInitSteps, edited from the Org Initialization panel of the VS
 <span class="p">]</span>
 </pre></div>
 </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionskipDeploymentWithoutMetadataChanges">
+    <div class="card">
+        <div class="card-header" id="headingskipDeploymentWithoutMetadataChanges">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#skipDeploymentWithoutMetadataChanges"
+                        aria-expanded="" aria-controls="skipDeploymentWithoutMetadataChanges" onclick="setAnchor('#skipDeploymentWithoutMetadataChanges')"><span class="property-name">skipDeploymentWithoutMetadataChanges</span></button>
+            </h2>
+        </div>
+
+        <div id="skipDeploymentWithoutMetadataChanges"
+             class="collapse property-definition-div" aria-labelledby="headingskipDeploymentWithoutMetadataChanges"
+             data-parent="#accordionskipDeploymentWithoutMetadataChanges">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#skipDeploymentWithoutMetadataChanges" onclick="anchorLink('skipDeploymentWithoutMetadataChanges')">skipDeploymentWithoutMetadataChanges</a></div><h4>Skip deployments without metadata changes</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: true</span><br/>
+<div class="description collapse" id="collapseDescription_skipDeploymentWithoutMetadataChanges">
+            <p>In CI jobs of hardis:project:deploy:smart, do not deploy any metadata when the Pull Request changed no metadata (no file under the packageDirectories, the manifests, sfdx-project.json, .forceignore, config/.sfdx-hardis.yml or the config file of the target branch). The deployment actions still run. Applies to the deployment check and to the deployment after the merge, delta or not.<br />
+Set to false to always deploy, or add FORCE<em>DEPLOY to the title or the description of a Pull Request to deploy it anyway. Can also be set with env variable SKIP</em>DEPLOYMENT<em>WITHOUT</em>METADATA_CHANGES.</p>
+
+        </div>
+        <div>
+            <a class="collapse-description-link collapsed" data-toggle="collapse" href="#collapseDescription_skipDeploymentWithoutMetadataChanges"
+               aria-expanded="false" aria-controls="collapseDescriptionskipDeploymentWithoutMetadataChanges"
+            ></a>
+        </div>
+        
+
+        
+        
+
+        
             </div>
         </div>
     </div>

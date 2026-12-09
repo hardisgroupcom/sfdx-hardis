@@ -263,11 +263,15 @@ describe('Pull Request comment layout', () => {
       {
         status: 'invalid',
         metadataOutcome: 'nothing-to-deploy',
+        deployErrorsMarkdownBody: 'No metadata to deploy: this Pull Request changed no metadata, so nothing was sent to the target org.',
         postDeployActions: { orgBranch: 'integration', commands: [command({ result: { statusCode: 'failed' } })] },
       },
       false
     );
     expect(body).to.contain('### ❌ Nothing to deploy to `integration`, but a post-deployment action failed');
+    // The reason stays, and nothing under the red verdict claims that the deployment succeeded
+    expect(body).to.contain('this Pull Request changed no metadata');
+    expect(body).to.not.contain('succeeded');
   });
 
   it('shows how to fix a draft deployment actions file', () => {

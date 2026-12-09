@@ -12,8 +12,8 @@ class TestGitProvider extends GitProviderRoot {
   public header(prMessage: PullRequestMessageRequest): string {
     return this.buildPrCommentBodyHeader(prMessage);
   }
-  public customBehaviorsOf(description: string): CommonPullRequestInfo['customBehaviors'] {
-    const prInfo = { description, targetBranch: 'uat', customBehaviors: {} } as unknown as CommonPullRequestInfo;
+  public customBehaviorsOf(description: string, title = ''): CommonPullRequestInfo['customBehaviors'] {
+    const prInfo = { description, title, targetBranch: 'uat', customBehaviors: {} } as unknown as CommonPullRequestInfo;
     return this.completeWithCustomBehaviors(prInfo).customBehaviors;
   }
 }
@@ -123,6 +123,32 @@ describe('GitProviderRoot Pull Request description keywords', () => {
 
   it('ignores the keywords of a Pull Request template comment', () => {
     expect(provider.customBehaviorsOf('<!-- Keywords: NO_DELTA, PURGE_FLOW_VERSIONS -->\nMy change')).to.deep.equal({});
+  });
+
+  it('reads FORCE_DEPLOY in the description and in the title, and only that keyword in the title', () => {
+    expect(provider.customBehaviorsOf('Docs only, but deploy it: force-deploy')).to.deep.equal({ forceDeployment: true });
+    expect(provider.customBehaviorsOf('My change', 'US-12 FORCE_DEPLOY Refresh the org')).to.deep.equal({ forceDeployment: true });
+    expect(provider.customBehaviorsOf('My change', 'US-12 NO_DELTA PURGE_FLOW_VERSIONS')).to.deep.equal({});
+    expect(provider.customBehaviorsOf('<!-- Keywords: FORCE_DEPLOY -->\nMy change')).to.deep.equal({});
+  });
+
+  it('reads FORCE_DEPLOY from the env variables, for every target branch or for one', () => {
+    const previous = { all: process.env.FORCE_DEPLOY, uat: process.env.FORCE_DEPLOY_uat };
+    try {
+      process.env.FORCE_DEPLOY = 'true';
+      expect(provider.customBehaviorsOf('My change')).to.deep.equal({ forceDeployment: true });
+      delete process.env.FORCE_DEPLOY;
+      process.env.FORCE_DEPLOY_uat = 'true';
+      expect(provider.customBehaviorsOf('My change')).to.deep.equal({ forceDeployment: true });
+    } finally {
+      for (const [name, value] of [['FORCE_DEPLOY', previous.all], ['FORCE_DEPLOY_uat', previous.uat]] as const) {
+        if (value === undefined) {
+          delete process.env[name];
+        } else {
+          process.env[name] = value;
+        }
+      }
+    }
   });
 
   it('does not purge on a sentence or a Flow file path', () => {

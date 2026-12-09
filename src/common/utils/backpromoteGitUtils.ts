@@ -47,7 +47,11 @@ function runGitOrFail(args: string[]): string {
 
 function gitLines(args: string[]): string[] {
   const result = runGit(args);
-  return result.status === 0 ? (result.stdout || '').split(/\r?\n/).map((line) => line.trim()).filter((line) => line !== '') : [];
+  return result.status === 0 ? splitGitLines(result.stdout) : [];
+}
+
+function splitGitLines(stdout: string | null | undefined): string[] {
+  return (stdout || '').split(/\r?\n/).map((line) => line.trim()).filter((line) => line !== '');
 }
 
 // ---- Refs ----
@@ -95,9 +99,22 @@ export function isAncestor(commit: string, ref: string): boolean {
   return runGit(['merge-base', '--is-ancestor', commit, ref]).status === 0;
 }
 
-/** Files changed between two commits, as repository paths */
-export function changedFilesBetween(from: string, to: string): string[] {
-  return gitLines(['diff', '--name-only', from, to]).map(normalizeRepoPath);
+/**
+ * Files changed between two commits, as repository paths. A git failure gives an empty list, unless
+ * failOnError is set: a caller that reads "nothing changed" as "nothing to deploy" must not mistake
+ * a missing commit for an empty diff. noRenames lists both sides of a renamed file: without it,
+ * a file moved out of a package directory only shows its new path.
+ */
+export function changedFilesBetween(from: string, to: string, options: { failOnError?: boolean; noRenames?: boolean } = {}): string[] {
+  const args = ['diff', '--name-only', ...(options.noRenames === true ? ['--no-renames'] : []), from, to];
+  if (options.failOnError === true) {
+    const result = runGit(args);
+    if (result.error || result.status !== 0) {
+      throw new SfError(`git diff --name-only ${from} ${to} failed: ${(result.stderr || result.stdout || result.error?.message || '').trim()}`);
+    }
+    return splitGitLines(result.stdout).map(normalizeRepoPath);
+  }
+  return gitLines(args).map(normalizeRepoPath);
 }
 
 /** The package directories declared by sfdx-project.json at a ref, empty when it cannot be read */
