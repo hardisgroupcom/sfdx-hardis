@@ -46,6 +46,21 @@ SALESFORCE_CODE_ANALYZER_APEX_COMMAND_REMOVE_ARGUMENTS:
   - --rule-selector
   - pmd:Recommended
 
+# MegaLinter resolves code-analyzer.yml before SALESFORCE_PRE_COMMANDS downloads it, so the LWC,
+# Aura and Flow runs would take MegaLinter's template, whose custom_rulesets lists an apex-pmd-ruleset.xml
+# that sfdx-hardis does not provide
+SALESFORCE_CODE_ANALYZER_LWC_ARGUMENTS:
+  - --config-file
+  - ./code-analyzer.yml
+
+SALESFORCE_CODE_ANALYZER_AURA_ARGUMENTS:
+  - --config-file
+  - ./code-analyzer.yml
+
+SALESFORCE_CODE_ANALYZER_FLOW_ARGUMENTS:
+  - --config-file
+  - ./code-analyzer.yml
+
 BASH_FILTER_REGEX_EXCLUDE: (pre-commit)
 YAML_YAMLLINT_DISABLE_ERRORS: true
 REPOSITORY_OSV_SCANNER_DISABLE_ERRORS: true

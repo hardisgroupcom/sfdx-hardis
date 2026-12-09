@@ -12,6 +12,7 @@
   - GitHub, Bitbucket and Jenkins: optional settings in the CI/CD templates, so deployment checks and deployments of the same org wait for each other.
   - Azure: optional setting so the deployments of a branch run one at a time and in order.
   - GitLab: deployment checks and deployments targeting the same org no longer run at the same time.
+- MegaLinter: the LWC, Aura and Flow Code Analyzer runs no longer report an error for a missing `apex-pmd-ruleset.xml` in repositories without their own `code-analyzer.yml`.
 - Docker images: the Salesforce CLI plugins that publish an Experience Cloud site and manage scratch org shapes and snapshots are included, so CI jobs no longer download them.
 - Settings JSON schema:
   - Schema validators (v8r, MegaLinter) accept `.sfdx-hardis.yml` again.
