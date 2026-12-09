@@ -614,7 +614,7 @@ The PR comment includes:
 |:--------------------------------------------|:---------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `useDeltaDeployment`                        | boolean  | Enable [delta deployments](salesforce-devops-config-delta-deployment.md) between minor and major branches                                                      |
 | `enableDeltaDeploymentBetweenMajorBranches` | boolean  | Force [delta](salesforce-devops-config-delta-deployment.md) even between major branches (not recommended)                                                      |
-| `skipDeploymentWithoutMetadataChanges`      | boolean  | Set to `false` to deploy even when the Pull Request [changed no metadata](#skip-deployments-without-metadata-changes) (default: `true`)                         |
+| `skipDeploymentWithoutMetadataChanges`      | boolean  | Set to `false` to deploy even when the Pull Request [changed no metadata](#skip-deployments-without-metadata-changes) (default: `true`)                        |
 | `useSmartDeploymentTests`                   | boolean  | Skip tests if only [non-impacting metadata types](#delta-processing) in delta                                                                                  |
 | `testLevel`                                 | string   | Default [test level](#test-level-test-class-resolution)                                                                                                        |
 | `enableDeploymentApexTestClasses`           | boolean  | Enable custom [test class list](#test-level-test-class-resolution) from config/PRs                                                                             |
@@ -632,25 +632,25 @@ The PR comment includes:
 
 See also the [full environment variables reference](all-env-variables.md).
 
-| Variable                               | Description                                                                                                             |
-|:---------------------------------------|:------------------------------------------------------------------------------------------------------------------------|
-| `USE_DELTA_DEPLOYMENT`                 | Enable [delta deployment](salesforce-devops-config-delta-deployment.md)                                                 |
-| `ALWAYS_ENABLE_DELTA_DEPLOYMENT`       | Force [delta](salesforce-devops-config-delta-deployment.md) even between major branches                                 |
-| `DISABLE_DELTA_DEPLOYMENT`             | Explicitly disable [delta](salesforce-devops-config-delta-deployment.md)                                                |
-| `USE_DELTA_DEPLOYMENT_AFTER_MERGE`     | Allow [delta](salesforce-devops-config-delta-deployment.md) for merge jobs (not just checks)                            |
-| `SKIP_DEPLOYMENT_WITHOUT_METADATA_CHANGES` | Set to `false` to deploy even when the Pull Request [changed no metadata](#skip-deployments-without-metadata-changes)  |
-| `FORCE_DEPLOY` / `FORCE_DEPLOY_<branch>` | Set to `true` to deploy even when the Pull Request [changed no metadata](#skip-deployments-without-metadata-changes)     |
-| `USE_SMART_DEPLOYMENT_TESTS`           | Enable [smart test skipping](#delta-processing)                                                                         |
-| `NOT_IMPACTING_METADATA_TYPES`         | Override the list of [non-impacting types](#delta-processing) (comma-separated)                                         |
-| `SFDX_HARDIS_QUICK_DEPLOY`             | Set to `false` to disable [Quick Deploy](#quick-deploy)                                                                 |
-| `SFDX_HARDIS_DEPLOY_CHECK_ID`          | Force the [Quick Deploy](#quick-deploy) job id instead of reading it from Pull Request comments                         |
-| `SFDX_HARDIS_USE_REST_DEPLOY`          | Set to `false` to deploy with SOAP instead of the [Metadata REST API](hardis/project/deploy/smart.md#metadata-rest-api) |
-| `SFDX_DEPLOY_WAIT_MINUTES`             | Deployment wait timeout (default: 120)                                                                                  |
-| `INSTALL_PACKAGES_DURING_CHECK_DEPLOY` | Install [packages](salesforce-devops-work-on-user-story-install-packages.md) in check-only mode                         |
-| `SKIP_PACKAGE_DEPLOY_ONCE`             | Skip [package-no-overwrite.xml](salesforce-devops-config-overwrite.md) processing                                       |
-| `FORCE_TARGET_BRANCH`                  | Override target branch for delta scope                                                                                  |
-| `SFDX_HARDIS_DEPLOY_BEFORE_MERGE`      | Use current PR instead of merged PR for notifications                                                                   |
-| `SFDX_DISABLE_FLOW_DIFF`               | Disable [Flow Visual Git Diff](hardis/project/generate/flow-git-diff.md) in PR comments                                 |
+| Variable                                   | Description                                                                                                             |
+|:-------------------------------------------|:------------------------------------------------------------------------------------------------------------------------|
+| `USE_DELTA_DEPLOYMENT`                     | Enable [delta deployment](salesforce-devops-config-delta-deployment.md)                                                 |
+| `ALWAYS_ENABLE_DELTA_DEPLOYMENT`           | Force [delta](salesforce-devops-config-delta-deployment.md) even between major branches                                 |
+| `DISABLE_DELTA_DEPLOYMENT`                 | Explicitly disable [delta](salesforce-devops-config-delta-deployment.md)                                                |
+| `USE_DELTA_DEPLOYMENT_AFTER_MERGE`         | Allow [delta](salesforce-devops-config-delta-deployment.md) for merge jobs (not just checks)                            |
+| `SKIP_DEPLOYMENT_WITHOUT_METADATA_CHANGES` | Set to `false` to deploy even when the Pull Request [changed no metadata](#skip-deployments-without-metadata-changes)   |
+| `FORCE_DEPLOY` / `FORCE_DEPLOY_<branch>`   | Set to `true` to deploy even when the Pull Request [changed no metadata](#skip-deployments-without-metadata-changes)    |
+| `USE_SMART_DEPLOYMENT_TESTS`               | Enable [smart test skipping](#delta-processing)                                                                         |
+| `NOT_IMPACTING_METADATA_TYPES`             | Override the list of [non-impacting types](#delta-processing) (comma-separated)                                         |
+| `SFDX_HARDIS_QUICK_DEPLOY`                 | Set to `false` to disable [Quick Deploy](#quick-deploy)                                                                 |
+| `SFDX_HARDIS_DEPLOY_CHECK_ID`              | Force the [Quick Deploy](#quick-deploy) job id instead of reading it from Pull Request comments                         |
+| `SFDX_HARDIS_USE_REST_DEPLOY`              | Set to `false` to deploy with SOAP instead of the [Metadata REST API](hardis/project/deploy/smart.md#metadata-rest-api) |
+| `SFDX_DEPLOY_WAIT_MINUTES`                 | Deployment wait timeout (default: 120)                                                                                  |
+| `INSTALL_PACKAGES_DURING_CHECK_DEPLOY`     | Install [packages](salesforce-devops-work-on-user-story-install-packages.md) in check-only mode                         |
+| `SKIP_PACKAGE_DEPLOY_ONCE`                 | Skip [package-no-overwrite.xml](salesforce-devops-config-overwrite.md) processing                                       |
+| `FORCE_TARGET_BRANCH`                      | Override target branch for delta scope                                                                                  |
+| `SFDX_HARDIS_DEPLOY_BEFORE_MERGE`          | Use current PR instead of merged PR for notifications                                                                   |
+| `SFDX_DISABLE_FLOW_DIFF`                   | Disable [Flow Visual Git Diff](hardis/project/generate/flow-git-diff.md) in PR comments                                 |
 
 
 ### PR Description Keywords
