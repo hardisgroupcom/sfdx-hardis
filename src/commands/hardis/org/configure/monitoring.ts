@@ -25,6 +25,7 @@ import {
   MONITORING_CONFIG_FILE,
   resolveDeploymentRepositoryChange,
 } from '../../../../common/monitoring/monitoringDeploymentRepository.js';
+import { copyMonitoringProjectFiles } from '../../../../common/monitoring/monitoringProjectFiles.js';
 import { prompts } from '../../../../common/utils/prompts.js';
 import { CONSTANTS, removeFromConfigFile, setInConfigFile } from '../../../../config/index.js';
 import { PACKAGE_ROOT_DIR } from '../../../../settings.js';
@@ -237,20 +238,9 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
         fail: true,
       });
       uxLog("action", this, c.cyan(t('movingSfdxProjectToRoot')));
-      await fs.copy('sfdx-hardis-monitoring', process.cwd(), { overwrite: true });
-      await fs.remove('sfdx-hardis-monitoring');
-
-      // Copying monitoring folder structure
       uxLog("other", this, t('copyingDefaultMonitoringFiles'));
-      if (fs.existsSync('README.md') && fs.readFileSync('README.md', 'utf8').toString().split('\n').length < 5) {
-        // Remove default README if necessary
-        await fs.remove('README.md');
-      }
-      await fs.copy(path.join(PACKAGE_ROOT_DIR, 'defaults/monitoring', '.'), process.cwd(), { overwrite: true });
-      // npm never publishes a file named .gitignore, so the package ships it as gitignore
-      if (fs.existsSync('gitignore')) {
-        await fs.move('gitignore', '.gitignore', { overwrite: true });
-      }
+      await copyMonitoringProjectFiles('sfdx-hardis-monitoring', path.join(PACKAGE_ROOT_DIR, 'defaults/monitoring'), process.cwd());
+      await fs.remove('sfdx-hardis-monitoring');
     }
 
     // The CI/CD repository that deploys to this org: the AGENTS.md written by the backup tells coding agents to search it too

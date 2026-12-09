@@ -12,6 +12,7 @@
   - GitHub, Bitbucket and Jenkins: optional settings in the CI/CD templates, so deployment checks and deployments of the same org wait for each other.
   - Azure: optional setting so the deployments of a branch run one at a time and in order.
   - GitLab: deployment checks and deployments targeting the same org no longer run at the same time.
+- [hardis:org:configure:monitoring](https://sfdx-hardis.cloudity.com/hardis/org/configure/monitoring/): in a repository that already has files, keeps them (`package.json`, Git hooks, MegaLinter and sfdx-hardis settings) and adds only the missing ones, and adds the monitoring lines its `.gitignore` lacks.
 - Docker images: the Salesforce CLI plugins that publish an Experience Cloud site and manage scratch org shapes and snapshots are included, so CI jobs no longer download them.
 - Settings JSON schema:
   - Schema validators (v8r, MegaLinter) accept `.sfdx-hardis.yml` again.
