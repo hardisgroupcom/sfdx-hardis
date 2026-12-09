@@ -1,4 +1,4 @@
-// cspell:ignore xnodelta nodeltas
+// cspell:ignore xnodelta nodeltas forcedeploy
 import { expect } from 'chai';
 import {
   commitContainsDeploymentKeyword,
