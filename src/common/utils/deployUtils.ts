@@ -260,7 +260,10 @@ function setNoMetadataDeploymentSuccess(check: boolean, reason?: string): void {
   const prData: Partial<PullRequestData> = {
     messageKey: "deployment",
     title: check ? "✅ Deployment check success - No metadata to deploy" : "✅ Deployment success - No metadata to deploy",
-    deployErrorsMarkdownBody: (reason || defaultReason) + " " + (check ? "The deployment check succeeded." : "The deployment succeeded."),
+    // The reason alone: the verdict of the comment already says whether the job succeeded, and a
+    // deployment action can still fail after this (an actions-only Pull Request), which a
+    // "the deployment succeeded" here would contradict
+    deployErrorsMarkdownBody: reason || defaultReason,
     deployStatus: "valid",
     status: "valid",
     metadataOutcome: "nothing-to-deploy",

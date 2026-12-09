@@ -202,6 +202,6 @@ describe('Deploy Utils - Pull Request without metadata changes', () => {
     const prData = getPullRequestData();
     expect(prData.metadataOutcome).to.equal('nothing-to-deploy');
     expect(prData.status).to.equal('valid');
-    expect(prData.deployErrorsMarkdownBody).to.equal(`${reason} The deployment check succeeded.`);
+    expect(prData.deployErrorsMarkdownBody).to.equal(reason);
   });
 });
