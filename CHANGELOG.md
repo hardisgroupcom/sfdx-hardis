@@ -15,8 +15,9 @@
   - Azure: optional setting so the deployments of a branch run one at a time and in order.
   - GitLab: deployment checks and deployments targeting the same org no longer run at the same time.
 - [hardis:doc:data-dictionary](https://sfdx-hardis.cloudity.com/hardis/doc/data-dictionary/): new mode that reads the objects and fields from the repository metadata with no org, and a Change Log sheet of the fields changed since a past git ref.
-- Docker images: the Salesforce CLI plugins that publish an Experience Cloud site and manage scratch org shapes and snapshots are included, so CI jobs no longer download them.
-- Docker images: the Ubuntu image installs the latest Ubuntu security patches of its base packages, as the Alpine image already does.
+- Docker images:
+  - The Ubuntu image installs the latest Ubuntu security patches of its base packages, as the Alpine image already does.
+  - The Salesforce CLI plugins that publish an Experience Cloud site and manage scratch org shapes and snapshots are included, so CI jobs no longer download them.
 - Settings JSON schema:
   - Schema validators (v8r, MegaLinter) accept `.sfdx-hardis.yml` again.
   - Custom menus and commands accept `welcomeIconClass`, the color of their VS Code Welcome page tile.
