@@ -1,6 +1,11 @@
 import { expect } from 'chai';
 import { TestContext } from '@salesforce/core/testSetup';
-import { buildDeploymentSuccessPrData, isDeployCheckCoverageOnlyFailure, shouldReportNoMetadataDeploymentSuccess } from '../../../src/common/utils/deployUtils.js';
+import * as os from 'os';
+import * as path from 'path';
+import { simpleGit } from 'simple-git';
+import fs from '../../../src/common/utils/fsUtils.js';
+import { buildDeploymentSuccessPrData, isDeployCheckCoverageOnlyFailure, shouldReportNoMetadataDeploymentSuccess, smartDeploy } from '../../../src/common/utils/deployUtils.js';
+import { getPullRequestData } from '../../../src/common/utils/gitUtils.js';
 
 describe('Deploy Utils - No metadata deployed success', () => {
   // A remove-packagexml-items pre-deploy action can empty the only package.xml of the plan, so
@@ -153,5 +158,50 @@ describe('Deploy Utils - Coverage not blocking', () => {
     };
 
     expect(isDeployCheckCoverageOnlyFailure(jsonResult, silentCommandThis)).to.equal(false);
+  });
+});
+
+describe('Deploy Utils - Pull Request without metadata changes', () => {
+  const originalCwd = process.cwd();
+  let workDir: string;
+
+  beforeEach(async () => {
+    // An empty project with one commit: no config, no deployment action, no Pull Request. A git
+    // repository, as the git checks may already have been cached by another test
+    workDir = await fs.realpath(await fs.mkdtemp(path.join(os.tmpdir(), 'hardis-skip-metadata-')));
+    const g = simpleGit(workDir);
+    await g.init();
+    await g.addConfig('user.email', 'hardis-test@example.com');
+    await g.addConfig('user.name', 'Hardis Test');
+    await g.addConfig('commit.gpgsign', 'false');
+    await fs.writeFile(path.join(workDir, 'README.md'), 'Project\n');
+    await g.add('README.md');
+    await g.commit('project');
+    process.chdir(workDir);
+    globalThis.pullRequestData = {};
+  });
+
+  afterEach(async () => {
+    process.chdir(originalCwd);
+    globalThis.pullRequestData = {};
+    await fs.rm(workDir, { recursive: true, force: true });
+  });
+
+  it('sends nothing to the org and gives the reason to the Pull Request comment', async () => {
+    const reason = 'No metadata to deploy: this Pull Request changed no metadata.';
+    // The package.xml does not even exist: a skipped deployment never reads it
+    const result = await smartDeploy(path.join(workDir, 'missing-package.xml'), true, 'RunLocalTests', false, null, {
+      targetUsername: 'nobody@example.com',
+      conn: null,
+      testClasses: '',
+      skipMetadataDeployment: { reason },
+    });
+    expect(result.deployXmlCount).to.equal(0);
+    expect(result.quickDeploy).to.equal(false);
+    expect(result.deploymentMetrics.componentsDeployed).to.equal(0);
+    const prData = getPullRequestData();
+    expect(prData.metadataOutcome).to.equal('nothing-to-deploy');
+    expect(prData.status).to.equal('valid');
+    expect(prData.deployErrorsMarkdownBody).to.equal(`${reason} The deployment check succeeded.`);
   });
 });

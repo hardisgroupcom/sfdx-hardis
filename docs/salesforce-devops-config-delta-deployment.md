@@ -30,6 +30,8 @@ This is the safest way to deploy at each level
 - major to major
 - minor to major
 
+In CI jobs, a Pull Request that changed no metadata (only a README, a CI file or deployment actions, for example) deploys no metadata, in full mode as in delta mode: its deployment actions still run. Add **FORCE_DEPLOY** to its title or description to deploy anyway. See [Skip deployments without metadata changes](salesforce-devops-smart-deployment.md#skip-deployments-without-metadata-changes).
+
 ___
 
 #### Delta mode

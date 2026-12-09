@@ -21,6 +21,15 @@ describe('deploymentKeywordUtils', () => {
       }
     });
 
+    it('matches FORCE_DEPLOY in any case and spelling, never inside a word, a path or a branch name', () => {
+      for (const text of ['FORCE_DEPLOY', 'force-deploy', 'Force Deploy', 'forcedeploy', '[FORCE_DEPLOY] Update README', 'FORCE_DEPLOY_UAT=true']) {
+        expect(containsDeploymentKeyword(text, 'forceDeploy'), text).to.be.true;
+      }
+      for (const text of ['force deployment', 'forced deploy', 'enforce deploy', 'feature/force-deploy-fix', 'fix/force-deploy', 'MY_FORCE_DEPLOY', 'deploy force']) {
+        expect(containsDeploymentKeyword(text, 'forceDeploy'), text).to.be.false;
+      }
+    });
+
     it('matches the destructive keywords in any case, with underscores only', () => {
       expect(containsDeploymentKeyword('PURGE_FLOW_VERSIONS', 'purgeFlowVersions')).to.be.true;
       expect(containsDeploymentKeyword('purge_flow_versions', 'purgeFlowVersions')).to.be.true;

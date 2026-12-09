@@ -1386,6 +1386,8 @@ export declare type CommonPullRequestInfo = {
   isDraft?: boolean;
   customBehaviors: {
     noDeltaDeployment?: boolean,
+    // FORCE_DEPLOY: deploy the metadata even when the Pull Request changed none
+    forceDeployment?: boolean,
     purgeFlowVersions?: boolean,
     destructiveChangesAfterDeployment?: boolean,
     flowDeleteInterviews?: boolean

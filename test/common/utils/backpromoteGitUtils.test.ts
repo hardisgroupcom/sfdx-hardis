@@ -103,6 +103,10 @@ describe('backpromote branch on a real git repository', () => {
     expect(inspectBackpromoteBranch(BRANCH, 'origin/integration')).to.deep.equal({ name: BRANCH, existsOnOrigin: false, head: null, pendingMerges: [] });
     expect(isAncestor(parentHead, 'HEAD')).to.be.false;
     expect(changedFilesBetween(`${parentHead}^1`, parentHead)).to.deep.equal([apexClass, lwcFile, lwcMeta]);
+    expect(changedFilesBetween(`${parentHead}^1`, parentHead, { failOnError: true })).to.deep.equal([apexClass, lwcFile, lwcMeta]);
+    // A missing commit reads as an empty diff, unless the caller asks to know
+    expect(changedFilesBetween('no-such-ref', parentHead)).to.deep.equal([]);
+    expect(() => changedFilesBetween('no-such-ref', parentHead, { failOnError: true })).to.throw(/git diff --name-only no-such-ref/);
     // The single git call of the listing gives the same files for that merge, keyed by its hash
     const byCommit = changedFilesByFirstParentCommit(['-n', '10', parentHead]);
     expect(byCommit.get(parentHead)).to.deep.equal([apexClass, lwcFile, lwcMeta]);
