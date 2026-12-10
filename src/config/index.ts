@@ -103,8 +103,10 @@ export const getPrCommentBannerMarkdown = (bannerKey: PrCommentBannerKey | null 
   return `![${altText || t(banner.altTextKey)}](${CONSTANTS.PR_COMMENT_BANNER_BASE_URL}${banner.file})\n\n`;
 }
 
-async function getBranchConfigFiles(branch?: string) {
-  if (!isGitRepo()) {
+// The config files of a branch, as paths from the repository root (the current branch when none is given)
+export async function getBranchConfigFiles(branch?: string): Promise<string[]> {
+  // Only the current branch needs git: an explicit branch names its files without it
+  if (!branch && !isGitRepo()) {
     return [];
   }
   const gitBranchFormatted = branch ? formatBranchForConfig(branch) : process.env.CONFIG_BRANCH || (await getCurrentGitBranch({ formatted: true }));

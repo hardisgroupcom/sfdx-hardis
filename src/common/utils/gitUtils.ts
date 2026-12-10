@@ -571,7 +571,8 @@ export async function handlePostDeploymentNotifications(
   deploymentMetrics: DeploymentMetrics | null = null,
   // Flows a post-deploy Flow deletion left in the org: the notification becomes a warning listing them.
   // releaseVersion: the version a deployment on a versioned branch tagged
-  options: { flowsNotDeleted?: string[]; releaseVersion?: { tag: string; final: boolean } | null } = {}
+  // metadataSkipped: the Pull Request changed no metadata, so none was sent to the org
+  options: { flowsNotDeleted?: string[]; releaseVersion?: { tag: string; final: boolean } | null; metadataSkipped?: boolean } = {}
 ) {
   const pullRequestInfo = await GitProvider.getPullRequestInfo({ useCache: true });
   const translateNotif = await isDeploymentNotifTranslationEnabled();
@@ -634,11 +635,16 @@ export async function handlePostDeploymentNotifications(
   );
   const branchMarkdown = await getBranchMarkdown();
   let notifMessage = `Deployment has been successfully processed from branch ${branchMarkdown} to org ${orgMarkdown}`;
-  notifMessage += quickDeploy
-    ? ' (🚀 quick deployment)'
-    : delta
-      ? ' (🌙 delta deployment)'
-      : ' (🌕 full deployment)';
+  notifMessage += options.metadataSkipped
+    ? ' (⚪ no metadata deployed)'
+    : quickDeploy
+      ? ' (🚀 quick deployment)'
+      : delta
+        ? ' (🌙 delta deployment)'
+        : ' (🌕 full deployment)';
+  if (options.metadataSkipped) {
+    notifMessage += '\n' + tMaybe(translateNotif, 'deploymentNotifNoMetadataChanges');
+  }
   if (options.releaseVersion?.tag) {
     notifMessage += '\n' + tMaybe(translateNotif, 'releaseVersionNotifLine', { version: options.releaseVersion.tag });
   }

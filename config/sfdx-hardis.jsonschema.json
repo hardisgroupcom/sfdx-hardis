@@ -4491,6 +4491,14 @@
       "title": "Skills Repository Add-Ons",
       "type": "array"
     },
+    "skipDeploymentWithoutMetadataChanges": {
+      "$id": "#/properties/skipDeploymentWithoutMetadataChanges",
+      "default": true,
+      "description": "In CI jobs of hardis:project:deploy:smart, do not deploy any metadata when the Pull Request changed no metadata (no file under the packageDirectories, the manifests, sfdx-project.json, .forceignore, config/.sfdx-hardis.yml or the config file of the target branch). The deployment actions still run. Applies to the deployment check and to the deployment after the merge, delta or not.\nSet to false to always deploy, or add FORCE_DEPLOY to the title or the description of a Pull Request to deploy it anyway. Can also be set with env variable SKIP_DEPLOYMENT_WITHOUT_METADATA_CHANGES.",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-smart-deployment/#skip-deployments-without-metadata-changes",
+      "title": "Skip deployments without metadata changes",
+      "type": "boolean"
+    },
     "skipMinimizeProfiles": {
       "$id": "#/properties/skipMinimizeProfiles",
       "description": "These profiles will not be reformatted by command hardis:project:clean:minimizeprofiles",

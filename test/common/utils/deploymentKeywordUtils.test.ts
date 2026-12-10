@@ -1,4 +1,4 @@
-// cspell:ignore xnodelta nodeltas
+// cspell:ignore xnodelta nodeltas forcedeploy
 import { expect } from 'chai';
 import {
   commitContainsDeploymentKeyword,
@@ -18,6 +18,15 @@ describe('deploymentKeywordUtils', () => {
       }
       for (const text of ['NOSMART', 'no smart', 'no-smart', 'No_Smart']) {
         expect(containsDeploymentKeyword(text, 'noSmart'), text).to.be.true;
+      }
+    });
+
+    it('matches FORCE_DEPLOY in any case and spelling, never inside a word, a path or a branch name', () => {
+      for (const text of ['FORCE_DEPLOY', 'force-deploy', 'Force Deploy', 'forcedeploy', '[FORCE_DEPLOY] Update README', 'FORCE_DEPLOY_UAT=true']) {
+        expect(containsDeploymentKeyword(text, 'forceDeploy'), text).to.be.true;
+      }
+      for (const text of ['force deployment', 'forced deploy', 'enforce deploy', 'feature/force-deploy-fix', 'fix/force-deploy', 'MY_FORCE_DEPLOY', 'deploy force']) {
+        expect(containsDeploymentKeyword(text, 'forceDeploy'), text).to.be.false;
       }
     });
 

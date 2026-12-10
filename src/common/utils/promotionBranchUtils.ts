@@ -72,6 +72,7 @@ export type InheritedCustomBehavior = {
 
 const CUSTOM_BEHAVIOR_KEYWORDS: Record<keyof CommonPullRequestInfo['customBehaviors'], string> = {
   noDeltaDeployment: 'NO_DELTA',
+  forceDeployment: 'FORCE_DEPLOY',
   purgeFlowVersions: 'PURGE_FLOW_VERSIONS',
   destructiveChangesAfterDeployment: 'DESTRUCTIVE_CHANGES_AFTER_DEPLOYMENT',
   flowDeleteInterviews: 'FLOW_DELETE_INTERVIEWS',
