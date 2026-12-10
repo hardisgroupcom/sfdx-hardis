@@ -2,6 +2,7 @@
 
 ## [beta] (main)
 
+- Azure Pipelines: the MegaLinter job of the Pull Request check template lints the files of the Pull Request, compared with its target branch instead of `main`.
 - [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/):
   - A Pull Request that changes no metadata no longer deploys metadata, delta or not: its deployment actions still run, and [FORCE_DEPLOY](https://sfdx-hardis.cloudity.com/salesforce-devops-smart-deployment/#skip-deployments-without-metadata-changes) in its title or description deploys anyway.
   - The pre-deployment actions, the metadata deployment and the post-deployment actions can run as [separate CI jobs](https://sfdx-hardis.cloudity.com/salesforce-devops-config-danger-zone/#split-deployment-jobs), a Danger Zone setting that is not recommended.

@@ -210,6 +210,10 @@ jobs:
     pool:
       vmImage: ubuntu-latest
     steps:
+      # Checkout repo with its full history, so MegaLinter can list the files updated by the Pull Request
+      - checkout: self
+        fetchDepth: 0
+        displayName: Git Checkout
       # Pull MegaLinter docker image
       - script: docker pull ghcr.io/oxsecurity/megalinter-salesforce:latest
         displayName: Pull MegaLinter
@@ -223,6 +227,7 @@ jobs:
             -e SYSTEM_PULLREQUEST_SOURCECOMMITID=$(System.PullRequest.SourceCommitId) \
             -e SYSTEM_PULLREQUEST_TARGETBRANCH=$(System.PullRequest.TargetBranch) \
             -e BUILD_REASON=$(Build.Reason) \
+            -e DEFAULT_BRANCH=$(BRANCH_NAME) \
             ghcr.io/oxsecurity/megalinter-salesforce:latest
         displayName: Run MegaLinter
       # Publish Megalinter reports
