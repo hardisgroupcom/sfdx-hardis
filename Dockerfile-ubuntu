@@ -24,6 +24,9 @@ RUN { apt-get update --error-on=any -o Acquire::Retries=3 || \
       { echo "Ubuntu archive unreachable, using the mirrors.edge.kernel.org mirror" && \
         sed -i -E 's#http://(archive|security)\.ubuntu\.com/#http://mirrors.edge.kernel.org/#g' /etc/apt/sources.list.d/ubuntu.sources && \
         apt-get update --error-on=any -o Acquire::Retries=3; }; } && \
+    # Pull the security patches published since the ubuntu:latest image was built (glibc...),
+    # as apk upgrade does in the Alpine image
+    DEBIAN_FRONTEND=noninteractive apt-get upgrade -y && \
     apt-get install -y --no-install-recommends \
     git \
     curl \

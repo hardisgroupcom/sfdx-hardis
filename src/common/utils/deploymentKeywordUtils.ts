@@ -1,18 +1,20 @@
 /**
  * Keywords that change a deployment when written in a Pull Request description or in the latest
  * commit. They all match in any case.
- * - NO_DELTA and nosmart also accept their words joined by "-", a space or nothing: NO_DELTA,
- *   no_delta, No-Delta, no delta and nodelta are the same keyword.
+ * - NO_DELTA, nosmart and FORCE_DEPLOY also accept their words joined by "-", a space or nothing:
+ *   NO_DELTA, no_delta, No-Delta, no delta and nodelta are the same keyword. A FORCE_DEPLOY found by
+ *   mistake only brings back the full deployment, so the loose match is safe.
  * - PURGE_FLOW_VERSIONS and DESTRUCTIVE_CHANGES_AFTER_DEPLOYMENT start destructive steps, so they
  *   keep their underscores: a sentence like "we do not purge flow versions" must not trigger them.
  * A keyword inside a path or a branch name (fix/no-delta-detection, flows/Purge_Flow_Versions.flow-meta.xml)
  * does not count, neither does one inside an HTML comment or a fenced code block.
  */
-export type DeploymentKeyword = 'noDelta' | 'noSmart' | 'purgeFlowVersions' | 'destructiveChangesAfterDeployment';
+export type DeploymentKeyword = 'noDelta' | 'noSmart' | 'forceDeploy' | 'purgeFlowVersions' | 'destructiveChangesAfterDeployment';
 
 export const DEPLOYMENT_KEYWORD_LABELS: Record<DeploymentKeyword, string> = {
   noDelta: 'NO_DELTA',
   noSmart: 'nosmart',
+  forceDeploy: 'FORCE_DEPLOY',
   purgeFlowVersions: 'PURGE_FLOW_VERSIONS',
   destructiveChangesAfterDeployment: 'DESTRUCTIVE_CHANGES_AFTER_DEPLOYMENT',
 };
@@ -23,6 +25,7 @@ const UNDERSCORE_JOINER = '_';
 const KEYWORD_REGEXES: Record<DeploymentKeyword, RegExp> = {
   noDelta: buildKeywordRegex(['no', 'delta'], LOOSE_JOINER),
   noSmart: buildKeywordRegex(['no', 'smart'], LOOSE_JOINER),
+  forceDeploy: buildKeywordRegex(['force', 'deploy'], LOOSE_JOINER),
   purgeFlowVersions: buildKeywordRegex(['purge', 'flow', 'versions'], UNDERSCORE_JOINER),
   destructiveChangesAfterDeployment: buildKeywordRegex(['destructive', 'changes', 'after', 'deployment'], UNDERSCORE_JOINER),
 };

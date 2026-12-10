@@ -24,8 +24,12 @@ flowchart TD
         SUMMARY --> MANIFEST[Resolve package.xml<br/>& destructiveChanges.xml]
     end
 
+    MANIFEST --> CHANGES{Pull Request changed<br/>any metadata?}
+    CHANGES -->|No| NO_METADATA[Skip the metadata deployment:<br/>run the deployment actions only]
+    NO_METADATA --> PR
+
     subgraph "Delta Processing"
-        MANIFEST --> DELTA{Delta<br/>enabled & allowed?}
+        CHANGES -->|Yes| DELTA{Delta<br/>enabled & allowed?}
         DELTA -->|Yes| GIT_DELTA[Run sfdx-git-delta<br/>to compute changed metadata]
         GIT_DELTA --> INTERSECT[Intersect delta<br/>with full package.xml]
         INTERSECT --> SMART{Smart Tests:<br/>only non-impacting<br/>metadata?}
@@ -62,6 +66,8 @@ flowchart TD
     click TESTS "#test-level-test-class-resolution"
     click PKG "#package-installation"
     click MANIFEST "#packagexml-destructive-changes-resolution"
+    click CHANGES "#skip-deployments-without-metadata-changes"
+    click NO_METADATA "#skip-deployments-without-metadata-changes"
     click DELTA "#delta-processing"
     click GIT_DELTA "#delta-processing"
     click INTERSECT "#delta-processing"
@@ -88,8 +94,8 @@ flowchart TD
 
     class START,END sfStart
     class INIT,TESTS,PKG,SUMMARY,MANIFEST,GIT_DELTA,INTERSECT,OVERWRITE,OW1,PRE,DEPLOY,COVERAGE,POST,PR,NOTIFY,TICKETS sfAction
-    class DELTA,SMART,QD sfDecision
-    class QUICK,KEEP_TESTS,NO_TEST sfSuccess
+    class CHANGES,DELTA,SMART,QD sfDecision
+    class QUICK,KEEP_TESTS,NO_TEST,NO_METADATA sfSuccess
 ```
 
 Each section below details one part of this flow.
@@ -220,6 +226,56 @@ flowchart TD
     class READY sfSuccess
     class POST_DC,PRE_DC sfDanger
 ```
+
+---
+
+## Skip deployments without metadata changes
+
+In a CI job, a Pull Request that changed no metadata deploys no metadata, in delta mode as in full mode. It is on by default, for the deployment check and for the deployment after the merge.
+
+- The deployment actions still run, the Pull Request comment says **no metadata to deploy**, the release version is still tagged after the merge, and the notification says that no metadata was deployed.
+- No delta is computed, no Apex test runs, and the destructive changes are not applied.
+
+These changed files count as metadata changes:
+
+- a file under the `packageDirectories` of `sfdx-project.json`
+- anything under `manifest/`, and the `.xml` files directly under `config/`
+- the manifests configured with `packageXmlToDeploy`, `packageXmlToDelete`, `packageXmlToDeletePreDeploy` or `packageNoOverwritePath`
+- `sfdx-project.json`, `.forceignore`, `config/.sfdx-hardis.yml` and the config file of the target branch
+
+A README, a CI file or the deployment actions file of a Pull Request do not count: a Pull Request that only adds deployment actions runs its actions without deploying the metadata again.
+
+```mermaid
+%%{init: {"theme": "base", "themeVariables": {"primaryColor": "#eaf5fe", "primaryTextColor": "#032d60", "primaryBorderColor": "#0176d3", "lineColor": "#0176d3", "fontFamily": "Salesforce Sans, Arial, sans-serif"}}}%%
+flowchart TD
+    S_START[CI job] --> S_OFF{skipDeploymentWithoutMetadataChanges<br/>false, or FORCE_DEPLOY?}
+    S_OFF -->|Yes| S_DEPLOY[Deploy the metadata]
+    S_OFF -->|No| S_RANGE[List the files changed:<br/>Pull Request vs target branch in a check,<br/>merge commit vs its first parent after the merge]
+    S_RANGE -->|git error| S_DEPLOY
+    S_RANGE --> S_META{Any metadata file?}
+    S_META -->|Yes| S_DEPLOY
+    S_META -->|No| S_SKIP[Run the deployment actions only]
+
+    classDef sfAction fill:#eaf5fe,stroke:#0176d3,color:#032d60,stroke-width:1.5px
+    classDef sfDecision fill:#ffffff,stroke:#0176d3,color:#032d60,stroke-width:2px
+    classDef sfSuccess fill:#cdefc4,stroke:#2e844a,color:#194e31,stroke-width:1.5px
+
+    class S_START,S_RANGE,S_DEPLOY sfAction
+    class S_OFF,S_META sfDecision
+    class S_SKIP sfSuccess
+```
+
+Good to know:
+
+- After the merge, the merge commit is compared with its first parent: with a rebase or fast-forward merge, only the last commit is seen.
+- A merge without metadata does not deploy again what an earlier failed deployment left out: the next merge with metadata deploys it, or add **FORCE_DEPLOY**.
+- When the changed files can not be listed (no target branch, a shallow clone without the parent commit, a git error), the metadata is deployed as before.
+- Local runs, `--agent` runs and `--major-branch-check` always deploy.
+
+To deploy anyway:
+
+- For one Pull Request: add **FORCE_DEPLOY** to its title or description, or to the latest commit message. The env variables `FORCE_DEPLOY=true`, or `FORCE_DEPLOY_<target branch>=true` for one target branch, do the same.
+- For every Pull Request: define `skipDeploymentWithoutMetadataChanges: false` in `config/.sfdx-hardis.yml` (or in a branch config file), or set env variable `SKIP_DEPLOYMENT_WITHOUT_METADATA_CHANGES=false`.
 
 ---
 
@@ -558,6 +614,7 @@ The PR comment includes:
 |:--------------------------------------------|:---------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `useDeltaDeployment`                        | boolean  | Enable [delta deployments](salesforce-devops-config-delta-deployment.md) between minor and major branches                                                      |
 | `enableDeltaDeploymentBetweenMajorBranches` | boolean  | Force [delta](salesforce-devops-config-delta-deployment.md) even between major branches (not recommended)                                                      |
+| `skipDeploymentWithoutMetadataChanges`      | boolean  | Set to `false` to deploy even when the Pull Request [changed no metadata](#skip-deployments-without-metadata-changes) (default: `true`)                        |
 | `useSmartDeploymentTests`                   | boolean  | Skip tests if only [non-impacting metadata types](#delta-processing) in delta                                                                                  |
 | `testLevel`                                 | string   | Default [test level](#test-level-test-class-resolution)                                                                                                        |
 | `enableDeploymentApexTestClasses`           | boolean  | Enable custom [test class list](#test-level-test-class-resolution) from config/PRs                                                                             |
@@ -575,23 +632,25 @@ The PR comment includes:
 
 See also the [full environment variables reference](all-env-variables.md).
 
-| Variable                               | Description                                                                                                             |
-|:---------------------------------------|:------------------------------------------------------------------------------------------------------------------------|
-| `USE_DELTA_DEPLOYMENT`                 | Enable [delta deployment](salesforce-devops-config-delta-deployment.md)                                                 |
-| `ALWAYS_ENABLE_DELTA_DEPLOYMENT`       | Force [delta](salesforce-devops-config-delta-deployment.md) even between major branches                                 |
-| `DISABLE_DELTA_DEPLOYMENT`             | Explicitly disable [delta](salesforce-devops-config-delta-deployment.md)                                                |
-| `USE_DELTA_DEPLOYMENT_AFTER_MERGE`     | Allow [delta](salesforce-devops-config-delta-deployment.md) for merge jobs (not just checks)                            |
-| `USE_SMART_DEPLOYMENT_TESTS`           | Enable [smart test skipping](#delta-processing)                                                                         |
-| `NOT_IMPACTING_METADATA_TYPES`         | Override the list of [non-impacting types](#delta-processing) (comma-separated)                                         |
-| `SFDX_HARDIS_QUICK_DEPLOY`             | Set to `false` to disable [Quick Deploy](#quick-deploy)                                                                 |
-| `SFDX_HARDIS_DEPLOY_CHECK_ID`          | Force the [Quick Deploy](#quick-deploy) job id instead of reading it from Pull Request comments                         |
-| `SFDX_HARDIS_USE_REST_DEPLOY`          | Set to `false` to deploy with SOAP instead of the [Metadata REST API](hardis/project/deploy/smart.md#metadata-rest-api) |
-| `SFDX_DEPLOY_WAIT_MINUTES`             | Deployment wait timeout (default: 120)                                                                                  |
-| `INSTALL_PACKAGES_DURING_CHECK_DEPLOY` | Install [packages](salesforce-devops-work-on-user-story-install-packages.md) in check-only mode                         |
-| `SKIP_PACKAGE_DEPLOY_ONCE`             | Skip [package-no-overwrite.xml](salesforce-devops-config-overwrite.md) processing                                       |
-| `FORCE_TARGET_BRANCH`                  | Override target branch for delta scope                                                                                  |
-| `SFDX_HARDIS_DEPLOY_BEFORE_MERGE`      | Use current PR instead of merged PR for notifications                                                                   |
-| `SFDX_DISABLE_FLOW_DIFF`               | Disable [Flow Visual Git Diff](hardis/project/generate/flow-git-diff.md) in PR comments                                 |
+| Variable                                   | Description                                                                                                             |
+|:-------------------------------------------|:------------------------------------------------------------------------------------------------------------------------|
+| `USE_DELTA_DEPLOYMENT`                     | Enable [delta deployment](salesforce-devops-config-delta-deployment.md)                                                 |
+| `ALWAYS_ENABLE_DELTA_DEPLOYMENT`           | Force [delta](salesforce-devops-config-delta-deployment.md) even between major branches                                 |
+| `DISABLE_DELTA_DEPLOYMENT`                 | Explicitly disable [delta](salesforce-devops-config-delta-deployment.md)                                                |
+| `USE_DELTA_DEPLOYMENT_AFTER_MERGE`         | Allow [delta](salesforce-devops-config-delta-deployment.md) for merge jobs (not just checks)                            |
+| `SKIP_DEPLOYMENT_WITHOUT_METADATA_CHANGES` | Set to `false` to deploy even when the Pull Request [changed no metadata](#skip-deployments-without-metadata-changes)   |
+| `FORCE_DEPLOY` / `FORCE_DEPLOY_<branch>`   | Set to `true` to deploy even when the Pull Request [changed no metadata](#skip-deployments-without-metadata-changes)    |
+| `USE_SMART_DEPLOYMENT_TESTS`               | Enable [smart test skipping](#delta-processing)                                                                         |
+| `NOT_IMPACTING_METADATA_TYPES`             | Override the list of [non-impacting types](#delta-processing) (comma-separated)                                         |
+| `SFDX_HARDIS_QUICK_DEPLOY`                 | Set to `false` to disable [Quick Deploy](#quick-deploy)                                                                 |
+| `SFDX_HARDIS_DEPLOY_CHECK_ID`              | Force the [Quick Deploy](#quick-deploy) job id instead of reading it from Pull Request comments                         |
+| `SFDX_HARDIS_USE_REST_DEPLOY`              | Set to `false` to deploy with SOAP instead of the [Metadata REST API](hardis/project/deploy/smart.md#metadata-rest-api) |
+| `SFDX_DEPLOY_WAIT_MINUTES`                 | Deployment wait timeout (default: 120)                                                                                  |
+| `INSTALL_PACKAGES_DURING_CHECK_DEPLOY`     | Install [packages](salesforce-devops-work-on-user-story-install-packages.md) in check-only mode                         |
+| `SKIP_PACKAGE_DEPLOY_ONCE`                 | Skip [package-no-overwrite.xml](salesforce-devops-config-overwrite.md) processing                                       |
+| `FORCE_TARGET_BRANCH`                      | Override target branch for delta scope                                                                                  |
+| `SFDX_HARDIS_DEPLOY_BEFORE_MERGE`          | Use current PR instead of merged PR for notifications                                                                   |
+| `SFDX_DISABLE_FLOW_DIFF`                   | Disable [Flow Visual Git Diff](hardis/project/generate/flow-git-diff.md) in PR comments                                 |
 
 
 ### PR Description Keywords
@@ -599,12 +658,13 @@ See also the [full environment variables reference](all-env-variables.md).
 | Keyword                                | Effect                                                                                                                                                               |
 |:---------------------------------------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `NO_DELTA`                             | Force full deployment for this PR                                                                                                                                    |
+| `FORCE_DEPLOY` (also in the PR title)  | Deploy the metadata even if the PR [changed none](#skip-deployments-without-metadata-changes). Also works in the latest commit                                       |
 | `PURGE_FLOW_VERSIONS`                  | Purge inactive/obsolete Flow versions after deployment (runs [`sf hardis:org:purge:flow`](hardis/org/purge/flow.md))                                                 |
 | `DESTRUCTIVE_CHANGES_AFTER_DEPLOYMENT` | Run [destructiveChanges.xml](https://developer.salesforce.com/docs/atlas.en-us.api_meta.meta/api_meta/meta_deploy_deleting_files.htm) in a separate post-deploy step |
 | `nodelta` / `NO_DELTA` (in commit)     | Disable delta for this specific deployment                                                                                                                           |
 | `nosmart` / `NO_SMART` (in commit)     | Disable Smart Deployment Tests for this deployment                                                                                                                   |
 
-Keywords match in any case. `NO_DELTA` and `nosmart` also accept their words joined by `-`, a space or nothing: `NO_DELTA`, `no_delta`, `No-Delta`, `no delta` and `nodelta` are the same keyword. `PURGE_FLOW_VERSIONS` and `DESTRUCTIVE_CHANGES_AFTER_DEPLOYMENT` keep their underscores, so a sentence like "we do not purge flow versions" does not trigger them. A keyword inside a path or a branch name (`fix/no-delta-detection`) does not count, nor one inside an HTML comment or a fenced code block, in the Pull Request description or in the commit: a Pull Request template can list them without applying them. `FLOW_DELETE_INTERVIEWS` keeps its stricter rule: on its own line, in uppercase.
+Keywords match in any case. `NO_DELTA`, `FORCE_DEPLOY` and `nosmart` also accept their words joined by `-`, a space or nothing: `NO_DELTA`, `no_delta`, `No-Delta`, `no delta` and `nodelta` are the same keyword. `PURGE_FLOW_VERSIONS` and `DESTRUCTIVE_CHANGES_AFTER_DEPLOYMENT` keep their underscores, so a sentence like "we do not purge flow versions" does not trigger them. A keyword inside a path or a branch name (`fix/no-delta-detection`) does not count, nor one inside an HTML comment or a fenced code block, in the Pull Request description or in the commit: a Pull Request template can list them without applying them. `FLOW_DELETE_INTERVIEWS` keeps its stricter rule: on its own line, in uppercase.
 
 ---
 

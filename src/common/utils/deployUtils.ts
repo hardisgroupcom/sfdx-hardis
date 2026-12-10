@@ -260,7 +260,10 @@ function setNoMetadataDeploymentSuccess(check: boolean, reason?: string): void {
   const prData: Partial<PullRequestData> = {
     messageKey: "deployment",
     title: check ? "✅ Deployment check success - No metadata to deploy" : "✅ Deployment success - No metadata to deploy",
-    deployErrorsMarkdownBody: (reason || defaultReason) + " " + (check ? "The deployment check succeeded." : "The deployment succeeded."),
+    // The reason alone: the verdict of the comment already says whether the job succeeded, and a
+    // deployment action can still fail after this (an actions-only Pull Request), which a
+    // "the deployment succeeded" here would contradict
+    deployErrorsMarkdownBody: reason || defaultReason,
     deployStatus: "valid",
     status: "valid",
     metadataOutcome: "nothing-to-deploy",
@@ -411,6 +414,8 @@ export async function smartDeploy(
     // Target of the replacement rules: a major branch, null for a dev sandbox or scratch org
     // (the default), false to skip them
     replacementRules?: { targetBranch: string | null } | false;
+    // The Pull Request changed no metadata: run the deployment actions, send nothing to the org
+    skipMetadataDeployment?: { reason: string };
   }
 ): Promise<any> {
   elapseStart('all deployments');
@@ -422,6 +427,11 @@ export async function smartDeploy(
   const deployStartTime = Date.now();
   let quickDeploy = false;
   const deploymentMetrics: DeploymentMetrics = buildEmptyDeploymentMetrics({ quickDeploy, delta: options.delta === true, startTime: deployStartTime });
+
+  // Decided by deploy:smart before any delta was computed: the log line was written there
+  if (options.skipMetadataDeployment) {
+    return await completeWithoutMetadataDeployment(check, options, deployStartTime, { reason: options.skipMetadataDeployment.reason });
+  }
 
   // Check package.xml emptiness
   const packageXmlIsEmpty = !fs.existsSync(packageXmlFile) || await isPackageXmlEmpty(packageXmlFile);
@@ -444,22 +454,16 @@ export async function smartDeploy(
 
   // Special case: both package.xml and destructive changes files exist but are empty
   if (packageXmlIsEmpty && hasEmptyDestructiveChanges && !hasDestructiveChanges) {
-    await executePrePostCommands('commandsPreDeploy', { success: true, checkOnly: check, extraCommands: options.extraCommands });
-    uxLog("action", this, c.cyan(t('bothPackageXmlAndDestructiveChangesFiles')));
-    setNoMetadataDeploymentSuccess(check);
-    await executePrePostCommands('commandsPostDeploy', { success: true, checkOnly: check, extraCommands: options.extraCommands });
-    await postDeploymentPullRequestComment(check, { defer: options.deferSuccessPullRequestComment === true });
-    return { messages: [], quickDeploy, deployXmlCount: 0, deploymentMetrics: buildEmptyDeploymentMetrics({ quickDeploy, delta: options.delta === true, startTime: deployStartTime }) };
+    return await completeWithoutMetadataDeployment(check, options, deployStartTime, {
+      log: () => uxLog("action", this, c.cyan(t('bothPackageXmlAndDestructiveChangesFiles'))),
+    });
   }
 
   // If we have empty package.xml and no destructive changes, there's nothing to do
   if (packageXmlIsEmpty && !hasDestructiveChanges) {
-    await executePrePostCommands('commandsPreDeploy', { success: true, checkOnly: check, extraCommands: options.extraCommands });
-    uxLog("action", this, t('noDeploymentOrDestructiveChangesToPerform'));
-    setNoMetadataDeploymentSuccess(check);
-    await executePrePostCommands('commandsPostDeploy', { success: true, checkOnly: check, extraCommands: options.extraCommands });
-    await postDeploymentPullRequestComment(check, { defer: options.deferSuccessPullRequestComment === true });
-    return { messages: [], quickDeploy, deployXmlCount: 0, deploymentMetrics: buildEmptyDeploymentMetrics({ quickDeploy, delta: options.delta === true, startTime: deployStartTime }) };
+    return await completeWithoutMetadataDeployment(check, options, deployStartTime, {
+      log: () => uxLog("action", this, t('noDeploymentOrDestructiveChangesToPerform')),
+    });
   }
 
   // If we have empty package.xml but destructive changes, log it
@@ -481,12 +485,9 @@ export async function smartDeploy(
     });
     deployXmlCount = 1;
   } else if (deployXmlCount === 0) {
-    await executePrePostCommands('commandsPreDeploy', { success: true, checkOnly: check, extraCommands: options.extraCommands });
-    uxLog("other", this, t('noDeploymentToPerform'));
-    setNoMetadataDeploymentSuccess(check);
-    await executePrePostCommands('commandsPostDeploy', { success: true, checkOnly: check, extraCommands: options.extraCommands });
-    await postDeploymentPullRequestComment(check, { defer: options.deferSuccessPullRequestComment === true });
-    return { messages, quickDeploy, deployXmlCount, deploymentMetrics: buildEmptyDeploymentMetrics({ quickDeploy, delta: options.delta === true, startTime: deployStartTime }) };
+    return await completeWithoutMetadataDeployment(check, options, deployStartTime, {
+      log: () => uxLog("other", this, t('noDeploymentToPerform')),
+    });
   }
   // Run deployment pre-commands
   // Expose the package.xml files of the deployment plan so pre-deploy actions can update them
@@ -912,6 +913,29 @@ export async function smartDeploy(
   deploymentMetrics.quickDeploy = quickDeploy;
   deploymentMetrics.durationSeconds = Math.round((Date.now() - deployStartTime) / 1000);
   return { messages, quickDeploy, deployXmlCount, deploymentMetrics };
+}
+
+/**
+ * The end of a deployment that sends no metadata to the org: the deployment actions still run on
+ * both sides of the missing deployment, and the comment says why nothing was deployed.
+ */
+async function completeWithoutMetadataDeployment(
+  check: boolean,
+  options: { delta?: boolean; extraCommands?: any[]; deferSuccessPullRequestComment?: boolean },
+  deployStartTime: number,
+  outcome: { log?: () => void; reason?: string }
+): Promise<{ messages: any[]; quickDeploy: boolean; deployXmlCount: number; deploymentMetrics: DeploymentMetrics }> {
+  await executePrePostCommands('commandsPreDeploy', { success: true, checkOnly: check, extraCommands: options.extraCommands });
+  outcome.log?.();
+  setNoMetadataDeploymentSuccess(check, outcome.reason);
+  await executePrePostCommands('commandsPostDeploy', { success: true, checkOnly: check, extraCommands: options.extraCommands });
+  await postDeploymentPullRequestComment(check, { defer: options.deferSuccessPullRequestComment === true });
+  return {
+    messages: [],
+    quickDeploy: false,
+    deployXmlCount: 0,
+    deploymentMetrics: buildEmptyDeploymentMetrics({ quickDeploy: false, delta: options.delta === true, startTime: deployStartTime }),
+  };
 }
 
 async function handleDeployError(

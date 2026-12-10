@@ -387,6 +387,13 @@ describe('mergeInheritedCustomBehaviors()', () => {
     ]);
   });
 
+  it('passes FORCE_DEPLOY from a carried story to the promotion Pull Request', () => {
+    const promotion = pr({ idNumber: 900, sourceBranch: PROMOTION_BRANCH, customBehaviors: {} });
+    const inherited = mergeInheritedCustomBehaviors(promotion, [pr({ idNumber: 482, customBehaviors: { forceDeployment: true } }), promotion]);
+    expect(promotion.customBehaviors).to.deep.equal({ forceDeployment: true });
+    expect(inherited).to.deep.equal([{ behavior: 'forceDeployment', keyword: 'FORCE_DEPLOY', fromPullRequests: ['482'] }]);
+  });
+
   it('changes nothing when no story declares anything', () => {
     const promotion = pr({ idNumber: 900, customBehaviors: {} });
     expect(mergeInheritedCustomBehaviors(promotion, [pr({ idNumber: 482 })])).to.deep.equal([]);

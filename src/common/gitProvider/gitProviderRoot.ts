@@ -417,6 +417,14 @@ export abstract class GitProviderRoot {
     ) {
       pullRequestInfo.customBehaviors.noDeltaDeployment = true;
     }
+    // The only keyword also read in the title: it is short, and a title is where people look first
+    if (descHasKeyword('forceDeploy')
+      || containsDeploymentKeyword(pullRequestInfo.title || "", 'forceDeploy')
+      || getEnvVar("FORCE_DEPLOY") === "true"
+      || getEnvVar("FORCE_DEPLOY_" + pullRequestInfo.targetBranch) === "true"
+    ) {
+      pullRequestInfo.customBehaviors.forceDeployment = true;
+    }
     if (descHasKeyword('purgeFlowVersions')
       || getEnvVar("PURGE_FLOW_VERSIONS") === "true"
       || getEnvVar("PURGE_FLOW_VERSIONS_" + pullRequestInfo.targetBranch) === "true"
