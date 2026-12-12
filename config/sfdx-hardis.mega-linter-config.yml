@@ -29,11 +29,16 @@ JSON_FILTER_REGEX_EXCLUDE: (aiAgentDefinitionVersions/|aiAuthoringBundles/)
 SALESFORCE_PRE_COMMANDS:
   - command: echo "Downloading missing Code Analyzer configuration files (existing local files are kept)... If it fails, you need to manually add code-analyzer.yml and pmd-ruleset.yml at the root of your repository."
     continue_if_failed: false
-  - command: mkdir -p "${DEFAULT_WORKSPACE}/config" && { [ -f "${DEFAULT_WORKSPACE}/config/pmd-ruleset.xml" ] || wget https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/config/pmd-ruleset.xml -O "${DEFAULT_WORKSPACE}/config/pmd-ruleset.xml"; }
+  # cwd: workspace, as the linters read ./code-analyzer.yml from the workspace: DEFAULT_WORKSPACE is empty
+  # in the MegaLinter GitHub action and in the Azure template, so "${DEFAULT_WORKSPACE}/..." wrote at the root
+  - command: mkdir -p config && { [ -f config/pmd-ruleset.xml ] || wget https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/config/pmd-ruleset.xml -O config/pmd-ruleset.xml; }
+    cwd: workspace
     continue_if_failed: false
-  - command: '[ -f "${DEFAULT_WORKSPACE}/code-analyzer.yml" ] || wget https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/config/code-analyzer.yml -O "${DEFAULT_WORKSPACE}/code-analyzer.yml"'
+  - command: '[ -f code-analyzer.yml ] || wget https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/config/code-analyzer.yml -O code-analyzer.yml'
+    cwd: workspace
     continue_if_failed: false
-  - command: '[ -f "${DEFAULT_WORKSPACE}/pmd-ruleset.xml" ] || wget https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/config/pmd-ruleset.xml -O "${DEFAULT_WORKSPACE}/pmd-ruleset.xml"'
+  - command: '[ -f pmd-ruleset.xml ] || wget https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/config/pmd-ruleset.xml -O pmd-ruleset.xml'
+    cwd: workspace
     continue_if_failed: false
 
 SALESFORCE_CODE_ANALYZER_APEX_ARGUMENTS:
