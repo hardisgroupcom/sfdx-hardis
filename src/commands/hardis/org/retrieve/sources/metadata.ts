@@ -11,9 +11,9 @@ import { ensureGitRepository, execCommand, isMonitoringJob, uxLog } from '../../
 import LegacyApi from '../../diagnose/legacyapi.js';
 import OrgTestApex from '../../test/apex.js';
 import * as util from 'util';
-import { PACKAGE_ROOT_DIR } from '../../../../../settings.js';
 import { CONSTANTS } from '../../../../../config/index.js';
 import { t } from '../../../../../common/utils/i18n.js';
+import { updateMonitoringGitlabCi } from '../../../../../common/monitoring/monitoringGitlabCi.js';
 const exec = util.promisify(child.exec);
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
@@ -177,15 +177,8 @@ In agent mode, all interactive prompts are skipped and default values are used.
     uxLog("action", this, c.cyan(t('monitoringRepoDetected')));
 
     // Update default .gitlab-ci.yml within the monitoring repo
-    const localGitlabCiFile = path.join(process.cwd(), '.gitlab-ci.yml');
-    if (fs.existsSync(localGitlabCiFile) && process.env?.AUTO_UPDATE_GITLAB_CI_YML) {
-      const localGitlabCiContent = await fs.readFile(localGitlabCiFile, 'utf8');
-      const latestGitlabCiFile = path.join(PACKAGE_ROOT_DIR, 'defaults/monitoring/.gitlab-ci.yml');
-      const latestGitlabCiContent = await fs.readFile(latestGitlabCiFile, 'utf8');
-      if (localGitlabCiContent !== latestGitlabCiContent) {
-        await fs.writeFile(localGitlabCiFile, latestGitlabCiContent);
-        uxLog("action", this, c.cyan(t('updatedGitlabCiYmlFile')));
-      }
+    if ((await updateMonitoringGitlabCi()) === 'updated') {
+      uxLog("action", this, c.cyan(t('updatedGitlabCiYmlFile')));
     }
 
     // Also trace updates with sfdx sources, for better readability

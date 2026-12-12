@@ -4835,6 +4835,7 @@
   "updatedForceignoreFile": "Updated .forceignore file",
   "updatedGitignoreFile": "Updated .gitignore file",
   "updatedGitlabCiYmlFile": "Updated .gitlab-ci.yml file",
+  "gitlabCiYmlNotUpdated": "The .gitlab-ci.yml file could not be updated: {{message}}",
   "updatedItemsNotVisibleCheckDocumentation": "Updated items not visible? Check documentation",
   "updatedPackageConfigurationInSfdxHardisYml": "Updated package configuration in .sfdx-hardis.yml config file",
   "updatedPackageWithVersionId": "Updated package {{packageName}} with version id {{versionId}}",
