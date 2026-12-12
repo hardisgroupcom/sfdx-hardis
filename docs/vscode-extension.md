@@ -23,7 +23,7 @@ Each workbench of the extension has its own guide: what it is for, how to open i
 | [Pipeline Settings](vscode-extension-pipeline-settings.md) | Find what each setting of the project does, tab by tab, with the key it writes in `.sfdx-hardis.yml` |
 | [Org Monitoring Workbench](vscode-extension-org-monitoring.md) | Run a monitoring check, edit the monitoring configuration, see what the backup keeps |
 | [Command execution panel](vscode-extension-command-runner.md) | Answer the questions of a command, follow its progress, open its reports |
-| [Orgs Manager](vscode-extension-orgs-manager.md) | Connect orgs, pick the default one, reconnect, run org operations, clean up |
+| [Orgs Manager](vscode-extension-orgs-manager.md) | Connect orgs, group them by project, pick the default one, reconnect, run org operations, clean up |
 | [Metadata Retriever](vscode-extension-metadata-retriever.md) | Find what changed in your org and retrieve it into your project |
 | [Metadata Dependencies](vscode-extension-metadata-dependencies.md) | Find what uses a component, or what it uses, before you change it |
 | [Data Workbench](vscode-extension-data-workbench.md) | Build SFDMU data workspaces and move records between orgs |

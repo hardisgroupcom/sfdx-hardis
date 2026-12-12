@@ -1,6 +1,6 @@
 ---
 title: Orgs Manager (VS Code)
-description: How to use the Orgs Manager of the VS Code SFDX Hardis extension - connect orgs, pick the default org and Dev Hub, reconnect an expired session, run org operations and forget the orgs you no longer need.
+description: How to use the Orgs Manager of the VS Code SFDX Hardis extension - connect orgs, group them by project, pick the default org and Dev Hub, reconnect an expired session, run org operations and forget the orgs you no longer need.
 ---
 <!-- markdownlint-disable MD013 -->
 
@@ -26,6 +26,19 @@ The Orgs Manager lists every Salesforce org your computer is connected to, tells
 - **(4)** marks your default org, used by every command that does not ask for one, and your default Dev Hub.
 - **(5)** flags an org whose session expired or was revoked. Reconnect it from its row menu.
 
+## Group your orgs
+
+![Orgs Manager groups, annotated](assets/images/annotated/vscode-guide/orgs-manager-groups.png)
+
+The orgs of one project are grouped on their own: sandboxes with their production org, scratch orgs with their Dev Hub. A group starts from two orgs of the same My Domain. A Developer Edition org that kept its generated My Domain (`orgfarm-...`) stays in **Ungrouped**.
+
+- **(1)** shows the name of the group and its number of orgs. Click the chevron to fold the group, drag the grip on its left to move it up or down.
+- **(2)** drags an org onto another group, or onto **Ungrouped** to take it out. When the row is checked, every checked org moves with it. **Move to group...** in the row menu does the same without the mouse.
+- **(3)** renames or deletes the group. Deleting a group keeps its orgs: they stay connected and move to **Ungrouped**.
+- **(4)** creates an empty group to drag orgs into.
+
+The grouping never undoes what you did: a renamed group keeps receiving the new orgs of its project, a deleted group is not built again, and an org you moved by hand stays where you put it. Groups are saved in VS Code, not in the project, and follow you to your other computers with Settings Sync.
+
 ## Work on one org
 
 ![Row menu of the Orgs Manager](assets/images/annotated/vscode-guide/orgs-manager-row-menu.png)
@@ -43,6 +56,7 @@ Click the arrow at the end of a row. Its menu **(1)** holds the actions that app
 | **Activate .invalid user emails in sandbox** | Removes the `.invalid` suffix a sandbox adds to user emails (sandboxes only) |
 | **Sandbox refresh: Before Refresh** / **After Refresh** | Saves what a refresh destroys, then restores it (sandboxes only) |
 | **Delete scratch org(s)** | Deletes the scratch org (scratch orgs only) |
+| **Move to group...** | Moves the org to another group, or to **Ungrouped** (when you have groups) |
 | **Remove** | Forgets the org on this computer. The org itself is not touched |
 
 ## Clean up the list

@@ -52,12 +52,12 @@
     "out": "cdc3d83cac051595"
   },
   "vscode-guide/orgs-manager.png#find": {
-    "spec": "e3fb8fe0a2900aa3",
-    "out": "6038ef5299eeb4f1"
+    "spec": "ae60a98344861383",
+    "out": "544eee4805597c02"
   },
   "vscode-guide/orgs-manager.png#cleanup": {
-    "spec": "d94a2c9b49b8fa1f",
-    "out": "b18acf16027fbdcd"
+    "spec": "dfa2a0ae5036db56",
+    "out": "77e5650ccb17a849"
   },
   "vscode-guide/metadata-retriever.png": {
     "spec": "008a49a28233fa0f",
@@ -116,8 +116,8 @@
     "out": "a3b200497610c96c"
   },
   "vscode-guide/orgs-manager-row-menu.png": {
-    "spec": "2619b8502a84436a",
-    "out": "260cbca9d3c59899"
+    "spec": "5a2a6197ecb8b318",
+    "out": "a408ca29216343b6"
   },
   "vscode-guide/pipeline-pr-explorer.png": {
     "spec": "a6ed8860b8f1166f",
@@ -226,5 +226,9 @@
   "vscode-guide/pipeline-settings-ref-branch-danger-zone-2.png": {
     "spec": "3c2a0897790ffd78",
     "out": "a33f5687a19723a2"
+  },
+  "vscode-guide/orgs-manager-groups.png": {
+    "spec": "f2e766857d8dbc53",
+    "out": "05b82ed5a1a889e2"
   }
 }
