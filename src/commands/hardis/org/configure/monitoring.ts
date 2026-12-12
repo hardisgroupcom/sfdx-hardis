@@ -32,7 +32,7 @@ import { PACKAGE_ROOT_DIR } from '../../../../settings.js';
 import { promptOrg } from '../../../../common/utils/orgUtils.js';
 import { WebSocketClient } from '../../../../common/websocketClient.js';
 import { t } from '../../../../common/utils/i18n.js';
-import { buildConventionalCommitMessage } from '../../../../common/utils/gitUtils.js';
+import { buildConventionalCommitMessage, gitCommitFiles } from '../../../../common/utils/gitUtils.js';
 import { addOrgToGithubMonitoringWorkflow, GITHUB_MONITORING_WORKFLOW_PATH } from '../../../../common/utils/monitoringWorkflowUtils.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
@@ -394,8 +394,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
         await fs.writeFile(GITHUB_MONITORING_WORKFLOW_PATH, updated, 'utf8');
         const status = await git().status();
         if (status.files.some((file) => file.path === GITHUB_MONITORING_WORKFLOW_PATH)) {
-          await git().add([GITHUB_MONITORING_WORKFLOW_PATH]);
-          await git().commit(buildConventionalCommitMessage({ subject: `run the monitoring of ${branchName}` }), [GITHUB_MONITORING_WORKFLOW_PATH]);
+          await gitCommitFiles([GITHUB_MONITORING_WORKFLOW_PATH], buildConventionalCommitMessage({ subject: `run the monitoring of ${branchName}` }));
         }
         // Push whenever main is ahead, not only after a new commit: when a previous run had its
         // push refused (workflow scope), the workflow commit is already on the local main, this

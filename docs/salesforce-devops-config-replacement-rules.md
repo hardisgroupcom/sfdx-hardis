@@ -14,6 +14,7 @@ description: With sfdx-hardis, change metadata files right before each deploymen
 - [Where rules are stored](#where-rules-are-stored)
 - [Fix a deployment without a commit: the issue](#fix-a-deployment-without-a-commit-the-issue)
 - [Built-in rules](#built-in-rules)
+- [Apply the fixes for every org](#apply-the-fixes-for-every-org)
 - [Commands and VS Code panel](#commands-and-vs-code-panel)
 - [Pull Request comments](#pull-request-comments)
 - [Turn every rule off](#turn-every-rule-off)
@@ -241,6 +242,42 @@ replacementRules:
 
 ---
 
+### Apply the fixes for every org
+
+Some rules are not about one org: an element Salesforce dropped from the Metadata API, a user permission that no longer exists, a text the project always wants fixed. Rather than fixing the files again at every deployment, write those fixes in git once with [hardis:project:replacement:apply](hardis/project/replacement/apply.md):
+
+```sh
+sf hardis:project:replacement:apply --commit
+```
+
+It applies only the rules whose result is the same for every org:
+
+- Rules of `config/.sfdx-hardis.yml` with a single `value`, or without value (`xml-remove`).
+- Built-in rules of elements Salesforce dropped (`removedIn`), whatever the API version of the project.
+- User permissions Salesforce dropped and never brought back.
+
+The other rules stay with the deployments, which apply them to each org. The report lists them with the reason:
+
+- A secret, a value per org, a branch filter.
+- A rule defined or changed in a branch config file or in the issue: its result depends on the branch.
+- Every rule of `config/.sfdx-hardis.yml` when the issue cannot be read (no connection to the git provider): the issue may turn it off or change it. The built-in rules still apply.
+- Built-in rules removing elements too new for older orgs: removing them from git would take them from the newer orgs too.
+- The agent running user, which exists in one org only.
+- A `text` rule whose value contains what it finds is refused: it would change the file again at every run.
+
+Without `--commit`, the files are changed and nothing is committed. With it, the changed files, and only them, are committed in one commit. Nothing is pushed.
+
+To apply the fixes at each [User Story save](salesforce-devops-publish-user-story.md), add the `replacementRules` cleaning to `autoCleanTypes`. The save commits the fixes with the other [cleanings](salesforce-devops-config-cleaning.md#replacement-rules):
+
+```yaml
+autoCleanTypes:
+  - replacementRules
+```
+
+In VS Code, the **Preview** tab of the Replacement Rules panel has an **Apply fixes for every org** button.
+
+---
+
 ### Commands and VS Code panel
 
 Every action exists as a command, and every command runs without prompt with `--agent`:
@@ -252,6 +289,7 @@ Every action exists as a command, and every command runs without prompt with `--
 | [hardis:project:replacement:update](hardis/project/replacement/update.md)   | Change a rule, or turn a rule on or off                            |
 | [hardis:project:replacement:delete](hardis/project/replacement/delete.md)   | Remove a rule from a place                                         |
 | [hardis:project:replacement:preview](hardis/project/replacement/preview.md) | What the rules would change for a target org, without writing      |
+| [hardis:project:replacement:apply](hardis/project/replacement/apply.md)     | Write the fixes for every org in the files for good, and commit    |
 
 ```sh
 sf hardis:project:replacement:preview --target-branch main --api-version 67.0
@@ -292,7 +330,7 @@ The files are then deployed exactly as git holds them, and the Pull Request comm
 
 ### Good to know
 
-- Files are changed in place during the deployment and always put back, also when the deployment fails or the job is interrupted. A run killed before restoring them (power loss) is repaired by the next run in the same folder.
+- Files are changed in place during the deployment and always put back, also when the deployment fails or the job is interrupted. Only [hardis:project:replacement:apply](#apply-the-fixes-for-every-org) keeps its changes. A run killed before restoring them (power loss) is repaired by the next run in the same folder.
 - A plain scratch org push (source tracking, without manifest) does not apply the rules: tracking would record the changed files, and the restored files would then look modified at every push.
 - Native `replacements` of `sfdx-project.json` keep working: sf CLI applies them when building the deployment.
 

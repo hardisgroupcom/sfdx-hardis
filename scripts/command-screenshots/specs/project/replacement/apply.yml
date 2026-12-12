@@ -1,0 +1,6 @@
+command: hardis:project:replacement:apply
+run: sf hardis:project:replacement:apply
+org: none
+# Sources from an older sandbox: a setting and user permissions Salesforce dropped since
+before: node scripts/shots/seed-replacement-apply.mjs && git add -A && git commit -qm "HEL-42 Settings and installer permission sets retrieved from an older sandbox"
+caption: The fixes for every org written in the Helios sources, next to the rules left to the deployments of each org

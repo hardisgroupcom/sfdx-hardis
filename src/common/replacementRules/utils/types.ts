@@ -132,7 +132,36 @@ export interface ReplacementRulesReport {
   warnings: ReplacementWarning[];
   // Rules that applied, with the number of files they changed
   appliedRules: { id: string; origins: ReplacementRuleOrigin[]; files: number }[];
+  // Rules the fixes for every org leave out (permanent mode), with the reason
+  skippedRules?: SkippedReplacementRule[];
   issue?: { number?: number; url?: string };
+}
+
+/**
+ * Why a rule is not applied by the fixes for every org (hardis:project:replacement:apply): its
+ * result depends on the target org, or it would change the files again at every run
+ */
+export type PermanentSkipReason =
+  | 'disabled'
+  | 'secret'
+  | 'values-per-branch'
+  | 'branch-filter'
+  | 'branch-file'
+  | 'issue'
+  | 'issue-unreadable'
+  | 'introduced-in'
+  | 'org-dependent'
+  | 'value-matches-find';
+
+export interface PermanentSkip {
+  reason: PermanentSkipReason;
+  // The reason in words, for the logs and the report
+  detail: string;
+}
+
+export interface SkippedReplacementRule extends PermanentSkip {
+  id: string;
+  origins: ReplacementRuleOrigin[];
 }
 
 /** Secret lookup described without its value */

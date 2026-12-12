@@ -2,8 +2,7 @@
 
 ## [beta] (main)
 
-- [hardis:org:monitor:backup](https://sfdx-hardis.cloudity.com/hardis/org/monitor/backup/): `AUTO_UPDATE_GITLAB_CI_YML` now updates the `.gitlab-ci.yml` of a GitLab monitoring repository during the backup job, so the pipeline commits it. Before, only the deprecated monitoring command read the variable.
-- Azure Pipelines: the MegaLinter job of the Pull Request check template lints the files of the Pull Request, compared with its target branch instead of `main`.
+- New [hardis:project:replacement:apply](https://sfdx-hardis.cloudity.com/hardis/project/replacement/apply/): write the replacement rules that are the same for every org in the sources for good, also as a `hardis:work:save` cleaning.
 - [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/):
   - A Pull Request that changes no metadata no longer deploys metadata, delta or not: its deployment actions still run, and [FORCE_DEPLOY](https://sfdx-hardis.cloudity.com/salesforce-devops-smart-deployment/#skip-deployments-without-metadata-changes) in its title or description deploys anyway.
   - The pre-deployment actions, the metadata deployment and the post-deployment actions can run as [separate CI jobs](https://sfdx-hardis.cloudity.com/salesforce-devops-config-danger-zone/#split-deployment-jobs), a Danger Zone setting that is not recommended.
@@ -16,9 +15,11 @@
   - GitHub, Bitbucket and Jenkins: optional settings in the CI/CD templates, so deployment checks and deployments of the same org wait for each other.
   - Azure: optional setting so the deployments of a branch run one at a time and in order.
   - GitLab: deployment checks and deployments targeting the same org no longer run at the same time.
-- MegaLinter: the Code Analyzer runs use the sfdx-hardis `code-analyzer.yml` on GitHub and Azure too, and LWC, Aura and Flow no longer report a missing `apex-pmd-ruleset.xml` (a repository's own file goes at its root, named `code-analyzer.yml`).
+- [hardis:org:monitor:backup](https://sfdx-hardis.cloudity.com/hardis/org/monitor/backup/): `AUTO_UPDATE_GITLAB_CI_YML` now updates the `.gitlab-ci.yml` of a GitLab monitoring repository during the backup job, so the pipeline commits it. Before, only the deprecated monitoring command read the variable.
 - [hardis:org:configure:monitoring](https://sfdx-hardis.cloudity.com/hardis/org/configure/monitoring/): in a repository that already has files, keeps them (`package.json`, Git hooks, MegaLinter and sfdx-hardis settings) and adds only the missing ones, and adds the monitoring lines its `.gitignore` lacks.
 - [hardis:doc:data-dictionary](https://sfdx-hardis.cloudity.com/hardis/doc/data-dictionary/): new mode that reads the objects and fields from the repository metadata with no org, and a Change Log sheet of the fields changed since a past git ref.
+- Azure Pipelines: the MegaLinter job of the Pull Request check template lints the files of the Pull Request, compared with its target branch instead of `main`.
+- MegaLinter: the Code Analyzer runs use the sfdx-hardis `code-analyzer.yml` on GitHub and Azure too, and LWC, Aura and Flow no longer report a missing `apex-pmd-ruleset.xml` (a repository's own file goes at its root, named `code-analyzer.yml`).
 - Docker images:
   - The Ubuntu image installs the latest Ubuntu security patches of its base packages, as the Alpine image already does.
   - The Salesforce CLI plugins that publish an Experience Cloud site and manage scratch org shapes and snapshots are included, so CI jobs no longer download them.

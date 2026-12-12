@@ -717,6 +717,7 @@
           "listViewsMine",
           "minimizeProfiles",
           "productrequest",
+          "replacementRules",
           "sensitiveMetadatas",
           "systemDebug",
           "v60"
@@ -734,6 +735,7 @@
           "List Views Mine",
           "Minimize Profiles",
           "Product Request",
+          "Replacement rules (fixes for every org)",
           "Sensitive Metadatas",
           "System Debug",
           "v60"
