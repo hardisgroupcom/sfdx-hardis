@@ -84,8 +84,13 @@ function auditFindings(cwd) {
     }
   }
   const report = JSON.parse(output);
+  // A failed audit (registry unreachable, request refused...) answers an error and no vulnerabilities:
+  // it must fail the check, not pass it as a tree without advisories
+  if (report.error || !report.vulnerabilities) {
+    throw new Error(`npm audit did not return a report: ${JSON.stringify(report.error || report).slice(0, 1000)}`);
+  }
   const findings = [];
-  for (const [name, vulnerability] of Object.entries(report.vulnerabilities || {})) {
+  for (const [name, vulnerability] of Object.entries(report.vulnerabilities)) {
     for (const via of vulnerability.via || []) {
       // A string names another vulnerable package of the chain: its own entry carries the advisory
       if (typeof via === 'object') {

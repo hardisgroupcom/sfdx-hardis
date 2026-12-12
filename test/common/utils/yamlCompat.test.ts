@@ -101,4 +101,10 @@ describe('YAML compatibility with js-yaml 4', () => {
       .that.includes('config/.sfdx-hardis.yml');
     expect(loadYaml('mergeTargets: [\n  integration,\n  main\n  ]\n')).to.deep.equal({ mergeTargets: ['integration', 'main'] });
   });
+
+  it('keeps the lines of a block scalar that look like an explicit key', () => {
+    const value = { script: '? "a"\n: b\nend', list: ['? "k"\n: v', 'x'] };
+    expect(loadYaml(dumpYaml(value))).to.deep.equal(value);
+    expect(loadYaml(dumpRepositoryYaml(value))).to.deep.equal(value);
+  });
 });

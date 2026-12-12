@@ -53,14 +53,43 @@ export function withoutDocumentEndMarker(dumped: string): string {
 
 // js-yaml 4 wrote a key holding a line break as a double-quoted key on one line, js-yaml 5 as an explicit
 // `? ` pair: back to the js-yaml 4 form. Keys longer than 1024 characters stay explicit, as in js-yaml 4.
+// The lines of a block scalar (`|`, `>`) are text of the value, never keys: they are left as they are.
 export function inlineExplicitQuotedKeys(dumped: string): string {
-  return dumped.replace(/^( *(?:- )*)\? ("(?:[^"\\\n]|\\.)*")\n( *): ?/gm, (match, prefix: string, key: string, indent: string) => {
-    if (indent.length !== prefix.length || key.length > 1024) {
-      return match;
+  const lines = dumped.split('\n');
+  const output: string[] = [];
+  // Leading spaces of the line that opened the block scalar being read, -1 outside a block scalar
+  let blockHeaderIndent = -1;
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const indent = line.length - line.trimStart().length;
+    if (blockHeaderIndent >= 0) {
+      if (line.trim() === '' || indent > blockHeaderIndent) {
+        output.push(line);
+        continue;
+      }
+      blockHeaderIndent = -1;
     }
-    return `${prefix}${key}: `;
-  });
+    const explicitKey = /^( *(?:- )*)\? ("(?:[^"\\\n]|\\.)*")$/.exec(line);
+    const value = explicitKey && i + 1 < lines.length ? /^( *): ?(.*)$/.exec(lines[i + 1]) : null;
+    if (explicitKey && value && value[1].length === explicitKey[1].length && explicitKey[2].length <= 1024) {
+      const merged = `${explicitKey[1]}${explicitKey[2]}: ${value[2]}`;
+      output.push(merged);
+      i++;
+      if (BLOCK_SCALAR_HEADER.test(merged)) {
+        blockHeaderIndent = merged.length - merged.trimStart().length;
+      }
+      continue;
+    }
+    output.push(line);
+    if (BLOCK_SCALAR_HEADER.test(line)) {
+      blockHeaderIndent = indent;
+    }
+  }
+  return output.join('\n');
 }
+
+// A line ending with the header of a block scalar: `key: |-`, `- >`, `? |`...
+const BLOCK_SCALAR_HEADER = /(?:^ *|: |- |\? )[|>][1-9]?[-+]?$/;
 
 const DEPRECATED_BOOLEANS = new Set(['y', 'Y', 'yes', 'Yes', 'YES', 'on', 'On', 'ON', 'n', 'N', 'no', 'No', 'NO', 'off', 'Off', 'OFF']);
 const DEPRECATED_BASE60 = /^[-+]?[0-9_]+(?::[0-9_]+)+(?:\.[0-9_]*)?$/;
