@@ -11,7 +11,7 @@
  *   { "mode": "append" | "replace", "sheet": "optional worksheet name", "title": "...",
  *     "rows": [ { "Column": "value", ... } ] }
  */
-import ExcelJS from "exceljs";
+import ExcelJS from "devextreme-exceljs-fork";
 import fs from "fs";
 import path from "path";
 import { pathToFileURL } from "url";

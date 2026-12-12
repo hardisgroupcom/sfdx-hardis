@@ -7,7 +7,7 @@
  * report does not.
  */
 
-import ExcelJS from 'exceljs';
+import { type ExcelJS, loadExcelJs } from './excelJsLoader.js';
 import Papa from 'papaparse';
 import path from 'path';
 import { SfError } from '@salesforce/core';
@@ -132,7 +132,8 @@ function _styleHeader(worksheet: ExcelJS.Worksheet): void {
 
 async function _writeXlsx(outputPath: string, kind: TestCaseKind, cases: NormalizedTestCase[], withSummary: boolean): Promise<void> {
   const columns = COLUMNS[kind];
-  const workbook = new ExcelJS.Workbook();
+  const ExcelJSLib = await loadExcelJs();
+  const workbook = new ExcelJSLib.Workbook();
   workbook.creator = 'sfdx-hardis';
   workbook.created = new Date();
 

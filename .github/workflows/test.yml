@@ -78,6 +78,25 @@ jobs:
       - run: node scripts/annotate-doc-images.mjs --check
       - run: node scripts/check-doc-pills.mjs
 
+  # The dependency tree users install: npm reads only the npm-shrinkwrap.json published with the
+  # package, never yarn.lock nor the resolutions. Lists the pins npm would replace and fails on a
+  # high or critical advisory that reaches users.
+  shipped-dependencies:
+    needs: detect-duplicate-run
+    if: needs.detect-duplicate-run.outputs.should_run == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+      - run: yarn install --frozen-lockfile --ignore-scripts
+      - run: yarn check:shipped-dependencies
+
   windows-unit-tests:
     needs: detect-duplicate-run
     if: needs.detect-duplicate-run.outputs.should_run == 'true'

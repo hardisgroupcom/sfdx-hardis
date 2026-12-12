@@ -244,6 +244,8 @@ const escapeMarkdown = (text: string) => text.replace(/[\\`*_{}[\]()#+\-.!<>|~@&
 
 function strictInline(tokens: Token[] | undefined): string {
   return ((tokens || []) as any[])
+    // The checkbox of a task list item in a loose list, inside its paragraph
+    .filter((token) => token.type !== "checkbox")
     .map((token) => {
       if (token.type === "strong") {
         return `**${strictInline(token.tokens)}**`;
@@ -283,7 +285,8 @@ export function toStrictMarkdown(markdown: string): string {
       return token.items
         .map((item: any, index: number) => {
           const bullet = token.ordered ? `${(Number(token.start) || 1) + index}.` : "-";
-          const [first, ...rest] = item.tokens as any[];
+          // The checkbox of a task list item is left out, as in the other ticket formats
+          const [first, ...rest] = (item.tokens as any[]).filter((nested) => nested.type !== "checkbox");
           const head = first?.type === "text" || first?.type === "paragraph" ? strictInline(first.tokens) : escapeMarkdown(first?.raw ?? "");
           return [`${bullet} ${head}`, ...rest.map((nested: any) => `  ${escapeMarkdown(String(nested.raw ?? "").trim())}`)].join("\n");
         })

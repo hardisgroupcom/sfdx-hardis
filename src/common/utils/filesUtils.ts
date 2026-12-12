@@ -10,7 +10,7 @@ import crypto from 'crypto';
 // Salesforce Specific and Other Specific Libraries
 import { Connection, SfError } from '@salesforce/core';
 import Papa from 'papaparse';
-import type ExcelJS from 'exceljs';
+import { type ExcelJS, loadExcelJs } from './excelJsLoader.js';
 
 // Project Specific Utilities
 import { getCurrentGitBranch, isAgentMode, isCI, isGitRepo, uxLog, uxLogTable } from './index.js';
@@ -1852,10 +1852,6 @@ function estimateLineCount(text: string, width: number): number {
     .reduce((acc, segment) => acc + Math.max(1, Math.ceil(segment.length / charsPerLine)), 0);
 }
 
-/** exceljs, loaded only when an Excel file is written: loading it costs a third of a second to every command */
-export async function loadExcelJs(): Promise<typeof ExcelJS> {
-  return (await import('exceljs')).default;
-}
 
 export function applyWorksheetFormatting(worksheet: ExcelJS.Worksheet, options: ExcelExportOptions) {
   if (!worksheet.columns) {
@@ -1977,7 +1973,9 @@ export function applyWorksheetFormatting(worksheet: ExcelJS.Worksheet, options: 
     if (typeof preferredWidth === 'number') {
       column.width = preferredWidth;
     } else if (shouldAutoFit) {
-      const lengths = (column.values || []).map((value) => (value ?? '').toString().length);
+      // An array of cell values: the typings of the Excel library declare a single value
+      const columnValues = (column.values as unknown as ReadonlyArray<ExcelJS.CellValue> | undefined) || [];
+      const lengths = columnValues.map((value) => (value ?? '').toString().length);
       const filteredLengths = lengths.filter((len) => Number.isFinite(len));
       const maxLength = filteredLengths.length > 0 ? Math.max(...filteredLengths) : 10;
       const autoWrapEnabled = options?.autoWrapLongText !== false;

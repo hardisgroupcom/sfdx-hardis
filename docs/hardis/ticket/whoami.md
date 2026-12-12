@@ -33,7 +33,7 @@ description: "Shows the account the configured credentials authenticate as on th
 <details markdown="1">
 <summary>Technical explanations</summary>
 
-- **JIRA:** `jira.js` `myself.getCurrentUser` (`/rest/api/3/myself` on Cloud, `/rest/api/2/myself` on Server / Data Center).
+- **JIRA:** the current user (`/rest/api/3/myself` on Cloud, `/rest/api/2/myself` on Server / Data Center).
 - **Azure Boards:** `connectionData` of the organization (`azure-devops-node-api` `WebApi.connect`), field `authenticatedUser`.
 - **ServiceNow:** the `sys_user` record of `SERVICENOW_USERNAME`. The id is the user name, the value ServiceNow writes as the author of every journal entry.
 - **Aha!:** `/api/v1/me`.

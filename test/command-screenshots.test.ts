@@ -1,5 +1,5 @@
 import { strict as assert } from 'assert';
-import ExcelJS from 'exceljs';
+import ExcelJS from 'devextreme-exceljs-fork';
 import fs from 'fs';
 import os from 'os';
 import path from 'path';

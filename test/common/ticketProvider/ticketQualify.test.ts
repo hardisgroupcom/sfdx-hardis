@@ -405,14 +405,14 @@ describe('JiraProvider qualification operations', () => {
       visibility: { type: 'role', value: 'Developers' },
     });
     expect(result.url).to.equal('https://acme.atlassian.net/browse/ACME-1?focusedCommentId=10');
-    expect(posted[0].comment.content[0].content[0].text).to.equal(PREFIX);
-    expect(posted[0].comment.content[1].content[1].type).to.equal('mention');
-    expect(posted[0].comment.content[2].type).to.equal('heading');
+    expect(posted[0].body.content[0].content[0].text).to.equal(PREFIX);
+    expect(posted[0].body.content[1].content[1].type).to.equal('mention');
+    expect(posted[0].body.content[2].type).to.equal('heading');
     expect(posted[0].visibility).to.deep.equal({ type: 'role', value: 'Developers' });
     await provider.postComment('ACME-1', 'x');
     expect(posted[1]).to.not.have.property('visibility');
     // [Q12] Without --marker, no tag of any kind is added to the comment
-    expect(JSON.stringify(posted[1].comment)).to.not.contain('sfdx-hardis:');
+    expect(JSON.stringify(posted[1].body)).to.not.contain('sfdx-hardis:');
   }));
 
   it('[J34] comment (Server/DC, markdown): wiki markup with the prefix as first line, [~name] mention', withEnv(JIRA_DC_ENV, async () => {
@@ -426,7 +426,7 @@ describe('JiraProvider qualification operations', () => {
       },
     });
     await provider.postComment('ACME-1', 'Prefix line\n\n- **one**', { mention: { id: 'ann', displayName: null } });
-    expect(posted[0].comment).to.equal('Prefix line\n\nFor: [~ann]\n\n* *one*');
+    expect(posted[0].body).to.equal('Prefix line\n\nFor: [~ann]\n\n* *one*');
   }));
 
   it('[J12][J42][J35] transition: matches the target status by name, untranslated name or id, never the transition name', withEnv(JIRA_ENV, async () => {
