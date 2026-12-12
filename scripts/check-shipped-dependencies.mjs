@@ -34,6 +34,7 @@ const FAILING_SEVERITIES = new Set(['high', 'critical']);
 
 const root = process.cwd();
 const shrinkwrapFile = path.join(root, 'npm-shrinkwrap.json');
+const yarnLockFile = path.join(root, 'yarn.lock');
 // The arguments are constants of this script: nothing comes from the outside
 function runNpm(args, cwd) {
   return execSync(`npm ${args.join(' ')}`, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], maxBuffer: 100 * 1024 * 1024 });
@@ -106,6 +107,10 @@ function main() {
   if (hadShrinkwrap) {
     fs.renameSync(shrinkwrapFile, previousShrinkwrap);
   }
+  // npm shrinkwrap also rewrites a yarn.lock it finds next to package.json, with entries yarn
+  // cannot install from (joined integrity hashes, no resolved URL, other platforms left out):
+  // its content is kept and written back at the end
+  const yarnLock = fs.existsSync(yarnLockFile) ? fs.readFileSync(yarnLockFile) : null;
   try {
     console.log('Generating npm-shrinkwrap.json from node_modules...');
     runNpm(['shrinkwrap', '--ignore-scripts'], root);
@@ -143,6 +148,9 @@ function main() {
       console.log(`\n${findings.length} advisory(ies), none high or critical left unaccepted.`);
     }
   } finally {
+    if (yarnLock) {
+      fs.writeFileSync(yarnLockFile, yarnLock);
+    }
     fs.rmSync(shrinkwrapFile, { force: true });
     if (hadShrinkwrap) {
       fs.renameSync(previousShrinkwrap, shrinkwrapFile);

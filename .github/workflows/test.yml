@@ -83,7 +83,7 @@ jobs:
   # high or critical advisory that reaches users.
   shipped-dependencies:
     needs: detect-duplicate-run
-    if: needs.detect-duplicate-run.outputs.should_run == true
+    if: needs.detect-duplicate-run.outputs.should_run == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
