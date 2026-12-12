@@ -11,6 +11,7 @@ description: With sfdx-hardis, learn how to configure the automated cleaning of 
 - [Destructive Changes](#destructive-changes)
 - [List Views Mine](#list-views-mine)
 - [Minimize Profiles](#minimize-profiles)
+- [Replacement rules](#replacement-rules)
 - [System.debug](#systemdebug)
 - [Named metadata](#named-metadata)
   - [Case Entitlement](#case-entitlement)
@@ -94,6 +95,14 @@ The following XML tags are removed automatically:
 - userPermissions _(except on Admin Profile)_
 
 You can override this list by defining a property **minimizeProfilesNodesToRemove** in your .sfdx-hardis.yml config file.
+
+___
+
+### Replacement rules
+
+Property: **replacementRules**
+
+Writes in the sources the [replacement rules](salesforce-devops-config-replacement-rules.md#apply-the-fixes-for-every-org) whose result is the same for every org: elements Salesforce dropped from the Metadata API, user permissions that no longer exist, rules of `config/.sfdx-hardis.yml` with a single value. Rules that depend on the target org stay with the deployments. See [hardis:project:replacement:apply](hardis/project/replacement/apply.md).
 
 ___
 

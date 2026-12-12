@@ -7,7 +7,7 @@ import { t } from '../utils/i18n.js';
 import { ReplacementOutcome, ReplacementRuleRoot } from './replacementRuleRoot.js';
 import { formatApiVersion } from './utils/apiVersionUtils.js';
 import { detailWithNames } from './utils/changeNames.js';
-import { BuiltInReplacementRule, ReplacementTarget } from './utils/types.js';
+import { BuiltInReplacementRule, PermanentSkip, ReplacementTarget } from './utils/types.js';
 import { describeXmlNode, removeXmlNode, selectXmlPath } from './utils/xmlPath.js';
 
 export class BuiltInRemovalRule extends ReplacementRuleRoot {
@@ -37,8 +37,23 @@ export class BuiltInRemovalRule extends ReplacementRuleRoot {
       found: removed,
       changed: removed,
       status: 'changed',
-      detail: detailWithNames(t('replacementRulesRemovedForApi', { count: removed, apiVersion: formatApiVersion(target.apiVersion) }), this.removedNames),
+      // No API version: the fixes for every org, which only remove what Salesforce dropped
+      detail: detailWithNames(
+        target.apiVersion == null
+          ? t('replacementRulesRemovedDropped', { count: removed })
+          : t('replacementRulesRemovedForApi', { count: removed, apiVersion: formatApiVersion(target.apiVersion) }),
+        this.removedNames
+      ),
     };
+  }
+
+  /** An element too new for older orgs is no fix for every org: removing it from git takes it from the newer ones too */
+  public permanentSkipReason(value: string | null): PermanentSkip | null {
+    void value;
+    if (this.builtIn.introducedIn != null) {
+      return { reason: 'introduced-in', detail: t('replacementRulesSkipIntroducedIn', { version: formatApiVersion(this.builtIn.introducedIn) }) };
+    }
+    return null;
   }
 
   protected get builtIn(): BuiltInReplacementRule {

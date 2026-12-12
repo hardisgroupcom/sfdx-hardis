@@ -20,10 +20,12 @@ import { createReplacementRule } from '../index.js';
 import { ReplacementRuleRoot } from '../replacementRuleRoot.js';
 import { formatApiVersion, parseApiVersion } from '../utils/apiVersionUtils.js';
 import { ReplacementFileBackup, restoreLeftoverReplacementFiles } from './fileBackup.js';
+import { selectPermanentRules } from './permanentRules.js';
 import { readIssueRules } from '../config/issueRulesStore.js';
 import {
   findSkipReplacementRulesFile,
   mergeReplacementRules,
+  readAllBranchReplacementRules,
   readBranchReplacementRules,
   readProjectReplacementRules,
   ReplacementRulesSource,
@@ -55,6 +57,11 @@ export interface ApplyReplacementRulesOptions {
   packageXmlFiles?: string[];
   // false: compute the results without writing anything
   write: boolean;
+  // With write: keep the changed files, no backup and no restore (hardis:project:replacement:apply)
+  persist?: boolean;
+  // Only the rules whose result is the same for every org (engine/permanentRules.ts): no target
+  // branch, no API version, no org
+  permanent?: boolean;
   // false: do not read the issue (list --skip-issue, unit tests)
   readIssue?: boolean;
   commandThis?: any;
@@ -99,13 +106,13 @@ export async function applyReplacementRules(options: ApplyReplacementRulesOption
   };
   if (process.env[SKIP_REPLACEMENT_RULES_ENV] === 'true') {
     session.report.skipped = 'env';
-    session.report.target = await resolveTarget(options.targetBranch, null);
+    session.report.target = await resolveSessionTarget(options);
     uxLog('warning', commandThis, c.yellow(t('replacementRulesSkippedByEnv', { variable: SKIP_REPLACEMENT_RULES_ENV })));
     return session;
   }
 
   // Target and rules
-  const target = await resolveTarget(options.targetBranch, null);
+  const target = await resolveSessionTarget(options);
   const skipFile = await findSkipReplacementRulesFile(target.targetBranch);
   if (skipFile) {
     session.report.skipped = 'config';
@@ -114,66 +121,14 @@ export async function applyReplacementRules(options: ApplyReplacementRulesOption
     uxLog('warning', commandThis, c.yellow(t('replacementRulesSkippedByConfig', { key: SKIP_REPLACEMENT_RULES_CONFIG_KEY, file: skipFile })));
     return session;
   }
-  const { rules, warnings, issue } = await loadEffectiveRules(target.targetBranch, { readIssue: options.readIssue !== false });
+  const { rules, warnings, issue } = await loadEffectiveRules(target.targetBranch, {
+    readIssue: options.readIssue !== false,
+    validate: options.permanent !== true,
+  });
   session.report.warnings.push(...warnings);
   session.report.issue = issue;
-  const activeCustomRules = rules.filter((rule) => !rule.builtIn && rule.enabled);
-  const builtInRules = rules.filter((rule) => rule.builtIn);
-  const needsApiVersion = builtInRules.some((rule) => rule.enabled || rule.builtIn?.warnWhenDisabled);
-  target.apiVersion = needsApiVersion ? await resolveDeployApiVersion(options) : options.apiVersion ?? null;
   session.report.target = target;
-  if (needsApiVersion && target.apiVersion == null) {
-    uxLog('log', commandThis, c.grey(t('replacementRulesApiVersionUnknown')));
-  }
-
-  // Rules that concern this target
-  const majorBranchNames = (await listMajorOrgs()).map((majorOrg: any) => majorOrg.branchName);
-  const candidates = buildActionTargetBranchCandidates(target.targetBranch || '', majorBranchNames);
-  const resolved: ResolvedRule[] = [];
-  const secretsProvider = activeCustomRules.some((rule) => rule.secret) ? await getSecretsProvider() : null;
-  for (const rule of rules) {
-    if (rule.builtIn) {
-      if (!builtInRuleAppliesToApiVersion(rule.builtIn, target.apiVersion)) {
-        continue;
-      }
-      if (!rule.enabled && !rule.builtIn.warnWhenDisabled) {
-        continue;
-      }
-      resolved.push({ rule, handler: createReplacementRule(rule), value: null, matcher: buildMatcher(toFileList(rule.files)), matchedFiles: 0, found: 0 });
-      continue;
-    }
-    if (!rule.enabled) {
-      continue;
-    }
-    const verdict = evaluateActionBranchFilter(rule, candidates);
-    if (!verdict.run) {
-      continue;
-    }
-    const handler = createReplacementRule(rule);
-    let value: string | null = null;
-    if (handler.needsValue()) {
-      if (rule.secret && secretsProvider) {
-        const secret = await secretsProvider.getSecret(rule.secret, target.targetBranch);
-        if (secret.value == null) {
-          session.report.warnings.push({
-            kind: 'secret-missing',
-            ruleId: rule.id,
-            message: t('replacementRulesSecretMissing', { id: rule.id, names: secret.lookedUp.join(', ') }),
-          });
-          continue;
-        }
-        registerSecretValue(secret.value);
-        value = secret.value;
-      } else {
-        value = resolveRuleValue(rule, target.targetBranch);
-        if (value == null) {
-          uxLog('log', commandThis, c.grey(t('replacementRulesNoValue', { id: rule.id, target: target.label })));
-          continue;
-        }
-      }
-    }
-    resolved.push({ rule, handler, value, matcher: buildMatcher(toFileList(rule.files)), matchedFiles: 0, found: 0 });
-  }
+  const resolved = options.permanent ? await resolvePermanentRules(rules, session.report) : await resolveRulesOfTarget(rules, target, options, session.report);
   if (resolved.length === 0) {
     session.report.skipped = 'no-rules';
     logWarnings(session.report.warnings, commandThis);
@@ -190,16 +145,18 @@ export async function applyReplacementRules(options: ApplyReplacementRulesOption
       commandThis,
       packageXmlFiles: options.packageXmlFiles,
       rules: resolvedRules,
+      permanent: options.permanent === true,
     });
   }
   const files = await listCandidateFiles(options.packageXmlFiles, commandThis);
+  const writeFile = buildFileWriter(options, backup);
   for (const file of files) {
     const rulesOfFile = resolved.filter((item) => item.matcher(file));
     if (rulesOfFile.length === 0) {
       continue;
     }
     try {
-      await processFile(file, rulesOfFile, target, session.report, options.write ? backup : null);
+      await processFile(file, rulesOfFile, target, session.report, writeFile);
     } catch (e: any) {
       session.report.warnings.push({ kind: 'file-error', message: t('replacementRulesFileError', { file, message: e.message }) });
     }
@@ -310,10 +267,14 @@ export async function listRulesOfTarget(targetBranch: string | null): Promise<{ 
   return { skippedBy: null, rules: applied };
 }
 
-/** Rules after the merge of the layers, invalid ones removed and reported */
+/**
+ * Rules after the merge of the layers, invalid ones removed and reported. validate: false keeps
+ * them, for the fixes for every org, which leave out the rules of the branch files before
+ * validating: a project rule completed by a branch file is not invalid, it depends on the branch.
+ */
 export async function loadEffectiveRules(
   targetBranch: string | null,
-  options: { readIssue: boolean }
+  options: { readIssue: boolean; validate?: boolean }
 ): Promise<{ rules: MergedReplacementRule[]; warnings: ReplacementWarning[]; issue?: { number?: number; url?: string } }> {
   const sources: ReplacementRulesSource[] = [{ origin: 'project', rules: await readProjectReplacementRules() }];
   if (targetBranch) {
@@ -335,12 +296,8 @@ export async function loadEffectiveRules(
   warnings.push(...merged.warnings);
   const rules: MergedReplacementRule[] = [];
   for (const rule of merged.rules) {
-    if (!rule.builtIn && rule.enabled) {
-      const error = validateReplacementRule(rule);
-      if (error) {
-        warnings.push({ kind: 'invalid-rule', ruleId: rule.id, message: t('replacementRulesInvalidRule', { id: rule.id, reason: error }) });
-        continue;
-      }
+    if (options.validate !== false && !isValidRule(rule, warnings)) {
+      continue;
     }
     rules.push(rule);
   }
@@ -414,6 +371,103 @@ export async function resolveDeployApiVersion(
   return candidates.length > 0 ? Math.min(...candidates) : null;
 }
 
+// The org the files go to. The fixes for every org have none: their label says so
+async function resolveSessionTarget(options: ApplyReplacementRulesOptions): Promise<ReplacementTarget> {
+  if (options.permanent) {
+    return { targetBranch: null, label: t('replacementRulesEveryOrgTarget'), apiVersion: null };
+  }
+  return resolveTarget(options.targetBranch, null);
+}
+
+// The rules of the target org: branch filters, values per org, secrets, built-ins of its API version
+async function resolveRulesOfTarget(
+  rules: MergedReplacementRule[],
+  target: ReplacementTarget,
+  options: ApplyReplacementRulesOptions,
+  report: ReplacementRulesReport
+): Promise<ResolvedRule[]> {
+  const commandThis = options.commandThis;
+  const activeCustomRules = rules.filter((rule) => !rule.builtIn && rule.enabled);
+  const builtInRules = rules.filter((rule) => rule.builtIn);
+  const needsApiVersion = builtInRules.some((rule) => rule.enabled || rule.builtIn?.warnWhenDisabled);
+  target.apiVersion = needsApiVersion ? await resolveDeployApiVersion(options) : options.apiVersion ?? null;
+  if (needsApiVersion && target.apiVersion == null) {
+    uxLog('log', commandThis, c.grey(t('replacementRulesApiVersionUnknown')));
+  }
+
+  // Rules that concern this target
+  const majorBranchNames = (await listMajorOrgs()).map((majorOrg: any) => majorOrg.branchName);
+  const candidates = buildActionTargetBranchCandidates(target.targetBranch || '', majorBranchNames);
+  const resolved: ResolvedRule[] = [];
+  const secretsProvider = activeCustomRules.some((rule) => rule.secret) ? await getSecretsProvider() : null;
+  for (const rule of rules) {
+    if (rule.builtIn) {
+      if (!builtInRuleAppliesToApiVersion(rule.builtIn, target.apiVersion)) {
+        continue;
+      }
+      if (!rule.enabled && !rule.builtIn.warnWhenDisabled) {
+        continue;
+      }
+      resolved.push({ rule, handler: createReplacementRule(rule), value: null, matcher: buildMatcher(toFileList(rule.files)), matchedFiles: 0, found: 0 });
+      continue;
+    }
+    if (!rule.enabled) {
+      continue;
+    }
+    const verdict = evaluateActionBranchFilter(rule, candidates);
+    if (!verdict.run) {
+      continue;
+    }
+    const handler = createReplacementRule(rule);
+    let value: string | null = null;
+    if (handler.needsValue()) {
+      if (rule.secret && secretsProvider) {
+        const secret = await secretsProvider.getSecret(rule.secret, target.targetBranch);
+        if (secret.value == null) {
+          report.warnings.push({
+            kind: 'secret-missing',
+            ruleId: rule.id,
+            message: t('replacementRulesSecretMissing', { id: rule.id, names: secret.lookedUp.join(', ') }),
+          });
+          continue;
+        }
+        registerSecretValue(secret.value);
+        value = secret.value;
+      } else {
+        value = resolveRuleValue(rule, target.targetBranch);
+        if (value == null) {
+          uxLog('log', commandThis, c.grey(t('replacementRulesNoValue', { id: rule.id, target: target.label })));
+          continue;
+        }
+      }
+    }
+    resolved.push({ rule, handler, value, matcher: buildMatcher(toFileList(rule.files)), matchedFiles: 0, found: 0 });
+  }
+  return resolved;
+}
+
+// The fixes for every org: the rules whose result does not depend on the target org
+async function resolvePermanentRules(rules: MergedReplacementRule[], report: ReplacementRulesReport): Promise<ResolvedRule[]> {
+  const selection = selectPermanentRules(rules, await readAllBranchReplacementRules());
+  report.skippedRules = selection.skipped;
+  return selection.kept
+    .filter((item) => isValidRule(item.rule, report.warnings))
+    .map((item) => ({ ...item, matcher: buildMatcher(toFileList(item.rule.files)), matchedFiles: 0, found: 0 }));
+}
+
+// An enabled rule of the project that cannot be applied is reported, and left out
+function isValidRule(rule: MergedReplacementRule, warnings: ReplacementWarning[]): boolean {
+  if (rule.builtIn || !rule.enabled) {
+    return true;
+  }
+  const error = validateReplacementRule(rule);
+  if (error) {
+    warnings.push({ kind: 'invalid-rule', ruleId: rule.id, message: t('replacementRulesInvalidRule', { id: rule.id, reason: error }) });
+    return false;
+  }
+  return true;
+}
+
 async function resolveConnectionApiVersion(options: Pick<ApplyReplacementRulesOptions, 'conn' | 'targetUsername'>): Promise<number | null> {
   const fromEnv = parseApiVersion(process.env.SF_ORG_API_VERSION);
   if (fromEnv) {
@@ -443,12 +497,25 @@ async function resolveConnectionApiVersion(options: Pick<ApplyReplacementRulesOp
   return null;
 }
 
+// How the changed files are written: not at all (preview), for good (persist), or after their backup
+function buildFileWriter(options: ApplyReplacementRulesOptions, backup: ReplacementFileBackup): ((file: string, content: string) => Promise<void>) | null {
+  if (!options.write) {
+    return null;
+  }
+  return async (file: string, content: string) => {
+    if (!options.persist) {
+      await backup.backupFile(file);
+    }
+    await fs.writeFile(file, content, 'utf8');
+  };
+}
+
 async function processFile(
   file: string,
   rulesOfFile: ResolvedRule[],
   target: ReplacementTarget,
   report: ReplacementRulesReport,
-  backup: ReplacementFileBackup | null
+  writeFile: ((file: string, content: string) => Promise<void>) | null
 ): Promise<void> {
   const original = await fs.readFile(file, 'utf8');
   let content = original;
@@ -475,9 +542,8 @@ async function processFile(
       content = serializeXml(doc, content);
     }
   }
-  if (content !== original && backup) {
-    await backup.backupFile(file);
-    await fs.writeFile(file, content, 'utf8');
+  if (content !== original && writeFile) {
+    await writeFile(file, content);
   }
 }
 

@@ -21,7 +21,7 @@ import {
 import { uxLogTableWithReport } from '../../../common/utils/filesUtils.js';
 import { exportData } from '../../../common/utils/dataUtils.js';
 import { forceSourcePull } from '../../../common/utils/deployUtils.js';
-import { buildAvailableTargetBranches, buildConventionalCommitMessage, callSfdxGitDelta, getGitDeltaScope, selectTargetBranch } from '../../../common/utils/gitUtils.js';
+import { buildAvailableTargetBranches, buildConventionalCommitMessage, callSfdxGitDelta, getGitDeltaScope, gitCommitFiles, selectTargetBranch } from '../../../common/utils/gitUtils.js';
 import { getTargetBranchName } from '../../../common/utils/targetBranchUtils.js';
 import { prompts } from '../../../common/utils/prompts.js';
 import {
@@ -738,8 +738,6 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
       if (cleanedFiles.length > 0) {
         if (!this.noGit) {
           try {
-            await git().add(cleanedFiles);
-
             const commitMessage = buildConventionalCommitMessage({ subject: 'clean sfdx project' });
             uxLog("action", this, c.cyan(t('addingNewCommitCleanedFiles', { commitMessage })));
 
@@ -753,7 +751,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
               fileTitle: 'Cleaned files committed',
             });
 
-            await git({ output: true }).commit(commitMessage);
+            await gitCommitFiles(cleanedFiles, commitMessage, { output: true });
           } catch (e) {
             uxLog(
               "warning",

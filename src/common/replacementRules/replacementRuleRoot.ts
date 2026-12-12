@@ -2,7 +2,7 @@
 // how it changes it. The engine (engine/ruleEngine.ts) finds the files of the deployment, resolves
 // the value of the rule for the target org and writes the files; index.ts picks the class of a rule.
 
-import { MergedReplacementRule, ReplacementFileResult, ReplacementTarget } from './utils/types.js';
+import { MergedReplacementRule, PermanentSkip, ReplacementFileResult, ReplacementTarget } from './utils/types.js';
 
 export interface ReplacementOutcome {
   // Elements or text matches found in the file
@@ -26,6 +26,8 @@ export interface ReplacementRulePrepareOptions {
   packageXmlFiles?: string[];
   // Rules the run applies to this target, this one included
   rules?: MergedReplacementRule[];
+  // Fixes for every org, written for good: no target org, no API version
+  permanent?: boolean;
 }
 
 export abstract class ReplacementRuleRoot {
@@ -40,6 +42,15 @@ export abstract class ReplacementRuleRoot {
   /** True when the rule writes a value: its values, its single value, or a secret */
   public needsValue(): boolean {
     return false;
+  }
+
+  /**
+   * Why the rule cannot be written for good in the files of every org (hardis:project:replacement:apply),
+   * or null when it can. The engine already checks the fields every rule has (secret, values, filters, layers).
+   */
+  public permanentSkipReason(value: string | null): PermanentSkip | null {
+    void value;
+    return null;
   }
 
   /** Called once per run, before the files, for what the rule must learn about the target org */

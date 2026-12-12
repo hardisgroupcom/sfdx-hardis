@@ -3,12 +3,24 @@
 
 import { t } from '../utils/i18n.js';
 import { ReplacementRuleRoot, ReplacementTextOutcome } from './replacementRuleRoot.js';
+import { PermanentSkip } from './utils/types.js';
 
 export class TextReplacementRule extends ReplacementRuleRoot {
   public readonly scope = 'text' as const;
 
   public needsValue(): boolean {
     return true;
+  }
+
+  /**
+   * A value that holds what the rule finds would be found again at the next run, and the file would
+   * change at every save: such a rule is refused for good
+   */
+  public permanentSkipReason(value: string | null): PermanentSkip | null {
+    if (value == null || !this.rule.find || this.replace(value, '').count === 0) {
+      return null;
+    }
+    return { reason: 'value-matches-find', detail: t('replacementRulesSkipValueMatchesFind') };
   }
 
   public applyToText(content: string, value: string | null): ReplacementTextOutcome {

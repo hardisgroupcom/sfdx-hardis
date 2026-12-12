@@ -69,6 +69,16 @@ export function buildConventionalCommitMessage(options: {
   return header + '\n\n' + wrappedBody;
 }
 
+/**
+ * Stage some files and commit them alone: files staged before and not listed stay out of the commit.
+ * Returns the hash of the new commit.
+ */
+export async function gitCommitFiles(files: string[], commitMessage: string, options: { output?: boolean } = {}): Promise<string> {
+  await git().add(files);
+  const result = await git({ output: options.output === true }).commit(commitMessage, files);
+  return result.commit;
+}
+
 // Wraps a single line at word boundaries so it never exceeds maxLength characters
 function wrapCommitBodyLine(line: string, maxLength: number): string[] {
   if (line.length <= maxLength) {

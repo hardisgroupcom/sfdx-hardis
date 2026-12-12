@@ -2,6 +2,7 @@
 // a Permission Set that the target org does not have. The list comes from the Permissions<Name>
 // fields of the PermissionSet describe of the org (what its API version, licenses and features
 // allow), else from the permissions its API version does not know (builtIn/userPermissionsByApiVersion.ts).
+// The fixes for every org (permanent) only remove the permissions Salesforce dropped and never brought back.
 
 import c from 'chalk';
 import { Org } from '@salesforce/core';
@@ -13,10 +14,17 @@ import { formatApiVersion } from './utils/apiVersionUtils.js';
 import { childElementText, selectXmlPath } from './utils/xmlPath.js';
 
 interface UserPermissionsCheck {
-  // org: the user permissions the org has. version: the ones its API version does not know
-  mode: 'org' | 'version';
+  // org: the user permissions the org has. version: the ones its API version does not know.
+  // dropped: the ones Salesforce removed for good
+  mode: 'org' | 'version' | 'dropped';
   names: Set<string>;
 }
+
+const CHECK_LOG_KEYS: Record<UserPermissionsCheck['mode'], string> = {
+  org: 'replacementRulesUserPermissionsFromOrg',
+  version: 'replacementRulesUserPermissionsFromList',
+  dropped: 'replacementRulesUserPermissionsDropped',
+};
 
 export class UnknownUserPermissionsBuiltInRule extends BuiltInRemovalRule {
   private check: UserPermissionsCheck | null = null;
@@ -25,17 +33,12 @@ export class UnknownUserPermissionsBuiltInRule extends BuiltInRemovalRule {
     if (!this.rule.enabled) {
       return;
     }
-    this.check = await this.resolveCheck(options);
+    this.check = options.permanent ? await this.resolveDroppedCheck() : await this.resolveCheck(options);
     if (this.check) {
       uxLog(
         'log',
         options.commandThis,
-        c.grey(
-          t(this.check.mode === 'org' ? 'replacementRulesUserPermissionsFromOrg' : 'replacementRulesUserPermissionsFromList', {
-            count: this.check.names.size,
-            apiVersion: formatApiVersion(options.target.apiVersion),
-          })
-        )
+        c.grey(t(CHECK_LOG_KEYS[this.check.mode], { count: this.check.names.size, apiVersion: formatApiVersion(options.target.apiVersion) }))
       );
     }
   }
@@ -51,6 +54,7 @@ export class UnknownUserPermissionsBuiltInRule extends BuiltInRemovalRule {
         if (!name) {
           continue;
         }
+        // org lists what the org has, the other modes what must go
         const unknown = this.check.mode === 'org' ? !this.check.names.has(name) : this.check.names.has(name);
         if (unknown) {
           this.removeNode(node);
@@ -99,5 +103,22 @@ export class UnknownUserPermissionsBuiltInRule extends BuiltInRemovalRule {
       }
     }
     return { mode: 'version', names: unknown };
+  }
+
+  // Removed in a version and not introduced again in a later one
+  private async resolveDroppedCheck(): Promise<UserPermissionsCheck> {
+    const { USER_PERMISSIONS_INTRODUCED_IN, USER_PERMISSIONS_REMOVED_IN } = await import('./builtIn/userPermissionsByApiVersion.js');
+    const dropped = new Set<string>();
+    for (const [version, names] of Object.entries(USER_PERMISSIONS_REMOVED_IN)) {
+      for (const name of names) {
+        const broughtBack = Object.entries(USER_PERMISSIONS_INTRODUCED_IN).some(
+          ([introducedVersion, introducedNames]) => Number(introducedVersion) > Number(version) && introducedNames.includes(name)
+        );
+        if (!broughtBack) {
+          dropped.add(name);
+        }
+      }
+    }
+    return { mode: 'dropped', names: dropped };
   }
 }

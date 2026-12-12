@@ -10,6 +10,7 @@ import CleanListViews from '../../../../../src/commands/hardis/project/clean/lis
 import CleanMinimizeProfiles from '../../../../../src/commands/hardis/project/clean/minimizeprofiles.js';
 import CleanSensitiveMetadatas from '../../../../../src/commands/hardis/project/clean/sensitive-metadatas.js';
 import CleanSystemDebug from '../../../../../src/commands/hardis/project/clean/systemdebug.js';
+import ReplacementApply from '../../../../../src/commands/hardis/project/replacement/apply.js';
 
 /**
  * hardis:project:clean:references used to run each command based cleaning as a `sf hardis:...` child
@@ -122,6 +123,15 @@ describe('hardis:project:clean:references in-process cleaning dispatch', () => {
     // No cleaning type may keep a `sf ...` command line: it would silently never run any more
     const leftOvers = cleaningTypes.filter((cleaningType: any) => cleaningType.command !== undefined);
     expect(leftOvers.map((cleaningType: any) => cleaningType.value)).to.deep.equal([]);
+  });
+
+  // The fixes for every org apply to the whole project, never only to the files of the User Story
+  it('loads the replacement rules apply command for the replacementRules cleaning, on every file', async () => {
+    const cleaningTypes = (new (CleanReferences as any)([], {}) as any).allCleaningTypes;
+    const replacementRules = cleaningTypes.find((cleaningType: any) => cleaningType.value === 'replacementRules');
+    expect(await replacementRules.loadCommandClass()).to.equal(ReplacementApply);
+    expect(replacementRules.scopedByDeltaFrom).to.not.equal(true);
+    expect(replacementRules.scopedByFlows).to.not.equal(true);
   });
 
   // checkPermissions, listViewsMine, systemDebug and v60 used to be missing from the --type options, so

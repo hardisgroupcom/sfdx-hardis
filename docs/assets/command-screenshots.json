@@ -3217,6 +3217,32 @@
       ],
       "reports": {}
     },
+    "hardis:project:replacement:apply": {
+      "shots": [
+        {
+          "image": "assets/images/commands/project/replacement/apply.webp",
+          "caption": "The fixes for every org written in the Helios sources, next to the rules left to the deployments of each org",
+          "pills": [
+            {
+              "n": 1,
+              "x": 10.8,
+              "y": 96.3,
+              "w": 14.8,
+              "h": 5.4,
+              "legend": "The report of the run: the button opens it in Excel, the arrow lists its other files"
+            }
+          ]
+        }
+      ],
+      "reports": {
+        "replacement-rules-applied": {
+          "image": "assets/images/commands/project/replacement/apply-report-replacement-rules-applied.webp"
+        },
+        "replacement-rules-apply-skipped": {
+          "image": "assets/images/commands/project/replacement/apply-report-replacement-rules-apply-skipped.webp"
+        }
+      }
+    },
     "hardis:project:replacement:create": {
       "shots": [
         {

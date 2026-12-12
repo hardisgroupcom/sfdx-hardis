@@ -16,7 +16,7 @@ import { t } from '../utils/i18n.js';
 import { parsePackageXmlFile } from '../utils/xmlUtils.js';
 import { agentNameOfFile, BOT_USER_REGEX, DEFAULT_AGENT_USER_REGEX, readAgentRunningUsers, readBundleIndex } from '../utils/agentBundleUtils.js';
 import { CONSTANTS } from '../../config/index.js';
-import { MergedReplacementRule } from './utils/types.js';
+import { MergedReplacementRule, PermanentSkip } from './utils/types.js';
 import { ReplacementRulePrepareOptions, ReplacementRuleRoot, ReplacementTextOutcome } from './replacementRuleRoot.js';
 
 // Salesforce usernames have at most 80 characters. "sf org create agent-user" adds a unique id
@@ -29,6 +29,12 @@ export class AgentRunningUserBuiltInRule extends ReplacementRuleRoot {
   // agents of git may run as the same user, and get a user each in the target org
   private readonly usernames = new Map<string, Map<string, string>>();
   private bundles = new Map<string, { agentName: string; isVersion: boolean }>();
+
+  /** The username of each org exists in that org only: never written for good */
+  public permanentSkipReason(value: string | null): PermanentSkip | null {
+    void value;
+    return { reason: 'org-dependent', detail: t('replacementRulesSkipOrgDependent') };
+  }
 
   public async prepare(options: ReplacementRulePrepareOptions): Promise<void> {
     this.usernames.clear();
