@@ -2,6 +2,7 @@
 
 ## [beta] (main)
 
+- [hardis:org:monitor:backup](https://sfdx-hardis.cloudity.com/hardis/org/monitor/backup/): `AUTO_UPDATE_GITLAB_CI_YML` now updates the `.gitlab-ci.yml` of a GitLab monitoring repository during the backup job, so the pipeline commits it. Before, only the deprecated monitoring command read the variable.
 - Azure Pipelines: the MegaLinter job of the Pull Request check template lints the files of the Pull Request, compared with its target branch instead of `main`.
 - [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/):
   - A Pull Request that changes no metadata no longer deploys metadata, delta or not: its deployment actions still run, and [FORCE_DEPLOY](https://sfdx-hardis.cloudity.com/salesforce-devops-smart-deployment/#skip-deployments-without-metadata-changes) in its title or description deploys anyway.
