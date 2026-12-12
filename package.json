@@ -37,7 +37,7 @@
     "semver": "7.8.6",
     "simple-git": "4.1.0",
     "undici": "8.13.1",
-    "ws": "8.23.0",
+    "ws": "8.23.1",
     "xpath": "0.1.0",
     "yaml": "2.9.1"
   },
@@ -71,7 +71,7 @@
     "@typescript-eslint/parser": "^8.74.0",
     "c8": "^11.0.0",
     "eslint": "^10.15.0",
-    "eslint-plugin-sf-plugin": "1.20.33",
+    "eslint-plugin-sf-plugin": "3.0.4",
     "oclif": "6.0.15",
     "tmp": "0.2.7",
     "ts-node": "10.9.2",
