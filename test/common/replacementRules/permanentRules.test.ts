@@ -59,12 +59,15 @@ describe('replacement rules - fixes for every org', () => {
     value: 'b',
     ...fields,
   });
-  const select = (projectRules: ReplacementRule[], options: { issue?: ReplacementRule[]; branchFiles?: { file: string; rules: ReplacementRule[] }[] } = {}) => {
+  const select = (
+    projectRules: ReplacementRule[],
+    options: { issue?: ReplacementRule[]; branchFiles?: { file: string; rules: ReplacementRule[] }[]; issueUnread?: boolean } = {}
+  ) => {
     const sources: any[] = [{ origin: 'project', rules: projectRules }];
     if (options.issue) {
       sources.push({ origin: 'issue', rules: options.issue });
     }
-    return selectPermanentRules(mergeReplacementRules(sources).rules, options.branchFiles || []);
+    return selectPermanentRules(mergeReplacementRules(sources).rules, options.branchFiles || [], { issueUnread: options.issueUnread });
   };
   const reasonOf = (selection: ReturnType<typeof select>, id: string) => selection.skipped.find((skip) => skip.id === id)?.reason || 'kept';
 
@@ -105,6 +108,19 @@ describe('replacement rules - fixes for every org', () => {
     expect(reasonOf(selection, 'grows')).to.equal('value-matches-find');
     expect(reasonOf(selection, 'grows-regex')).to.equal('value-matches-find');
     expect(selection.kept.find((item) => item.rule.id === 'fixed-text')?.value).to.equal('b');
+  });
+
+  it('keeps an invalid rule for the engine to report, instead of throwing on its regular expression', () => {
+    const selection = select([rule({ id: 'bad-regex', find: 'pay-[', regex: true, value: 'pay' })]);
+    expect(reasonOf(selection, 'bad-regex')).to.equal('kept');
+  });
+
+  it('leaves out the rules of the project when the issue could not be read, and keeps the built-in removals', () => {
+    const selection = select([rule({ id: 'host-fix' })], { issueUnread: true });
+    // The issue may turn it off or change it: never written for good without reading it
+    expect(reasonOf(selection, 'host-fix')).to.equal('issue-unreadable');
+    // Elements Salesforce dropped are removed whatever the issue says
+    expect(reasonOf(selection, 'builtin-aura-static-res-pref')).to.equal('kept');
   });
 
   it('keeps only the built-in rules of elements Salesforce dropped, and never the agent running user', () => {

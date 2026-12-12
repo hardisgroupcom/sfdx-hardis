@@ -3958,6 +3958,7 @@
   "replacementRulesSkipDisabled": "Uitgeschakeld",
   "replacementRulesSkipIntroducedIn": "Verwijdert elementen die orgs onder API {{version}} niet kennen: nieuwere orgs zouden ze kwijtraken",
   "replacementRulesSkipIssue": "Gedefinieerd of gewijzigd in de issue",
+  "replacementRulesSkipIssueUnreadable": "De issue van de regels kon niet worden gelezen en kan deze regel wijzigen: verbind de Git-provider om hem toe te passen",
   "replacementRulesSkipOrgDependent": "Hangt af van de doel-org",
   "replacementRulesSkipSecret": "Leest een geheim",
   "replacementRulesSkipValueMatchesFind": "Geweigerd: de waarde bevat wat de regel zoekt, dus het bestand zou bij elke run opnieuw worden gewijzigd",

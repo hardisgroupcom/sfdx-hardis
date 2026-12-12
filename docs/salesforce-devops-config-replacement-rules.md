@@ -260,6 +260,7 @@ The other rules stay with the deployments, which apply them to each org. The rep
 
 - A secret, a value per org, a branch filter.
 - A rule defined or changed in a branch config file or in the issue: its result depends on the branch.
+- Every rule of `config/.sfdx-hardis.yml` when the issue cannot be read (no connection to the git provider): the issue may turn it off or change it. The built-in rules still apply.
 - Built-in rules removing elements too new for older orgs: removing them from git would take them from the newer orgs too.
 - The agent running user, which exists in one org only.
 - A `text` rule whose value contains what it finds is refused: it would change the file again at every run.

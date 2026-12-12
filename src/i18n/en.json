@@ -3962,6 +3962,7 @@
   "replacementRulesSkipDisabled": "Turned off",
   "replacementRulesSkipIntroducedIn": "Removes elements orgs below API {{version}} do not know: newer orgs would lose them",
   "replacementRulesSkipIssue": "Defined or changed in the issue",
+  "replacementRulesSkipIssueUnreadable": "The issue of the rules could not be read and may change this rule: connect the git provider to apply it",
   "replacementRulesSkipOrgDependent": "Depends on the target org",
   "replacementRulesSkipSecret": "Reads a secret",
   "replacementRulesSkipValueMatchesFind": "Refused: its value contains what it finds, so it would change the file again at every run",

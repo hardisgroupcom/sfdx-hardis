@@ -40,4 +40,30 @@ describe('gitCommitFiles()', () => {
     // b.txt is still staged, not committed
     expect(git('diff --cached --name-only')).to.equal('b.txt');
   });
+
+  it('commits the other files when a listed file was staged as new and then deleted', async () => {
+    fs.writeFileSync(path.join(repoDir, 'c.txt'), 'c\n');
+    git('add c.txt');
+    fs.rmSync(path.join(repoDir, 'c.txt'));
+    fs.writeFileSync(path.join(repoDir, 'a.txt'), 'a changed\n');
+    const hash = await gitCommitFiles(['a.txt', 'c.txt'], 'chore: clean');
+    expect(hash).to.not.equal('');
+    expect(git('show --name-only --format= HEAD')).to.equal('a.txt');
+  });
+
+  it('commits a list of files too long for one command line', async () => {
+    const files: string[] = [];
+    for (let index = 0; index < 150; index++) {
+      const file = `a-file-with-a-rather-long-name-to-fill-the-command-line-${index}.txt`;
+      fs.writeFileSync(path.join(repoDir, file), `${index}\n`);
+      files.push(file);
+    }
+    const hash = await gitCommitFiles(files, 'chore: many files');
+    expect(hash).to.not.equal('');
+    expect(git('show --name-only --format= HEAD').split('\n')).to.have.length(150);
+  });
+
+  it('returns an empty string when no listed file has a change', async () => {
+    expect(await gitCommitFiles(['a.txt'], 'chore: nothing')).to.equal('');
+  });
 });

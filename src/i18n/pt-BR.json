@@ -3925,6 +3925,7 @@
   "replacementRulesSkipDisabled": "Desativada",
   "replacementRulesSkipIntroducedIn": "Remove elementos que orgs abaixo da API {{version}} não conhecem: orgs mais novas os perderiam",
   "replacementRulesSkipIssue": "Definida ou alterada na issue",
+  "replacementRulesSkipIssueUnreadable": "Não foi possível ler a issue das regras, que pode alterar esta regra: conecte o provedor Git para aplicá-la",
   "replacementRulesSkipOrgDependent": "Depende da org de destino",
   "replacementRulesSkippedByConfig": "Regras de substituição ignoradas ({{key}}: true em {{file}})",
   "replacementRulesSkippedByEnv": "Regras de substituição ignoradas ({{variable}}=true)",

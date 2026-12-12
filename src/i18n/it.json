@@ -3958,6 +3958,7 @@
   "replacementRulesSkipDisabled": "Disattivata",
   "replacementRulesSkipIntroducedIn": "Rimuove elementi che le org con API inferiore a {{version}} non conoscono: le org più recenti li perderebbero",
   "replacementRulesSkipIssue": "Definita o modificata nella issue",
+  "replacementRulesSkipIssueUnreadable": "Non è stato possibile leggere la issue delle regole, che può modificare questa regola: collega il provider Git per applicarla",
   "replacementRulesSkipOrgDependent": "Dipende dall'org di destinazione",
   "replacementRulesSkipSecret": "Legge un segreto",
   "replacementRulesSkipValueMatchesFind": "Rifiutata: il suo valore contiene ciò che cerca, quindi modificherebbe di nuovo il file a ogni esecuzione",

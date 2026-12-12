@@ -38,5 +38,5 @@ export async function commitReplacementRulesChanges(changedFiles: string[], unco
   }
   const commitMessage = buildConventionalCommitMessage({ subject: 'apply replacement rules' });
   uxLog('action', commandThis, c.cyan(t('replacementRulesCommitting', { count: changedFiles.length, commitMessage })));
-  return await gitCommitFiles(changedFiles, commitMessage, { output: true });
+  return (await gitCommitFiles(changedFiles, commitMessage, { output: true })) || null;
 }

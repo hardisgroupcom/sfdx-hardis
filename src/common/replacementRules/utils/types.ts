@@ -148,6 +148,7 @@ export type PermanentSkipReason =
   | 'branch-filter'
   | 'branch-file'
   | 'issue'
+  | 'issue-unreadable'
   | 'introduced-in'
   | 'org-dependent'
   | 'value-matches-find';

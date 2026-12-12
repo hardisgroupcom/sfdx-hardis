@@ -121,14 +121,16 @@ export async function applyReplacementRules(options: ApplyReplacementRulesOption
     uxLog('warning', commandThis, c.yellow(t('replacementRulesSkippedByConfig', { key: SKIP_REPLACEMENT_RULES_CONFIG_KEY, file: skipFile })));
     return session;
   }
-  const { rules, warnings, issue } = await loadEffectiveRules(target.targetBranch, {
+  const { rules, warnings, issue, issueUnread } = await loadEffectiveRules(target.targetBranch, {
     readIssue: options.readIssue !== false,
     validate: options.permanent !== true,
   });
   session.report.warnings.push(...warnings);
   session.report.issue = issue;
   session.report.target = target;
-  const resolved = options.permanent ? await resolvePermanentRules(rules, session.report) : await resolveRulesOfTarget(rules, target, options, session.report);
+  const resolved = options.permanent
+    ? await resolvePermanentRules(rules, issueUnread, session.report)
+    : await resolveRulesOfTarget(rules, target, options, session.report);
   if (resolved.length === 0) {
     session.report.skipped = 'no-rules';
     logWarnings(session.report.warnings, commandThis);
@@ -275,15 +277,23 @@ export async function listRulesOfTarget(targetBranch: string | null): Promise<{ 
 export async function loadEffectiveRules(
   targetBranch: string | null,
   options: { readIssue: boolean; validate?: boolean }
-): Promise<{ rules: MergedReplacementRule[]; warnings: ReplacementWarning[]; issue?: { number?: number; url?: string } }> {
+): Promise<{
+  rules: MergedReplacementRule[];
+  warnings: ReplacementWarning[];
+  issue?: { number?: number; url?: string };
+  // The issue was asked for and could not be read (no git provider connection, or an error)
+  issueUnread: boolean;
+}> {
   const sources: ReplacementRulesSource[] = [{ origin: 'project', rules: await readProjectReplacementRules() }];
   if (targetBranch) {
     sources.push({ origin: 'branch', branch: targetBranch, rules: readBranchReplacementRules(targetBranch) });
   }
   const warnings: ReplacementWarning[] = [];
   let issue: { number?: number; url?: string } | undefined;
+  let issueUnread = false;
   if (options.readIssue) {
     const issueState = await readIssueRules();
+    issueUnread = !issueState.available || !!issueState.error;
     if (issueState.error) {
       warnings.push({ kind: 'issue-unreadable', message: t('replacementRulesIssueUnreadable', { message: issueState.error }) });
     }
@@ -301,7 +311,7 @@ export async function loadEffectiveRules(
     }
     rules.push(rule);
   }
-  return { rules, warnings, issue };
+  return { rules, warnings, issue, issueUnread };
 }
 
 /** The value of a rule for a target: its own value, the default, or the single value. Null: no value. */
@@ -447,8 +457,8 @@ async function resolveRulesOfTarget(
 }
 
 // The fixes for every org: the rules whose result does not depend on the target org
-async function resolvePermanentRules(rules: MergedReplacementRule[], report: ReplacementRulesReport): Promise<ResolvedRule[]> {
-  const selection = selectPermanentRules(rules, await readAllBranchReplacementRules());
+async function resolvePermanentRules(rules: MergedReplacementRule[], issueUnread: boolean, report: ReplacementRulesReport): Promise<ResolvedRule[]> {
+  const selection = selectPermanentRules(rules, await readAllBranchReplacementRules(), { issueUnread });
   report.skippedRules = selection.skipped;
   return selection.kept
     .filter((item) => isValidRule(item.rule, report.warnings))

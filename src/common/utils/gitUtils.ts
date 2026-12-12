@@ -3,6 +3,7 @@ import { prompts } from './prompts.js';
 import c from 'chalk';
 import fs from './fsUtils.js';
 import * as path from "path";
+import * as os from "os";
 import sortArray from './sortArray.js';
 import { Org, SfError, SfProject } from '@salesforce/core';
 import {
@@ -69,14 +70,39 @@ export function buildConventionalCommitMessage(options: {
   return header + '\n\n' + wrappedBody;
 }
 
+// Files per git add: a Windows command line holds at most 32767 characters
+const GIT_ADD_CHUNK_SIZE = 100;
+// Above this length, the paths of the commit go through a file instead of the command line
+const COMMIT_PATHSPEC_MAX_LENGTH = 8000;
+
 /**
  * Stage some files and commit them alone: files staged before and not listed stay out of the commit.
- * Returns the hash of the new commit.
+ * Returns the hash of the new commit, or an empty string when no listed file has a change to commit.
  */
 export async function gitCommitFiles(files: string[], commitMessage: string, options: { output?: boolean } = {}): Promise<string> {
-  await git().add(files);
-  const result = await git({ output: options.output === true }).commit(commitMessage, files);
-  return result.commit;
+  for (let index = 0; index < files.length; index += GIT_ADD_CHUNK_SIZE) {
+    await git().add(files.slice(index, index + GIT_ADD_CHUNK_SIZE));
+  }
+  // Once added, a file staged as new and then deleted is no longer known to git: as a path of the
+  // commit, it would fail the whole commit. Only the listed files with a staged change are committed
+  const staged = new Set(
+    (await git().raw(['diff', '--cached', '--name-only', '--relative', '--no-renames', '-z'])).split('\0').filter((file) => file !== '')
+  );
+  const toCommit = [...new Set(files.map((file) => file.replace(/\\/g, '/').replace(/^\.\//, '')))].filter((file) => staged.has(file));
+  if (toCommit.length === 0) {
+    return '';
+  }
+  const commitGit = git({ output: options.output === true });
+  if (toCommit.join(' ').length <= COMMIT_PATHSPEC_MAX_LENGTH) {
+    return (await commitGit.commit(commitMessage, toCommit)).commit;
+  }
+  const pathspecFile = path.join(os.tmpdir(), `sfdx-hardis-commit-files-${process.pid}-${Date.now()}.txt`);
+  await fs.writeFile(pathspecFile, toCommit.join('\0'), 'utf8');
+  try {
+    return (await commitGit.commit(commitMessage, [], { '--pathspec-from-file': pathspecFile, '--pathspec-file-nul': null })).commit;
+  } finally {
+    await fs.remove(pathspecFile);
+  }
 }
 
 // Wraps a single line at word boundaries so it never exceeds maxLength characters

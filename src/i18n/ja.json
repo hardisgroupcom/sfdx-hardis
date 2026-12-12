@@ -3956,6 +3956,7 @@
   "replacementRulesSkipDisabled": "無効です",
   "replacementRulesSkipIntroducedIn": "API {{version}} より前の org が認識しない要素を削除します。新しい org ではそれらが失われます",
   "replacementRulesSkipIssue": "issue で定義または変更されています",
+  "replacementRulesSkipIssueUnreadable": "ルールの issue を読み取れませんでした。issue がこのルールを変更する可能性があります。適用するには Git プロバイダーに接続してください",
   "replacementRulesSkipOrgDependent": "ターゲット org に依存します",
   "replacementRulesSkipSecret": "シークレットを読み取ります",
   "replacementRulesSkipValueMatchesFind": "拒否されました: 値に検索対象が含まれているため、実行のたびにファイルが再度変更されます",
