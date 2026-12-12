@@ -22,6 +22,9 @@
 - Settings JSON schema:
   - Schema validators (v8r, MegaLinter) accept `.sfdx-hardis.yml` again.
   - Custom menus and commands accept `welcomeIconClass`, the color of their VS Code Welcome page tile.
+- Dependencies upgraded, and their exact versions now ship with sfdx-hardis, so a plugin install gets the versions it was tested with.
+  - Breaking: a YAML file whose multi-line list closes its bracket at the indentation of its key (`]` under `mergeTargets:`) is now refused: indent the bracket, or write the list on one line.
+  - Node.js 22.21.1 or later is required.
 - Doc: new [Danger Zone settings](https://sfdx-hardis.cloudity.com/salesforce-devops-config-danger-zone/) page, with why each setting is not recommended and when to use it anyway.
 - Doc: the npm downloads, GitHub stars and contributors numbers of the [home page](https://sfdx-hardis.cloudity.com/) link to their pages.
 

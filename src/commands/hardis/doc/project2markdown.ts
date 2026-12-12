@@ -13,7 +13,8 @@ import { getLargeXmlParser, parseXmlFile } from '../../../common/utils/xmlUtils.
 import { bool2emoji, createTempDir, execCommand, execSfdxJson, filterPackageXml, getCurrentGitBranch, sortCrossPlatform, uxLog } from '../../../common/utils/index.js';
 import { CONSTANTS, getBannerMarkdownAndLink, getConfig } from '../../../config/index.js';
 import { listMajorOrgs } from '../../../common/utils/orgConfigUtils.js';
-import { linkifyWorksheetUrls, loadExcelJs } from '../../../common/utils/filesUtils.js';
+import { loadExcelJs } from '../../../common/utils/excelJsLoader.js';
+import { linkifyWorksheetUrls } from '../../../common/utils/filesUtils.js';
 import { glob } from 'glob';
 import { GLOB_IGNORE_PATTERNS, METADATA_DOC_GLOB_IGNORE_PATTERNS, PACKAGE_DIRECTORY_DOC_GLOB_IGNORE_PATTERNS, globMetadataInPackageDirectories, listApexFiles, listAuraBundleFiles, listFlowFiles, listPageFiles, listVisualforceComponentFiles, listVisualforcePageFiles, returnApexType } from '../../../common/utils/projectUtils.js';
 import { buildComponentReferenceIndex, ComponentReferenceIndex, getComponentReferences } from '../../../common/utils/metadataReferenceUtils.js';

@@ -181,7 +181,7 @@ describe('ticket comments', () => {
       const result = await provider.postComment('acme-12', 'Fixed in **UAT**');
       expect(added).to.have.lengthOf(1);
       expect(added[0].issueIdOrKey).to.equal('ACME-12');
-      expect(added[0].comment.type).to.equal('doc');
+      expect(added[0].body.type).to.equal('doc');
       expect(result).to.deep.equal({
         ticketId: 'ACME-12',
         provider: 'JIRA',
@@ -194,7 +194,7 @@ describe('ticket comments', () => {
     it('posts wiki markup on Jira Server', withEnv(JIRA_SERVER_ENV, async () => {
       const { provider, added } = stubbedJira();
       await provider.postComment('ACME-12', 'Fixed in **UAT**');
-      expect(added[0].comment).to.equal('Fixed in *UAT*');
+      expect(added[0].body).to.equal('Fixed in *UAT*');
     }));
 
     it('updates the most recent comment holding the marker', withEnv(JIRA_CLOUD_ENV, async () => {
@@ -207,9 +207,7 @@ describe('ticket comments', () => {
       expect(added).to.be.empty;
       expect(updated).to.have.lengthOf(1);
       expect(updated[0].id).to.equal('3');
-      // jira.js reads `comment` on v2 and `body` on the v3 update
       expect(updated[0].body.type).to.equal('doc');
-      expect(updated[0].comment).to.equal(updated[0].body);
       expect(JSON.stringify(updated[0].body)).to.contain('sfdx-hardis:design');
       expect(result.action).to.equal('updated');
     }));
@@ -217,7 +215,7 @@ describe('ticket comments', () => {
     it('adds a comment ending with the marker when none holds it yet', withEnv(JIRA_SERVER_ENV, async () => {
       const { provider, added } = stubbedJira([{ id: '1', body: 'sfdx-hardis:other' }]);
       await provider.postComment('ACME-12', 'Status', { marker: 'design' });
-      expect(added[0].comment).to.equal('Status\n\n{{sfdx-hardis:design}}');
+      expect(added[0].body).to.equal('Status\n\n{{sfdx-hardis:design}}');
     }));
   });
 

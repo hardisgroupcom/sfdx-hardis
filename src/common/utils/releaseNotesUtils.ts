@@ -35,7 +35,7 @@ import { AiProvider } from "../aiProvider/index.js";
 import { PromptTemplate } from "../aiProvider/promptTemplates.js";
 import { NotifProvider } from "../notifProvider/index.js";
 import { NotifSeverity } from "../notifProvider/types.js";
-import ExcelJS from "exceljs";
+import { loadExcelJs } from "./excelJsLoader.js";
 import { MetadataResolver, RegistryAccess, VirtualTreeContainer } from "@salesforce/source-deploy-retrieve";
 import { applyWorksheetFormatting } from "./filesUtils.js";
 import { getNotificationButtons } from "./notifUtils.js";
@@ -1855,7 +1855,8 @@ export async function buildReleaseNotesXlsx(
     // Build multi-tab XLSX directly in the output directory
     const xlsxFileName = path.basename(outputBasePath).replace(/\.\w+$/, ".xlsx");
     const targetXlsxFile = path.join(path.dirname(outputBasePath), xlsxFileName);
-    const workbook = new ExcelJS.Workbook();
+    const ExcelJSLib = await loadExcelJs();
+    const workbook = new ExcelJSLib.Workbook();
     for (const csvFile of csvFiles) {
       const worksheet = await workbook.csv.readFile(csvFile);
       worksheet.name = path.basename(csvFile, ".csv");

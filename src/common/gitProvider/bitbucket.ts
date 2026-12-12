@@ -4,7 +4,7 @@ import fs from '../utils/fsUtils.js';
 import * as path from "path";
 import { CommonPullRequestInfo, CreatePullRequestRequest, CreatePullRequestResult, PullRequestCommitInfo, PullRequestMessageRequest, PullRequestMessageResult } from './index.js';
 import { getCurrentGitBranch, git, uxLog } from '../utils/index.js';
-import bbPkg, { Schema } from 'bitbucket';
+import { BITBUCKET_API_URL, BitbucketApiClient, BitbucketPullRequest } from './utils/bitbucketApiClient.js';
 import { getBannerMarkdownAndLink } from '../../config/index.js';
 import { fromBitbucketMarkup, toBitbucketMarkup } from './utils/utilsBitbucketMarkup.js';
 import { enforceCommentLengthLimit } from './utils/utilsPrCommentSizeGuard.js';
@@ -16,7 +16,6 @@ import { CiRunCandidate, classifyJobKind, selectCiRuns } from './utils/jobKindUt
 import { SfError } from '@salesforce/core';
 import { isJenkins, getJenkinsBranchName, getJenkinsPrNumber, getJenkinsBuildNumber, getJenkinsJobUrl } from "./utils/jenkinsUtils.js";
 import { POOL_DASHBOARD_TITLE } from "../utils/poolDashboardUtils.js";
-const { Bitbucket } = bbPkg;
 
 // Oldest commit date of a window, used to bound the merged PRs listing (see
 // getOldestCommitDateWithMargin in gitProviderRoot.ts).
@@ -44,7 +43,7 @@ export class BitbucketProvider extends GitProviderRoot {
   public static readonly tokenVariableNames = ["CI_SFDX_HARDIS_BITBUCKET_TOKEN"];
   // Number of deleted comments seen at the last listing of a dashboard, by dashboard id
   private dashboardDeletedComments = new Map<number, number>();
-  private bitbucket: InstanceType<typeof Bitbucket>;
+  private bitbucket: BitbucketApiClient;
   public serverUrl: string = 'https://bitbucket.org';
   public token: string;
   private email: string;
@@ -64,7 +63,7 @@ export class BitbucketProvider extends GitProviderRoot {
       this.email = '';
       this.workspace = parsed.workspace;
       this.repoSlug = parsed.repoSlug;
-      this.bitbucket = new Bitbucket({ auth: { token: this.token }, notice: false } as any);
+      this.bitbucket = new BitbucketApiClient(this.getAuthorizationHeader());
       return;
     }
     this.workspace = process.env.BITBUCKET_WORKSPACE || null;
@@ -75,15 +74,10 @@ export class BitbucketProvider extends GitProviderRoot {
     // Basic auth, with the account email as the username. Pick the scheme based
     // on whether CI_SFDX_HARDIS_BITBUCKET_EMAIL is provided.
     this.email = process.env.CI_SFDX_HARDIS_BITBUCKET_EMAIL || '';
-    const clientOptions = this.email
-      ? { auth: { username: this.email, password: this.token } }
-      : { auth: { token: this.token } };
-    // notice: false, or the client prints its "BITBUCKET CLOUD API LATEST UPDATES" banner on stdout,
-    // ahead of the document of a --json command: whoever parses it (the VS Code extension) gets nothing
-    this.bitbucket = new Bitbucket({ ...clientOptions, notice: false } as any);
+    this.bitbucket = new BitbucketApiClient(this.getAuthorizationHeader());
   }
 
-  // Same credentials as the bitbucket client, for direct REST calls
+  // Basic auth with the account email for an Atlassian account API token, Bearer for an access token
   private getAuthorizationHeader(): string {
     if (this.email) {
       return 'Basic ' + Buffer.from(`${this.email}:${this.token}`).toString('base64');
@@ -532,7 +526,7 @@ export class BitbucketProvider extends GitProviderRoot {
     commitForm.append('message', 'Technical branch of the sfdx-hardis dashboard Pull Request: do not merge, do not delete');
     commitForm.append(DASHBOARD_BRANCH_FILE, `Technical file of the "${title}" Pull Request, managed by sfdx-hardis.\nDo not merge this branch.\n${new Date().toISOString()}\n`);
     await httpPost(
-      `https://api.bitbucket.org/2.0/repositories/${workspace}/${repoSlug}/src`,
+      `${BITBUCKET_API_URL}/repositories/${workspace}/${repoSlug}/src`,
       commitForm,
       { headers: { Authorization: this.getAuthorizationHeader() } },
     );
@@ -1108,7 +1102,7 @@ ${getBannerMarkdownAndLink()}
     return { name: data?.display_name || (data as any)?.nickname || null, email: null };
   }
 
-  private completePullRequestInfo(prData: Schema.Pullrequest): CommonPullRequestInfo {
+  private completePullRequestInfo(prData: BitbucketPullRequest): CommonPullRequestInfo {
     const prInfo: CommonPullRequestInfo = {
       idNumber: prData?.id || 0,
       idStr: prData.id ? prData?.id?.toString() : '',
@@ -1134,14 +1128,14 @@ ${getBannerMarkdownAndLink()}
   public async uploadImage(localImagePath: string): Promise<string | null> {
     try {
       const imageName = path.basename(localImagePath);
-      // The bitbucket client relies on node-fetch v2, which cannot serialize a native FormData:
-      // the upload calls the Downloads REST endpoint directly with the same credentials
+      // A multipart upload, which the API client (JSON bodies only) does not send: the Downloads REST
+      // endpoint is called directly with the same credentials
       const filesForm = new FormData();
       filesForm.append("files", new Blob([await fs.readFile(localImagePath)]), imageName);
       const workspace = process.env.BITBUCKET_WORKSPACE || "";
       const repoSlug = process.env.BITBUCKET_REPO_SLUG || "";
       const attachmentResponse = await httpPost(
-        `https://api.bitbucket.org/2.0/repositories/${workspace}/${repoSlug}/downloads`,
+        `${BITBUCKET_API_URL}/repositories/${workspace}/${repoSlug}/downloads`,
         filesForm,
         { headers: { Authorization: this.getAuthorizationHeader() } }
       );

@@ -6,7 +6,7 @@
  * src/common/testManagementProvider.
  */
 
-import ExcelJS from 'exceljs';
+import { loadExcelJs } from './excelJsLoader.js';
 import Papa from 'papaparse';
 import path from 'path';
 import { SfError } from '@salesforce/core';
@@ -519,7 +519,8 @@ function _xlsxCellToText(value: any): string {
  * module is read whole. Sheets without one (the summary) are skipped.
  */
 export async function parseNotebookXlsx(filePath: string, ticketOverride?: string): Promise<NormalizedTestCase[]> {
-  const workbook = new ExcelJS.Workbook();
+  const ExcelJSLib = await loadExcelJs();
+  const workbook = new ExcelJSLib.Workbook();
   await workbook.xlsx.readFile(filePath);
 
   const cases: NormalizedTestCase[] = [];
