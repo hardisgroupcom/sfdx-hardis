@@ -1,5 +1,3 @@
-import { Version2Client, Version3Client, Version3Models } from "jira.js";
-import type { Config } from "jira.js";
 import { recordTicketCollectionIssue, TicketProviderRoot, type TicketReleaseVersion } from "./ticketProviderRoot.js";
 import c from "chalk";
 import sortArray from '../utils/sortArray.js';
@@ -20,7 +18,8 @@ import {
   hasMarker,
   markdownMarkerFooter,
 } from "./utils/ticketComment.js";
-import { markdownToAdf, markdownToJiraWiki } from "./utils/markdownToTicketFormats.js";
+import { AdfNode, markdownToAdf, markdownToJiraWiki } from "./utils/markdownToTicketFormats.js";
+import { JiraApiClient } from "./utils/jiraApiClient.js";
 import {
   TicketDetails,
   TicketDetailsOptions,
@@ -57,8 +56,8 @@ import {
 type JiraAuth = {
   logMessage: string;
   label: string;
-  buildClient: () => Promise<Version2Client | Version3Client | null>;
-  // Same credential expressed as a raw header, for the calls jira.js does not cover (binary
+  buildClient: () => Promise<JiraApiClient | null>;
+  // Same credential expressed as a raw header, for the calls the API client does not cover (binary
   // attachment download). Absent when the header can only be known after the client is built.
   headers?: () => Record<string, string>;
 };
@@ -72,8 +71,8 @@ export class JiraProvider extends TicketProviderRoot {
   public static readonly supportsTicketDetails = true;
   public static readonly supportsComments = true;
 
-  // Version3Client for Jira Cloud, Version2Client for Jira Server / Data Center
-  private jiraClient: Version2Client | Version3Client | null = null;
+  // REST API v3 for Jira Cloud, v2 for Jira Server / Data Center
+  private jiraClient: JiraApiClient | null = null;
   private jiraHost: string | null = null;
   // A refused credential answers with a login page instead of JSON on some Server/DC instances
   private static readonly LOGIN_PAGE_ERROR = "JIRA answered with an HTML login page instead of JSON";
@@ -104,7 +103,7 @@ export class JiraProvider extends TicketProviderRoot {
     return JiraProvider.KEY_PROJECT_RE.exec((key || "").toUpperCase())?.[1] || "";
   }
   // Raw header form of the credential currently in use, for the binary attachment downloads that
-  // jira.js does not expose. Null when the active credential cannot be replayed as a header.
+  // the API client does not expose. Null when the active credential cannot be replayed as a header.
   private activeAuthHeaders: Record<string, string> | null = null;
 
   constructor(config: any) {
@@ -125,10 +124,8 @@ export class JiraProvider extends TicketProviderRoot {
       ? {
         logMessage: t('jiraProviderAuthEmailToken'),
         label: "JIRA_EMAIL + JIRA_TOKEN",
-        buildClient: async () => this.createJiraClient({ basic: { email: getEnvVar("JIRA_EMAIL") || "", apiToken: getEnvVar("JIRA_TOKEN") || "" } }),
-        headers: () => ({
-          Authorization: "Basic " + Buffer.from(`${getEnvVar("JIRA_EMAIL") || ""}:${getEnvVar("JIRA_TOKEN") || ""}`).toString("base64"),
-        }),
+        buildClient: async () => this.createJiraClient(JiraProvider.basicAuthHeaders().Authorization),
+        headers: () => JiraProvider.basicAuthHeaders(),
       }
       : null;
     // Personal access token, sent as a Bearer header
@@ -136,8 +133,8 @@ export class JiraProvider extends TicketProviderRoot {
       ? {
         logMessage: t('jiraProviderAuthPat'),
         label: "JIRA_PAT",
-        buildClient: async () => this.createJiraClient({ oauth2: { accessToken: getEnvVar("JIRA_PAT") || "" } }),
-        headers: () => ({ Authorization: `Bearer ${getEnvVar("JIRA_PAT") || ""}` }),
+        buildClient: async () => this.createJiraClient(JiraProvider.patAuthHeaders().Authorization),
+        headers: () => JiraProvider.patAuthHeaders(),
       }
       : null;
     // Every credential found in the variables is kept, so that a refused one can be replaced by the
@@ -189,7 +186,7 @@ export class JiraProvider extends TicketProviderRoot {
     try {
       this.jiraClient = await auth.buildClient();
     } catch (e: any) {
-      // jira.js validates the host when the client is built, and throws if it is malformed.
+      // The API client validates the host when it is built, and throws if it is malformed.
       // Recoverable (the next credential is tried), so warning level.
       uxLog("warning", this, c.yellow('[JiraProvider] ' + t('jiraProviderClientBuildError', { label: auth.label, message: e.message })));
       this.jiraClient = null;
@@ -200,7 +197,7 @@ export class JiraProvider extends TicketProviderRoot {
    * Client Credentials OAuth2 flow (Jira Cloud only): the access token and the cloud id have to be
    * resolved from the Atlassian API before the client can be built.
    */
-  private async buildClientCredentialsClient(): Promise<Version3Client | null> {
+  private async buildClientCredentialsClient(): Promise<JiraApiClient | null> {
     try {
       const accessToken = await this.getOAuthToken();
       const cloudId = await this.getCloudId(accessToken);
@@ -210,10 +207,7 @@ export class JiraProvider extends TicketProviderRoot {
         return null;
       }
       // Client Credentials always target Jira Cloud via the Atlassian API gateway
-      return new Version3Client({
-        host: `https://api.atlassian.com/ex/jira/${cloudId}`,
-        authentication: { oauth2: { accessToken: accessToken } },
-      });
+      return new JiraApiClient(`https://api.atlassian.com/ex/jira/${cloudId}`, 3, `Bearer ${accessToken}`);
     } catch (e: any) {
       // Recoverable (the next credential is tried), so warning level
       uxLog("warning", this, c.yellow('[JiraProvider] ' + t('jiraProviderOauthInitError', { message: e.message })));
@@ -225,14 +219,14 @@ export class JiraProvider extends TicketProviderRoot {
    * Runs a JIRA API call. If the credentials are refused, retries with the next available one and
    * keeps it for all the following calls (same fallback as the VsCode extension).
    */
-  private async runJiraCall<T>(call: (client: Version2Client) => Promise<T>): Promise<T> {
+  private async runJiraCall<T>(call: (client: JiraApiClient) => Promise<T>): Promise<T> {
     for (;;) {
       const client = await this.getJiraClient();
       if (!client) {
         throw new SfError("No JIRA credential left to try");
       }
       try {
-        const result = await call(client as Version2Client);
+        const result = await call(client);
         // A JIRA Server behind an SSO proxy answers 200 with its login page rather than a 401:
         // the credential is refused too, so raise it as such to let the next one be tried.
         // Only sniffed until a credential is validated: a ticket whose text legitimately
@@ -272,27 +266,22 @@ export class JiraProvider extends TicketProviderRoot {
   }
 
   /**
-   * Creates the appropriate JIRA client based on the hosting type:
-   * - Version3Client for Jira Cloud (REST API v3 with ADF support)
-   * - Version2Client for Jira Server / Data Center (REST API v2 with plain text)
+   * Creates the JIRA client for the hosting type:
+   * - REST API v3 for Jira Cloud (Atlassian documents)
+   * - REST API v2 for Jira Server / Data Center (wiki markup)
    */
-  private createJiraClient(
-    authConfig: { oauth2: { accessToken: string } } | { basic: { email: string; apiToken: string } },
-  ): Version2Client | Version3Client {
-    const host = (this.jiraHost || "").replace(/\/$/, "");
-    // jira.js types Config as a union discriminated on the authentication method, so an object
-    // whose "authentication" property is itself a union matches no variant: build one variant at a
-    // time. Passing only an accessToken keeps the plain "Authorization: Bearer" behavior, without
-    // the automatic cloudId resolution that a refreshToken or a cloudId would turn on.
-    const clientConfig: Config =
-      "oauth2" in authConfig
-        ? { host, authentication: { oauth2: authConfig.oauth2 } }
-        : { host, authentication: { basic: authConfig.basic } };
-    if (this.isJiraCloud()) {
-      return new Version3Client(clientConfig);
-    }
-    // Jira Server / Data Center only supports REST API v2
-    return new Version2Client(clientConfig);
+  private createJiraClient(authorization: string): JiraApiClient {
+    return new JiraApiClient(this.jiraHost || "", this.isJiraCloud() ? 3 : 2, authorization);
+  }
+
+  /** Basic Auth: email + API token on Jira Cloud, username + password on Jira Server / Data Center */
+  private static basicAuthHeaders(): Record<string, string> {
+    return { Authorization: "Basic " + Buffer.from(`${getEnvVar("JIRA_EMAIL") || ""}:${getEnvVar("JIRA_TOKEN") || ""}`).toString("base64") };
+  }
+
+  /** Personal access token, sent as a Bearer header */
+  private static patAuthHeaders(): Record<string, string> {
+    return { Authorization: `Bearer ${getEnvVar("JIRA_PAT") || ""}` };
   }
 
   public static isAvailable(config: any): boolean {
@@ -334,7 +323,7 @@ export class JiraProvider extends TicketProviderRoot {
     return "JIRA";
   }
 
-  private async getJiraClient(): Promise<Version2Client | Version3Client | null> {
+  private async getJiraClient(): Promise<JiraApiClient | null> {
     if (!this.isActive) {
       return null;
     }
@@ -717,7 +706,7 @@ export class JiraProvider extends TicketProviderRoot {
    */
   private async runTicketOperation<T>(
     context: Omit<TicketErrorContext, "providerLabel">,
-    call: (client: Version2Client) => Promise<T>
+    call: (client: JiraApiClient) => Promise<T>
   ): Promise<T> {
     if (!(await this.getJiraClient())) {
       throw new SfError(t('ticketProviderNoCredential', { provider: JiraProvider.providerLabel }), TICKET_ERROR.providerNotConfigured);
@@ -853,8 +842,7 @@ export class JiraProvider extends TicketProviderRoot {
     if (!this.isJiraCloud()) {
       // Server / Data Center: /project answers every visible project at once
       const all: any[] = await this.runTicketOperation({ operation: "meta" }, (client) =>
-        // jira.js dropped getAllProjects (removed from Cloud), but /rest/api/2/project still exists on Server / DC
-        retryReadOn5xx(() => client.sendRequest<any[]>({ url: "/rest/api/2/project", method: "GET" }, undefined as never))
+        retryReadOn5xx(() => client.projects.getAllProjects())
       );
       return (all || []).map((project: any) => ({ key: project?.key || "", name: project?.name || "" }));
     }
@@ -1070,12 +1058,11 @@ export class JiraProvider extends TicketProviderRoot {
       : JiraProvider.withWikiMention(markdownToJiraWiki(fullMarkdown), options.mention);
     const visibility = options.visibility ? { visibility: { type: options.visibility.type, value: options.visibility.value } } : {};
     const existing = options.marker ? await this.findMarkedComment(issueKey, options.marker) : null;
-    // jira.js reads the text from `comment`, except the v3 update which reads `body`: both are given
     const result: any = existing
       ? await this.runJiraCall((client) =>
-          client.issueComments.updateComment({ issueIdOrKey: issueKey, id: String(existing.id), comment: body, body, ...visibility } as any)
+          client.issueComments.updateComment({ issueIdOrKey: issueKey, id: String(existing.id), body, ...visibility })
         )
-      : await this.runJiraCall((client) => client.issueComments.addComment({ issueIdOrKey: issueKey, comment: body, ...visibility } as any));
+      : await this.runJiraCall((client) => client.issueComments.addComment({ issueIdOrKey: issueKey, body, ...visibility }));
     if (JiraProvider.containsHtmlLoginPage(result) || !result?.id) {
       throw new SfError("Probably config/access error since response is HTML");
     }
@@ -1096,7 +1083,7 @@ export class JiraProvider extends TicketProviderRoot {
     return marked.length > 0 ? marked[marked.length - 1] : null;
   }
 
-  private getPlainTextFromDescription(description: Version3Models.Document | string | null | undefined): string {
+  private getPlainTextFromDescription(description: AdfNode | string | null | undefined): string {
     if (!description) {
       return "";
     }

@@ -640,8 +640,8 @@ async function loadPrConfig(prId: number, ref: string | null, filesAtRef: Set<st
     content = await fs.readFile(prConfigFile, 'utf-8');
   }
   try {
-    const yaml = await import('js-yaml');
-    return yaml.load(content);
+    const { loadYaml } = await import('./yamlUtils.js');
+    return loadYaml(content);
   } catch {
     return null;
   }

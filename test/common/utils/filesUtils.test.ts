@@ -2,7 +2,7 @@ import { expect } from 'chai';
 import fs from '../../../src/common/utils/fsUtils.js';
 import * as os from 'os';
 import * as path from 'path';
-import ExcelJS from 'exceljs';
+import ExcelJS from 'devextreme-exceljs-fork';
 import { countLinesInFile, createXlsxFromCsvFiles } from '../../../src/common/utils/filesUtils.js';
 import { writeReportFile } from '../../../src/common/utils/reportFileWriteUtils.js';
 

@@ -99,6 +99,10 @@ Only the block between the `sfdx-hardis-monitoring-agents-start` and `sfdx-hardi
 
 The MegaLinter job of a monitoring pipeline reports its findings and must not fail because of them. After each backup, the command adds `DISABLE_ERRORS: true` to the `.mega-linter.yml` of the repository when the key is missing, and creates the file when the repository has none. A `DISABLE_ERRORS` key that is already there is never changed: write `DISABLE_ERRORS: false` to make the job fail on linter errors.
 
+## GitLab pipeline
+
+When the `AUTO_UPDATE_GITLAB_CI_YML` environment variable is set, the command replaces the `.gitlab-ci.yml` of the repository with the one that ships with sfdx-hardis, so the pipeline files follow the version you run. The file is left alone when it already matches. The next step of the pipeline commits it with the org state.
+
 ## Troubleshooting
 
 If you have unknown errors (it happens !), you can investigate using the full command with smaller chunks.

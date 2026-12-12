@@ -1,13 +1,12 @@
 import { expect } from 'chai';
-import * as yaml from 'js-yaml';
-import { dumpRepositoryYaml } from '../../../src/common/utils/yamlUtils.js';
+import { dumpRepositoryYaml, loadYaml } from '../../../src/common/utils/yamlUtils.js';
 
 // Every expected text below is what Prettier leaves unchanged (the same cases as in vscode-sfdx-hardis)
 describe('dumpRepositoryYaml()', () => {
   function expectDump(doc: unknown, expected: string) {
     const dumped = dumpRepositoryYaml(doc);
     expect(dumped).to.equal(expected);
-    expect(yaml.load(dumped)).to.deep.equal(yaml.load(expected));
+    expect(loadYaml(dumped)).to.deep.equal(loadYaml(expected));
   }
 
   it('quotes with double quotes', () => {

@@ -1,4 +1,59 @@
 import * as yaml from 'js-yaml';
+import { chooseV4ScalarStyle, inlineExplicitQuotedKeys, V4_SCHEMA, withoutDocumentEndMarker } from './yamlCompatV4.js';
+
+/** Options of dumpYaml(), the ones js-yaml 4 had under these names */
+export interface DumpYamlOptions {
+  /** Line width for folding long strings, -1 to never fold (default 80) */
+  lineWidth?: number;
+  /** Write repeated objects again instead of anchors and aliases */
+  noRefs?: boolean;
+  /** Quotes for strings that need them (default single) */
+  quotingType?: "'" | '"';
+}
+
+/**
+ * Reads YAML with the values js-yaml 4 returned. yamlUtils.ts and yamlCompatV4.ts are the only modules
+ * that call js-yaml.
+ *
+ * js-yaml 5 changed what load() returns, and config files of existing projects must keep their meaning:
+ * - an empty or comment-only text is not an error (undefined or null, as before);
+ * - merge keys (`<<`), dates, `!!binary`, `!!omap`, `!!pairs` and `!!set` still load;
+ * - `0b1010`, `0o17` and `0x1F` are still numbers, a complex key is still turned into a string.
+ *
+ * js-yaml 5 is stricter on indentation: a multi-line flow collection whose closing bracket is not indented
+ * more than its key (`key: [` ... `]`) is an error, which js-yaml 4 accepted.
+ * Pass the file name so the error names the file.
+ *
+ * test/common/utils/yamlCompat.test.ts compares it with results recorded with js-yaml 4.
+ */
+export function loadYaml(text: string, filename?: string): any {
+  if (text.length === 0) {
+    return undefined;
+  }
+  const documents = yaml.loadAll(text, { schema: V4_SCHEMA, filename });
+  if (documents.length === 0) {
+    return null;
+  }
+  if (documents.length > 1) {
+    throw new yaml.YAMLException("expected a single document in the stream, but found more");
+  }
+  return documents[0];
+}
+
+/**
+ * Writes YAML exactly as js-yaml 4 did, for files that vscode-sfdx-hardis or older
+ * sfdx-hardis versions also write. Checked by test/common/utils/yamlCompat.test.ts.
+ */
+export function dumpYaml(value: unknown, options: DumpYamlOptions = {}): string {
+  const dumped = yaml.dump(value, {
+    schema: V4_SCHEMA,
+    lineWidth: options.lineWidth ?? 80,
+    noRefs: options.noRefs,
+    quoteStyle: options.quotingType === '"' ? "double" : "single",
+    scalarStyleRules: [chooseV4ScalarStyle, yaml.DEFAULT_SCALAR_STYLE_RULES.fallbackToDoubleQuoted],
+  });
+  return inlineExplicitQuotedKeys(withoutDocumentEndMarker(dumped));
+}
 
 /**
  * YAML for a file of the repository, written the way Prettier writes it.
@@ -21,7 +76,7 @@ import * as yaml from 'js-yaml';
  * template nor the training course ships a `.prettierrc` with `singleQuote`.
  */
 export function dumpRepositoryYaml(doc: unknown): string {
-  const dumped = yaml.dump(withoutTrailingSpaces(doc), {
+  const dumped = dumpYaml(withoutTrailingSpaces(doc), {
     quotingType: '"',
     lineWidth: -1,
   });
@@ -109,3 +164,4 @@ function quoteLikePrettier(dumped: string): string {
     })
     .join("\n");
 }
+

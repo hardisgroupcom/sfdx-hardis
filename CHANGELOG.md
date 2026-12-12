@@ -2,6 +2,8 @@
 
 ## [beta] (main)
 
+- [hardis:org:monitor:backup](https://sfdx-hardis.cloudity.com/hardis/org/monitor/backup/): `AUTO_UPDATE_GITLAB_CI_YML` now updates the `.gitlab-ci.yml` of a GitLab monitoring repository during the backup job, so the pipeline commits it. Before, only the deprecated monitoring command read the variable.
+- Azure Pipelines: the MegaLinter job of the Pull Request check template lints the files of the Pull Request, compared with its target branch instead of `main`.
 - [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/):
   - A Pull Request that changes no metadata no longer deploys metadata, delta or not: its deployment actions still run, and [FORCE_DEPLOY](https://sfdx-hardis.cloudity.com/salesforce-devops-smart-deployment/#skip-deployments-without-metadata-changes) in its title or description deploys anyway.
   - The pre-deployment actions, the metadata deployment and the post-deployment actions can run as [separate CI jobs](https://sfdx-hardis.cloudity.com/salesforce-devops-config-danger-zone/#split-deployment-jobs), a Danger Zone setting that is not recommended.
@@ -15,6 +17,7 @@
   - Azure: optional setting so the deployments of a branch run one at a time and in order.
   - GitLab: deployment checks and deployments targeting the same org no longer run at the same time.
 - MegaLinter: the LWC, Aura and Flow Code Analyzer runs no longer report an error for a missing `apex-pmd-ruleset.xml` in repositories without their own `code-analyzer.yml`.
+- [hardis:org:configure:monitoring](https://sfdx-hardis.cloudity.com/hardis/org/configure/monitoring/): in a repository that already has files, keeps them (`package.json`, Git hooks, MegaLinter and sfdx-hardis settings) and adds only the missing ones, and adds the monitoring lines its `.gitignore` lacks.
 - [hardis:doc:data-dictionary](https://sfdx-hardis.cloudity.com/hardis/doc/data-dictionary/): new mode that reads the objects and fields from the repository metadata with no org, and a Change Log sheet of the fields changed since a past git ref.
 - Docker images:
   - The Ubuntu image installs the latest Ubuntu security patches of its base packages, as the Alpine image already does.
@@ -22,6 +25,9 @@
 - Settings JSON schema:
   - Schema validators (v8r, MegaLinter) accept `.sfdx-hardis.yml` again.
   - Custom menus and commands accept `welcomeIconClass`, the color of their VS Code Welcome page tile.
+- Dependencies upgraded, and their exact versions now ship with sfdx-hardis, so a plugin install gets the versions it was tested with.
+  - Breaking: a YAML file whose multi-line list closes its bracket at the indentation of its key (`]` under `mergeTargets:`) is now refused: indent the bracket, or write the list on one line.
+  - Node.js 22.21.1 or later is required.
 - Doc: new [Danger Zone settings](https://sfdx-hardis.cloudity.com/salesforce-devops-config-danger-zone/) page, with why each setting is not recommended and when to use it anyway.
 - Doc: the npm downloads, GitHub stars and contributors numbers of the [home page](https://sfdx-hardis.cloudity.com/) link to their pages.
 

@@ -3,7 +3,7 @@
 // change a rule for the whole project there without a commit, for example to fix a failing
 // Pull Request between major branches. The rules are a YAML block of the body.
 
-import yaml from 'js-yaml';
+import { loadYaml, dumpYaml } from '../../utils/yamlUtils.js';
 import { SfError } from '@salesforce/core';
 import { GitProvider } from '../../gitProvider/index.js';
 import { DashboardFormat, GitProviderRoot } from '../../gitProvider/gitProviderRoot.js';
@@ -78,7 +78,7 @@ export function parseIssueRules(body: string, format: DashboardFormat): Replacem
   }
   let doc: any;
   try {
-    doc = yaml.load(yamlText);
+    doc = loadYaml(yamlText);
   } catch (e: any) {
     throw new SfError(t('replacementRulesIssueInvalidYaml', { message: e.message }));
   }
@@ -89,7 +89,7 @@ export function parseIssueRules(body: string, format: DashboardFormat): Replacem
 }
 
 export function buildIssueBody(rules: ReplacementRule[], format: DashboardFormat): string {
-  const yamlText = yaml.dump(
+  const yamlText = dumpYaml(
     { [REPLACEMENT_RULES_CONFIG_KEY]: rules.map((rule) => cleanRuleForStorage(rule)) },
     { lineWidth: -1, noRefs: true }
   );

@@ -23,7 +23,18 @@ updates:
       prefix: fix(deps)
       # no release for dev-deps
       prefix-development: chore(dev-deps)
+    # Packages that only work at the same major are upgraded in one Pull Request
+    groups:
+      salesforce-stack:
+        patterns:
+          - '@salesforce/*'
+          - '@oclif/*'
+          - 'oclif'
+      inquirer:
+        patterns:
+          - '@inquirer/*'
     ignore:
       - dependency-name: '@salesforce/dev-scripts'
-      - dependency-name: '*'
+      # @gitbeaker/rest 44 needs Node.js 24.16 or later: it would drop Node.js 22, which sfdx-hardis still supports
+      - dependency-name: '@gitbeaker/*'
         update-types: ['version-update:semver-major']

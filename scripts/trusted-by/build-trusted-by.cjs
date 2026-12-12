@@ -75,7 +75,8 @@ function checkStagedTrustedByExamples() {
 // Entries that are not approved are skipped without being checked: a draft can be incomplete.
 // The made-up ones (example: true) are kept only for a local preview, which also ignores MIN_TESTIMONIALS.
 function loadApprovedTestimonials(includeExamples) {
-  const data = yaml.load(fs.readFileSync(DATA_FILE, "utf-8")) || {};
+  // loadAll: js-yaml 5 load() throws on an empty file
+  const data = yaml.loadAll(fs.readFileSync(DATA_FILE, "utf-8"))[0] || {};
   const approved = (data.testimonials || []).filter((t) => t && t.approved === true);
   checkTestimonials(approved);
   const examples = approved.filter((t) => t.example === true);

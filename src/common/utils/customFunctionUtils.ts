@@ -1,12 +1,11 @@
 import { RESERVED_ACTION_TYPES } from '../actionsProvider/actionTypes.js';
 import c from 'chalk';
 import * as path from 'path';
-import * as yaml from 'js-yaml';
 import fs from './fsUtils.js';
 import { getConfig } from '../../config/index.js';
 import { uxLog } from './index.js';
 import { t } from './i18n.js';
-import { dumpRepositoryYaml } from './yamlUtils.js';
+import { dumpRepositoryYaml, loadYaml } from './yamlUtils.js';
 
 /**
  * Custom functions let a project package a script (node, python or bash) behind a typed
@@ -124,7 +123,7 @@ export async function readCustomFunctionsFromProjectFile(): Promise<CustomFuncti
   if (!fs.existsSync(configFile)) {
     return [];
   }
-  const doc: any = yaml.load(fs.readFileSync(configFile, 'utf-8')) || {};
+  const doc: any = loadYaml(fs.readFileSync(configFile, 'utf-8'), configFile) || {};
   const rawFunctions = doc[CUSTOM_FUNCTIONS_CONFIG_KEY];
   return Array.isArray(rawFunctions) ? rawFunctions : [];
 }
@@ -134,7 +133,7 @@ export async function writeCustomFunctionsToProjectFile(functions: CustomFunctio
   const configFile = getProjectConfigFilePath();
   let doc: any = {};
   if (fs.existsSync(configFile)) {
-    doc = yaml.load(fs.readFileSync(configFile, 'utf-8')) || {};
+    doc = loadYaml(fs.readFileSync(configFile, 'utf-8'), configFile) || {};
   }
   if (functions.length === 0) {
     delete doc[CUSTOM_FUNCTIONS_CONFIG_KEY];
@@ -399,7 +398,7 @@ export async function findActionsUsingCustomFunction(
   for (const configFile of configFiles) {
     let doc: any;
     try {
-      doc = yaml.load(fs.readFileSync(configFile, 'utf-8')) || {};
+      doc = loadYaml(fs.readFileSync(configFile, 'utf-8'), configFile) || {};
     } catch (_e) {
       // A config file that cannot be parsed is not this command's problem to report
       continue;

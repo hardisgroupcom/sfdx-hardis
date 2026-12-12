@@ -26,6 +26,7 @@ import { prompts } from '../../../../common/utils/prompts.js';
 import { writeMonitoringAgentsMd } from '../../../../common/monitoring/monitoringAgentsMd.js';
 import { getMonitoringFetchDepthLinksMarkdown } from '../../../../common/monitoring/monitoringTemplateLinks.js';
 import { ensureMonitoringMegaLinterConfig, MEGALINTER_CONFIG_FILE } from '../../../../common/monitoring/monitoringMegaLinterConfig.js';
+import { updateMonitoringGitlabCi } from '../../../../common/monitoring/monitoringGitlabCi.js';
 import { collectProfileNames, readBackupProfiles } from '../../../../common/monitoring/monitoringBackupProfiles.js';
 import {
   applyBackupDeletions,
@@ -166,6 +167,10 @@ Only the block between the \`sfdx-hardis-monitoring-agents-start\` and \`sfdx-ha
 ## MegaLinter
 
 The MegaLinter job of a monitoring pipeline reports its findings and must not fail because of them. After each backup, the command adds \`DISABLE_ERRORS: true\` to the \`.mega-linter.yml\` of the repository when the key is missing, and creates the file when the repository has none. A \`DISABLE_ERRORS\` key that is already there is never changed: write \`DISABLE_ERRORS: false\` to make the job fail on linter errors.
+
+## GitLab pipeline
+
+When the \`AUTO_UPDATE_GITLAB_CI_YML\` environment variable is set, the command replaces the \`.gitlab-ci.yml\` of the repository with the one that ships with sfdx-hardis, so the pipeline files follow the version you run. The file is left alone when it already matches. The next step of the pipeline commits it with the org state.
 
 ## Troubleshooting
 
@@ -562,6 +567,7 @@ In agent mode:
     // Written after the notification, so that an update of AGENTS.md is never reported as an org change
     await this.writeAgentsMd();
     await this.ensureMegaLinterConfig();
+    await this.updateGitlabCi();
 
     // Ask interactively only after backup is done and just before doc generation.
     if (!isCI && !agentMode && !skipDocFlagProvided) {
@@ -729,6 +735,17 @@ In agent mode:
       }
     } catch (e: any) {
       uxLog("warning", this, c.yellow(t('monitoringMegaLinterConfigNotWritten', { file: MEGALINTER_CONFIG_FILE, message: e.message })));
+    }
+  }
+
+  // The pipeline commits the file with the org state right after the backup (git add --all)
+  private async updateGitlabCi() {
+    try {
+      if ((await updateMonitoringGitlabCi()) === 'updated') {
+        uxLog("action", this, c.cyan(t('updatedGitlabCiYmlFile')));
+      }
+    } catch (e: any) {
+      uxLog("warning", this, c.yellow(t('gitlabCiYmlNotUpdated', { message: e.message })));
     }
   }
 

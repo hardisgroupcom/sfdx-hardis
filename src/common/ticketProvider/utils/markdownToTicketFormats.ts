@@ -43,7 +43,10 @@ function _lex(markdown: string): Token[] {
   return marked.lexer(String(markdown ?? ''), { gfm: true });
 }
 
-/** `marked` leaves entities as typed: `&lt;` must reach Jira and ServiceNow as `<`. */
+/**
+ * `marked` leaves entities as typed in text: `&lt;` must reach Jira and ServiceNow as `<`. Not for code
+ * spans and code blocks, whose text is literal: `&lt;` written there stays `&lt;`.
+ */
 function _decodeEntities(text: string): string {
   return String(text ?? '')
     .replace(/&#(\d+);/g, (_m, code) => String.fromCodePoint(Number(code)))
@@ -54,6 +57,14 @@ function _decodeEntities(text: string): string {
     .replace(/&#39;|&apos;/g, "'")
     .replace(/&nbsp;/g, ' ')
     .replace(/&amp;/g, '&');
+}
+
+/**
+ * Block tokens of a list item. The checkbox of a task list item is left out: the ticket formats
+ * have no checkbox, and the item reads the same without it.
+ */
+function _itemTokens(item: Tokens.ListItem): Token[] {
+  return (item.tokens || []).filter((token) => token.type !== 'checkbox');
 }
 
 /** Inline tokens of a block token, a tight list item holding them under a `text` token. */
@@ -71,6 +82,10 @@ function _inlineTokens(token: any): Token[] {
 function _mergeText(tokens: Token[] | undefined): Token[] {
   const merged: Token[] = [];
   for (const token of (tokens || []) as any[]) {
+    // The checkbox of a task list item in a loose list, inside its paragraph: see _itemTokens
+    if (token.type === 'checkbox') {
+      continue;
+    }
     const isPlain = (token.type === 'text' && !(Array.isArray(token.tokens) && token.tokens.length > 0)) || token.type === 'escape';
     const previous: any = merged[merged.length - 1];
     if (isPlain && previous?.type === 'text' && previous.merged) {
@@ -126,7 +141,7 @@ function _adfBlock(token: any): AdfNode | null {
         type: token.ordered ? 'orderedList' : 'bulletList',
         ...(token.ordered ? { attrs: { order: Number(token.start) || 1 } } : {}),
         content: token.items.map((item: Tokens.ListItem) => {
-          const content = _adfBlocks(item.tokens);
+          const content = _adfBlocks(_itemTokens(item));
           // A list item must start with a paragraph
           return { type: 'listItem', content: content.length > 0 && content[0].type === 'paragraph' ? content : [{ type: 'paragraph', content: [] }, ...content] };
         }),
@@ -170,7 +185,7 @@ function _adfInline(tokens: Token[] | undefined, marks: AdfNode['marks'] & objec
         break;
       case 'codespan':
         // The code mark only combines with a link
-        pushText(_decodeEntities(token.text), [...marks.filter((mark) => mark.type === 'link'), { type: 'code' }]);
+        pushText(token.text, [...marks.filter((mark) => mark.type === 'link'), { type: 'code' }]);
         break;
       case 'br':
         nodes.push({ type: 'hardBreak' });
@@ -234,10 +249,11 @@ function _wikiBlocks(tokens: Token[], listDepth: number, listPrefix = ''): strin
       case 'list': {
         const prefix = listPrefix + (token.ordered ? '#' : '*');
         for (const item of token.items as Tokens.ListItem[]) {
-          const [first, ...rest] = item.tokens as any[];
+          const itemTokens = _itemTokens(item) as any[];
+          const [first, ...rest] = itemTokens;
           const firstLine = first && (first.type === 'text' || first.type === 'paragraph') ? _wikiInline(_inlineTokens(first)) : '';
           parts.push(`${prefix} ${firstLine}\n`);
-          const others = first && (first.type === 'text' || first.type === 'paragraph') ? rest : item.tokens;
+          const others = first && (first.type === 'text' || first.type === 'paragraph') ? rest : itemTokens;
           parts.push(_wikiBlocks(others, listDepth + 1, prefix));
         }
         if (listDepth === 0) {
@@ -276,7 +292,7 @@ function _wikiInline(tokens: Token[] | undefined): string {
           return `[${_wikiEscape(token.text || token.href)}|${token.href}]`;
         case 'codespan':
           // A brace inside would close the monospace span early and turn the rest into markup
-          return `{{${_decodeEntities(token.text).replace(/([{}])/g, '\\$1')}}}`;
+          return `{{${String(token.text).replace(/([{}])/g, '\\$1')}}}`;
         case 'br':
           return '\\\\\n';
         case 'text':
@@ -325,7 +341,7 @@ function _plainBlocks(tokens: Token[], listDepth: number): string {
         const indent = '  '.repeat(listDepth);
         (token.items as Tokens.ListItem[]).forEach((item, index) => {
           const bullet = token.ordered ? `${(Number(token.start) || 1) + index}.` : '-';
-          const body = _plainBlocks(item.tokens, listDepth + 1).trimEnd();
+          const body = _plainBlocks(_itemTokens(item), listDepth + 1).trimEnd();
           parts.push(`${indent}${bullet} ${body.replace(/^\s+/, '')}\n`);
         });
         if (listDepth === 0) {
@@ -361,6 +377,8 @@ function _plainInline(tokens: Token[] | undefined): string {
           return token.text ? `${_decodeEntities(token.text)} (${token.href})` : token.href;
         case 'br':
           return '\n';
+        case 'codespan':
+          return token.text;
         case 'text':
           return Array.isArray(token.tokens) && token.tokens.length > 0 ? _plainInline(token.tokens) : _decodeEntities(token.text);
         default:

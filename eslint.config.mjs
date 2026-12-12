@@ -14,6 +14,15 @@ const simpleGitFactoryRestriction = {
     'Use createSimpleGit() from src/common/utils/simpleGitInstance.ts (or git() from common/utils): a bare simpleGit() drops the inherited GIT_* environment.',
 };
 
+// js-yaml 5 reads and writes some YAML differently from js-yaml 4: loadYaml() and dumpYaml() in
+// src/common/utils/yamlUtils.ts keep the js-yaml 4 results (test/common/utils/yamlCompat.test.ts).
+const jsYamlRestriction = {
+  name: 'js-yaml',
+  message:
+    'Use loadYaml() / dumpYaml() / dumpRepositoryYaml() from src/common/utils/yamlUtils.ts: they keep the js-yaml 4 values and output that existing projects rely on.',
+};
+const yamlModules = ['src/common/utils/yamlUtils.ts', 'src/common/utils/yamlCompatV4.ts'];
+
 const mochaGlobals = {
   describe: 'readonly',
   it: 'readonly',
@@ -58,7 +67,19 @@ export default [
   },
   {
     files: ['src/**/*.ts'],
-    ignores: ['src/common/utils/simpleGitInstance.ts'],
+    ignores: ['src/common/utils/simpleGitInstance.ts', ...yamlModules],
+    rules: {
+      'no-restricted-imports': ['error', { paths: [simpleGitFactoryRestriction, jsYamlRestriction] }],
+    },
+  },
+  {
+    files: ['src/common/utils/simpleGitInstance.ts'],
+    rules: {
+      'no-restricted-imports': ['error', { paths: [jsYamlRestriction] }],
+    },
+  },
+  {
+    files: yamlModules,
     rules: {
       'no-restricted-imports': ['error', { paths: [simpleGitFactoryRestriction] }],
     },
@@ -80,7 +101,7 @@ export default [
       'no-restricted-imports': [
         'error',
         {
-          paths: [simpleGitFactoryRestriction],
+          paths: [simpleGitFactoryRestriction, jsYamlRestriction],
           patterns: [
             {
               group: ['**/utils/index.js', '**/common/utils/index.js'],

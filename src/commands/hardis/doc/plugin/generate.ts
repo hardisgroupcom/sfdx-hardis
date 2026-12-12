@@ -6,7 +6,7 @@ import c from 'chalk';
 import fs from '../../../../common/utils/fsUtils.js';
 import * as path from 'path';
 import { setDeepValue } from '../../../../common/utils/objectUtils.js';
-import * as yaml from 'js-yaml';
+import { dumpYaml } from '../../../../common/utils/yamlUtils.js';
 import { uxLog } from '../../../../common/utils/index.js';
 import { PACKAGE_ROOT_DIR } from '../../../../settings.js';
 import { Config } from '@oclif/core';
@@ -261,7 +261,7 @@ In agent mode:
     let navRebuilt = false;
     if (rebuildIndex) {
       const commandsNav = this.buildCommandsNav(allCommandIds);
-      uxLog("other", this, yaml.dump(commandsNav));
+      uxLog("other", this, dumpYaml(commandsNav));
       mkdocsYml.nav = mkdocsYml.nav.map((navItem: any) => {
         if (navItem['Commands']) {
           navItem['Commands'] = commandsNav;

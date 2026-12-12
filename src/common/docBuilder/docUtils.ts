@@ -4,7 +4,7 @@ import * as path from 'path';
 import { fileURLToPath } from 'url';
 import { createHash } from 'crypto';
 
-import * as yaml from 'js-yaml';
+import { loadYaml, dumpYaml } from '../utils/yamlUtils.js';
 import { parseDocument as parseYamlDocument, isMap as isYamlMap, isSeq as isYamlSeq } from 'yaml';
 import { glob } from 'glob';
 import { SfError } from "@salesforce/core";
@@ -297,7 +297,7 @@ export function readMkDocsFile(mkdocsYmlFile: string): any {
   for (const tag of [EMOJI_TWEMOJI_TAG, EMOJI_TO_SVG_TAG, FENCE_CODE_FORMAT_TAG]) {
     mkdocsYmlStr = mkdocsYmlStr.replaceAll(tag, `'${tag}'`);
   }
-  const mkdocsYml: any = yaml.load(mkdocsYmlStr);
+  const mkdocsYml: any = loadYaml(mkdocsYmlStr);
   mkdocsYml.nav = normalizeMkDocsNav(mkdocsYml.nav);
   return mkdocsYml;
 }
@@ -438,7 +438,7 @@ export async function writeMkDocsFile(mkdocsYmlFile: string, mkdocsYml: any) {
   if (fs.existsSync(mkdocsYmlFile)) {
     mkdocsYmlStr = mergeIntoYamlText(fs.readFileSync(mkdocsYmlFile, 'utf-8'), mkdocsYml);
   } else {
-    mkdocsYmlStr = yaml.dump(mkdocsYml, { lineWidth: -1 });
+    mkdocsYmlStr = dumpYaml(mkdocsYml, { lineWidth: -1 });
   }
   for (const tag of [EMOJI_TWEMOJI_TAG, EMOJI_TO_SVG_TAG, FENCE_CODE_FORMAT_TAG]) {
     mkdocsYmlStr = mkdocsYmlStr.replaceAll(`'${tag}'`, tag);

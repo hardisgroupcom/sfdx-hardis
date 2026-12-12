@@ -17,75 +17,53 @@ reason = "minimatch 9.0.3 is pinned by @typescript-eslint/typescript-estree via 
 # https://github.com/advisories/GHSA-w3rx-r6r6-pgpr (CVE-2025-71330)
 # image-size: the JXL/HEIF box parser and the ICNS entry parser never advance the read offset when a
 # size field is 0, so a crafted image spins the event loop forever (DoS, availability only).
-# No patched release exists: OSV marks every version up to and including 2.0.2 as affected, and
-# 2.0.2 is the current latest on npm (1.2.1 is the `legacy` tag). There is nothing to upgrade to.
-# image-size 1.2.1 reaches us only through pptxgenjs 4.0.1 (`image-size "^1.2.1"`), used by
-# src/common/utils/monitoringPptxReport.ts to build the monitoring PPTX report. That report is
-# text and tables only: it never calls addImage, so the vulnerable parsers are never reached, and
-# no image bytes from an untrusted source are ever handed to the library. Remove once image-size
-# ships a fix and pptxgenjs picks it up. Added 2026-08-07.
+# image-size 1.2.1 reaches us only through pptxgenjs 4.0.1, which declares `image-size "^1.2.1"` but
+# never loads it, and every 1.x release is affected. sfdx-hardis code never imports pptxgenjs: only the
+# script the coding agent writes for the monitoring PPTX report does, and that report is text and tables.
+# Remove once pptxgenjs drops the dependency: https://github.com/gitbrent/PptxGenJS/issues/1474
 [[IgnoredVulns]]
 id = "GHSA-5p2g-fcmc-qvqq"
-reason = "image-size 1.2.1 is a transitive dependency of pptxgenjs 4.0.1; no patched version exists (all releases up to the latest 2.0.2 are affected). Our PPTX report generates text and tables only and never decodes images, so the vulnerable JXL/HEIF parser is unreachable."
+reason = "image-size 1.2.1 is declared by pptxgenjs 4.0.1, which never loads it; pptxgenjs asks for ^1.2.1 and every 1.x is affected. The monitoring PPTX report is text and tables only."
 
 [[IgnoredVulns]]
 id = "GHSA-w3rx-r6r6-pgpr"
-reason = "image-size 1.2.1 is a transitive dependency of pptxgenjs 4.0.1; no patched version exists (all releases up to the latest 2.0.2 are affected). Our PPTX report generates text and tables only and never decodes images, so the vulnerable ICNS parser is unreachable."
-
-# https://github.com/advisories/GHSA-8cw4-87c7-c6xx (CVE-2026-85063)
-# csv-parse: with the columns and group_columns_by_name options enabled, a duplicate __proto__ header
-# is treated as an existing property, an attacker-controlled array is assigned through
-# obj['__proto__'] and the prototype of the parsed record is replaced. Fixed in 7.0.2.
-# Not a direct dependency of sfdx-hardis: it reaches us through @salesforce/core ->
-# @jsforce/jsforce-node, which declares "csv-parse": "^5.5.2". jsforce-node uses it in lib/csv.js to
-# parse Bulk API CSV results, so the CSV that goes through the vulnerable parser is the one returned
-# by the user's own Salesforce org, not untrusted third-party input.
-# Fixing it here would mean overriding a dependency two majors past its declared range (5.x -> 7.x),
-# whose parser options and record/info semantics changed, with no test coverage of that path. The
-# real fix belongs upstream: remove once @jsforce/jsforce-node moves to csv-parse 7.x. Added 2026-09-09.
-# OSV reports this finding under CVE-2026-85063 with GHSA-8cw4-87c7-c6xx as an alias, and an ignore
-# only counts as used when it matches the reported id: listing the GHSA id as well fails as an unused ignore.
-[[IgnoredVulns]]
-id = "CVE-2026-85063"
-reason = "csv-parse 5.6.0 is transitive through @salesforce/core -> @jsforce/jsforce-node, which declares csv-parse ^5.5.2 and uses it to parse Bulk API results returned by the user's own org, not untrusted input. The fix is two majors past the declared range (5.x -> 7.x) with changed parser and record semantics, so it belongs upstream in jsforce-node."
+reason = "image-size 1.2.1 is declared by pptxgenjs 4.0.1, which never loads it; pptxgenjs asks for ^1.2.1 and every 1.x is affected. The monitoring PPTX report is text and tables only."
 
 # https://github.com/advisories/GHSA-g3hv-75wg-m249 (CVE-2026-118764)
 # minimatch < 11.0.1: a crafted glob pattern matched with optimizationLevel >= 2 makes the preprocessing
-# grow and burn CPU and memory. Availability only, fixed in 11.0.1 with no backport to 3.x / 5.x / 9.x / 10.x.
-# The copies come in through glob, eslint and other dependencies that declare the old majors. The patterns
-# sfdx-hardis matches come from its own code and from the project's own config files, never from an
-# attacker. Remove once the dependencies move to minimatch 11. Added 2026-10-31.
+# grow and burn CPU and memory. Availability only, fixed in 11.0.1 with no backport to 9.x / 10.x.
+# sfdx-hardis, @oclif/core and @salesforce/source-deploy-retrieve 13 are on minimatch 11. The remaining
+# runtime copies come from @cparra/apexdocs (10.2.6, and 9.0.9 through its source-deploy-retrieve 12),
+# fed with patterns from apexdocs' own code; the others are dev tooling (typescript-eslint, typedoc, c8,
+# linkinator, ts-json-schema-generator). Remove once they move to minimatch 11. Added 2026-10-31.
 [[IgnoredVulns]]
 id = "GHSA-g3hv-75wg-m249"
-reason = "minimatch DoS needs an attacker-supplied pattern; sfdx-hardis matches only patterns from its own code and the project's own config. Fixed only in 11.x, two majors past the ranges its dependencies declare."
+reason = "minimatch DoS needs an attacker-supplied pattern; the only runtime copies are under @cparra/apexdocs with its own patterns, the rest is dev tooling. Fixed only in 11.x, a major or two past the ranges they declare."
 
 # https://github.com/advisories/GHSA-3g3m-2fjr-6pw4 (CVE-2026-118773)
 # glob 9.0.0 to 14.0.1: an async walk aborted through the signal option keeps reading directories in the
-# background. sfdx-hardis never passes a signal to glob (its AbortSignal uses are all fetch calls).
-# The fix is glob 14, which moves to minimatch 11 and changes matching in edge cases across the 81
-# glob calls of sfdx-hardis: upgrade it in its own change. Added 2026-10-31.
+# background. sfdx-hardis is on glob 15. The only affected copy left is glob 10.5.0 under linkinator
+# (@salesforce/dev-scripts), dev tooling that never aborts a walk. Remove once linkinator moves to
+# glob 14.0.2 or later. Added 2026-10-31.
 [[IgnoredVulns]]
 id = "GHSA-3g3m-2fjr-6pw4"
-reason = "glob walk not stopped on abort: sfdx-hardis never aborts a glob walk. The fix is glob 14, whose matching changes need their own upgrade."
+reason = "glob walk not stopped on abort: the only affected copy is glob 10.5.0 under linkinator, dev tooling that never aborts a walk. sfdx-hardis itself is on glob 15."
 
 # https://github.com/advisories/GHSA-c859-jr93-m5j4 (CVE-2026-140006)
 # minimatch 7.4.0 to 11.0.7: minimatch.escape() leaves a leading "!" or "#" and some other characters
 # unescaped, so the escaped pattern matches more or less than the literal input. Fixed only in 11.0.8,
-# with no backport to 9.x / 10.x. The 9.0.3, 9.0.9 and 10.2.6 copies come from
-# @salesforce/source-deploy-retrieve, @cparra/apexdocs, @oclif/core and dev tooling (typescript-eslint,
-# glob 10 / 13, typedoc). The runtime ones only call minimatch() with patterns from their own code and
-# the project's own config, never minimatch.escape(); the glob versions that call escape() on these
-# majors are dev tooling, and glob 14 used at runtime is on the fixed minimatch 11.0.9. Moving the others
-# to minimatch 11 means one or two majors past the ranges they declare. Remove once they move to
-# minimatch 11.0.8. Added 2026-12-02.
+# with no backport to 9.x / 10.x. The runtime copies left are under @cparra/apexdocs (10.2.6, and 9.0.9
+# through its source-deploy-retrieve 12), which only call minimatch() with patterns from their own code,
+# never minimatch.escape(). The other copies are dev tooling (typescript-eslint, typedoc, c8 test-exclude,
+# linkinator, ts-json-schema-generator). Remove once they move to minimatch 11.0.8. Added 2026-12-02.
 [[IgnoredVulns]]
 id = "GHSA-c859-jr93-m5j4"
-reason = "minimatch.escape() output not fully escaped: the runtime dependencies on minimatch 9 / 10 never call escape(), only dev tooling does. Fixed only in 11.0.8, one or two majors past the ranges they declare."
+reason = "minimatch.escape() output not fully escaped: the only runtime copies are under @cparra/apexdocs, which never calls escape(); the rest is dev tooling. Fixed only in 11.0.8, a major or two past the ranges they declare."
 
 # https://github.com/advisories/GHSA-qxr8-q827-836c (CVE-2026-137196)
 # glob 13.0.5 to 14.0.5: ignore patterns miss the braceExpandMax limit applied to the other patterns, so
 # a crafted ignore pattern burns more CPU (DoS only). Fixed only in 14.0.6, no 13.x release has it.
-# sfdx-hardis itself is on glob 14.0.6. The 13.0.7 copy is dev tooling only: test-exclude (c8 coverage)
+# sfdx-hardis itself is on glob 15. The 13.0.7 copy is dev tooling only: test-exclude (c8 coverage)
 # and ts-json-schema-generator (@oclif/plugin-command-snapshot), whose ignore patterns come from this
 # repository's own config. Forcing them to glob 14 is a major past what they declare, with matching
 # changes. Remove once they move to glob 14.0.6. Added 2026-12-02.
@@ -98,17 +76,11 @@ reason = "glob ignore patterns without braceExpandMax (DoS): the remaining glob 
 # that minimatch re-parses without escaping braces, so a root/cwd path containing braces is
 # brace-expanded, the ignore rule stops matching and the excluded file is returned. Fixed only in
 # 14.0.6, with no backport to 7.x / 8.x / 10.x / 13.x.
-# sfdx-hardis itself is on glob 14.0.6. The 7.2.3 copy reaches the plugin through exceljs (archiver-utils,
-# and rimraf under unzipper > fstream), which never pass an ignore option to glob. The other copies are
-# dev tooling: 7.2.3 (nyc, shelljs), 8.1.0 (mocha), 10.5.0 (linkinator) of @salesforce/dev-scripts, and
-# 13.0.7 (c8 test-exclude, ts-json-schema-generator), run only on this repository's own paths and
-# patterns. Moving them to glob 14 means one or more majors past the ranges they declare.
+# sfdx-hardis itself is on glob 15. Every affected copy left is dev tooling: 7.2.3 (nyc, shelljs, rimraf),
+# 8.1.0 (mocha), 10.5.0 (linkinator) of @salesforce/dev-scripts, and 13.0.7 (c8 test-exclude,
+# ts-json-schema-generator), run only on this repository's own paths and patterns. Moving them to glob 14
+# means one or more majors past the ranges they declare.
 # Remove once those dependencies move to glob 14.0.6. Added 2026-12-06.
 [[IgnoredVulns]]
 id = "GHSA-c6wh-w8c3-cv3g"
-reason = "glob absolute ignore bypassed when root/cwd contains braces: sfdx-hardis is on the fixed glob 14.0.6; the runtime glob 7 copy under exceljs never gets an ignore option, the rest is dev tooling on this repository's own paths. Fixed only in glob 14.0.6, majors past what they declare."
-
-# unzipper under exceljs: no exceljs release takes the fixed unzipper yet. Added 2026-12-08.
-[[IgnoredVulns]]
-id = "GHSA-2756-j7rr-9464"
-reason = "unzipper Zip Slip in Extract (writing entries to disk): unzipper 0.10.14 comes only from exceljs 4.4.0 (latest, requires ^0.10.11), which calls only unzipper.Parse in its streaming WorkbookReader, never Extract, and sfdx-hardis does not use that reader. Forcing unzipper 0.12.x breaks the exceljs streaming reader. Remove when exceljs depends on unzipper >= 0.12.4."
+reason = "glob absolute ignore bypassed when root/cwd contains braces: sfdx-hardis is on glob 15 and every affected copy left is dev tooling run on this repository's own paths. Fixed only in glob 14.0.6, majors past what they declare."
