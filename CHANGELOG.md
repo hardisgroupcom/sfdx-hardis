@@ -16,6 +16,7 @@
   - GitHub, Bitbucket and Jenkins: optional settings in the CI/CD templates, so deployment checks and deployments of the same org wait for each other.
   - Azure: optional setting so the deployments of a branch run one at a time and in order.
   - GitLab: deployment checks and deployments targeting the same org no longer run at the same time.
+- [hardis:org:configure:monitoring](https://sfdx-hardis.cloudity.com/hardis/org/configure/monitoring/): in a repository that already has files, keeps them (`package.json`, Git hooks, MegaLinter and sfdx-hardis settings) and adds only the missing ones, and adds the monitoring lines its `.gitignore` lacks.
 - [hardis:doc:data-dictionary](https://sfdx-hardis.cloudity.com/hardis/doc/data-dictionary/): new mode that reads the objects and fields from the repository metadata with no org, and a Change Log sheet of the fields changed since a past git ref.
 - Docker images:
   - The Ubuntu image installs the latest Ubuntu security patches of its base packages, as the Alpine image already does.
