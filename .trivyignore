@@ -316,3 +316,9 @@ CVE-2026-144291
 # unzipper comes only from exceljs 4.4.0 (latest, declares unzipper ^0.10.11). exceljs calls only unzipper.Parse in its streaming WorkbookReader, never Extract, and sfdx-hardis does not use that reader (it writes reports with the regular Workbook API). Forcing unzipper 0.12.x breaks the exceljs streaming reader.
 # No archive is ever extracted to disk through this copy. Remove when exceljs depends on unzipper >= 0.12.4. Added 2026-12-08.
 CVE-2026-59972
+
+# https://avd.aquasec.com/nvd/cve-2024-21907
+# Newtonsoft.Json 10.0.3 (improper handling of exceptional conditions), listed in the .NET packages.config that react-native-fs 2.20.0
+# ships under the sf plugins folder. It comes from another Salesforce CLI plugin, not from sfdx-hardis, and no .NET code runs in the image.
+# Grype does not report it, trivy does.
+CVE-2024-21907
