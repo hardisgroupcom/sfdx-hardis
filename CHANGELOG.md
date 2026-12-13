@@ -2,6 +2,8 @@
 
 ## [beta] (main)
 
+## [8.29.0] 2026-12-13
+
 ### New commands
 
 - New [hardis:project:replacement:apply](https://sfdx-hardis.cloudity.com/hardis/project/replacement/apply/): write the replacement rules that are the same for every org in the sources for good, also as a `hardis:work:save` cleaning.
