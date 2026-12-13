@@ -33,9 +33,11 @@ The Orgs Manager lists every Salesforce org your computer is connected to, tells
 The orgs of one project are grouped on their own: sandboxes with their production org, scratch orgs with their Dev Hub. A group starts from two orgs of the same My Domain. A Developer Edition org that kept its generated My Domain (`orgfarm-...`) stays in **Ungrouped**.
 
 - **(1)** shows the name of the group and its number of orgs. Click the chevron to fold the group, drag the grip on its left to move it up or down.
-- **(2)** drags an org onto another group, or onto **Ungrouped** to take it out. When the row is checked, every checked org moves with it. **Move to group...** in the row menu does the same without the mouse.
-- **(3)** renames or deletes the group. Deleting a group keeps its orgs: they stay connected and move to **Ungrouped**.
-- **(4)** creates an empty group to drag orgs into.
+- **(2)** drags an org to another place in its group, onto another group, or onto **Ungrouped** to take it out. Drop it on a row to choose its place: a line shows where it lands. When the row is checked, every checked org moves with it. **Move to group...** in the row menu moves an org without the mouse.
+- **(3)** renames the group, puts its orgs back in the default order, or deletes the group. Deleting a group keeps its orgs: they stay connected and move to **Ungrouped**.
+- **(4)** creates an empty group to drag orgs into. The menu next to it puts the **Ungrouped** orgs back in the default order, or resets all your group changes: the orgs are grouped by project again, and none is disconnected.
+
+In each group, the default order is the default org, the default Dev Hub, then production, Developer Edition, sandbox and scratch orgs. Drag an org to change it.
 
 The grouping never undoes what you did: a renamed group keeps receiving the new orgs of its project, a deleted group is not built again, and an org you moved by hand stays where you put it. Groups are saved in VS Code, not in the project, and follow you to your other computers with Settings Sync.
 
