@@ -26,11 +26,15 @@ The Orgs Manager lists every Salesforce org your computer is connected to, tells
 - **(4)** marks your default org, used by every command that does not ask for one, and your default Dev Hub.
 - **(5)** flags an org whose session expired or was revoked. Reconnect it from its row menu.
 
+The **Type** column is colored like the window: red for a production org, orange for an org the CI/CD of the opened project deploys to, green for its other sandboxes, grey for a sandbox of another project, teal for a scratch org and blue for a Developer Edition. See [Per-org colors](vscode-extension-customize.md#color-vs-code-by-org-type).
+
 ## Group your orgs
 
 ![Orgs Manager groups, annotated](assets/images/annotated/vscode-guide/orgs-manager-groups.png)
 
 The orgs of one project are grouped on their own: sandboxes with their production org, scratch orgs with their Dev Hub. A group starts from two orgs of the same My Domain. A Developer Edition org that kept its generated My Domain (`orgfarm-...`) stays in **Ungrouped**.
+
+When the workspace is a sfdx-hardis project, the group of its orgs is tagged **This project**, with a colored bar on its left, and listed first until you drag the groups into your own order.
 
 - **(1)** shows the name of the group and its number of orgs. Click the chevron to fold the group, drag the grip on its left to move it up or down.
 - **(2)** drags an org to another place in its group, onto another group, or onto **Ungrouped** to take it out. Drop it on a row to choose its place: a line shows where it lands. When the row is checked, every checked org moves with it. **Move to group...** in the row menu moves an org without the mouse.

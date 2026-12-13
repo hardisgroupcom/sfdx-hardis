@@ -25,10 +25,13 @@ Every value is a regular VS Code setting prefixed with `vsCodeSfdxHardis.`, so y
 A badge in the status bar shows the type of your default org: **PROD**, **MAJOR**, **SANDBOX**, **SCRATCH** or **DEV ORG**. Click it to open the [Orgs Manager](vscode-extension-orgs-manager.md). The window is colored with the same palette as the panels, so you never confuse production with a sandbox:
 
 - **Production**: red
-- **Major sandbox** (UAT, integration...): orange
-- **Dev sandbox**: green
-- **Scratch org**: cyan
+- **Major org**, deployed by the CI/CD of the opened project (UAT, integration...): orange
+- **Sandbox** of the opened project: green
+- **Sandbox** outside the opened project, or when no sfdx-hardis project is open: grey, since nobody can tell whether the CI/CD deploys to it
+- **Scratch org**: teal
 - **Other** (Developer Edition, trial...): blue
+
+The **Type** column of the [Orgs Manager](vscode-extension-orgs-manager.md) uses the same colors.
 
 | What | Setting |
 |---|---|
