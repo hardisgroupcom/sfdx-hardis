@@ -41,7 +41,7 @@ When the workspace is a sfdx-hardis project, the group of its orgs is tagged **T
 - **(3)** renames the group, puts its orgs back in the default order, or deletes the group. Deleting a group keeps its orgs: they stay connected and move to **Ungrouped**.
 - **(4)** creates an empty group to drag orgs into. The menu next to it puts the **Ungrouped** orgs back in the default order, or resets all your group changes: the orgs are grouped by project again, and none is disconnected.
 
-In each group, the default order is the default org, the default Dev Hub, then production, Developer Edition, sandbox and scratch orgs. Drag an org to change it.
+In each group, the default order is the default org, the default Dev Hub, then production, Developer Edition, sandbox and scratch orgs. The group of the opened project follows the pipeline instead: production, then the sandboxes its CI/CD deploys to from the closest to production (preprod, uat, integration...), then the other sandboxes, Developer Edition and scratch orgs. Drag an org to change it.
 
 The grouping never undoes what you did: a renamed group keeps receiving the new orgs of its project, a deleted group is not built again, and an org you moved by hand stays where you put it. Groups are saved in VS Code, not in the project, and follow you to your other computers with Settings Sync.
 
