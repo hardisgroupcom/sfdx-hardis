@@ -1,6 +1,6 @@
 ---
 name: changelog
-description: Style rules for CHANGELOG.md entries, and how the beta section is organized (headlines of the major features first, then one group per command or feature, groups ordered by theme). Load it before any edit of CHANGELOG.md - when the user asks to update, add to, or write entries, and at the changelog step of the implement skill and agent.
+description: Style rules for CHANGELOG.md entries, and how the beta section is organized (headlines of the major features first, then one group per command or feature, groups ordered by theme, under theme headers once the section is big). Load it before any edit of CHANGELOG.md - when the user asks to update, add to, or write entries, and at the changelog step of the implement skill and agent.
 user-invocable: false
 ---
 
@@ -19,7 +19,7 @@ CHANGELOG.md entries are read by **end users** (Salesforce admins, devs, ops) de
 - **Link the command** when the entry applies to a specific command, using the standard format `[hardis:topic:action](https://sfdx-hardis.cloudity.com/hardis/topic/action/)`.
 - **Always group updates by command.** A command must appear at most once in a section. If it already has an entry (or you are adding several changes to the same command), write the command link once and put each change as a nested bullet under it - never repeat the same command link on multiple top-level lines. A single change stays on one line: `[command](url): <change>.`
 - **The same goes for a feature.** Changes to one feature that spans several commands (promotion branches, backpromote, monitoring, the VS Code DevOps Pipeline...) share one top-level bullet with the feature's doc link, and each change is a nested bullet that links the command it touches. Before adding an entry, read the whole beta section: if its command or its feature already has a line, add to that line (turning it into a group if needed) instead of writing a new one.
-- **Group with bullets, never with a header.** The command link is a top-level bullet and its changes are nested bullets under it. Never open a `###` (or any other) header for a command, however many changes it has.
+- **Group with bullets, never with a header.** The command link is a top-level bullet and its changes are nested bullets under it. Never open a `###` (or any other) header for a command, however many changes it has. The only headers allowed are the theme headers of a big beta section, see below.
 - **Add entries under `## [beta] (main)`** at the top of the file. Do not create version sections - releases set those.
 - **Sibling repositories have their own changelog, and a change made there from here updates it.** `../vscode-sfdx-hardis/CHANGELOG.md` takes its entries under `## Unreleased`. `../sfdx-hardis-training/CHANGELOG.md` has no versions and no `## Unreleased`: an entry goes under the `## YYYY-MM-DD` heading of the day it is written, and when that heading does not exist yet, it is added at the top. Always in the Pull Request of that repository, with the same style rules.
 
@@ -62,8 +62,37 @@ The beta section is read as a whole at release time. Adding an entry means leavi
    ```
 
 5. **Trim long entries when you reorganize.** A group whose lines run into paragraphs (several sentences, env vars and implementation details) is rewritten as one line for the feature and one short line per change. What only explains how it works goes to the doc page, not the changelog.
-6. **The themes are an order, not headers.** Never write a theme name in the file: the section stays a flat list of top-level bullets, with nested bullets only for the changes of a group.
-7. **Only the beta section is reorganized.** Never touch a released version section.
+6. **A small section is a flat list, a big one gets theme headers.** Count the top-level bullets of the beta section after your edit, headlines left out:
+   - **12 or fewer**: the themes are only an order. Never write a theme name: the section stays a flat list of top-level bullets.
+   - **More than 12**: organize the section under `### <Theme>` headers, in the order of the table, with the names of the table (`### New commands`, `### CI/CD pipeline`, `### Org monitoring`, `### Documentation generation`, `### Other commands`, `### Integrations`, `### Doc site and others`). Do it in the same edit, without being asked, the moment the section crosses the limit.
+   - The headlines stay first, right under `## [beta] (main)`, with no header of their own.
+   - A theme with no group gets no header. Under each header, the groups keep every rule above: one group per command or feature, newest change first.
+   - Once a section has theme headers, it keeps them until the release, even if a merge of duplicates brings it back under the limit: a section that changes shape twice is harder to review than one that stays organized.
+   - A group that fits two themes goes under the first one in the table order. A provider line (`GitHub:`, `GitLab:`...) about a CI/CD pipeline feature still goes under Integrations.
+
+   Example of a big beta section:
+
+   ```markdown
+   ## [beta] (main)
+
+   - **Replacement rules** ([doc](https://sfdx-hardis.cloudity.com/salesforce-devops-config-replacement-rules/)): <what the user gets>.
+
+   ### New commands
+
+   - New [hardis:project:replacement:apply](https://sfdx-hardis.cloudity.com/hardis/project/replacement/apply/): <change>.
+
+   ### CI/CD pipeline
+
+   - [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/):
+     - <newest change>.
+     - <older change>.
+   - [hardis:work:new](https://sfdx-hardis.cloudity.com/hardis/work/new/): <change>.
+
+   ### Integrations
+
+   - Azure Pipelines: <change>.
+   ```
+7. **Only the beta section is reorganized.** Never touch a released version section: it keeps the shape it had when it was released, headers or not.
 
 Example of a beta section after three Pull Requests on the same command and one on another:
 
