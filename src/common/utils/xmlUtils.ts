@@ -394,9 +394,16 @@ export async function removePackageXmlFilesContent(
       // so it must be detected as already existing whatever the folder it sits in
       const apiNameOnly =
         context.startsWith('no-overwrite') && ORG_UNIQUE_FOLDER_METADATA_TYPES.includes(type.name[0]);
+      // When keeping what package-no-overwrite.xml protects, the members are the patterns of that file
+      // (MyPrefix_*) and the filter holds the members of the target org, so the org member is the one to test
+      const membersArePatterns = context === 'no-overwrite-keep';
       typeMembers = typeMembers.filter((member: string) =>
         checkRemove(
-          !removeTypeMembers.some((pattern: string) => memberMatchesPattern(member, pattern, apiNameOnly)),
+          !removeTypeMembers.some((other: string) =>
+            membersArePatterns
+              ? memberMatchesPattern(other, member, apiNameOnly)
+              : memberMatchesPattern(member, other, apiNameOnly)
+          ),
           removedOnly
         )
       );

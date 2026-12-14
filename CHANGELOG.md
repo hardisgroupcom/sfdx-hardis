@@ -2,6 +2,10 @@
 
 ## [beta] (main)
 
+### CI/CD pipeline
+
+- [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/): a partial wildcard in `manifest/package-no-overwrite.xml`, like `MyPrefix_*`, now protects the matching items that exist in the target org, instead of deploying (overwriting) them.
+
 ## [8.29.0] 2026-12-13
 
 ### New commands

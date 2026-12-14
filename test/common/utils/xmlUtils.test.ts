@@ -309,6 +309,26 @@ describe('folder based metadata with an org unique API name', () => {
     expect(result.Report).to.deep.equal(['Mercury/My_Report']);
   });
 
+  it('keeps a partial wildcard of package-no-overwrite.xml that matches members of the org (issue #2604)', async () => {
+    const org = packageXmlWith({ StaticResource: ['MyPrefix_A', 'MyPrefix_B', 'Unrelated'], CustomObject: ['Account'] });
+    const result = await filterPackage(
+      packageXmlWith({ StaticResource: ['MyPrefix_*', 'Missing_*'], CustomObject: ['Acc*', 'Lead*'] }),
+      org,
+      { removedOnly: true, keepEmptyTypes: false, context: 'no-overwrite-keep' }
+    );
+    expect(result.StaticResource).to.deep.equal(['MyPrefix_*']);
+    expect(result.CustomObject).to.deep.equal(['Acc*']);
+  });
+
+  it('protects the org members that a partial wildcard of package-no-overwrite.xml matches (issue #2604)', async () => {
+    const result = await filterPackage(
+      packageXmlWith({ StaticResource: ['MyPrefix_A', 'MyPrefix_B', 'Other'] }),
+      packageXmlWith({ StaticResource: ['MyPrefix_*'] }),
+      { removedOnly: false, keepEmptyTypes: true, context: 'no-overwrite-remove' }
+    );
+    expect(result.StaticResource).to.deep.equal(['Other']);
+  });
+
   it('does not make folder entries match each other', async () => {
     const result = await filterPackage(packageXmlWith({ Report: ['Other_Folder/'] }), orgManifest, {
       removedOnly: false,
