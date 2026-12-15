@@ -5,6 +5,7 @@
 ### CI/CD pipeline
 
 - [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/): a partial wildcard in `manifest/package-no-overwrite.xml`, like `MyPrefix_*`, now protects the matching items that exist in the target org, instead of deploying (overwriting) them.
+- [data deployment actions](https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-data/): data steps can now stop at the first SFDMU warning (such as rows rejected by the Bulk API) with the opt-in `failOnWarning` parameter or the `dataFailOnWarning` key. Rows already written stay written.
 
 ### Documentation generation
 

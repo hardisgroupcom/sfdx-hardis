@@ -12,6 +12,7 @@ export class DataAction extends ActionsProvider {
   public getParameterDescriptions(): ActionParameterDescription[] {
     return [
       { name: 'sfdmuProject', path: 'parameters.sfdmuProject', flag: 'sfdmu-project', type: 'string', required: true, description: 'Name or path of the SFDMU workspace to import (scripts/data/<name>)' },
+      { name: 'failOnWarning', path: 'parameters.failOnWarning', type: 'boolean', required: false, description: 'Run SFDMU with --failonwarning so the step stops at the first SFDMU warning. When unset, the dataFailOnWarning project key applies' },
     ];
   }
 
@@ -44,6 +45,7 @@ export class DataAction extends ActionsProvider {
     if (this.customUsernameToUse) {
       importOptions.targetUsername = this.customUsernameToUse;
     }
+    importOptions.failOnWarning = cmd.parameters?.failOnWarning;
     try {
       const res = await importData(sfdmuProjectPath!, null, importOptions);
       return { statusCode: 'success', output: buildActionOutput(res) };

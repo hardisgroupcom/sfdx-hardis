@@ -1074,6 +1074,11 @@
                 "description": "Path to SFDMU project for 'data' actions",
                 "type": "string"
               },
+              "failOnWarning": {
+                "$id": "#/properties/commandsPreDeploy/items/properties/parameters/failOnWarning",
+                "description": "For 'data' actions: run SFDMU with --failonwarning. SFDMU stops at the first warning, and rows already written stay written. When unset, the dataFailOnWarning project key applies",
+                "type": "boolean"
+              },
               "communityName": {
                 "$id": "#/properties/commandsPreDeploy/items/properties/parameters/communityName",
                 "description": "Community name for 'publish-community' actions",
@@ -1425,6 +1430,11 @@
                 "$id": "#/properties/commandsPostDeploy/items/properties/parameters/sfdmuProject",
                 "description": "Path to SFDMU project for 'data' actions",
                 "type": "string"
+              },
+              "failOnWarning": {
+                "$id": "#/properties/commandsPostDeploy/items/properties/parameters/failOnWarning",
+                "description": "For 'data' actions: run SFDMU with --failonwarning. SFDMU stops at the first warning, and rows already written stay written. When unset, the dataFailOnWarning project key applies",
+                "type": "boolean"
               },
               "communityName": {
                 "$id": "#/properties/commandsPostDeploy/items/properties/parameters/communityName",
@@ -2349,6 +2359,14 @@
       },
       "title": "Custom plugins",
       "type": "array"
+    },
+    "dataFailOnWarning": {
+      "$id": "#/properties/dataFailOnWarning",
+      "default": false,
+      "description": "Run SFDMU data imports with --failonwarning. SFDMU stops at the first warning (for example rows rejected by the Bulk API), and rows already written stay written. Applies to every data import unless a data step sets parameters.failOnWarning. Default false",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-data/",
+      "title": "SFDMU fail on warning",
+      "type": "boolean"
     },
     "dataPackages": {
       "$id": "#/properties/dataPackages",
@@ -4678,6 +4696,11 @@
                 "$id": "#/properties/orgInitSteps/items/properties/parameters/sfdmuProject",
                 "description": "Path to SFDMU project for 'data' actions",
                 "type": "string"
+              },
+              "failOnWarning": {
+                "$id": "#/properties/orgInitSteps/items/properties/parameters/failOnWarning",
+                "description": "For 'data' actions: run SFDMU with --failonwarning. SFDMU stops at the first warning, and rows already written stay written. When unset, the dataFailOnWarning project key applies",
+                "type": "boolean"
               },
               "communityName": {
                 "$id": "#/properties/orgInitSteps/items/properties/parameters/communityName",
