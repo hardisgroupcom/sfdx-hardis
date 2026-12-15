@@ -1,8 +1,10 @@
 import { expect } from 'chai';
 import {
   buildDataWorkspaceObjectsSummary,
+  buildSfdmuImportCommand,
   getOrgInstanceDomain,
   isSfdmuProductionOrg,
+  resolveFailOnWarning,
   resolveSfdmuCanModify,
   SfdmuCanModifyDeps,
 } from '../../../src/common/utils/dataUtils.js';
@@ -208,6 +210,57 @@ describe('dataUtils', () => {
       const canModify = await resolveSfdmuCanModify(null, USERNAME, { conn: unqueriedConn(), promptConfirm: true }, false, deps);
       expect(canModify).to.equal('');
       expect(deps.questions).to.have.length(0);
+    });
+  });
+
+  describe('buildSfdmuImportCommand', () => {
+    it('keeps the import command unchanged when failOnWarning is off', () => {
+      const command = buildSfdmuImportCommand('/proj/scripts/data/ScratchInit', 'admin@acme.com', '', false);
+      expect(command).to.equal('sf sfdmu:run --sourceusername csvfile --targetusername admin@acme.com -p "/proj/scripts/data/ScratchInit" --noprompt');
+      expect(command).to.not.include('--failonwarning');
+    });
+
+    it('appends --failonwarning only when failOnWarning is on', () => {
+      const command = buildSfdmuImportCommand('/proj/scripts/data/ScratchInit', 'admin@acme.com', '', true);
+      expect(command).to.equal(
+        'sf sfdmu:run --sourceusername csvfile --targetusername admin@acme.com -p "/proj/scripts/data/ScratchInit" --noprompt --failonwarning'
+      );
+    });
+
+    it('keeps --canmodify and adds --failonwarning after it', () => {
+      const command = buildSfdmuImportCommand('/proj/scripts/data/ScratchInit', 'admin@acme.com', 'acme.my.salesforce.com', true);
+      expect(command).to.equal(
+        'sf sfdmu:run --sourceusername csvfile --targetusername admin@acme.com -p "/proj/scripts/data/ScratchInit" --noprompt --canmodify acme.my.salesforce.com --failonwarning'
+      );
+    });
+  });
+
+  describe('resolveFailOnWarning', () => {
+    it('step true wins over project true, false and unset', () => {
+      expect(resolveFailOnWarning(true, true)).to.equal(true);
+      expect(resolveFailOnWarning(true, false)).to.equal(true);
+      expect(resolveFailOnWarning(true, undefined)).to.equal(true);
+    });
+
+    it('step false wins over project true, false and unset', () => {
+      expect(resolveFailOnWarning(false, true)).to.equal(false);
+      expect(resolveFailOnWarning(false, false)).to.equal(false);
+      expect(resolveFailOnWarning(false, undefined)).to.equal(false);
+    });
+
+    it('unset step uses the project key', () => {
+      expect(resolveFailOnWarning(undefined, true)).to.equal(true);
+      expect(resolveFailOnWarning(undefined, false)).to.equal(false);
+    });
+
+    it('unset step and unset project give false', () => {
+      expect(resolveFailOnWarning(undefined, undefined)).to.equal(false);
+    });
+
+    it('null counts as unset, and non-boolean values never turn the option on', () => {
+      expect(resolveFailOnWarning(null, true)).to.equal(true);
+      expect(resolveFailOnWarning(null, undefined)).to.equal(false);
+      expect(resolveFailOnWarning('true', undefined)).to.equal(false);
     });
   });
 });

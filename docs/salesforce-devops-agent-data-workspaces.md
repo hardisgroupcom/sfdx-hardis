@@ -164,6 +164,8 @@ dataPackages:
     importInScratchOrgs: true
 ```
 
+To stop every data import at the first SFDMU warning, set `dataFailOnWarning: true` at the same level. It defaults to `false`. A data step can override it with `parameters.failOnWarning`.
+
 ## export.json Reference
 
 ### Root-Level Properties

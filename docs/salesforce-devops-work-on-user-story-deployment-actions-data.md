@@ -16,9 +16,10 @@ Loads records into the target org using one of the [SFDMU data workspaces](https
 
 Runs a SFDMU import for the specified project name. Typically used post-deploy to load records such as templates or reference data.
 
-| Custom parameter          | Description                       | Example         |
-|---------------------------|-----------------------------------|-----------------|
-| `parameters.sfdmuProject` | Name of the SFDMU project to run. | `EmailTemplate` |
+| Custom parameter           | Description                                                                                                          | Example         |
+|----------------------------|----------------------------------------------------------------------------------------------------------------------|-----------------|
+| `parameters.sfdmuProject`  | Name of the SFDMU project to run.                                                                                    | `EmailTemplate` |
+| `parameters.failOnWarning` | Optional. Run SFDMU with `--failonwarning`, so the step fails at the first warning. Defaults to `dataFailOnWarning`. | `true`          |
 
 ```yaml
 - id: f150d991-ecec-460a-8a0e-5f2db77ded60

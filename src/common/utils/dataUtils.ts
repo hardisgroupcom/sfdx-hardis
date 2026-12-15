@@ -99,6 +99,7 @@ export async function importData(sfdmuPath: string, commandThis: any, options: a
   uxLog("action", commandThis, c.cyan(t('importingDataFromInto', { dtl: c.green(dtl?.full_label), targetUsername })));
   // Needed for production orgs
   const canModify = await resolveSfdmuCanModify(commandThis, targetUsername, options);
+  const failOnWarning = resolveFailOnWarning(options.failOnWarning, (await getConfig('branch')).dataFailOnWarning);
   /* jscpd:ignore-start */
   await displayDataWorkspaceAndConfirm(commandThis, dtl, {
     operation: 'import',
@@ -106,13 +107,7 @@ export async function importData(sfdmuPath: string, commandThis: any, options: a
     promptConfirm: options.promptConfirm === true,
   });
   await fs.ensureDir(path.join(sfdmuPath, 'logs'));
-  const dataImportCommand =
-    'sf sfdmu:run' +
-    ` --sourceusername csvfile` +
-    ` --targetusername ${targetUsername}` + // Keep targetusername until sfdmu switches to target-org
-    ` -p "${sfdmuPath}"` +
-    ' --noprompt' +
-    (canModify ? ` --canmodify ${canModify}` : '');
+  const dataImportCommand = buildSfdmuImportCommand(sfdmuPath, targetUsername, canModify, failOnWarning);
   /* jscpd:ignore-end */
   elapseStart(`import ${dtl?.full_label}`);
   const res = await executeSfdmuCommand(dataImportCommand, commandThis, {
@@ -125,6 +120,24 @@ export async function importData(sfdmuPath: string, commandThis: any, options: a
   uxLog("log", commandThis, c.italic(c.grey(res.stdout || '')));
   elapseEnd(`import ${dtl?.full_label}`);
   return res;
+}
+
+// The data step parameter wins when set, otherwise the project key dataFailOnWarning applies, otherwise false
+export function resolveFailOnWarning(stepValue: unknown, projectValue: unknown): boolean {
+  return (stepValue ?? projectValue) === true;
+}
+
+// Builds the sfdmu:run command of an import. --failonwarning is opt-in: when off, the command is unchanged
+export function buildSfdmuImportCommand(sfdmuPath: string, targetUsername: string, canModify: string, failOnWarning: boolean): string {
+  return (
+    'sf sfdmu:run' +
+    ` --sourceusername csvfile` +
+    ` --targetusername ${targetUsername}` + // Keep targetusername until sfdmu switches to target-org
+    ` -p "${sfdmuPath}"` +
+    ' --noprompt' +
+    (canModify ? ` --canmodify ${canModify}` : '') +
+    (failOnWarning ? ' --failonwarning' : '')
+  );
 }
 
 // Delete data using sfdmu folder
