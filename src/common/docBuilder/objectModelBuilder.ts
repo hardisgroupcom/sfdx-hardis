@@ -95,7 +95,8 @@ classDef mainObject fill:#FFB3B3,stroke:#A94442,stroke-width:4px,rx:14px,ry:14px
     }
     // List all object links in the project
     const findFieldsPattern = `**/objects/**/fields/**.field-meta.xml`;
-    const matchingFieldFiles = (await glob(findFieldsPattern, { cwd: process.cwd(), ignore: GLOB_IGNORE_PATTERNS })).map(file => file.replace(/\\/g, '/'));
+    // Sorted: glob returns files in no fixed order, and the diagram's links and their linkStyle positions follow it
+    const matchingFieldFiles = (await glob(findFieldsPattern, { cwd: process.cwd(), ignore: GLOB_IGNORE_PATTERNS })).map(file => file.replace(/\\/g, '/')).sort();
     for (const fieldFile of matchingFieldFiles) {
       const objectName = fieldFile.substring(fieldFile.indexOf('objects/')).split("/")[1];
       if (objectName.endsWith("__dlm") || objectName.endsWith("__dll")) {
@@ -130,7 +131,8 @@ classDef mainObject fill:#FFB3B3,stroke:#A94442,stroke-width:4px,rx:14px,ry:14px
     }
     // Get custom objects info
     const findObjectsPattern = `**/objects/**/*.object-meta.xml`;
-    const matchingObjectFiles = (await glob(findObjectsPattern, { cwd: process.cwd(), ignore: GLOB_IGNORE_PATTERNS })).map(file => file.replace(/\\/g, '/'));
+    // Sorted, for the same reason as the field files: the diagram's nodes follow this order
+    const matchingObjectFiles = (await glob(findObjectsPattern, { cwd: process.cwd(), ignore: GLOB_IGNORE_PATTERNS })).map(file => file.replace(/\\/g, '/')).sort();
     for (const objectFile of matchingObjectFiles) {
       const objectName = path.basename(objectFile, ".object-meta.xml");
       const objectXml = fs.readFileSync(objectFile, "utf8").toString();
