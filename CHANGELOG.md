@@ -6,6 +6,10 @@
 
 - [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/): a partial wildcard in `manifest/package-no-overwrite.xml`, like `MyPrefix_*`, now protects the matching items that exist in the target org, instead of deploying (overwriting) them.
 
+### Documentation generation
+
+- [hardis:doc:project2markdown](https://sfdx-hardis.cloudity.com/hardis/doc/project2markdown/): the object diagrams list their objects and relationships in the same order on each run, so a monitoring backup no longer commits object pages that changed only in order.
+
 ## [8.29.0] 2026-12-13
 
 ### New commands
