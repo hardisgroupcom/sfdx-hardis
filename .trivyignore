@@ -322,3 +322,17 @@ CVE-2026-59972
 # ships under the sf plugins folder. It comes from another Salesforce CLI plugin, not from sfdx-hardis, and no .NET code runs in the image.
 # Grype does not report it, trivy does.
 CVE-2024-21907
+
+# https://avd.aquasec.com/nvd/cve-2026-97044 + cve-2026-97047 + cve-2026-97048 + cve-2026-97049 + cve-2026-97053
+# Go stdlib v1.27.3 compiled into the pebble binary of the Ubuntu base image (usr/bin/pebble), fixed in Go 1.26.12 / 1.27.5. Five findings from the same batch:
+#   CVE-2026-97044 IDNA: converting a long invalid Unicode hostname to ASCII burns CPU, DNS label length was not limited
+#   CVE-2026-97047 net/http: a backend returning a very large number of trailers makes ReverseProxy consume excessive resources
+#   CVE-2026-97048 net/http, ReverseProxy, mime/multipart: a crafted Content-Type or Content-Disposition header with many unused RFC 2231 continuation parameters causes excessive allocations
+#   CVE-2026-97049 net/http: a Content-Disposition header with a small field or file name in a long value is pinned entirely in memory
+#   CVE-2026-97053 net/http client: with an https:// proxy, a plain HTTP request to a target host puts the encrypted proxy connection in the pool under the target address, so a later HTTPS request to that target goes to the proxy
+# Same situation as the pebble entries above: the Go runtime is statically linked into a binary Canonical ships in ubuntu:latest, so nothing in this repo can upgrade it. It goes away when the base image is rebuilt with a patched Go. They all need pebble to parse HTTP requests or headers, run a reverse proxy, resolve hostnames or use an HTTPS proxy; pebble is Canonical's service manager, never invoked by sfdx-hardis (one-shot CI/CD CLI), so none of these code paths run. Added 2026-12-16.
+CVE-2026-97044
+CVE-2026-97047
+CVE-2026-97048
+CVE-2026-97049
+CVE-2026-97053
