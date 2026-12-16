@@ -1294,6 +1294,7 @@
   "deploymentRepositorySkipped": "Brak repozytorium wdrożeń: deploymentRepository można ustawić później w .sfdx-hardis.yml",
   "deploymentSimulationAlreadyCompleted": "Symulacja wdrożenia {{jobId}} jest już zakończona ({{status}}): brak elementów do anulowania.",
   "deploymentSimulationCancelled": "Symulacja wdrożenia {{jobId}} anulowana w org {{username}}.",
+  "deploymentStillRunningAfterWait": "Wdrożenie {{deployId}} nadal trwa w org, ale czas oczekiwania na jego wynik minął. Można je śledzić za pomocą sf project deploy report --job-id {{deployId}} lub ponownie poczekać za pomocą sf project deploy resume --job-id {{deployId}}. Aby następnym razem czekać dłużej, należy zwiększyć SFDX_DEPLOY_WAIT_MINUTES.",
   "deploymentsStats": "Wdrożenia: łącznie {{total}} ({{succeeded}} zakończonych sukcesem, {{failed}} zakończonych błędem) | Wskaźnik sukcesu: {{successRate}}% | Śr. czas trwania: {{avgDuration}} min | Śr. czas oczekiwania: {{avgPending}} min",
   "descAzureDevopsPat": "Wprowadź swój Personal Access Token Azure DevOps do uwierzytelniania API (nie będzie trwale przechowywany)",
   "descCaSignedCertificate": "External Client App należy utworzyć ręcznie w Setup; sfdx-hardis jedynie zbiera wartości dla zmiennych CI/CD.",

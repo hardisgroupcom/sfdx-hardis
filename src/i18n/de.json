@@ -1293,6 +1293,7 @@
   "deploymentRepositorySkipped": "Kein Deployment-Repository: Sie können deploymentRepository später in .sfdx-hardis.yml festlegen",
   "deploymentSimulationAlreadyCompleted": "Deployment-Simulation {{jobId}} ist bereits abgeschlossen ({{status}}): Es gibt nichts abzubrechen.",
   "deploymentSimulationCancelled": "Deployment-Simulation {{jobId}} in Org {{username}} abgebrochen.",
+  "deploymentStillRunningAfterWait": "Die Bereitstellung {{deployId}} läuft noch in der Org, aber die Wartezeit auf ihr Ergebnis ist abgelaufen. Verfolgen Sie sie mit sf project deploy report --job-id {{deployId}} oder warten Sie erneut mit sf project deploy resume --job-id {{deployId}}. Um beim nächsten Mal länger zu warten, erhöhen Sie SFDX_DEPLOY_WAIT_MINUTES.",
   "deploymentsStats": "Deployments: {{total}} gesamt ({{succeeded}} erfolgreich, {{failed}} fehlgeschlagen) | Erfolgsquote: {{successRate}}% | Durchschn. Dauer: {{avgDuration}} Min. | Durchschn. Wartezeit: {{avgPending}} Min.",
   "descAzureDevopsPat": "Geben Sie Ihr Azure DevOps Personal Access Token für die API-Authentifizierung ein (wird nicht dauerhaft gespeichert)",
   "descCaSignedCertificate": "Sie erstellen die External Client App manuell im Setup; sfdx-hardis erfasst lediglich die Werte für die CI/CD-Variablen.",

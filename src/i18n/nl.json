@@ -1294,6 +1294,7 @@
   "deploymentRepositorySkipped": "Geen deployment-repository: je kunt deploymentRepository later instellen in .sfdx-hardis.yml",
   "deploymentSimulationAlreadyCompleted": "Implementatiesimulatie {{jobId}} is al voltooid ({{status}}): er is niets te annuleren.",
   "deploymentSimulationCancelled": "Implementatiesimulatie {{jobId}} in org {{username}} geannuleerd.",
+  "deploymentStillRunningAfterWait": "De implementatie {{deployId}} loopt nog in de org, maar de wachttijd op het resultaat is verstreken. Volg de implementatie met sf project deploy report --job-id {{deployId}}, of wacht opnieuw met sf project deploy resume --job-id {{deployId}}. Verhoog SFDX_DEPLOY_WAIT_MINUTES om de volgende keer langer te wachten.",
   "deploymentsStats": "Deployments: {{total}} in totaal ({{succeeded}} geslaagd, {{failed}} mislukt) | Slagingspercentage: {{successRate}}% | Gem. duur: {{avgDuration}} min | Gem. wachttijd: {{avgPending}} min",
   "descAzureDevopsPat": "Voer je Azure DevOps Personal Access Token in voor API-authenticatie (wordt niet permanent opgeslagen)",
   "descCaSignedCertificate": "Je maakt de External Client App handmatig aan in Setup; sfdx-hardis verzamelt alleen de waarden voor de CI/CD-variabelen.",
