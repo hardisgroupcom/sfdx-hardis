@@ -4443,6 +4443,430 @@ Example: availableTargetBranches: [preprod, integration] and availableTargetBran
         </div>
     </div>
 </div>
+<div class="accordion" id="accordioncommandsPreDeploy_items_waitFor">
+    <div class="card">
+        <div class="card-header" id="headingcommandsPreDeploy_items_waitFor">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#commandsPreDeploy_items_waitFor"
+                        aria-expanded="" aria-controls="commandsPreDeploy_items_waitFor" onclick="setAnchor('#commandsPreDeploy_items_waitFor')"><span class="property-name">waitFor</span></button>
+            </h2>
+        </div>
+
+        <div id="commandsPreDeploy_items_waitFor"
+             class="collapse property-definition-div" aria-labelledby="headingcommandsPreDeploy_items_waitFor"
+             data-parent="#accordioncommandsPreDeploy_items_waitFor">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy" onclick="anchorLink('commandsPreDeploy')">commandsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items" onclick="anchorLink('commandsPreDeploy_items')">Action</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items_waitFor" onclick="anchorLink('commandsPreDeploy_items_waitFor')">waitFor</a></div><h4>Wait for</h4><span class="badge badge-dark value-type">Type: array of object</span><br/>
+<span class="description"><p>SOQL conditions to wait for after the action succeeded, in order: the next one starts when the previous one is met. Use it when the action starts work that the org finishes in the background (permission set group recalculation, decision table activation, a feature provisioned after a settings deployment), so the next action starts when the org is ready instead of after a fixed sleep. A condition not met in time makes the action fail (allowFailure applies). A failed, skipped or manual action does not wait.</p>
+</span>
+
+    
+        
+
+        
+        
+
+        <p><span class="badge badge-light restriction min-items-restriction" id="commandsPreDeploy_items_waitFor_minItems">Must contain a minimum of <code>1</code> items</span></p> <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="commandsPreDeploy_items_waitFor_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy" onclick="anchorLink('commandsPreDeploy')">commandsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items" onclick="anchorLink('commandsPreDeploy_items')">Action</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items_waitFor" onclick="anchorLink('commandsPreDeploy_items_waitFor')">waitFor</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items_waitFor_items" onclick="anchorLink('commandsPreDeploy_items_waitFor_items')">waitFor items</a></div><span class="badge badge-dark value-type">Type: object</span><br/>
+ <span class="badge badge-info no-additional">No Additional Properties</span>
+        
+
+        
+        
+
+        
+<div class="accordion" id="accordioncommandsPreDeploy_items_waitFor_items_soql">
+    <div class="card">
+        <div class="card-header" id="headingcommandsPreDeploy_items_waitFor_items_soql">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#commandsPreDeploy_items_waitFor_items_soql"
+                        aria-expanded="" aria-controls="commandsPreDeploy_items_waitFor_items_soql" onclick="setAnchor('#commandsPreDeploy_items_waitFor_items_soql')"><span class="property-name">soql</span> <span class="badge badge-warning required-property">Required</span></button>
+            </h2>
+        </div>
+
+        <div id="commandsPreDeploy_items_waitFor_items_soql"
+             class="collapse property-definition-div" aria-labelledby="headingcommandsPreDeploy_items_waitFor_items_soql"
+             data-parent="#accordioncommandsPreDeploy_items_waitFor_items_soql">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy" onclick="anchorLink('commandsPreDeploy')">commandsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items" onclick="anchorLink('commandsPreDeploy_items')">Action</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items_waitFor" onclick="anchorLink('commandsPreDeploy_items_waitFor')">waitFor</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items_waitFor_items" onclick="anchorLink('commandsPreDeploy_items_waitFor_items')">waitFor items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items_waitFor_items_soql" onclick="anchorLink('commandsPreDeploy_items_waitFor_items_soql')">soql</a></div><h4>SOQL query</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>SOQL query run on the target org until it returns the rows that until asks for. Without useToolingApi, a SELECT COUNT() query counts its total</p>
+</span>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><div id="commandsPreDeploy_items_waitFor_items_soql_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;SELECT Id FROM PermissionSetGroup WHERE Status != &#39;Updated&#39;&quot;</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordioncommandsPreDeploy_items_waitFor_items_until">
+    <div class="card">
+        <div class="card-header" id="headingcommandsPreDeploy_items_waitFor_items_until">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#commandsPreDeploy_items_waitFor_items_until"
+                        aria-expanded="" aria-controls="commandsPreDeploy_items_waitFor_items_until" onclick="setAnchor('#commandsPreDeploy_items_waitFor_items_until')"><span class="property-name">until</span> <span class="badge badge-warning required-property">Required</span></button>
+            </h2>
+        </div>
+
+        <div id="commandsPreDeploy_items_waitFor_items_until"
+             class="collapse property-definition-div" aria-labelledby="headingcommandsPreDeploy_items_waitFor_items_until"
+             data-parent="#accordioncommandsPreDeploy_items_waitFor_items_until">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy" onclick="anchorLink('commandsPreDeploy')">commandsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items" onclick="anchorLink('commandsPreDeploy_items')">Action</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items_waitFor" onclick="anchorLink('commandsPreDeploy_items_waitFor')">waitFor</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items_waitFor_items" onclick="anchorLink('commandsPreDeploy_items_waitFor_items')">waitFor items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items_waitFor_items_until" onclick="anchorLink('commandsPreDeploy_items_waitFor_items_until')">until</a></div><h4>Until</h4><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
+<span class="description"><p>no-rows waits until the query returns no row, has-rows waits until it returns at least one row</p>
+</span><div class="enum-value" id="commandsPreDeploy_items_waitFor_items_until_enum">
+            <h4>Must be one of:</h4>
+            <ul class="list-group"><li class="list-group-item enum-item">"no-rows"</li><li class="list-group-item enum-item">"has-rows"</li></ul>
+            </div>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordioncommandsPreDeploy_items_waitFor_items_useToolingApi">
+    <div class="card">
+        <div class="card-header" id="headingcommandsPreDeploy_items_waitFor_items_useToolingApi">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#commandsPreDeploy_items_waitFor_items_useToolingApi"
+                        aria-expanded="" aria-controls="commandsPreDeploy_items_waitFor_items_useToolingApi" onclick="setAnchor('#commandsPreDeploy_items_waitFor_items_useToolingApi')"><span class="property-name">useToolingApi</span></button>
+            </h2>
+        </div>
+
+        <div id="commandsPreDeploy_items_waitFor_items_useToolingApi"
+             class="collapse property-definition-div" aria-labelledby="headingcommandsPreDeploy_items_waitFor_items_useToolingApi"
+             data-parent="#accordioncommandsPreDeploy_items_waitFor_items_useToolingApi">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy" onclick="anchorLink('commandsPreDeploy')">commandsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items" onclick="anchorLink('commandsPreDeploy_items')">Action</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items_waitFor" onclick="anchorLink('commandsPreDeploy_items_waitFor')">waitFor</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items_waitFor_items" onclick="anchorLink('commandsPreDeploy_items_waitFor_items')">waitFor items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items_waitFor_items_useToolingApi" onclick="anchorLink('commandsPreDeploy_items_waitFor_items_useToolingApi')">useToolingApi</a></div><h4>Use Tooling API</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: false</span><br/>
+<span class="description"><p>Run the query with the Tooling API (for example on ApexClass or EntityDefinition)</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordioncommandsPreDeploy_items_waitFor_items_pollIntervalSeconds">
+    <div class="card">
+        <div class="card-header" id="headingcommandsPreDeploy_items_waitFor_items_pollIntervalSeconds">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#commandsPreDeploy_items_waitFor_items_pollIntervalSeconds"
+                        aria-expanded="" aria-controls="commandsPreDeploy_items_waitFor_items_pollIntervalSeconds" onclick="setAnchor('#commandsPreDeploy_items_waitFor_items_pollIntervalSeconds')"><span class="property-name">pollIntervalSeconds</span></button>
+            </h2>
+        </div>
+
+        <div id="commandsPreDeploy_items_waitFor_items_pollIntervalSeconds"
+             class="collapse property-definition-div" aria-labelledby="headingcommandsPreDeploy_items_waitFor_items_pollIntervalSeconds"
+             data-parent="#accordioncommandsPreDeploy_items_waitFor_items_pollIntervalSeconds">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy" onclick="anchorLink('commandsPreDeploy')">commandsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items" onclick="anchorLink('commandsPreDeploy_items')">Action</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items_waitFor" onclick="anchorLink('commandsPreDeploy_items_waitFor')">waitFor</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items_waitFor_items" onclick="anchorLink('commandsPreDeploy_items_waitFor_items')">waitFor items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items_waitFor_items_pollIntervalSeconds" onclick="anchorLink('commandsPreDeploy_items_waitFor_items_pollIntervalSeconds')">pollIntervalSeconds</a></div><h4>Poll interval (seconds)</h4><span class="badge badge-dark value-type">Type: integer</span> <span class="badge badge-success default-value">Default: 15</span><br/>
+<span class="description"><p>Seconds between two runs of the query. The first run is immediate</p>
+</span>
+        
+
+        
+        <p><span class="badge badge-light restriction numeric-restriction" id="commandsPreDeploy_items_waitFor_items_pollIntervalSeconds_number">Value must be greater or equal to <code>5</code></span></p>
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordioncommandsPreDeploy_items_waitFor_items_waitTimeoutMinutes">
+    <div class="card">
+        <div class="card-header" id="headingcommandsPreDeploy_items_waitFor_items_waitTimeoutMinutes">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#commandsPreDeploy_items_waitFor_items_waitTimeoutMinutes"
+                        aria-expanded="" aria-controls="commandsPreDeploy_items_waitFor_items_waitTimeoutMinutes" onclick="setAnchor('#commandsPreDeploy_items_waitFor_items_waitTimeoutMinutes')"><span class="property-name">waitTimeoutMinutes</span></button>
+            </h2>
+        </div>
+
+        <div id="commandsPreDeploy_items_waitFor_items_waitTimeoutMinutes"
+             class="collapse property-definition-div" aria-labelledby="headingcommandsPreDeploy_items_waitFor_items_waitTimeoutMinutes"
+             data-parent="#accordioncommandsPreDeploy_items_waitFor_items_waitTimeoutMinutes">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy" onclick="anchorLink('commandsPreDeploy')">commandsPreDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items" onclick="anchorLink('commandsPreDeploy_items')">Action</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items_waitFor" onclick="anchorLink('commandsPreDeploy_items_waitFor')">waitFor</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items_waitFor_items" onclick="anchorLink('commandsPreDeploy_items_waitFor_items')">waitFor items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPreDeploy_items_waitFor_items_waitTimeoutMinutes" onclick="anchorLink('commandsPreDeploy_items_waitFor_items_waitTimeoutMinutes')">waitTimeoutMinutes</a></div><h4>Timeout (minutes)</h4><span class="badge badge-dark value-type">Type: integer</span> <span class="badge badge-success default-value">Default: 30</span><br/>
+<span class="description"><p>Minutes after which the action fails if the condition is not met, with the row count of the last check</p>
+</span>
+        
+
+        
+        <p><span class="badge badge-light restriction numeric-restriction" id="commandsPreDeploy_items_waitFor_items_waitTimeoutMinutes_number">Value must be greater or equal to <code>1</code></span></p>
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+        </div>
+    </div><br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><button class="btn btn-light example-show collapsed" data-toggle="collapse" data-target="#commandsPreDeploy_items_waitFor_ex1" aria-controls="commandsPreDeploy_items_waitFor_ex1"></button><div id="commandsPreDeploy_items_waitFor_ex1" class="collapse jumbotron examples"><div class="highlight"><pre><span></span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="s2">&quot;soql&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;SELECT Id FROM PermissionSetGroup WHERE Status != &#39;Updated&#39;&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;until&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;no-rows&quot;</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="s2">&quot;soql&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;SELECT Id FROM AsyncApexJob WHERE Status IN (&#39;Queued&#39;,&#39;Preparing&#39;,&#39;Processing&#39;,&#39;Holding&#39;)&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;until&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;no-rows&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;pollIntervalSeconds&quot;</span><span class="o">:</span><span class="w"> </span><span class="mf">10</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;waitTimeoutMinutes&quot;</span><span class="o">:</span><span class="w"> </span><span class="mf">15</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="accordion" id="accordioncommandsPreDeploy_items_runOnlyOnceByOrg">
     <div class="card">
         <div class="card-header" id="headingcommandsPreDeploy_items_runOnlyOnceByOrg">
@@ -6595,6 +7019,430 @@ Example: availableTargetBranches: [preprod, integration] and availableTargetBran
         </div>
     </div>
 </div>
+<div class="accordion" id="accordioncommandsPostDeploy_items_waitFor">
+    <div class="card">
+        <div class="card-header" id="headingcommandsPostDeploy_items_waitFor">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#commandsPostDeploy_items_waitFor"
+                        aria-expanded="" aria-controls="commandsPostDeploy_items_waitFor" onclick="setAnchor('#commandsPostDeploy_items_waitFor')"><span class="property-name">waitFor</span></button>
+            </h2>
+        </div>
+
+        <div id="commandsPostDeploy_items_waitFor"
+             class="collapse property-definition-div" aria-labelledby="headingcommandsPostDeploy_items_waitFor"
+             data-parent="#accordioncommandsPostDeploy_items_waitFor">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy" onclick="anchorLink('commandsPostDeploy')">commandsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items" onclick="anchorLink('commandsPostDeploy_items')">Action</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items_waitFor" onclick="anchorLink('commandsPostDeploy_items_waitFor')">waitFor</a></div><h4>Wait for</h4><span class="badge badge-dark value-type">Type: array of object</span><br/>
+<span class="description"><p>SOQL conditions to wait for after the action succeeded, in order: the next one starts when the previous one is met. Use it when the action starts work that the org finishes in the background (permission set group recalculation, decision table activation, a feature provisioned after a settings deployment), so the next action starts when the org is ready instead of after a fixed sleep. A condition not met in time makes the action fail (allowFailure applies). A failed, skipped or manual action does not wait.</p>
+</span>
+
+    
+        
+
+        
+        
+
+        <p><span class="badge badge-light restriction min-items-restriction" id="commandsPostDeploy_items_waitFor_minItems">Must contain a minimum of <code>1</code> items</span></p> <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="commandsPostDeploy_items_waitFor_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy" onclick="anchorLink('commandsPostDeploy')">commandsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items" onclick="anchorLink('commandsPostDeploy_items')">Action</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items_waitFor" onclick="anchorLink('commandsPostDeploy_items_waitFor')">waitFor</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items_waitFor_items" onclick="anchorLink('commandsPostDeploy_items_waitFor_items')">waitFor items</a></div><span class="badge badge-dark value-type">Type: object</span><br/>
+ <span class="badge badge-info no-additional">No Additional Properties</span>
+        
+
+        
+        
+
+        
+<div class="accordion" id="accordioncommandsPostDeploy_items_waitFor_items_soql">
+    <div class="card">
+        <div class="card-header" id="headingcommandsPostDeploy_items_waitFor_items_soql">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#commandsPostDeploy_items_waitFor_items_soql"
+                        aria-expanded="" aria-controls="commandsPostDeploy_items_waitFor_items_soql" onclick="setAnchor('#commandsPostDeploy_items_waitFor_items_soql')"><span class="property-name">soql</span> <span class="badge badge-warning required-property">Required</span></button>
+            </h2>
+        </div>
+
+        <div id="commandsPostDeploy_items_waitFor_items_soql"
+             class="collapse property-definition-div" aria-labelledby="headingcommandsPostDeploy_items_waitFor_items_soql"
+             data-parent="#accordioncommandsPostDeploy_items_waitFor_items_soql">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy" onclick="anchorLink('commandsPostDeploy')">commandsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items" onclick="anchorLink('commandsPostDeploy_items')">Action</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items_waitFor" onclick="anchorLink('commandsPostDeploy_items_waitFor')">waitFor</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items_waitFor_items" onclick="anchorLink('commandsPostDeploy_items_waitFor_items')">waitFor items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items_waitFor_items_soql" onclick="anchorLink('commandsPostDeploy_items_waitFor_items_soql')">soql</a></div><h4>SOQL query</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>SOQL query run on the target org until it returns the rows that until asks for. Without useToolingApi, a SELECT COUNT() query counts its total</p>
+</span>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><div id="commandsPostDeploy_items_waitFor_items_soql_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;SELECT Id FROM PermissionSetGroup WHERE Status != &#39;Updated&#39;&quot;</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordioncommandsPostDeploy_items_waitFor_items_until">
+    <div class="card">
+        <div class="card-header" id="headingcommandsPostDeploy_items_waitFor_items_until">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#commandsPostDeploy_items_waitFor_items_until"
+                        aria-expanded="" aria-controls="commandsPostDeploy_items_waitFor_items_until" onclick="setAnchor('#commandsPostDeploy_items_waitFor_items_until')"><span class="property-name">until</span> <span class="badge badge-warning required-property">Required</span></button>
+            </h2>
+        </div>
+
+        <div id="commandsPostDeploy_items_waitFor_items_until"
+             class="collapse property-definition-div" aria-labelledby="headingcommandsPostDeploy_items_waitFor_items_until"
+             data-parent="#accordioncommandsPostDeploy_items_waitFor_items_until">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy" onclick="anchorLink('commandsPostDeploy')">commandsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items" onclick="anchorLink('commandsPostDeploy_items')">Action</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items_waitFor" onclick="anchorLink('commandsPostDeploy_items_waitFor')">waitFor</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items_waitFor_items" onclick="anchorLink('commandsPostDeploy_items_waitFor_items')">waitFor items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items_waitFor_items_until" onclick="anchorLink('commandsPostDeploy_items_waitFor_items_until')">until</a></div><h4>Until</h4><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
+<span class="description"><p>no-rows waits until the query returns no row, has-rows waits until it returns at least one row</p>
+</span><div class="enum-value" id="commandsPostDeploy_items_waitFor_items_until_enum">
+            <h4>Must be one of:</h4>
+            <ul class="list-group"><li class="list-group-item enum-item">"no-rows"</li><li class="list-group-item enum-item">"has-rows"</li></ul>
+            </div>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordioncommandsPostDeploy_items_waitFor_items_useToolingApi">
+    <div class="card">
+        <div class="card-header" id="headingcommandsPostDeploy_items_waitFor_items_useToolingApi">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#commandsPostDeploy_items_waitFor_items_useToolingApi"
+                        aria-expanded="" aria-controls="commandsPostDeploy_items_waitFor_items_useToolingApi" onclick="setAnchor('#commandsPostDeploy_items_waitFor_items_useToolingApi')"><span class="property-name">useToolingApi</span></button>
+            </h2>
+        </div>
+
+        <div id="commandsPostDeploy_items_waitFor_items_useToolingApi"
+             class="collapse property-definition-div" aria-labelledby="headingcommandsPostDeploy_items_waitFor_items_useToolingApi"
+             data-parent="#accordioncommandsPostDeploy_items_waitFor_items_useToolingApi">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy" onclick="anchorLink('commandsPostDeploy')">commandsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items" onclick="anchorLink('commandsPostDeploy_items')">Action</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items_waitFor" onclick="anchorLink('commandsPostDeploy_items_waitFor')">waitFor</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items_waitFor_items" onclick="anchorLink('commandsPostDeploy_items_waitFor_items')">waitFor items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items_waitFor_items_useToolingApi" onclick="anchorLink('commandsPostDeploy_items_waitFor_items_useToolingApi')">useToolingApi</a></div><h4>Use Tooling API</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: false</span><br/>
+<span class="description"><p>Run the query with the Tooling API (for example on ApexClass or EntityDefinition)</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordioncommandsPostDeploy_items_waitFor_items_pollIntervalSeconds">
+    <div class="card">
+        <div class="card-header" id="headingcommandsPostDeploy_items_waitFor_items_pollIntervalSeconds">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#commandsPostDeploy_items_waitFor_items_pollIntervalSeconds"
+                        aria-expanded="" aria-controls="commandsPostDeploy_items_waitFor_items_pollIntervalSeconds" onclick="setAnchor('#commandsPostDeploy_items_waitFor_items_pollIntervalSeconds')"><span class="property-name">pollIntervalSeconds</span></button>
+            </h2>
+        </div>
+
+        <div id="commandsPostDeploy_items_waitFor_items_pollIntervalSeconds"
+             class="collapse property-definition-div" aria-labelledby="headingcommandsPostDeploy_items_waitFor_items_pollIntervalSeconds"
+             data-parent="#accordioncommandsPostDeploy_items_waitFor_items_pollIntervalSeconds">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy" onclick="anchorLink('commandsPostDeploy')">commandsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items" onclick="anchorLink('commandsPostDeploy_items')">Action</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items_waitFor" onclick="anchorLink('commandsPostDeploy_items_waitFor')">waitFor</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items_waitFor_items" onclick="anchorLink('commandsPostDeploy_items_waitFor_items')">waitFor items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items_waitFor_items_pollIntervalSeconds" onclick="anchorLink('commandsPostDeploy_items_waitFor_items_pollIntervalSeconds')">pollIntervalSeconds</a></div><h4>Poll interval (seconds)</h4><span class="badge badge-dark value-type">Type: integer</span> <span class="badge badge-success default-value">Default: 15</span><br/>
+<span class="description"><p>Seconds between two runs of the query. The first run is immediate</p>
+</span>
+        
+
+        
+        <p><span class="badge badge-light restriction numeric-restriction" id="commandsPostDeploy_items_waitFor_items_pollIntervalSeconds_number">Value must be greater or equal to <code>5</code></span></p>
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordioncommandsPostDeploy_items_waitFor_items_waitTimeoutMinutes">
+    <div class="card">
+        <div class="card-header" id="headingcommandsPostDeploy_items_waitFor_items_waitTimeoutMinutes">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#commandsPostDeploy_items_waitFor_items_waitTimeoutMinutes"
+                        aria-expanded="" aria-controls="commandsPostDeploy_items_waitFor_items_waitTimeoutMinutes" onclick="setAnchor('#commandsPostDeploy_items_waitFor_items_waitTimeoutMinutes')"><span class="property-name">waitTimeoutMinutes</span></button>
+            </h2>
+        </div>
+
+        <div id="commandsPostDeploy_items_waitFor_items_waitTimeoutMinutes"
+             class="collapse property-definition-div" aria-labelledby="headingcommandsPostDeploy_items_waitFor_items_waitTimeoutMinutes"
+             data-parent="#accordioncommandsPostDeploy_items_waitFor_items_waitTimeoutMinutes">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy" onclick="anchorLink('commandsPostDeploy')">commandsPostDeploy</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items" onclick="anchorLink('commandsPostDeploy_items')">Action</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items_waitFor" onclick="anchorLink('commandsPostDeploy_items_waitFor')">waitFor</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items_waitFor_items" onclick="anchorLink('commandsPostDeploy_items_waitFor_items')">waitFor items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#commandsPostDeploy_items_waitFor_items_waitTimeoutMinutes" onclick="anchorLink('commandsPostDeploy_items_waitFor_items_waitTimeoutMinutes')">waitTimeoutMinutes</a></div><h4>Timeout (minutes)</h4><span class="badge badge-dark value-type">Type: integer</span> <span class="badge badge-success default-value">Default: 30</span><br/>
+<span class="description"><p>Minutes after which the action fails if the condition is not met, with the row count of the last check</p>
+</span>
+        
+
+        
+        <p><span class="badge badge-light restriction numeric-restriction" id="commandsPostDeploy_items_waitFor_items_waitTimeoutMinutes_number">Value must be greater or equal to <code>1</code></span></p>
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+        </div>
+    </div><br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><button class="btn btn-light example-show collapsed" data-toggle="collapse" data-target="#commandsPostDeploy_items_waitFor_ex1" aria-controls="commandsPostDeploy_items_waitFor_ex1"></button><div id="commandsPostDeploy_items_waitFor_ex1" class="collapse jumbotron examples"><div class="highlight"><pre><span></span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="s2">&quot;soql&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;SELECT Id FROM PermissionSetGroup WHERE Status != &#39;Updated&#39;&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;until&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;no-rows&quot;</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="s2">&quot;soql&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;SELECT Id FROM AsyncApexJob WHERE Status IN (&#39;Queued&#39;,&#39;Preparing&#39;,&#39;Processing&#39;,&#39;Holding&#39;)&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;until&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;no-rows&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;pollIntervalSeconds&quot;</span><span class="o">:</span><span class="w"> </span><span class="mf">10</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;waitTimeoutMinutes&quot;</span><span class="o">:</span><span class="w"> </span><span class="mf">15</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="accordion" id="accordioncommandsPostDeploy_items_runOnlyOnceByOrg">
     <div class="card">
         <div class="card-header" id="headingcommandsPostDeploy_items_runOnlyOnceByOrg">
@@ -6764,6 +7612,335 @@ Example: availableTargetBranches: [preprod, integration] and availableTargetBran
 <span class="w">        </span><span class="s2">&quot;context&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;process-deployment-only&quot;</span><span class="p">,</span>
 <span class="w">        </span><span class="s2">&quot;allowFailure&quot;</span><span class="o">:</span><span class="w"> </span><span class="kc">false</span><span class="p">,</span>
 <span class="w">        </span><span class="s2">&quot;runOnlyOnceByOrg&quot;</span><span class="o">:</span><span class="w"> </span><span class="kc">true</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">]</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiondeploymentWaitFor">
+    <div class="card">
+        <div class="card-header" id="headingdeploymentWaitFor">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#deploymentWaitFor"
+                        aria-expanded="" aria-controls="deploymentWaitFor" onclick="setAnchor('#deploymentWaitFor')"><span class="property-name">deploymentWaitFor</span></button>
+            </h2>
+        </div>
+
+        <div id="deploymentWaitFor"
+             class="collapse property-definition-div" aria-labelledby="headingdeploymentWaitFor"
+             data-parent="#accordiondeploymentWaitFor">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#deploymentWaitFor" onclick="anchorLink('deploymentWaitFor')">deploymentWaitFor</a></div><h4>Wait for the org after the deployment</h4><span class="badge badge-dark value-type">Type: array</span><br/>
+<div class="description collapse" id="collapseDescription_deploymentWaitFor">
+            <p>SOQL conditions to wait for after the metadata deployment of sf hardis:project:deploy:smart, before the post-deployment actions, in order. Use it for work that the deployment itself starts in the org (decision table activation, permission set group recalculation), which no action can wait for. A condition not met in time fails the job before any post-deployment action runs. Skipped when nothing is deployed: deployment checks, failed deployments, Pull Requests without metadata to deploy. Can be defined per branch in config/branches/.sfdx-hardis.BRANCHNAME.yml</p>
+
+        </div>
+        <div>
+            <a class="collapse-description-link collapsed" data-toggle="collapse" href="#collapseDescription_deploymentWaitFor"
+               aria-expanded="false" aria-controls="collapseDescriptiondeploymentWaitFor"
+            ></a>
+        </div>
+        
+
+        
+        
+
+        <p><span class="badge badge-light restriction min-items-restriction" id="deploymentWaitFor_minItems">Must contain a minimum of <code>1</code> items</span></p> <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="deploymentWaitFor_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#deploymentWaitFor" onclick="anchorLink('deploymentWaitFor')">deploymentWaitFor</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#deploymentWaitFor_items" onclick="anchorLink('deploymentWaitFor_items')">items</a></div><span class="badge badge-dark value-type">Type: object</span><br/>
+
+
+     <span class="badge badge-info no-additional">No Additional Properties</span>
+        
+
+        
+        
+
+        
+<div class="accordion" id="accordiondeploymentWaitFor_items_soql">
+    <div class="card">
+        <div class="card-header" id="headingdeploymentWaitFor_items_soql">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#deploymentWaitFor_items_soql"
+                        aria-expanded="" aria-controls="deploymentWaitFor_items_soql" onclick="setAnchor('#deploymentWaitFor_items_soql')"><span class="property-name">soql</span> <span class="badge badge-warning required-property">Required</span></button>
+            </h2>
+        </div>
+
+        <div id="deploymentWaitFor_items_soql"
+             class="collapse property-definition-div" aria-labelledby="headingdeploymentWaitFor_items_soql"
+             data-parent="#accordiondeploymentWaitFor_items_soql">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#deploymentWaitFor" onclick="anchorLink('deploymentWaitFor')">deploymentWaitFor</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#deploymentWaitFor_items" onclick="anchorLink('deploymentWaitFor_items')">deploymentWaitFor items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#deploymentWaitFor_items_soql" onclick="anchorLink('deploymentWaitFor_items_soql')">soql</a></div><h4>SOQL query</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>SOQL query run on the target org until it returns the rows that until asks for. Without useToolingApi, a SELECT COUNT() query counts its total</p>
+</span>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><div id="deploymentWaitFor_items_soql_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;SELECT Id FROM PermissionSetGroup WHERE Status != &#39;Updated&#39;&quot;</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiondeploymentWaitFor_items_until">
+    <div class="card">
+        <div class="card-header" id="headingdeploymentWaitFor_items_until">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#deploymentWaitFor_items_until"
+                        aria-expanded="" aria-controls="deploymentWaitFor_items_until" onclick="setAnchor('#deploymentWaitFor_items_until')"><span class="property-name">until</span> <span class="badge badge-warning required-property">Required</span></button>
+            </h2>
+        </div>
+
+        <div id="deploymentWaitFor_items_until"
+             class="collapse property-definition-div" aria-labelledby="headingdeploymentWaitFor_items_until"
+             data-parent="#accordiondeploymentWaitFor_items_until">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#deploymentWaitFor" onclick="anchorLink('deploymentWaitFor')">deploymentWaitFor</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#deploymentWaitFor_items" onclick="anchorLink('deploymentWaitFor_items')">deploymentWaitFor items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#deploymentWaitFor_items_until" onclick="anchorLink('deploymentWaitFor_items_until')">until</a></div><h4>Until</h4><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
+<span class="description"><p>no-rows waits until the query returns no row, has-rows waits until it returns at least one row</p>
+</span><div class="enum-value" id="deploymentWaitFor_items_until_enum">
+            <h4>Must be one of:</h4>
+            <ul class="list-group"><li class="list-group-item enum-item">"no-rows"</li><li class="list-group-item enum-item">"has-rows"</li></ul>
+            </div>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiondeploymentWaitFor_items_useToolingApi">
+    <div class="card">
+        <div class="card-header" id="headingdeploymentWaitFor_items_useToolingApi">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#deploymentWaitFor_items_useToolingApi"
+                        aria-expanded="" aria-controls="deploymentWaitFor_items_useToolingApi" onclick="setAnchor('#deploymentWaitFor_items_useToolingApi')"><span class="property-name">useToolingApi</span></button>
+            </h2>
+        </div>
+
+        <div id="deploymentWaitFor_items_useToolingApi"
+             class="collapse property-definition-div" aria-labelledby="headingdeploymentWaitFor_items_useToolingApi"
+             data-parent="#accordiondeploymentWaitFor_items_useToolingApi">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#deploymentWaitFor" onclick="anchorLink('deploymentWaitFor')">deploymentWaitFor</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#deploymentWaitFor_items" onclick="anchorLink('deploymentWaitFor_items')">deploymentWaitFor items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#deploymentWaitFor_items_useToolingApi" onclick="anchorLink('deploymentWaitFor_items_useToolingApi')">useToolingApi</a></div><h4>Use Tooling API</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: false</span><br/>
+<span class="description"><p>Run the query with the Tooling API (for example on ApexClass or EntityDefinition)</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiondeploymentWaitFor_items_pollIntervalSeconds">
+    <div class="card">
+        <div class="card-header" id="headingdeploymentWaitFor_items_pollIntervalSeconds">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#deploymentWaitFor_items_pollIntervalSeconds"
+                        aria-expanded="" aria-controls="deploymentWaitFor_items_pollIntervalSeconds" onclick="setAnchor('#deploymentWaitFor_items_pollIntervalSeconds')"><span class="property-name">pollIntervalSeconds</span></button>
+            </h2>
+        </div>
+
+        <div id="deploymentWaitFor_items_pollIntervalSeconds"
+             class="collapse property-definition-div" aria-labelledby="headingdeploymentWaitFor_items_pollIntervalSeconds"
+             data-parent="#accordiondeploymentWaitFor_items_pollIntervalSeconds">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#deploymentWaitFor" onclick="anchorLink('deploymentWaitFor')">deploymentWaitFor</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#deploymentWaitFor_items" onclick="anchorLink('deploymentWaitFor_items')">deploymentWaitFor items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#deploymentWaitFor_items_pollIntervalSeconds" onclick="anchorLink('deploymentWaitFor_items_pollIntervalSeconds')">pollIntervalSeconds</a></div><h4>Poll interval (seconds)</h4><span class="badge badge-dark value-type">Type: integer</span> <span class="badge badge-success default-value">Default: 15</span><br/>
+<span class="description"><p>Seconds between two runs of the query. The first run is immediate</p>
+</span>
+        
+
+        
+        <p><span class="badge badge-light restriction numeric-restriction" id="deploymentWaitFor_items_pollIntervalSeconds_number">Value must be greater or equal to <code>5</code></span></p>
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordiondeploymentWaitFor_items_waitTimeoutMinutes">
+    <div class="card">
+        <div class="card-header" id="headingdeploymentWaitFor_items_waitTimeoutMinutes">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#deploymentWaitFor_items_waitTimeoutMinutes"
+                        aria-expanded="" aria-controls="deploymentWaitFor_items_waitTimeoutMinutes" onclick="setAnchor('#deploymentWaitFor_items_waitTimeoutMinutes')"><span class="property-name">waitTimeoutMinutes</span></button>
+            </h2>
+        </div>
+
+        <div id="deploymentWaitFor_items_waitTimeoutMinutes"
+             class="collapse property-definition-div" aria-labelledby="headingdeploymentWaitFor_items_waitTimeoutMinutes"
+             data-parent="#accordiondeploymentWaitFor_items_waitTimeoutMinutes">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#deploymentWaitFor" onclick="anchorLink('deploymentWaitFor')">deploymentWaitFor</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#deploymentWaitFor_items" onclick="anchorLink('deploymentWaitFor_items')">deploymentWaitFor items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#deploymentWaitFor_items_waitTimeoutMinutes" onclick="anchorLink('deploymentWaitFor_items_waitTimeoutMinutes')">waitTimeoutMinutes</a></div><h4>Timeout (minutes)</h4><span class="badge badge-dark value-type">Type: integer</span> <span class="badge badge-success default-value">Default: 30</span><br/>
+<span class="description"><p>Minutes after which the action fails if the condition is not met, with the row count of the last check</p>
+</span>
+        
+
+        
+        <p><span class="badge badge-light restriction numeric-restriction" id="deploymentWaitFor_items_waitTimeoutMinutes_number">Value must be greater or equal to <code>1</code></span></p>
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+        </div>
+    </div><br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><button class="btn btn-light example-show collapsed" data-toggle="collapse" data-target="#deploymentWaitFor_ex1" aria-controls="deploymentWaitFor_ex1"></button><div id="deploymentWaitFor_ex1" class="collapse jumbotron examples"><div class="highlight"><pre><span></span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="s2">&quot;soql&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;SELECT Id FROM DecisionTable WHERE Status = &#39;ActivationInProgress&#39;&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;until&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;no-rows&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;pollIntervalSeconds&quot;</span><span class="o">:</span><span class="w"> </span><span class="mf">10</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;waitTimeoutMinutes&quot;</span><span class="o">:</span><span class="w"> </span><span class="mf">15</span>
 <span class="w">    </span><span class="p">}</span>
 <span class="p">]</span>
 </pre></div>
@@ -22499,6 +23676,430 @@ When this property is not defined, the steps are built from the older properties
         
 
         
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionorgInitSteps_items_waitFor">
+    <div class="card">
+        <div class="card-header" id="headingorgInitSteps_items_waitFor">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#orgInitSteps_items_waitFor"
+                        aria-expanded="" aria-controls="orgInitSteps_items_waitFor" onclick="setAnchor('#orgInitSteps_items_waitFor')"><span class="property-name">waitFor</span></button>
+            </h2>
+        </div>
+
+        <div id="orgInitSteps_items_waitFor"
+             class="collapse property-definition-div" aria-labelledby="headingorgInitSteps_items_waitFor"
+             data-parent="#accordionorgInitSteps_items_waitFor">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps" onclick="anchorLink('orgInitSteps')">orgInitSteps</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items" onclick="anchorLink('orgInitSteps_items')">Action</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items_waitFor" onclick="anchorLink('orgInitSteps_items_waitFor')">waitFor</a></div><h4>Wait for</h4><span class="badge badge-dark value-type">Type: array of object</span><br/>
+<span class="description"><p>SOQL conditions to wait for after the action succeeded, in order: the next one starts when the previous one is met. Use it when the action starts work that the org finishes in the background (permission set group recalculation, decision table activation, a feature provisioned after a settings deployment), so the next action starts when the org is ready instead of after a fixed sleep. A condition not met in time makes the action fail (allowFailure applies). A failed, skipped or manual action does not wait.</p>
+</span>
+
+    
+        
+
+        
+        
+
+        <p><span class="badge badge-light restriction min-items-restriction" id="orgInitSteps_items_waitFor_minItems">Must contain a minimum of <code>1</code> items</span></p> <span class="badge badge-info no-additional">No Additional Items</span><h4>Each item of this array must be:</h4>
+    <div class="card">
+        <div class="card-body items-definition" id="orgInitSteps_items_waitFor_items">
+            
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps" onclick="anchorLink('orgInitSteps')">orgInitSteps</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items" onclick="anchorLink('orgInitSteps_items')">Action</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items_waitFor" onclick="anchorLink('orgInitSteps_items_waitFor')">waitFor</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items_waitFor_items" onclick="anchorLink('orgInitSteps_items_waitFor_items')">waitFor items</a></div><span class="badge badge-dark value-type">Type: object</span><br/>
+ <span class="badge badge-info no-additional">No Additional Properties</span>
+        
+
+        
+        
+
+        
+<div class="accordion" id="accordionorgInitSteps_items_waitFor_items_soql">
+    <div class="card">
+        <div class="card-header" id="headingorgInitSteps_items_waitFor_items_soql">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#orgInitSteps_items_waitFor_items_soql"
+                        aria-expanded="" aria-controls="orgInitSteps_items_waitFor_items_soql" onclick="setAnchor('#orgInitSteps_items_waitFor_items_soql')"><span class="property-name">soql</span> <span class="badge badge-warning required-property">Required</span></button>
+            </h2>
+        </div>
+
+        <div id="orgInitSteps_items_waitFor_items_soql"
+             class="collapse property-definition-div" aria-labelledby="headingorgInitSteps_items_waitFor_items_soql"
+             data-parent="#accordionorgInitSteps_items_waitFor_items_soql">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps" onclick="anchorLink('orgInitSteps')">orgInitSteps</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items" onclick="anchorLink('orgInitSteps_items')">Action</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items_waitFor" onclick="anchorLink('orgInitSteps_items_waitFor')">waitFor</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items_waitFor_items" onclick="anchorLink('orgInitSteps_items_waitFor_items')">waitFor items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items_waitFor_items_soql" onclick="anchorLink('orgInitSteps_items_waitFor_items_soql')">soql</a></div><h4>SOQL query</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>SOQL query run on the target org until it returns the rows that until asks for. Without useToolingApi, a SELECT COUNT() query counts its total</p>
+</span>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><div id="orgInitSteps_items_waitFor_items_soql_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;SELECT Id FROM PermissionSetGroup WHERE Status != &#39;Updated&#39;&quot;</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionorgInitSteps_items_waitFor_items_until">
+    <div class="card">
+        <div class="card-header" id="headingorgInitSteps_items_waitFor_items_until">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#orgInitSteps_items_waitFor_items_until"
+                        aria-expanded="" aria-controls="orgInitSteps_items_waitFor_items_until" onclick="setAnchor('#orgInitSteps_items_waitFor_items_until')"><span class="property-name">until</span> <span class="badge badge-warning required-property">Required</span></button>
+            </h2>
+        </div>
+
+        <div id="orgInitSteps_items_waitFor_items_until"
+             class="collapse property-definition-div" aria-labelledby="headingorgInitSteps_items_waitFor_items_until"
+             data-parent="#accordionorgInitSteps_items_waitFor_items_until">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps" onclick="anchorLink('orgInitSteps')">orgInitSteps</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items" onclick="anchorLink('orgInitSteps_items')">Action</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items_waitFor" onclick="anchorLink('orgInitSteps_items_waitFor')">waitFor</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items_waitFor_items" onclick="anchorLink('orgInitSteps_items_waitFor_items')">waitFor items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items_waitFor_items_until" onclick="anchorLink('orgInitSteps_items_waitFor_items_until')">until</a></div><h4>Until</h4><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
+<span class="description"><p>no-rows waits until the query returns no row, has-rows waits until it returns at least one row</p>
+</span><div class="enum-value" id="orgInitSteps_items_waitFor_items_until_enum">
+            <h4>Must be one of:</h4>
+            <ul class="list-group"><li class="list-group-item enum-item">"no-rows"</li><li class="list-group-item enum-item">"has-rows"</li></ul>
+            </div>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionorgInitSteps_items_waitFor_items_useToolingApi">
+    <div class="card">
+        <div class="card-header" id="headingorgInitSteps_items_waitFor_items_useToolingApi">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#orgInitSteps_items_waitFor_items_useToolingApi"
+                        aria-expanded="" aria-controls="orgInitSteps_items_waitFor_items_useToolingApi" onclick="setAnchor('#orgInitSteps_items_waitFor_items_useToolingApi')"><span class="property-name">useToolingApi</span></button>
+            </h2>
+        </div>
+
+        <div id="orgInitSteps_items_waitFor_items_useToolingApi"
+             class="collapse property-definition-div" aria-labelledby="headingorgInitSteps_items_waitFor_items_useToolingApi"
+             data-parent="#accordionorgInitSteps_items_waitFor_items_useToolingApi">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps" onclick="anchorLink('orgInitSteps')">orgInitSteps</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items" onclick="anchorLink('orgInitSteps_items')">Action</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items_waitFor" onclick="anchorLink('orgInitSteps_items_waitFor')">waitFor</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items_waitFor_items" onclick="anchorLink('orgInitSteps_items_waitFor_items')">waitFor items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items_waitFor_items_useToolingApi" onclick="anchorLink('orgInitSteps_items_waitFor_items_useToolingApi')">useToolingApi</a></div><h4>Use Tooling API</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: false</span><br/>
+<span class="description"><p>Run the query with the Tooling API (for example on ApexClass or EntityDefinition)</p>
+</span>
+        
+
+        
+        
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionorgInitSteps_items_waitFor_items_pollIntervalSeconds">
+    <div class="card">
+        <div class="card-header" id="headingorgInitSteps_items_waitFor_items_pollIntervalSeconds">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#orgInitSteps_items_waitFor_items_pollIntervalSeconds"
+                        aria-expanded="" aria-controls="orgInitSteps_items_waitFor_items_pollIntervalSeconds" onclick="setAnchor('#orgInitSteps_items_waitFor_items_pollIntervalSeconds')"><span class="property-name">pollIntervalSeconds</span></button>
+            </h2>
+        </div>
+
+        <div id="orgInitSteps_items_waitFor_items_pollIntervalSeconds"
+             class="collapse property-definition-div" aria-labelledby="headingorgInitSteps_items_waitFor_items_pollIntervalSeconds"
+             data-parent="#accordionorgInitSteps_items_waitFor_items_pollIntervalSeconds">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps" onclick="anchorLink('orgInitSteps')">orgInitSteps</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items" onclick="anchorLink('orgInitSteps_items')">Action</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items_waitFor" onclick="anchorLink('orgInitSteps_items_waitFor')">waitFor</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items_waitFor_items" onclick="anchorLink('orgInitSteps_items_waitFor_items')">waitFor items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items_waitFor_items_pollIntervalSeconds" onclick="anchorLink('orgInitSteps_items_waitFor_items_pollIntervalSeconds')">pollIntervalSeconds</a></div><h4>Poll interval (seconds)</h4><span class="badge badge-dark value-type">Type: integer</span> <span class="badge badge-success default-value">Default: 15</span><br/>
+<span class="description"><p>Seconds between two runs of the query. The first run is immediate</p>
+</span>
+        
+
+        
+        <p><span class="badge badge-light restriction numeric-restriction" id="orgInitSteps_items_waitFor_items_pollIntervalSeconds_number">Value must be greater or equal to <code>5</code></span></p>
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionorgInitSteps_items_waitFor_items_waitTimeoutMinutes">
+    <div class="card">
+        <div class="card-header" id="headingorgInitSteps_items_waitFor_items_waitTimeoutMinutes">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#orgInitSteps_items_waitFor_items_waitTimeoutMinutes"
+                        aria-expanded="" aria-controls="orgInitSteps_items_waitFor_items_waitTimeoutMinutes" onclick="setAnchor('#orgInitSteps_items_waitFor_items_waitTimeoutMinutes')"><span class="property-name">waitTimeoutMinutes</span></button>
+            </h2>
+        </div>
+
+        <div id="orgInitSteps_items_waitFor_items_waitTimeoutMinutes"
+             class="collapse property-definition-div" aria-labelledby="headingorgInitSteps_items_waitFor_items_waitTimeoutMinutes"
+             data-parent="#accordionorgInitSteps_items_waitFor_items_waitTimeoutMinutes">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps" onclick="anchorLink('orgInitSteps')">orgInitSteps</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items" onclick="anchorLink('orgInitSteps_items')">Action</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items_waitFor" onclick="anchorLink('orgInitSteps_items_waitFor')">waitFor</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items_waitFor_items" onclick="anchorLink('orgInitSteps_items_waitFor_items')">waitFor items</a>
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#orgInitSteps_items_waitFor_items_waitTimeoutMinutes" onclick="anchorLink('orgInitSteps_items_waitFor_items_waitTimeoutMinutes')">waitTimeoutMinutes</a></div><h4>Timeout (minutes)</h4><span class="badge badge-dark value-type">Type: integer</span> <span class="badge badge-success default-value">Default: 30</span><br/>
+<span class="description"><p>Minutes after which the action fails if the condition is not met, with the row count of the last check</p>
+</span>
+        
+
+        
+        <p><span class="badge badge-light restriction numeric-restriction" id="orgInitSteps_items_waitFor_items_waitTimeoutMinutes_number">Value must be greater or equal to <code>1</code></span></p>
+
+        
+            </div>
+        </div>
+    </div>
+</div>
+        </div>
+    </div><br/>
+<div class="badge badge-secondary">Example:</div>
+<br/><button class="btn btn-light example-show collapsed" data-toggle="collapse" data-target="#orgInitSteps_items_waitFor_ex1" aria-controls="orgInitSteps_items_waitFor_ex1"></button><div id="orgInitSteps_items_waitFor_ex1" class="collapse jumbotron examples"><div class="highlight"><pre><span></span><span class="p">[</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="s2">&quot;soql&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;SELECT Id FROM PermissionSetGroup WHERE Status != &#39;Updated&#39;&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;until&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;no-rows&quot;</span>
+<span class="w">    </span><span class="p">},</span>
+<span class="w">    </span><span class="p">{</span>
+<span class="w">        </span><span class="s2">&quot;soql&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;SELECT Id FROM AsyncApexJob WHERE Status IN (&#39;Queued&#39;,&#39;Preparing&#39;,&#39;Processing&#39;,&#39;Holding&#39;)&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;until&quot;</span><span class="o">:</span><span class="w"> </span><span class="s2">&quot;no-rows&quot;</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;pollIntervalSeconds&quot;</span><span class="o">:</span><span class="w"> </span><span class="mf">10</span><span class="p">,</span>
+<span class="w">        </span><span class="s2">&quot;waitTimeoutMinutes&quot;</span><span class="o">:</span><span class="w"> </span><span class="mf">15</span>
+<span class="w">    </span><span class="p">}</span>
+<span class="p">]</span>
+</pre></div>
+</div>
             </div>
         </div>
     </div>

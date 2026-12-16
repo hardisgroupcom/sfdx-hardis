@@ -111,6 +111,7 @@ Each action is an object with the following required and optional properties.
 | `includeTargetBranches` | array   |    No     | Run the action only when the deployment targets one of these branches. See [Choose the target orgs](#choose-the-target-orgs).                                                                    |
 | `excludeTargetBranches` | array   |    No     | Run the action on every target branch except these ones. See [Choose the target orgs](#choose-the-target-orgs).                                                                                  |
 | `allowFailure`          | boolean |    No     | If true and the action fails, the deployment continues and the action is reported as a warning (⚠️) instead of a failure. It runs again on the next deployment, like a failed action.            |
+| `waitFor`               | array   |    No     | SOQL conditions to wait for after the action succeeded. See [Wait for an org condition](#wait-for-an-org-condition).                                                                            |
 | `runOnlyOnceByOrg`      | boolean |    No     | Default: `true`. If true, the action runs only once per target org. Execution state is tracked in a dedicated "Deployment Actions" PR comment (see below), no Salesforce custom object required. |
 | `movedFrom`             | integer |    No     | Number of the Pull Request the action was moved from, to fix its definition after it failed. See [Recover a failed action](#recover-a-failed-action).                                            |
 
@@ -214,6 +215,47 @@ The id, the label, the Pull Request, `context`, the branch filters, `allowFailur
 - The **Next promotion** mode of the VS Code Deployment Actions tab and the Backpromote panel show which actions run once with an identical one.
 
 </details>
+
+### Wait for an org condition
+
+Some actions start work that the org finishes in the background: Apex jobs enqueued by a script, a feature provisioned after a settings change. Add `waitFor` to that action: once it succeeded, its SOQL conditions are checked in order, and the next action starts when they are all met.
+
+```yaml
+commandsPostDeploy:
+  - id: recalculate-territories
+    label: Recalculate the territories
+    type: apex
+    parameters:
+      apexScript: scripts/apex/recalculate-territories.apex
+    waitFor:
+      - soql: "SELECT Id FROM AsyncApexJob WHERE Status IN ('Queued','Preparing','Processing','Holding')"
+        until: no-rows          # or has-rows
+        useToolingApi: false    # default false
+        pollIntervalSeconds: 10 # default 15, minimum 5
+        waitTimeoutMinutes: 10  # default 30
+```
+
+- The query runs on the target org, at once and then every `pollIntervalSeconds`. `until: no-rows` waits until it returns no row, `until: has-rows` until it returns at least one. Without `useToolingApi`, a `SELECT COUNT()` query counts its total.
+- A condition not met within `waitTimeoutMinutes` makes the action fail, with the row count of the last check: `allowFailure` applies, and the action runs again at the next deployment like any failed action.
+- A query that cannot succeed (unknown object or field, malformed query, missing access) fails the action at once. Other errors are tolerated for 2 checks in a row.
+- A failed, skipped or manual action does not wait, nor does a deployment check that only read the org.
+
+### Wait for the org after the deployment
+
+The metadata deployment can start work in the org too, for example the activation of the decision tables it deployed. That work belongs to no action. Define `deploymentWaitFor` in `config/.sfdx-hardis.yml`, or in a branch config file to wait in some orgs only: after the metadata deployment, and before the first post-deployment action, its conditions are checked the same way as a `waitFor`.
+
+```yaml
+deploymentWaitFor:
+  - soql: "SELECT Id FROM DecisionTable WHERE Status = 'ActivationInProgress'"
+    until: no-rows
+    pollIntervalSeconds: 10
+    waitTimeoutMinutes: 15
+```
+
+- A condition not met in time fails the job before any post-deployment action runs. Run the job again once the org is ready.
+- No wait when nothing was deployed: deployment checks, failed deployments, and Pull Requests with no metadata to deploy. A Quick Deploy and a delta deployment wait like a full one.
+- The conditions are checked before the deployment starts, in deployment checks too: a wrong condition fails the check, not the deployment after the merge.
+- With [split deployment jobs](salesforce-devops-config-danger-zone.md#split-deployment-jobs), the wait runs in the job that deploys the metadata.
 
 ### Choose the target orgs
 

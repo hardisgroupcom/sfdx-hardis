@@ -826,7 +826,7 @@ export async function executeBackpromoteActions(options: {
     let status: BackpromoteActionRow['status'] = 'success';
     try {
       uxLog('action', options.commandThis, c.cyan(t('backpromoteRunningAction', { label: action.label })));
-      const result = await actionInstance.run(action);
+      const result = await actionInstance.runWithWaitFor(action);
       const code = result?.statusCode || 'success';
       if (code === 'manual') {
         status = 'pending';

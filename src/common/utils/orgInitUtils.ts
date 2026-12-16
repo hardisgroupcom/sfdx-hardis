@@ -11,6 +11,7 @@ import { uxLogTableWithReport } from './filesUtils.js';
 import fs from './fsUtils.js';
 import { t } from './i18n.js';
 import { getTargetBranchName } from './targetBranchUtils.js';
+import { listWaitForDefinitionErrors } from './waitForUtils.js';
 
 export type OrgInitOrgType = 'scratch' | 'sandbox';
 
@@ -675,16 +676,21 @@ async function checkOrgInitStepType(step: PrePostCommand): Promise<string[]> {
 
 async function checkBuiltInStepParameters(step: PrePostCommand): Promise<string[]> {
   const type = String(step.type);
+  // validateActionParameters checks waitFor for the other types
+  const waitForErrors = listWaitForDefinitionErrors(step);
   if (type === 'install-packages') {
-    return [];
+    return waitForErrors;
   }
   if (type === 'deploy-sources') {
-    return (step.orgTypes || []).includes('sandbox') ? [t('orgInitDeploySourcesScratchOnly', { label: step.label })] : [];
+    return [
+      ...((step.orgTypes || []).includes('sandbox') ? [t('orgInitDeploySourcesScratchOnly', { label: step.label })] : []),
+      ...waitForErrors,
+    ];
   }
   if (type === 'assign-permission-sets') {
     const permissionSets = step.parameters?.permissionSets;
     const hasPermissionSets = Array.isArray(permissionSets) ? permissionSets.length > 0 : !!permissionSets;
-    return hasPermissionSets ? [] : [t('orgInitNoPermissionSets', { label: step.label })];
+    return [...(hasPermissionSets ? [] : [t('orgInitNoPermissionSets', { label: step.label })]), ...waitForErrors];
   }
   const { validateActionParameters } = await import('./actionUtils.js');
   return await validateActionParameters(step);
@@ -775,7 +781,7 @@ async function runOneStep(step: PrePostCommand, options: OrgInitRunOptions): Pro
     provider.customUsernameToUse = options.orgUsername;
   }
   try {
-    return await provider.run(cmd);
+    return await provider.runWithWaitFor(cmd);
   } catch (e) {
     uxLog('error', this, c.red(`[OrgInit] ${(e as Error).message}`));
     return { statusCode: 'failed', output: buildActionOutput(e) || (e as Error).message };

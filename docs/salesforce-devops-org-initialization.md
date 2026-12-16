@@ -67,8 +67,39 @@ Each step also has:
 - **Org types**: scratch orgs, sandboxes, or both.
 - **Continue on error** (`allowFailure`): a failed step is reported as a warning and the next steps run. Without it, a failure stops the initialization.
 - **Run when filling the pool** (`runAtPoolFill`, on by default).
+- **Wait for** (`waitFor`): SOQL conditions the step waits for after it succeeded. See [Wait for an org condition](#wait-for-an-org-condition).
 
 While the steps run, `SF_TARGET_ORG`, `SFDX_HARDIS_ORG_USERNAME` and `SFDX_HARDIS_ORG_TYPE` (`scratch` or `sandbox`) point to the org, so your scripts know where they run.
+
+### Wait for an org condition
+
+Some work goes on in the org after the step that started it ends: permission set group recalculation, decision table activation, Apex jobs queued by the sources, a feature provisioned after a settings deployment. The next step then passes or fails depending on timing. Add `waitFor` to the step that starts the work: once it succeeded, its SOQL conditions are checked in order, and the next step starts when they are all met.
+
+```yaml
+orgInitSteps:
+  - id: deploy-sources
+    label: Deploy project sources
+    type: deploy-sources
+    waitFor:
+      # Permission set groups recalculated
+      - soql: "SELECT Id FROM PermissionSetGroup WHERE Status != 'Updated'"
+        until: no-rows          # or has-rows
+      # Apex jobs queued by the sources done
+      - soql: "SELECT Id FROM AsyncApexJob WHERE Status IN ('Queued','Preparing','Processing','Holding')"
+        until: no-rows
+        useToolingApi: false    # default false
+        pollIntervalSeconds: 15 # default 15, minimum 5
+        waitTimeoutMinutes: 30  # default 30
+```
+
+- The first check runs at once, then one every `pollIntervalSeconds`.
+- `until: no-rows` waits until the query returns no row, `until: has-rows` until it returns at least one. Without `useToolingApi`, a `SELECT COUNT()` query counts its total.
+- When `waitTimeoutMinutes` is reached, the step fails with the row count of the last check. With `allowFailure: true` the next steps still run.
+- A query that cannot succeed (unknown object or field, malformed query, missing access) fails the step at once. Other errors are tolerated for 2 checks in a row.
+- A failed step does not wait: its error is reported as is.
+- The work started by the sources of a scratch org taken from the pool is not a step: put the `waitFor` on the first step with `runAtPoolFill: false`.
+
+`waitFor` works the same on [deployment actions](salesforce-devops-work-on-user-story-deployment-actions.md#wait-for-an-org-condition).
 
 ### The scratch org definition
 
