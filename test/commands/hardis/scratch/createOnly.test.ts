@@ -1,3 +1,4 @@
+import { t } from '../../../../src/common/utils/i18n.js';
 import { mock } from 'node:test';
 import { ChildProcess } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -18,7 +19,7 @@ const definition = { edition: 'Developer', orgName: 'Example' };
 function probe() {
   const calls: any[] = [];
   const command = Object.assign(Object.create(ScratchCreate.prototype), {
-    argv: ['--create-only', '--target-dev-hub', username],
+    argv: ['--create-only', '--skip-hardis-hooks', '--target-dev-hub', username],
     parse: async () => ({ flags: { 'create-only': true, 'target-dev-hub': hub } }),
     initConfig: () => { throw new Error('normal initialization'); },
     configInfo: { poolConfig: {}, scratchOrgSnapshot: {}, orgInitSteps: [] },
@@ -118,7 +119,7 @@ describe('create-only lifecycle', () => {
       'prerun/check-dependencies', 'postrun/store-cache', 'finally/notify']) {
       const { default: hook } = await import('../../../../src/hooks/' + path + '.js');
       const id = 'hardis:scratch:create';
-      const options = { argv: ['--create-only'], ...(path.startsWith('init/') ? { id } : { Command: { id } }),
+      const options = { argv: ['--skip-hardis-hooks'], ...(path.startsWith('init/') ? { id } : { Command: { id } }),
         get config(): never { throw new Error('Unexpected hook configuration access'); } };
       await hook(options);
     }
@@ -222,5 +223,22 @@ describe('create-only project and local state', () => {
     command.stepsConfig = () => { calls.push('steps'); throw new Error('stop'); };
     await failure(command);
     expect(calls).to.deep.equal(['init', username, 'update', 'steps']);
+  });
+});
+
+describe('create-only needs the generic hooks flag', () => {
+  it('rejects --create-only without --skip-hardis-hooks before signup', async () => {
+    const { command, calls } = probe();
+    command.argv = ['--create-only', '--target-dev-hub', username];
+    expect(await failure(command)).to.equal(t('scratchCreateOnlyNeedsSkipHooks'));
+    expect(calls).to.have.length(0);
+  });
+
+  it('rejects --skip-hardis-hooks only supplied by a flags file', async () => {
+    const { command, calls } = probe();
+    command.argv = [];
+    command.parse = async () => ({ flags: { 'skip-hardis-hooks': true } });
+    expect(await failure(command)).to.equal(t('scratchSkipHardisHooksInvalid'));
+    expect(calls).to.have.length(0);
   });
 });

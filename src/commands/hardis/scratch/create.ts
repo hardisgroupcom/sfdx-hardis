@@ -3,7 +3,7 @@ import { SfCommand, Flags, requiredHubFlagWithDeprecations } from '@salesforce/s
 import { AuthInfo, ConfigAggregator, Messages, Org, scratchOrgCreate, SfError, StateAggregator } from '@salesforce/core';
 import { AnyJson } from '@salesforce/ts-types';
 import c from 'chalk';
-import { hasCreateOnlyFlag } from '../../../hooks/isCreateOnly.js';
+import { hasSkipHardisHooksFlag } from '../../../hooks/skipHardisHooks.js';
 import { assert } from 'console';
 import fs from '../../../common/utils/fsUtils.js';
 import { dateHelper } from '../../../common/utils/dateHelper.js';
@@ -59,6 +59,11 @@ import { t } from '../../../common/utils/i18n.js';
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('sfdx-hardis', 'org');
 
+// Read from argv because lifecycle hooks run before flags are parsed.
+function hasCreateOnlyFlag(argv: readonly string[]): boolean {
+  return argv.some((arg) => arg === '--create-only' || arg.startsWith('--create-only='));
+}
+
 export default class ScratchCreate extends SfCommand<any> {
   public static title = 'Create and initialize scratch org';
 
@@ -111,7 +116,7 @@ The command's technical implementation involves:
 
 ### Create Only Mode
 
-Use \`SCRATCH_ORG_ALIAS=fresh-test sf hardis:scratch:create --create-only --target-dev-hub hub@example.com --json\` for a fresh one-day org. Pass this flag directly on the command line. Supply the authenticated Dev Hub username and an unused alias. The command uses \`config/project-scratch-def.json\` as supplied, skips Hardis hooks, pools, snapshots and initialization, and leaves defaults and passwords alone. Success returns \`{ "created": true }\`. Use the alias only with commands that honor explicit targeting. Check the Dev Hub before retrying an uncertain signup.
+Use \`SCRATCH_ORG_ALIAS=fresh-test sf hardis:scratch:create --create-only --skip-hardis-hooks --target-dev-hub hub@example.com --json\` for a fresh one-day org. Pass this flag and \`--skip-hardis-hooks\` directly on the command line. Without \`--skip-hardis-hooks\` the command refuses to run, because Hardis hooks run before flags are parsed. Supply the authenticated Dev Hub username and an unused alias. The command uses \`config/project-scratch-def.json\` as supplied, skips Hardis hooks, pools, snapshots and initialization, and leaves defaults and passwords alone. Success returns \`{ "created": true }\`. Use the alias only with commands that honor explicit targeting. Check the Dev Hub before retrying an uncertain signup.
 
 The project and environment Dev Hub aliases must resolve to that username. Neither default may name the new alias. Configured pools, snapshots, initialization steps or command hooks are incompatible. Salesforce Core writes a local resume record after submission, including the definition, hub and alias. It removes the record on success. A failure may leave recovery data, authentication or an alias behind. Preserve these records and check the Dev Hub manually before retrying. Hardis never retries or deletes the org in this mode.
 
@@ -132,7 +137,7 @@ In agent mode:
   public static examples = [
     '$ sf hardis:scratch:create',
     '$ sf hardis:scratch:create --agent',
-    '$ SCRATCH_ORG_ALIAS=fresh-test sf hardis:scratch:create --create-only --target-dev-hub hub@example.com --json',
+    '$ SCRATCH_ORG_ALIAS=fresh-test sf hardis:scratch:create --create-only --skip-hardis-hooks --target-dev-hub hub@example.com --json',
   ];
 
   // public static args = [{name: 'file'}];
@@ -141,6 +146,10 @@ In agent mode:
     'create-only': Flags.boolean({
       description: t('scratchCreateOnly'),
       exclusive: ['flags-dir', 'pool', 'forcenew', 'websocket', 'skipauth', 'debug'],
+    }),
+    'skip-hardis-hooks': Flags.boolean({
+      description: t('skipHardisHooks'),
+      default: false,
     }),
     forcenew: Flags.boolean({
       char: 'n',
@@ -210,6 +219,10 @@ In agent mode:
     // A flags directory is expanded only after hooks run. Never fall through to normal creation.
     if (flags['create-only']) {
       throw new SfError(t('scratchCreateOnlyInvalid'));
+    }
+    // Same rule for the hooks flag: a value that only came from a flags file arrived after the hooks ran.
+    if (flags['skip-hardis-hooks'] && !hasSkipHardisHooksFlag(this.argv)) {
+      throw new SfError(t('scratchSkipHardisHooksInvalid'));
     }
     this.pool = flags.pool || false;
     this.debugMode = flags.debug || false;
@@ -710,6 +723,10 @@ In agent mode:
     let alias: string;
     let orgConfig: Record<string, unknown>;
     let diagnostic = 'scratchCreateOnlyInvalid';
+    // Hooks run before flag parsing, so the hooks opt-out must come from the command line too.
+    if (!hasSkipHardisHooksFlag(this.argv)) {
+      throw new SfError(t('scratchCreateOnlyNeedsSkipHooks'));
+    }
     try {
       // Reject an implicit hub before the Salesforce flag parser can resolve the default.
       const index = this.argv.findIndex((arg) => arg === '--target-dev-hub' || arg.startsWith('--target-dev-hub='));

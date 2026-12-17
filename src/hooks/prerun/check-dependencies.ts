@@ -1,4 +1,4 @@
-import { isCreateOnly } from '../isCreateOnly.js';
+import { shouldSkipHardisHooks } from '../skipHardisHooks.js';
 /* jscpd:ignore-start */
 import { Hook } from '@oclif/core';
 import { t } from '../../common/utils/i18n.js';
@@ -19,7 +19,7 @@ export const GIT_DIFF_TOOL_CONFIG: HookGitConfigEntry[] = [
 ];
 
 const hook: Hook<'prerun'> = async (options) => {
-  if (isCreateOnly(options)) {
+  if (shouldSkipHardisHooks(options)) {
     return;
   }
   // Skip hooks from other commands than hardis commands

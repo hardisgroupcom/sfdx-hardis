@@ -1,8 +1,8 @@
-import { isCreateOnly } from '../isCreateOnly.js';
+import { shouldSkipHardisHooks } from '../skipHardisHooks.js';
 import { Hook } from '@oclif/core';
 
 const hook: Hook<'init'> = async (options) => {
-  if (isCreateOnly(options)) {
+  if (shouldSkipHardisHooks(options)) {
     return;
   }
   // Skip hooks from other commands than hardis commands
