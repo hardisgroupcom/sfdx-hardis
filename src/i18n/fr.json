@@ -4692,6 +4692,7 @@
   "ticketProviderCredentialsRefused": "{{provider}} a refusé les identifiants : {{message}}",
   "ticketProviderFoundTickets": "{{count}} tickets trouvés dans les messages de commit",
   "ticketProviderNoCredential": "Aucun identifiant utilisable pour {{provider}} : vérifiez ses variables (JIRA_HOST avec JIRA_EMAIL + JIRA_TOKEN, JIRA_PAT, ou JIRA_CLIENT_ID + JIRA_CLIENT_SECRET)",
+  "ticketProviderDeclaredNotConfigured": "ticketingProvider vaut {{provider}} dans .sfdx-hardis.yml, mais ses variables ne sont pas définies : les tickets sont listés sans leurs détails et ne reçoivent pas de commentaire de déploiement. {{help}}",
   "ticketProviderNotConfigured": "Aucun fournisseur de tickets n'a été configuré",
   "ticketProvidersSkipped": "ticketingProvider vaut {{declared}} dans .sfdx-hardis.yml : les références de tickets ne sont pas recherchées avec {{skipped}}.",
   "ticketQueryInvalid": "Le système de tickets a rejeté la requête : {{message}}",

@@ -4691,6 +4691,7 @@
   "ticketProviderCredentialsRefused": "{{provider}} hat die Anmeldedaten abgelehnt: {{message}}",
   "ticketProviderFoundTickets": "{{count}} Tickets in commit-Texten gefunden",
   "ticketProviderNoCredential": "Keine verwendbaren Anmeldedaten für {{provider}}: Prüfen Sie dessen Variablen (JIRA_HOST mit JIRA_EMAIL + JIRA_TOKEN, JIRA_PAT oder JIRA_CLIENT_ID + JIRA_CLIENT_SECRET)",
+  "ticketProviderDeclaredNotConfigured": "ticketingProvider ist {{provider}} in .sfdx-hardis.yml, aber seine Variablen sind nicht gesetzt: Tickets werden ohne Details aufgelistet und erhalten keinen Deployment-Kommentar. {{help}}",
   "ticketProviderNotConfigured": "Es wurde kein Ticket-Provider konfiguriert",
   "ticketProvidersSkipped": "ticketingProvider ist in .sfdx-hardis.yml auf {{declared}} gesetzt: Ticket-Referenzen werden nicht mit {{skipped}} gesucht.",
   "ticketQueryInvalid": "Das Ticketsystem hat die Abfrage abgelehnt: {{message}}",
