@@ -41,6 +41,7 @@ import { executePrePostCommands, resetActionOutputsRegistry } from './prePostCom
 import { resetExecutedDeploymentActions } from './deploymentActionsRegistry.js';
 import { finalizeDeploymentComponentsReport, recordDeployResult, recordNoOverwriteFiltering, resetDeploymentComponentsReport } from './deploymentComponentsReport.js';
 import { t } from './i18n.js';
+import { assertDeploymentWaitForValid, waitForDeploymentConditions } from './waitForUtils.js';
 import { autoFixDeployErrors } from './deployErrorAutoFix.js';
 import { startDeployJobIdWatcher } from './deployCancelUtils.js';
 import { isJenkins } from '../gitProvider/utils/jenkinsUtils.js';
@@ -427,6 +428,9 @@ export async function smartDeploy(
   const deployStartTime = Date.now();
   let quickDeploy = false;
   const deploymentMetrics: DeploymentMetrics = buildEmptyDeploymentMetrics({ quickDeploy, delta: options.delta === true, startTime: deployStartTime });
+  // A wrong condition must stop the job before the metadata is deployed, not after
+  const deploymentWaitFor = (await getConfig('branch')).deploymentWaitFor;
+  assertDeploymentWaitForValid(deploymentWaitFor);
 
   // Decided by deploy:smart before any delta was computed: the log line was written there
   if (options.skipMetadataDeployment) {
@@ -904,6 +908,12 @@ export async function smartDeploy(
       check,
       "No metadata to deploy: every item of the deployment package was filtered out before the deployment (package-no-overwrite.xml, packageDeployOnChange.xml or a remove-packagexml-items action), so nothing was sent to the target org."
     );
+  }
+  // Work the deployment started in the org (decision table activation...) must be over before the
+  // post-deployment actions. A check changed nothing in the org, and nothing was sent when every
+  // deployment was skipped: no wait then.
+  if (!check && processedDeploymentCount > 0) {
+    await waitForDeploymentConditions(deploymentWaitFor, options.conn || globalThis.jsForceConn);
   }
   // Run deployment post commands
   await executePrePostCommands('commandsPostDeploy', { success: true, checkOnly: check, extraCommands: options.extraCommands });

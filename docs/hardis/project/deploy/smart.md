@@ -268,6 +268,16 @@ commandsPostDeploy:
     runOnlyOnceByOrg: true
 ```
 
+### Wait for the org after the deployment
+
+The metadata deployment can start work that the org finishes later, like the activation of the decision tables it deployed. Define `deploymentWaitFor` (same format as the `waitFor` of an action) to wait for SOQL conditions after the metadata deployment and before the post-deployment actions. A condition not met in time fails the job before any post-deployment action runs. Nothing is waited for in a deployment check, after a failed deployment, or when there is no metadata to deploy. [More info](https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions/#wait-for-the-org-after-the-deployment)
+
+```yaml
+deploymentWaitFor:
+  - soql: "SELECT Id FROM DecisionTable WHERE Status = 'ActivationInProgress'"
+    until: no-rows
+```
+
 ### Split the deployment into several jobs
 
 Not recommended and not officially supported: by default a single job runs the pre-deployment actions, the metadata deployment and the post-deployment actions. The flags `--pre-deploy-actions-only`, `--skip-pre-deploy-actions`, `--skip-post-deploy-actions` and `--post-deploy-actions-only` run them as three jobs, at the cost of the Validation and Deployment results comments. They fail unless `enableSplitDeploymentJobs: true` is set in `config/.sfdx-hardis.yml`. See [Split deployment jobs](https://sfdx-hardis.cloudity.com/salesforce-devops-config-danger-zone/#split-deployment-jobs).

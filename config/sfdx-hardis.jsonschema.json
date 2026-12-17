@@ -3,6 +3,77 @@
   "$schema": "http://json-schema.org/draft-07/schema",
   "additionalProperties": false,
   "definitions": {
+    "action_wait_for": {
+      "type": "array",
+      "description": "SOQL conditions to wait for after the action succeeded, in order: the next one starts when the previous one is met. Use it when the action starts work that the org finishes in the background (permission set group recalculation, decision table activation, a feature provisioned after a settings deployment), so the next action starts when the org is ready instead of after a fixed sleep. A condition not met in time makes the action fail (allowFailure applies). A failed, skipped or manual action does not wait.",
+      "title": "Wait for",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "soql",
+          "until"
+        ],
+        "properties": {
+          "soql": {
+            "description": "SOQL query run on the target org until it returns the rows that until asks for. Without useToolingApi, a SELECT COUNT() query counts its total",
+            "title": "SOQL query",
+            "type": "string",
+            "examples": [
+              "SELECT Id FROM PermissionSetGroup WHERE Status != 'Updated'"
+            ]
+          },
+          "until": {
+            "description": "no-rows waits until the query returns no row, has-rows waits until it returns at least one row",
+            "title": "Until",
+            "type": "string",
+            "enum": [
+              "no-rows",
+              "has-rows"
+            ],
+            "enumNames": [
+              "Until the query returns no row",
+              "Until the query returns at least one row"
+            ]
+          },
+          "useToolingApi": {
+            "description": "Run the query with the Tooling API (for example on ApexClass or EntityDefinition)",
+            "title": "Use Tooling API",
+            "type": "boolean",
+            "default": false
+          },
+          "pollIntervalSeconds": {
+            "description": "Seconds between two runs of the query. The first run is immediate",
+            "title": "Poll interval (seconds)",
+            "type": "integer",
+            "minimum": 5,
+            "default": 15
+          },
+          "waitTimeoutMinutes": {
+            "description": "Minutes after which the action fails if the condition is not met, with the row count of the last check",
+            "title": "Timeout (minutes)",
+            "type": "integer",
+            "minimum": 1,
+            "default": 30
+          }
+        }
+      },
+      "examples": [
+        [
+          {
+            "soql": "SELECT Id FROM PermissionSetGroup WHERE Status != 'Updated'",
+            "until": "no-rows"
+          },
+          {
+            "soql": "SELECT Id FROM AsyncApexJob WHERE Status IN ('Queued','Preparing','Processing','Holding')",
+            "until": "no-rows",
+            "pollIntervalSeconds": 10,
+            "waitTimeoutMinutes": 15
+          }
+        ]
+      ]
+    },
     "enum_notification_types": {
       "enum": [
         "ACTIVE_USERS",
@@ -1265,6 +1336,9 @@
             "default": false,
             "type": "boolean"
           },
+          "waitFor": {
+            "$ref": "#/definitions/action_wait_for"
+          },
           "runOnlyOnceByOrg": {
             "$id": "#/properties/commandsPreDeploy/items/properties/runOnlyOnceByOrg",
             "description": "Run this action only once per target org (useful for idempotent post-deploy tasks)",
@@ -1641,6 +1715,9 @@
             "default": false,
             "type": "boolean"
           },
+          "waitFor": {
+            "$ref": "#/definitions/action_wait_for"
+          },
           "runOnlyOnceByOrg": {
             "$id": "#/properties/commandsPostDeploy/items/properties/runOnlyOnceByOrg",
             "description": "Run this action only once per target org (useful for idempotent post-deploy tasks)",
@@ -1676,6 +1753,27 @@
       },
       "title": "Actions Post-Deployment",
       "type": "array"
+    },
+    "deploymentWaitFor": {
+      "$id": "#/properties/deploymentWaitFor",
+      "description": "SOQL conditions to wait for after the metadata deployment of sf hardis:project:deploy:smart, before the post-deployment actions, in order. Use it for work that the deployment itself starts in the org (decision table activation, permission set group recalculation), which no action can wait for. A condition not met in time fails the job before any post-deployment action runs. Skipped when nothing is deployed: deployment checks, failed deployments, Pull Requests without metadata to deploy. Can be defined per branch in config/branches/.sfdx-hardis.BRANCHNAME.yml",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions/#wait-for-the-org-after-the-deployment",
+      "title": "Wait for the org after the deployment",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/definitions/action_wait_for/items"
+      },
+      "examples": [
+        [
+          {
+            "soql": "SELECT Id FROM DecisionTable WHERE Status = 'ActivationInProgress'",
+            "until": "no-rows",
+            "pollIntervalSeconds": 10,
+            "waitTimeoutMinutes": 15
+          }
+        ]
+      ]
     },
     "customCommands": {
       "$id": "#/properties/customCommands",
@@ -4783,6 +4881,9 @@
             "title": "Allow failure",
             "default": false,
             "type": "boolean"
+          },
+          "waitFor": {
+            "$ref": "#/definitions/action_wait_for"
           },
           "enabled": {
             "$id": "#/properties/orgInitSteps/items/properties/enabled",

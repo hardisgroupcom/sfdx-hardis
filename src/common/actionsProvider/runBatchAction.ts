@@ -1,5 +1,5 @@
 import { Connection, SfError } from '@salesforce/core';
-import { ActionsProvider, ActionResult, PrePostCommand, buildActionOutput, ActionParameterDescription } from './actionsProvider.js';
+import { ActionsProvider, ActionResult, PrePostCommand, buildActionOutput, ActionParameterDescription, isMissing } from './actionsProvider.js';
 import {
   HIDDEN_APEX_BODY,
   buildApexClassQuery,
@@ -438,8 +438,4 @@ export class RunBatchAction extends ActionsProvider {
       await new Promise((resolve) => setTimeout(resolve, RUN_BATCH_POLL_INTERVAL_MS));
     }
   }
-}
-
-function isMissing(value: any): boolean {
-  return value === undefined || value === null || value === '';
 }

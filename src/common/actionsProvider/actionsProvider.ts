@@ -7,6 +7,7 @@ import { findUserByUsernameLike } from '../utils/orgUtils.js';
 import { t } from '../utils/i18n.js';
 import type { PipelineContext } from '../utils/pipelineContextUtils.js';
 import type { IdenticalActionRef } from '../utils/deploymentActionIdentityUtils.js';
+import type { WaitForCondition } from '../utils/waitForUtils.js';
 
 export type ActionWhen = 'pre-deploy' | 'post-deploy';
 
@@ -77,6 +78,8 @@ export interface PrePostCommand {
   includeTargetBranches?: string[];
   excludeTargetBranches?: string[];
   allowFailure?: boolean;
+  // SOQL conditions waited for, in order, after the action succeeded (any type)
+  waitFor?: WaitForCondition[];
   runOnlyOnceByOrg?: boolean;
   customUsername?: string;
   // Pull Request this action was moved from, to fix a definition after its deployment failed.
@@ -157,6 +160,11 @@ export function buildActionOutput(res: any): string {
     return streams.map((part) => part.trimEnd()).join('\n').trim();
   }
   return (res?.errorMessage || (res?.error as Error)?.message || '').trim();
+}
+
+/** True when an action parameter is not set: undefined, null or an empty string. */
+export function isMissing(value: any): boolean {
+  return value === undefined || value === null || value === '';
 }
 
 export abstract class ActionsProvider {
@@ -392,6 +400,12 @@ export abstract class ActionsProvider {
     if (parametersValidityIssue) {
       return parametersValidityIssue;
     }
+    // A wrong waitFor is found before the action runs, not after its work is done
+    const { listWaitForDefinitionErrors } = await import('../utils/waitForUtils.js');
+    const waitForErrors = listWaitForDefinitionErrors(cmd);
+    if (waitForErrors.length > 0) {
+      return { statusCode: 'failed', skippedReason: waitForErrors.join('\n') };
+    }
     const authValidityIssue = await this.checkAuthCustomUsernameIssues(cmd);
     if (authValidityIssue) {
       return authValidityIssue;
@@ -403,6 +417,19 @@ export abstract class ActionsProvider {
   public async checkParameters(_cmd: PrePostCommand): Promise<ActionResult | null> {
     uxLog('warning', this, c.yellow(t('checkparametersIsNotImplementedOn', { getLabel: this.getLabel() })));
     return null;
+  }
+
+  /**
+   * Runs the action, then waits for the conditions of its waitFor property, on the org of
+   * globalThis.jsForceConn. What every runner calls: org initialization, deployments, backpromote.
+   */
+  public async runWithWaitFor(cmd: PrePostCommand): Promise<ActionResult> {
+    const result = await this.run(cmd);
+    if (!Array.isArray(cmd.waitFor) || cmd.waitFor.length === 0) {
+      return result;
+    }
+    const { waitForActionConditions } = await import('../utils/waitForUtils.js');
+    return await waitForActionConditions(cmd, result, globalThis.jsForceConn);
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars

@@ -1146,7 +1146,7 @@ async function executeAction(cmd: PrePostCommand): Promise<void> {
   // Use ActionsProvider classes to execute actions
   const actionInstance = await ActionsProvider.buildActionInstance(cmd);
   try {
-    const res = await actionInstance.run(cmd);
+    const res = await actionInstance.runWithWaitFor(cmd);
     cmd.result = res;
   } catch (e) {
     uxLog("error", this, c.red(`[DeploymentActions] Exception while running action ${cmd.label}: ${(e as Error).message}`));
