@@ -2,6 +2,10 @@
 
 ## [beta] (main)
 
+### Scratch orgs
+
+- [hardis:scratch:create](https://sfdx-hardis.cloudity.com/hardis/scratch/create/): use `--create-only` to create a fresh scratch org without changing defaults, generating a password or running Hardis initialization.
+
 ### CI/CD pipeline
 
 - [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/):

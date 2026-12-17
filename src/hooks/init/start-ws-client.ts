@@ -1,3 +1,4 @@
+import { isCreateOnly } from '../isCreateOnly.js';
 import { Hook } from '@oclif/core';
 
 // Commands that never need a WebSocket connection (CLI-only).
@@ -38,6 +39,9 @@ export function isBackgroundJsonCall(commandId: string, argv: string[]): boolean
 }
 
 const hook: Hook<'init'> = async (options) => {
+  if (isCreateOnly(options)) {
+    return;
+  }
   const commandId = options?.id || '';
 
   // Skip if command is not in sfdx-hardis or a sfdx-hardis plugin context

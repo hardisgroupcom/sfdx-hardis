@@ -1,8 +1,12 @@
+import { isCreateOnly } from '../isCreateOnly.js';
 import { Hook } from '@oclif/core';
 
 // The use of this method is deprecated: use NotifProvider.sendNotification 😊
 
 const hook: Hook<"finally"> = async (options) => {
+  if (isCreateOnly(options)) {
+    return;
+  }
   // Skip hooks from commands that are not in sfdx-hardis or a sfdx-hardis plugin context
   if (!globalThis.hardisCommandActivated) {
     return;

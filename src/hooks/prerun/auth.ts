@@ -1,7 +1,11 @@
+import { isCreateOnly } from '../isCreateOnly.js';
 
 import { Hook } from '@oclif/core';
 
 const hook: Hook<'prerun'> = async (options) => {
+  if (isCreateOnly(options)) {
+    return;
+  }
   // Skip hooks from other commands than hardis commands
   const commandId = options?.Command?.id || '';
 

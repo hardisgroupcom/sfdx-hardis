@@ -1,6 +1,10 @@
+import { isCreateOnly } from '../isCreateOnly.js';
 import { Hook } from '@oclif/core';
 
 const hook: Hook<'postrun'> = async (options) => {
+  if (isCreateOnly(options)) {
+    return;
+  }
   // Skip hooks from other commands than hardis commands
   const commandId = options?.Command?.id || '';
   if (!commandId.startsWith('hardis:scratch:create')) {
