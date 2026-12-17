@@ -1,6 +1,10 @@
 import { expect } from 'chai';
 import ScratchCreate from '../../../../src/commands/hardis/scratch/create.js';
 import { t } from '../../../../src/common/utils/i18n.js';
+import { isCI } from '../../../../src/common/utils/envUtils.js';
+
+// The command adds a CI- prefix when CI is set. isCI is read once at import, so expect the prefix this run reads.
+const ciPrefix = isCI ? 'CI-' : '';
 
 // Normal creation honours --alias: it takes precedence over SCRATCH_ORG_ALIAS and the saved alias.
 function normalProbe(requestedAlias: string | undefined) {
@@ -43,7 +47,7 @@ describe('hardis:scratch:create --alias in normal creation', () => {
     await withEnvAlias('env-alias', async () => {
       const command = normalProbe('my-feature');
       await command.initConfig();
-      expect(command.scratchOrgAlias).to.equal('my-feature');
+      expect(command.scratchOrgAlias).to.equal(`${ciPrefix}my-feature`);
     });
   });
 
@@ -51,7 +55,7 @@ describe('hardis:scratch:create --alias in normal creation', () => {
     await withEnvAlias(undefined, async () => {
       const command = normalProbe('my-feature');
       await command.initConfig();
-      expect(command.scratchOrgAlias).to.equal('my-feature');
+      expect(command.scratchOrgAlias).to.equal(`${ciPrefix}my-feature`);
     });
   });
 
@@ -59,7 +63,7 @@ describe('hardis:scratch:create --alias in normal creation', () => {
     await withEnvAlias('env-alias', async () => {
       const command = normalProbe(undefined);
       await command.initConfig();
-      expect(command.scratchOrgAlias).to.equal('env-alias');
+      expect(command.scratchOrgAlias).to.equal(`${ciPrefix}env-alias`);
     });
   });
 
