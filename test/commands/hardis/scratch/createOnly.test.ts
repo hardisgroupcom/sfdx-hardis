@@ -343,11 +343,11 @@ describe('create-only alias flag', () => {
     }
   });
 
-  it('refuses --alias outside --create-only', async () => {
+  it('reaches normal creation with --alias outside --create-only', async () => {
     const { command, calls } = probe();
     command.argv = ['--alias', alias];
     command.parse = async () => ({ flags: { alias } });
-    expect(await failure(command)).to.equal(t('scratchAliasNeedsCreateOnly'));
+    expect(await failure(command)).to.equal('normal initialization');
     expect(calls).to.have.length(0);
   });
 });

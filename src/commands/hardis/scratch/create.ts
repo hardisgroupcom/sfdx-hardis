@@ -75,6 +75,11 @@ function argvAliasValues(argv: readonly string[]): (string | undefined)[] {
   return values;
 }
 
+// Shared by --create-only and normal creation: letters or digits first, then letters, digits, hyphens and underscores.
+function isValidScratchOrgAlias(alias: string): boolean {
+  return /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(alias);
+}
+
 export default class ScratchCreate extends SfCommand<any> {
   public static title = 'Create and initialize scratch org';
 
@@ -125,9 +130,13 @@ The command's technical implementation involves:
 - **WebSocket Integration:** Provides real-time status updates and file reporting through WebSocket connections for VS Code extension integration.
 </details>
 
+### Alias in Normal Creation
+
+Pass \`--alias <name>\` (or \`-a\`) to name the org in normal creation, for example \`sf hardis:scratch:create --alias my-feature\`. The flag takes precedence over \`SCRATCH_ORG_ALIAS\` and the saved alias. The alias is still saved to user config, the \`CI-\` prefix applies in CI, and an active org with that alias is reused unless \`--forcenew\` is set. \`--alias\` cannot be combined with \`--pool\`, because pool orgs get generated \`PO-\` aliases.
+
 ### Create Only Mode
 
-Use \`sf hardis:scratch:create --create-only --skip-hardis-hooks --alias fresh-test --target-dev-hub hub@example.com --json\` for a fresh one-day org. Pass \`--alias\` (or \`-a\`), this flag and \`--skip-hardis-hooks\` directly on the command line. \`--alias\` is required in this mode. \`SCRATCH_ORG_ALIAS\` does not name the org here, and the command refuses to run if it is set to a different value. \`--alias\` is refused outside \`--create-only\`. Without \`--skip-hardis-hooks\` the command refuses to run, because Hardis hooks run before flags are parsed. Supply the authenticated Dev Hub username and an unused alias. The command uses \`config/project-scratch-def.json\` as supplied, skips Hardis hooks, pools, snapshots and initialization, and leaves defaults and passwords alone. Success returns \`created\`, \`alias\`, \`username\`, \`devHubUsername\`, plus \`orgId\` and \`expirationDate\` when the signup gives them. No password, token or auth URL is returned. Use the alias only with commands that honor explicit targeting. Check the Dev Hub before retrying an uncertain signup.
+Use \`sf hardis:scratch:create --create-only --skip-hardis-hooks --alias fresh-test --target-dev-hub hub@example.com --json\` for a fresh one-day org. Pass \`--alias\` (or \`-a\`), this flag and \`--skip-hardis-hooks\` directly on the command line. \`--alias\` is required in this mode. \`SCRATCH_ORG_ALIAS\` does not name the org here, and the command refuses to run if it is set to a different value. Without \`--skip-hardis-hooks\` the command refuses to run, because Hardis hooks run before flags are parsed. Supply the authenticated Dev Hub username and an unused alias. The command uses \`config/project-scratch-def.json\` as supplied, skips Hardis hooks, pools, snapshots and initialization, and leaves defaults and passwords alone. Success returns \`created\`, \`alias\`, \`username\`, \`devHubUsername\`, plus \`orgId\` and \`expirationDate\` when the signup gives them. No password, token or auth URL is returned. Use the alias only with commands that honor explicit targeting. Check the Dev Hub before retrying an uncertain signup.
 
 The project and environment Dev Hub aliases must resolve to that username. Neither default may name the new alias. Configured pools, snapshots, initialization steps or command hooks are incompatible. Salesforce Core writes a local resume record after submission, including the definition, hub and alias. It removes the record on success. A failure may leave recovery data, authentication or an alias behind. Preserve these records and check the Dev Hub manually before retrying. Hardis never retries or deletes the org in this mode.
 
@@ -148,6 +157,7 @@ In agent mode:
   public static examples = [
     '$ sf hardis:scratch:create',
     '$ sf hardis:scratch:create --agent',
+    '$ sf hardis:scratch:create --alias my-feature',
     'sf hardis:scratch:create --create-only --skip-hardis-hooks --alias fresh-test --target-dev-hub my-devhub --json',
   ];
 
@@ -209,6 +219,8 @@ In agent mode:
   protected configInfo: any;
   protected devHubAlias: string;
   protected scratchOrgAlias: string;
+  // Value of --alias in normal creation. Takes precedence over SCRATCH_ORG_ALIAS and the saved alias.
+  protected requestedAlias: string | undefined;
   protected scratchOrgDuration: number;
   protected userEmail: string;
 
@@ -240,7 +252,13 @@ In agent mode:
       throw new SfError(t('scratchSkipHardisHooksInvalid'));
     }
     if (flags.alias !== undefined) {
-      throw new SfError(t('scratchAliasNeedsCreateOnly'));
+      if (flags.pool) {
+        throw new SfError(t('scratchAliasWithPool'));
+      }
+      if (!isValidScratchOrgAlias(flags.alias)) {
+        throw new SfError(t('scratchAliasInvalid'));
+      }
+      this.requestedAlias = flags.alias;
     }
     this.pool = flags.pool || false;
     this.debugMode = flags.debug || false;
@@ -390,6 +408,7 @@ In agent mode:
       '_' +
       dateHelper().format('YYYYMMDD_hhmm');
     this.scratchOrgAlias =
+      this.requestedAlias ||
       process.env.SCRATCH_ORG_ALIAS ||
       (!this.forceNew && this.pool == false ? this.configInfo.scratchOrgAlias : null) ||
       newScratchName;
@@ -784,7 +803,7 @@ In agent mode:
         throw new Error();
       }
       diagnostic = 'scratchCreateOnlyAlias';
-      if (!/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(requestedAlias) || requestedAlias in aliases || inputs.defaults.includes(requestedAlias)) {
+      if (!isValidScratchOrgAlias(requestedAlias) || requestedAlias in aliases || inputs.defaults.includes(requestedAlias)) {
         throw new Error();
       }
       diagnostic = 'scratchCreateOnlyAliasConflict';
