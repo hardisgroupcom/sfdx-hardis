@@ -3,6 +3,7 @@ import c from 'chalk';
 import AdmZip from 'adm-zip';
 import { MetadataResolver } from '@salesforce/source-deploy-retrieve';
 import fs from '../utils/fsUtils.js';
+import { samePackageId } from '../utils/packageId.js';
 import * as path from 'path';
 import sortArray from '../utils/sortArray.js';
 import {
@@ -126,7 +127,7 @@ class MetadataUtils {
   }
 
   // List installed packages on a org
-  public static async listInstalledPackages(orgAlias: string | null = null, commandThis: any, options: { failOnListError?: boolean } = {}): Promise<any[]> {
+  public static async listInstalledPackages(orgAlias: string | null = null, commandThis: any, options: { failOnListError?: boolean | 'refresh' } = {}): Promise<any[]> {
     let listCommand = 'sf package installed list';
     if (orgAlias != null) {
       listCommand += ` --target-org ${orgAlias}`;
@@ -134,10 +135,13 @@ class MetadataUtils {
     try {
       const alreadyInstalled = await execSfdxJson(listCommand, commandThis, {
         fail: true,
-        output: true,
+        output: options.failOnListError !== 'refresh',
       });
       return alreadyInstalled?.result || [];
     } catch (e) {
+      if (options.failOnListError === 'refresh') {
+        throw e;
+      }
       if (options.failOnListError) {
         const cause = e instanceof Error ? e : new Error(String(e));
         uxLog("error", commandThis, c.red(cause.message));
@@ -162,7 +166,7 @@ class MetadataUtils {
     orgAlias: string | null = null,
     commandThis: any = null,
     context = 'none',
-    options: { failOnListError?: boolean } = {}
+    options: { failOnListError?: boolean; onInstalled?: (versionId: string) => void } = {}
   ) {
     uxLog("action", commandThis, c.cyan(`Listing packages installed on ` + (orgAlias ? c.green(orgAlias) : 'current org') + '...'));
     const alreadyInstalled = await MetadataUtils.listInstalledPackages(orgAlias, this, options);
@@ -178,9 +182,9 @@ Issue tracking: https://github.com/forcedotcom/cli/issues/2426`)
     }
     for (const package1 of packages) {
       if (
-        alreadyInstalled.filter(
-          (installedPackage: any) => package1.SubscriberPackageVersionId === installedPackage.SubscriberPackageVersionId
-        ).length === 0
+        !alreadyInstalled.some(
+          (installedPackage: any) => samePackageId(package1.SubscriberPackageVersionId, installedPackage?.SubscriberPackageVersionId)
+        )
       ) {
         if (context === 'scratch' && package1.installOnScratchOrgs === false) {
           uxLog(
@@ -244,6 +248,7 @@ Issue tracking: https://github.com/forcedotcom/cli/issues/2426`)
             fail: true,
             output: true,
           });
+          options.onInstalled?.(package1.SubscriberPackageVersionId);
         } catch (ex: any) {
           if (ex.message.includes('Installation key not valid')) {
             uxLog(

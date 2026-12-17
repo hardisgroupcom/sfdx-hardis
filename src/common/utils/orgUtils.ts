@@ -1,3 +1,4 @@
+import { samePackageId } from './packageId.js';
 import { MetadataUtils } from '../metadata-utils/index.js';
 import { prompts } from './prompts.js';
 import c from 'chalk';
@@ -461,23 +462,25 @@ export async function authenticateWithSfdxUrlStore(org: any) {
 }
 
 // Add package installation to project .sfdx-hardis.yml
-export async function managePackageConfig(installedPackages, packagesToInstallCompleted, filterStandard = false) {
+export async function managePackageConfig(installedPackages, packagesToInstallCompleted, filterStandard = false, saveErrorMessage?: string) {
   const config = await getConfig('project');
   let projectPackages = config.installedPackages || [];
   let updated = false;
   const promptPackagesToInstall: any[] = [];
   for (const installedPackage of installedPackages) {
-    // Filter standard packages
-    const matchInstalled = packagesToInstallCompleted.filter(
-      (pckg) => pckg.SubscriberPackageId === installedPackage.SubscriberPackageId
+    // Other and --package supply only the version ID. Save metadata from the refreshed inventory.
+    const requested = packagesToInstallCompleted.some((pckg) => pckg.SubscriberPackageId
+      ? samePackageId(pckg.SubscriberPackageId, installedPackage.SubscriberPackageId)
+      : samePackageId(pckg.SubscriberPackageVersionId, installedPackage.SubscriberPackageVersionId)
     );
-    const matchLocal = projectPackages.filter(
-      (projectPackage) => installedPackage.SubscriberPackageId === projectPackage.SubscriberPackageId
-    );
+    if (!requested) {
+      continue;
+    }
+    const matchesLocal = (projectPackage) => samePackageId(installedPackage.SubscriberPackageId, projectPackage.SubscriberPackageId);
     // Upgrade version of already installed package
-    if (matchInstalled.length > 0 && matchLocal.length > 0) {
+    if (projectPackages.some(matchesLocal)) {
       projectPackages = projectPackages.map((projectPackage) => {
-        if (installedPackage.SubscriberPackageId === projectPackage.SubscriberPackageId) {
+        if (matchesLocal(projectPackage)) {
           const projectPackageId = projectPackage.Id || null;
           projectPackage = Object.assign(projectPackage, installedPackage);
           if (projectPackageId) {
@@ -492,7 +495,7 @@ export async function managePackageConfig(installedPackages, packagesToInstallCo
         c.cyan(t('updatedPackageWithVersionId', { packageName: c.green(installedPackage.SubscriberPackageName), versionId: c.green(installedPackage.SubscriberPackageVersionId) }))
       );
       updated = true;
-    } else if (matchInstalled.length > 0 && matchLocal.length === 0) {
+    } else {
       // Check if not filtered package
       if (
         filterStandard &&
@@ -517,7 +520,7 @@ export async function managePackageConfig(installedPackages, packagesToInstallCo
     }
   }
 
-  const promptPackagesRes = await prompts({
+  const promptPackagesRes = promptPackagesToInstall.length > 0 ? await prompts({
     type: "multiselect",
     name: 'value',
     message: c.cyanBright(t('pleaseSelectPackagesToAddToYour')),
@@ -528,7 +531,7 @@ export async function managePackageConfig(installedPackages, packagesToInstallCo
         value: pckg,
       };
     }),
-  });
+  }) : { value: [] };
   const selectedPackages: any[] = promptPackagesRes.value || [];
 
   for (const installedPackage of selectedPackages) {
@@ -566,8 +569,16 @@ export async function managePackageConfig(installedPackages, packagesToInstallCo
   }
 
   if (updated) {
+    const configFile = await setConfig('project', { installedPackages: projectPackages }).catch((error) => {
+      if (!saveErrorMessage) {
+        throw error;
+      }
+      // YAML errors can include file contents. Only expose known filesystem codes in JSON.
+      const code = error?.code;
+      const cause = new Error(['EACCES', 'EPERM', 'EROFS', 'ENOSPC', 'ENOENT'].includes(code) ? code : 'setConfig');
+      throw new SfError(saveErrorMessage, undefined, undefined, cause);
+    });
     uxLog("action", this, c.cyan(t('updatedPackageConfigurationInSfdxHardisYml')));
-    const configFile = await setConfig('project', { installedPackages: projectPackages });
     WebSocketClient.sendReportFileMessage(`${configFile!}#installedPackages`, t('packageConfigInSfdxHardisYml'), "report");
   }
 }

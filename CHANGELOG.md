@@ -16,7 +16,7 @@
 
 ### Other commands
 
-- [hardis:package:install](https://sfdx-hardis.cloudity.com/hardis/package/install/): lists and installs packages on the selected org. If the initial list fails, the command reports the error and stops before installation.
+- [hardis:package:install](https://sfdx-hardis.cloudity.com/hardis/package/install/): lists and installs packages on the selected org. If the initial list fails, the command reports the error and stops before installation. Choosing Other now offers the installed version for configuration and skips the selection prompt when there are no new packages. It also skips installation when the same version is listed with a different ID length. After installation, it checks the requested versions before saving configuration or reporting success. If saving fails, the command confirms the packages are installed and explains how to retry.
 
 ## [8.29.0] 2026-12-13
 
