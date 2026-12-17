@@ -477,7 +477,7 @@ flowchart TD
 | `browser`            | Applies a Setup setting the Metadata API cannot deploy, with [Browserforce](https://github.com/amtrack/sfdx-browserforce-plugin) in a headless browser. A deployment check only reports what would change        | `parameters.setting`: key of the Browserforce setting, `parameters.config`: its value (`"${VARIABLE}"` reads a CI/CD variable)                                                                |
 | `manual`             | Records manual instructions in the deployment report (not executed automatically)                                                                                                                                | `parameters.instructions`: text instructions for the operator                                                                                                                                 |
 
-All action types support the following common properties: `id`, `label`, `context`, `allowFailure`, `runOnlyOnceByOrg`, and `customUsername` (to run the action as a different user).
+All action types support the following common properties: `id`, `label`, `context`, `allowFailure`, `runOnlyOnceByOrg`, `customUsername` (to run the action as a different user), and `waitFor` (SOQL conditions to wait for after the action, see [Wait for an org condition](salesforce-devops-work-on-user-story-deployment-actions.md#wait-for-an-org-condition)).
 
 Post-deployment actions are never run when the metadata deployment failed. They are reported as `not run` in the Pull Request comment, no execution state is stored, and they are proposed again during the next successful deployment.
 
@@ -542,7 +542,7 @@ flowchart TD
     QUICK_CHECK -->|No| FULL_DEPLOY
 
     QUICK --> QUICK_OK{Quick Deploy succeeded?}
-    QUICK_OK -->|Yes| POST_CMD
+    QUICK_OK -->|Yes| WAIT_COND
     QUICK_OK -->|No| FULL_DEPLOY[sf project deploy start<br/>--manifest --test-level<br/>--dry-run if check]
 
     FULL_DEPLOY --> DEPLOY_OK{Deploy succeeded?}
@@ -550,10 +550,11 @@ flowchart TD
     DEPLOY_OK -->|No| ERR_HANDLE[Analyze errors with deploy tips<br/>Post PR comment<br/>Throw error]
 
     COVERAGE --> COV_OK{Coverage sufficient?}
-    COV_OK -->|Yes| POST_CMD
-    COV_OK -->|No & testCoverageNotBlocking| POST_CMD
+    COV_OK -->|Yes| WAIT_COND
+    COV_OK -->|No & testCoverageNotBlocking| WAIT_COND
     COV_OK -->|No| ERR_HANDLE
 
+    WAIT_COND[Wait for deploymentWaitFor<br/>conditions if not check-only] --> POST_CMD
     POST_CMD[Execute commandsPostDeploy]
     POST_CMD --> PR_COMMENT[Post PR comment with results]
     PR_COMMENT --> SD_END([Return results])
@@ -567,7 +568,7 @@ flowchart TD
     classDef sfSkip fill:#f3f3f3,stroke:#706e6b,color:#3e3e3c,stroke-width:1px
 
     class SD_END sfStart
-    class SD_START,BUILD,FILTER,FILTER_ONCE,PRE_CMD,FULL_DEPLOY,COVERAGE,POST_CMD,PR_COMMENT sfAction
+    class SD_START,BUILD,FILTER,FILTER_ONCE,PRE_CMD,FULL_DEPLOY,COVERAGE,WAIT_COND,POST_CMD,PR_COMMENT sfAction
     class EMPTY_CHECK,PKG_EMPTY,QUICK_CHECK,QUICK_OK,DEPLOY_OK,COV_OK sfDecision
     class QUICK sfSuccess
     class SKIP_ALL sfSkip
@@ -623,6 +624,7 @@ The PR comment includes:
 | `installPackagesDuringCheckDeploy`          | boolean  | Install [packages](salesforce-devops-work-on-user-story-install-packages.md) even in check-only mode                                                           |
 | `commandsPreDeploy`                         | object[] | [Commands to run before deployment](salesforce-devops-work-on-user-story-deployment-actions.md)                                                                |
 | `commandsPostDeploy`                        | object[] | [Commands to run after deployment](salesforce-devops-work-on-user-story-deployment-actions.md)                                                                 |
+| `deploymentWaitFor`                         | object[] | SOQL conditions to [wait for after the deployment](salesforce-devops-work-on-user-story-deployment-actions.md#wait-for-the-org-after-the-deployment), before `commandsPostDeploy` |
 | `packageNoOverwritePath`                    | string   | Custom path to [package-no-overwrite.xml](salesforce-devops-config-overwrite.md)                                                                               |
 | `testCoverageNotBlocking`                   | boolean  | Allow deployment even with insufficient [code coverage](https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_code_coverage_intro.htm) |
 | `skipCodeCoverage`                          | boolean  | Skip [code coverage](https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_code_coverage_intro.htm) reporting                          |
@@ -677,6 +679,7 @@ Keywords match in any case. `NO_DELTA`, `FORCE_DEPLOY` and `nosmart` also accept
 | [Delta](salesforce-devops-config-delta-deployment.md) scope                 | PR source branch → target branch         | HEAD^ → HEAD                                                                           |
 | [Packages](salesforce-devops-work-on-user-story-install-packages.md)        | Warns about missing packages             | Installs packages                                                                      |
 | [Post commands](salesforce-devops-work-on-user-story-deployment-actions.md) | Skips `process-deployment-only` commands | Skips `check-deployment-only` commands                                                 |
+| [`deploymentWaitFor`](salesforce-devops-work-on-user-story-deployment-actions.md#wait-for-the-org-after-the-deployment) | Checked, not waited for                  | Waited for before the post commands                                                    |
 | [Notifications](salesforce-devops-setup-integrations-home.md)               | Posts check results to PR                | Sends deployment success [notifications](salesforce-devops-setup-integrations-home.md) |
 
 <!-- training-links:start -->

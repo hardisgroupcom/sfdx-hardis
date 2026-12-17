@@ -11,6 +11,7 @@ import { getConfig } from '../../config/index.js';
 import { GitProvider } from '../gitProvider/index.js';
 import { clearListMajorOrgsCache } from './orgConfigUtils.js';
 import { t } from './i18n.js';
+import { listWaitForDefinitionErrors } from './waitForUtils.js';
 import { dumpRepositoryYaml, loadYaml } from './yamlUtils.js';
 
 export type ActionScope = 'project' | 'branch' | 'pr';
@@ -311,6 +312,8 @@ export async function validateActionParameters(action: Partial<PrePostCommand>, 
   if ((action.includeTargetBranches || []).length > 0 && (action.excludeTargetBranches || []).length > 0) {
     errors.push(t('actionValidationBranchFiltersMutuallyExclusive'));
   }
+  // waitFor is the same on every type
+  errors.push(...listWaitForDefinitionErrors(action));
 
   // The phases a built-in type may run in are declared by its provider class
   const provider = await getBuiltInActionProvider(type);

@@ -182,6 +182,17 @@ describe('orgInitUtils', () => {
       }
     });
 
+    it('checks waitFor on every step type', async () => {
+      const condition = { soql: "SELECT Id FROM PermissionSetGroup WHERE Status != 'Updated'", until: 'no-rows' };
+      const errors = await checkOrgInitSteps([
+        normalizeOrgInitStep({ id: 'ok', type: 'deploy-sources', waitFor: [condition] } as any),
+        normalizeOrgInitStep({ id: 'sources', type: 'deploy-sources', waitFor: [{ ...condition, until: 'empty' }] } as any),
+        normalizeOrgInitStep({ id: 'packages', type: 'install-packages', waitFor: [{ until: 'no-rows' }] } as any),
+        normalizeOrgInitStep({ id: 'command', type: 'command', command: 'echo', waitFor: [{ ...condition, pollIntervalSeconds: 1 }] } as any),
+      ]);
+      expect(errors.map((error) => error.stepId)).to.deep.equal(['sources', 'packages', 'command']);
+    });
+
     it('ignores deployment-only fields left empty', async () => {
       const errors = await checkOrgInitSteps([
         normalizeOrgInitStep({ id: 'a', type: 'command', command: 'echo', when: null, customUsername: '', includeTargetBranches: [] } as any),
@@ -250,10 +261,12 @@ describe('orgInitUtils', () => {
     const originalConnectionCreate = Connection.create;
     let ranIds: string[] = [];
     let connectionFails = false;
+    let stepConnection: any = { fake: true };
 
     beforeEach(() => {
       ranIds = [];
       connectionFails = false;
+      stepConnection = { fake: true };
       // No real org: the connection to the org being initialized is a placeholder
       (AuthInfo as any).create = async () => {
         if (connectionFails) {
@@ -261,13 +274,14 @@ describe('orgInitUtils', () => {
         }
         return {};
       };
-      (Connection as any).create = async () => ({ fake: true });
+      (Connection as any).create = async () => stepConnection;
       // Each step result comes from its command: "fail" fails, anything else succeeds
       ActionsProvider.buildActionInstance = (async () => ({
         customUsernameToUse: null,
         // The step validation reads these, as on the base class: any phase, no definition error
         getAllowedWhen: () => null,
         getDefinitionErrors: async () => null,
+        runWithWaitFor: ActionsProvider.prototype.runWithWaitFor,
         run: async (cmd: PrePostCommand) => {
           ranIds.push(cmd.id);
           expect(cmd.orgInitContext?.orgType).to.equal('scratch');
@@ -361,6 +375,65 @@ describe('orgInitUtils', () => {
       });
       expect(ranIds).to.deep.equal(['one', 'two']);
       expect(results.map((result) => result.status)).to.deep.equal(['warning', 'success']);
+    });
+
+    it('waits for the waitFor conditions of a step that succeeded, and allowFailure applies when they cannot be met', async () => {
+      const queries: string[] = [];
+      stepConnection = {
+        instanceUrl: 'https://example.my.salesforce.com',
+        query: async (soql: string) => {
+          queries.push(soql);
+          if (soql.includes('NotAnObject')) {
+            throw Object.assign(new Error("sObject type 'NotAnObject' is not supported."), { errorCode: 'INVALID_TYPE' });
+          }
+          return { done: true, totalSize: 0, records: [] };
+        },
+      };
+      const results = await runOrgInitSteps({
+        orgUsername: 'user@example.com',
+        orgType: 'scratch',
+        phase: 'all',
+        config: {
+          orgInitSteps: [
+            { id: 'sources', type: 'command', command: 'echo 1', waitFor: [{ soql: 'SELECT Id FROM PermissionSetGroup', until: 'no-rows' }] },
+            { id: 'failed', type: 'command', command: 'fail', allowFailure: true, waitFor: [{ soql: 'SELECT Id FROM AsyncApexJob', until: 'no-rows' }] },
+            { id: 'bad-wait', type: 'command', command: 'echo 3', allowFailure: true, waitFor: [{ soql: 'SELECT Id FROM NotAnObject', until: 'no-rows' }] },
+            { id: 'last', type: 'command', command: 'echo 4' },
+          ],
+        },
+      });
+      expect(ranIds).to.deep.equal(['sources', 'failed', 'bad-wait', 'last']);
+      // The failed step does not wait
+      expect(queries).to.deep.equal(['SELECT Id FROM PermissionSetGroup', 'SELECT Id FROM NotAnObject']);
+      expect(results.map((result) => result.status)).to.deep.equal(['success', 'warning', 'warning', 'success']);
+      expect(results[2].output).to.contain('NotAnObject');
+    });
+
+    it('stops the run when the waitFor of a step that does not allow failure is not met', async () => {
+      stepConnection = {
+        instanceUrl: 'https://example.my.salesforce.com',
+        query: async () => {
+          throw Object.assign(new Error('No such column'), { errorCode: 'INVALID_FIELD' });
+        },
+      };
+      let error: Error | null = null;
+      try {
+        await runOrgInitSteps({
+          orgUsername: 'user@example.com',
+          orgType: 'scratch',
+          phase: 'all',
+          config: {
+            orgInitSteps: [
+              { id: 'one', type: 'command', command: 'echo 1', waitFor: [{ soql: 'SELECT Nope FROM Account', until: 'has-rows' }] },
+              { id: 'two', type: 'command', command: 'echo 2' },
+            ],
+          },
+        });
+      } catch (e) {
+        error = e as Error;
+      }
+      expect(error?.message).to.contain('No such column');
+      expect(ranIds).to.deep.equal(['one']);
     });
 
     it('refuses an unknown step id', async () => {
