@@ -126,7 +126,7 @@ class MetadataUtils {
   }
 
   // List installed packages on a org
-  public static async listInstalledPackages(orgAlias: string | null = null, commandThis: any): Promise<any[]> {
+  public static async listInstalledPackages(orgAlias: string | null = null, commandThis: any, options: { failOnListError?: boolean } = {}): Promise<any[]> {
     let listCommand = 'sf package installed list';
     if (orgAlias != null) {
       listCommand += ` --target-org ${orgAlias}`;
@@ -138,6 +138,11 @@ class MetadataUtils {
       });
       return alreadyInstalled?.result || [];
     } catch (e) {
+      if (options.failOnListError) {
+        const cause = e instanceof Error ? e : new Error(String(e));
+        uxLog("error", commandThis, c.red(cause.message));
+        throw new SfError(t("packageInstallListFailed"), undefined, undefined, cause);
+      }
       uxLog(
         "warning",
         this,
@@ -156,11 +161,12 @@ class MetadataUtils {
     packages: any[],
     orgAlias: string | null = null,
     commandThis: any = null,
-    context = 'none'
+    context = 'none',
+    options: { failOnListError?: boolean } = {}
   ) {
     uxLog("action", commandThis, c.cyan(`Listing packages installed on ` + (orgAlias ? c.green(orgAlias) : 'current org') + '...'));
-    const alreadyInstalled = await MetadataUtils.listInstalledPackages(orgAlias, this);
-    if (globalThis?.workaroundCliPackages === true) {
+    const alreadyInstalled = await MetadataUtils.listInstalledPackages(orgAlias, this, options);
+    if (!options.failOnListError && globalThis?.workaroundCliPackages === true) {
       uxLog(
         "warning",
         commandThis,

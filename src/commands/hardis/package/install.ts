@@ -176,8 +176,9 @@ All interactive package selection prompts are skipped. The \`managePackageConfig
       })
     );
     // Install packages
-    await MetadataUtils.installPackagesOnOrg(packagesToInstallCompleted, null, this, 'install');
-    const installedPackages = await MetadataUtils.listInstalledPackages(null, this);
+    const targetUsername = flags['target-org'].getUsername();
+    await MetadataUtils.installPackagesOnOrg(packagesToInstallCompleted, targetUsername, this, 'install', { failOnListError: true });
+    const installedPackages = await MetadataUtils.listInstalledPackages(targetUsername, this);
     uxLog("other", this, c.italic(c.grey(t('newPackageListOnOrg') + JSON.stringify(installedPackages, null, 2))));
 
     if (!isCI && !agentMode) {

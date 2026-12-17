@@ -3271,6 +3271,7 @@
   "packageDeployAutomaticallyOnIntegration": "Deploy automatically {{packageName}} on integration/production orgs only",
   "packageDoNotConfigureInstall": "Do not configure {{packageName}} installation / deployment",
   "packageInstallAutomaticallyOnScratch": "Install automatically {{packageName}} on scratch orgs only",
+  "packageInstallListFailed": "No package was installed, because the list of packages installed on the target org could not be read. See the error above.",
   "packageSkipItemsFoundReducing": "{{packageXmlSkipItemsFile}} found and will be used to reduce the content of {{packageXmlFullFile}} ...",
   "packageXmlIsEmptyButDestructiveChanges": "Package.xml is empty, but destructive changes are present. Will proceed with deployment of destructive changes.",
   "packageXmlManifestForConnectedApp": "package.xml manifest for {{connectedApps}} connected app(s):\n{{manifestContent}}",

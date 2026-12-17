@@ -3267,6 +3267,7 @@
   "packageDeployAutomaticallyOnIntegration": "Wdrażaj automatycznie {{packageName}} tylko na orgs integracyjnych/produkcyjnych",
   "packageDoNotConfigureInstall": "Nie konfiguruj instalacji / wdrożenia {{packageName}}",
   "packageInstallAutomaticallyOnScratch": "Instaluj automatycznie {{packageName}} tylko na Scratch Org",
+  "packageInstallListFailed": "Nie zainstalowano pakietu, ponieważ nie można odczytać listy pakietów zainstalowanych na docelowej org. Zobacz błąd powyżej.",
   "packageSkipItemsFoundReducing": "Znaleziono {{packageXmlSkipItemsFile}} i zostanie użyty do redukcji zawartości {{packageXmlFullFile}} ...",
   "packageXmlIsEmptyButDestructiveChanges": "Package.xml jest pusty, ale istnieją zmiany destrukcyjne. Wdrożenie zmian destrukcyjnych zostanie wykonane.",
   "packageXmlManifestForConnectedApp": "Manifest package.xml dla {{connectedApps}} connected app(s):\n{{manifestContent}}",

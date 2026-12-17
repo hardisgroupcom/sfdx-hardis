@@ -14,6 +14,10 @@
 
 - [hardis:doc:project2markdown](https://sfdx-hardis.cloudity.com/hardis/doc/project2markdown/): the object diagrams list their objects and relationships in the same order on each run, so a monitoring backup no longer commits object pages that changed only in order.
 
+### Other commands
+
+- [hardis:package:install](https://sfdx-hardis.cloudity.com/hardis/package/install/): lists and installs packages on the selected org. If the initial list fails, the command reports the error and stops before installation.
+
 ## [8.29.0] 2026-12-13
 
 ### New commands

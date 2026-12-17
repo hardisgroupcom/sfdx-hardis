@@ -3235,6 +3235,7 @@
   "packageDeployAutomaticallyOnIntegration": "Fazer deploy automaticamente {{packageName}} somente em orgs de integração/produção",
   "packageDoNotConfigureInstall": "Não configurar a instalação/deploy de {{packageName}}",
   "packageInstallAutomaticallyOnScratch": "Instalar automaticamente {{packageName}} somente em scratch orgs",
+  "packageInstallListFailed": "Nenhum pacote foi instalado, porque não foi possível ler a lista de pacotes instalados na org de destino. Veja o erro acima.",
   "packageSkipItemsFoundReducing": "{{packageXmlSkipItemsFile}} encontrado e será usado para reduzir o conteúdo de {{packageXmlFullFile}} ...",
   "packageXmlIsEmptyButDestructiveChanges": "O Package.xml está vazio, mas existem mudanças destrutivas. Irá prosseguir com o deploy das mudanças destrutivas.",
   "packageXmlManifestForConnectedApp": "manifesto package.xml para {{connectedApps}} aplicativo(s) conectado(s):\n{{manifestContent}}",

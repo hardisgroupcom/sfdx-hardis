@@ -3266,6 +3266,7 @@
   "packageDeployAutomaticallyOnIntegration": "{{packageName}} nur automatisch auf Integrations-/Produktions-Orgs bereitstellen",
   "packageDoNotConfigureInstall": "Installation/Bereitstellung von {{packageName}} nicht konfigurieren",
   "packageInstallAutomaticallyOnScratch": "{{packageName}} nur automatisch auf Scratch Orgs installieren",
+  "packageInstallListFailed": "Es wurde kein Paket installiert, weil die Liste der auf der Zielorg installierten Pakete nicht gelesen werden konnte. Siehe den Fehler oben.",
   "packageSkipItemsFoundReducing": "{{packageXmlSkipItemsFile}} gefunden und wird verwendet, um den Inhalt von {{packageXmlFullFile}} zu reduzieren ...",
   "packageXmlIsEmptyButDestructiveChanges": "Package.xml ist leer, aber destruktive Änderungen sind vorhanden. Die Bereitstellung der destruktiven Änderungen wird fortgesetzt.",
   "packageXmlManifestForConnectedApp": "package.xml-Manifest für {{connectedApps}} Connected App(s):\n{{manifestContent}}",

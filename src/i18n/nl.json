@@ -3267,6 +3267,7 @@
   "packageDeployAutomaticallyOnIntegration": "{{packageName}} alleen automatisch deployen op integratie-/productie-orgs",
   "packageDoNotConfigureInstall": "Installatie/implementatie van {{packageName}} niet configureren",
   "packageInstallAutomaticallyOnScratch": "{{packageName}} alleen automatisch installeren op scratch orgs",
+  "packageInstallListFailed": "Er is geen package geïnstalleerd, omdat de lijst met geïnstalleerde packages op de doel-org niet kon worden gelezen. Zie de fout hierboven.",
   "packageSkipItemsFoundReducing": "{{packageXmlSkipItemsFile}} gevonden en wordt gebruikt om de inhoud van {{packageXmlFullFile}} te verkleinen ...",
   "packageXmlIsEmptyButDestructiveChanges": "Package.xml is leeg, maar er zijn destructieve wijzigingen aanwezig. De implementatie van destructieve wijzigingen wordt voortgezet.",
   "packageXmlManifestForConnectedApp": "package.xml manifest voor {{connectedApps}} connected app(s):\n{{manifestContent}}",
