@@ -116,7 +116,7 @@ The command's technical implementation involves:
 
 ### Create Only Mode
 
-Use \`SCRATCH_ORG_ALIAS=fresh-test sf hardis:scratch:create --create-only --skip-hardis-hooks --target-dev-hub hub@example.com --json\` for a fresh one-day org. Pass this flag and \`--skip-hardis-hooks\` directly on the command line. Without \`--skip-hardis-hooks\` the command refuses to run, because Hardis hooks run before flags are parsed. Supply the authenticated Dev Hub username and an unused alias. The command uses \`config/project-scratch-def.json\` as supplied, skips Hardis hooks, pools, snapshots and initialization, and leaves defaults and passwords alone. Success returns \`{ "created": true }\`. Use the alias only with commands that honor explicit targeting. Check the Dev Hub before retrying an uncertain signup.
+Use \`SCRATCH_ORG_ALIAS=fresh-test sf hardis:scratch:create --create-only --skip-hardis-hooks --target-dev-hub hub@example.com --json\` for a fresh one-day org. Pass this flag and \`--skip-hardis-hooks\` directly on the command line. Without \`--skip-hardis-hooks\` the command refuses to run, because Hardis hooks run before flags are parsed. Supply the authenticated Dev Hub username and an unused alias. The command uses \`config/project-scratch-def.json\` as supplied, skips Hardis hooks, pools, snapshots and initialization, and leaves defaults and passwords alone. Success returns \`created\`, \`alias\`, \`username\`, \`devHubUsername\`, plus \`orgId\` and \`expirationDate\` when the signup gives them. No password, token or auth URL is returned. Use the alias only with commands that honor explicit targeting. Check the Dev Hub before retrying an uncertain signup.
 
 The project and environment Dev Hub aliases must resolve to that username. Neither default may name the new alias. Configured pools, snapshots, initialization steps or command hooks are incompatible. Salesforce Core writes a local resume record after submission, including the definition, hub and alias. It removes the record on success. A failure may leave recovery data, authentication or an alias behind. Preserve these records and check the Dev Hub manually before retrying. Hardis never retries or deletes the org in this mode.
 
@@ -777,7 +777,22 @@ In agent mode:
         result.authFields.devHubUsername !== hubOrg.getUsername() || await this.isolatedAliasOwner(alias) !== result.username) {
         throw new Error();
       }
-      return { created: true };
+      // Only identity values checked above. Tokens, passwords and auth URLs are never returned.
+      const identity: Record<string, string | boolean> = {
+        created: true,
+        alias,
+        username: result.username as string,
+        devHubUsername: hubOrg.getUsername() as string,
+      };
+      const orgId = result.authFields?.orgId;
+      if (typeof orgId === 'string' && orgId) {
+        identity.orgId = orgId;
+      }
+      const expirationDate = result.authFields?.expirationDate ?? result.scratchOrgInfo?.ExpirationDate;
+      if (typeof expirationDate === 'string' && expirationDate) {
+        identity.expirationDate = expirationDate;
+      }
+      return identity;
     } catch {
       // Signup may already have succeeded. Never replay the request or delete an unverified org.
       throw new SfError(t(created ? 'scratchCreateOnlyCreated' : 'scratchCreateOnlyUncertain'));

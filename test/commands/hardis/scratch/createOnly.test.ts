@@ -30,7 +30,14 @@ function probe() {
     isolatedAliasOwner: async () => 'new',
     signup: async (options: any) => {
       calls.push(options);
-      return { username: 'new', scratchOrgInfo: { SignupUsername: 'new' }, authFields: { username: 'new', devHubUsername: username, accessToken: 'sensitive' } };
+      return {
+        username: 'new',
+        scratchOrgInfo: { SignupUsername: 'new', ExpirationDate: '2026-12-18' },
+        authFields: {
+          username: 'new', devHubUsername: username, orgId: '00D000000000001AAA', expirationDate: '2026-12-18',
+          accessToken: 'sensitive', refreshToken: 'sensitive', authUrl: 'sensitive', sfdxAuthUrl: 'sensitive', password: 'sensitive',
+        },
+      };
     },
   });
   return { command, calls };
@@ -46,10 +53,20 @@ async function failure(command: any) {
 }
 
 describe('hardis:scratch:create --create-only', () => {
-  it('signs up once without defaults and returns no credentials', async () => {
+  it('signs up once without defaults and returns the verified identity without credentials', async () => {
     const { command, calls } = probe();
-    expect(await command.run()).to.deep.equal({ created: true });
+    const output = await command.run();
+    expect(output).to.deep.equal({
+      created: true, alias, username: 'new', devHubUsername: username, orgId: '00D000000000001AAA', expirationDate: '2026-12-18',
+    });
+    expect(JSON.stringify(output)).not.to.match(/password|accessToken|refreshToken|authUrl|sfdxAuthUrl|sensitive/i);
     expect(calls).to.deep.equal([{ alias, hubOrg: hub, orgConfig: definition, setDefault: false, retry: 0, durationDays: 1 }]);
+  });
+
+  it('omits orgId and expirationDate when the signup does not give them', async () => {
+    const { command } = probe();
+    command.signup = async () => ({ username: 'new', scratchOrgInfo: { SignupUsername: 'new' }, authFields: { username: 'new', devHubUsername: username } });
+    expect(await command.run()).to.deep.equal({ created: true, alias, username: 'new', devHubUsername: username });
   });
 
   for (const invalid of [{ aliases: { [alias]: 'existing' } }, { configuredHub: 'other' }, { alias: '' },
@@ -136,7 +153,7 @@ describe('create-only flag parsing', () => {
     const { command } = probe();
     command.argv.push('--agent');
     command.parse = () => Parser.parse(command.argv, { flags });
-    expect(await command.run()).to.deep.equal({ created: true });
+    expect(await command.run()).to.include({ created: true, alias, username: 'new' });
   });
 
   for (const flag of ['--pool', '--forcenew', '--debug', '--skipauth']) {
@@ -197,7 +214,7 @@ describe('create-only project and local state', () => {
           expect(readFileSync('resume', 'utf8')).to.equal('pending');
           expect(calls).to.have.length(1);
         } else if (scenario === 'success') {
-          expect(await command.run()).to.deep.equal({ created: true });
+          expect(await command.run()).to.include({ created: true, alias, username: 'new' });
           expect(calls).to.have.length(1);
         } else {
           expect(await failure(command)).to.include(scenario === 'project conflict' ? 'Dev Hub' : 'SCRATCH_ORG_ALIAS');

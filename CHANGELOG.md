@@ -16,7 +16,7 @@
 
 ### Other commands
 
-- [hardis:scratch:create](https://sfdx-hardis.cloudity.com/hardis/scratch/create/): use `--create-only` with `--skip-hardis-hooks` to create a fresh scratch org without changing defaults, generating a password or running Hardis initialization.
+- [hardis:scratch:create](https://sfdx-hardis.cloudity.com/hardis/scratch/create/): use `--create-only` with `--skip-hardis-hooks` to create a fresh scratch org without changing defaults, generating a password or running Hardis initialization. The `--json` result returns the verified alias, username, Dev Hub username, and the org id and expiration date when available, without any credential.
 
 ## [8.29.0] 2026-12-13
 
