@@ -170,10 +170,14 @@ describe('providerCliAuthUtils', () => {
         const dir = 'C:\\User Name\\Temp\\sf-key-abc123';
         await runSilentCommand('sf.cmd', ['install', '--flags-dir', dir]);
         expect(spawn.firstCall.args[0].args.join(' ')).to.include('"sf.cmd" install --flags-dir "' + dir + '"');
+        // Windows short names, as in the temporary folder of GitHub Windows runners
+        const short = 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\sf-key-abc123';
+        await runSilentCommand('sf.cmd', ['install', '--flags-dir', short]);
+        expect(spawn.secondCall.args[0].args.join(' ')).to.include('"sf.cmd" install --flags-dir "' + short + '"');
         await runSilentCommand('sf.cmd', ['install', '--flags-dir', dir.replace('Name', '%PATH%')]);
         await runSilentCommand('sf.cmd', ['x & calc', '--flags-dir', dir]);
         await runSilentCommand('az.cmd', ['--flags-dir', dir]);
-        expect(spawn.callCount).to.equal(1);
+        expect(spawn.callCount).to.equal(2);
       } finally {
         sandbox.restore();
       }

@@ -80,10 +80,10 @@ export function runSilentCommand(executable: string, args: string[], options: Si
 function spawnSilent(executable: string, args: string[], options: SilentCommandOptions): ReturnType<typeof spawn> {
   const spawnOptions = { cwd: options.cwd, env: options.env || process.env, windowsHide: true };
   if (process.platform === 'win32' && /\.(cmd|bat)$/i.test(executable)) {
-    // Only the generated sf flags directory may contain spaces or backslashes.
+    // Only the generated sf flags directory may contain spaces, backslashes or short-name tildes.
     const dir = args.at(-1);
     let suffix = '';
-    if (executable === 'sf.cmd' && args.at(-2) === '--flags-dir' && dir && /^[A-Za-z]:[\\/][\w .\\/-]+[\\/]sf-key-\w{6}$/.test(dir)) {
+    if (executable === 'sf.cmd' && args.at(-2) === '--flags-dir' && dir && /^[A-Za-z]:[\\/][\w ~.\\/-]+[\\/]sf-key-\w{6}$/.test(dir)) {
       suffix = ` "${dir}"`;
       args = args.slice(0, -1);
     }
