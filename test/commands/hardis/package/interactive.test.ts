@@ -99,7 +99,7 @@ if (process.env.CI != null) {
     });
     for (const [label, status, exit, collision] of [
       ['success', 0, 0], ['failure', 1, 1], ['exit alone', 0, 2],
-      ['unknown option', 0, 0, '--unknown'], ['short prefix', 0, 0, '-zabc'], ['terminator', 0, 0, '--'],
+      ['unknown option', 0, 0, '--unknown'], ['short prefix', 0, 0, '-zTest'], ['terminator', 0, 0, '--'],
       ['field collision', 1, 0, 'status'], ['digit collision', 1, 0, '1'],
       ['quote collision', 1, 0, '"'], ['malformed', null, 0], ['missing status', undefined, 0],
     ] as const) {
