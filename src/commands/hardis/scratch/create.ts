@@ -1,6 +1,6 @@
 /* jscpd:ignore-start */
 import { SfCommand, Flags, requiredHubFlagWithDeprecations } from '@salesforce/sf-plugins-core';
-import { AuthInfo, Messages, Org, scratchOrgCreate, SfError, StateAggregator } from '@salesforce/core';
+import { AuthInfo, ConfigAggregator, Messages, Org, scratchOrgCreate, SfError, StateAggregator } from '@salesforce/core';
 import { AnyJson } from '@salesforce/ts-types';
 import c from 'chalk';
 import { hasCreateOnlyFlag } from '../../../hooks/isCreateOnly.js';
@@ -66,6 +66,8 @@ export default class ScratchCreate extends SfCommand<any> {
 ## Command Behavior
 
 Use \`SCRATCH_ORG_ALIAS=fresh-test sf hardis:scratch:create --create-only --target-dev-hub hub@example.com --json\` for a fresh one-day org. Pass this flag directly on the command line. Supply the authenticated Dev Hub username and an unused alias. The command uses \`config/project-scratch-def.json\` as supplied, skips Hardis hooks, pools, snapshots and initialization, and leaves defaults and passwords alone. Success returns \`{ "created": true }\`. Use the alias only with commands that honor explicit targeting. Check the Dev Hub before retrying an uncertain signup.
+
+The project and environment Dev Hub aliases must resolve to that username. Neither default may name the new alias. Configured pools, snapshots, initialization steps or command hooks are incompatible. Salesforce Core writes a local resume record after submission, including the definition, hub and alias. It removes the record on success. A failure may leave recovery data, authentication or an alias behind. Preserve these records and check the Dev Hub manually before retrying. Hardis never retries or deletes the org in this mode.
 
 ### Default behavior
 
@@ -682,9 +684,12 @@ In agent mode:
   }
 
   protected async isolatedInputs(file: string) {
+    const config = await ConfigAggregator.create();
     return {
       alias: process.env.SCRATCH_ORG_ALIAS,
       configuredHub: process.env.DEVHUB_ALIAS,
+      project: await getConfig('project'),
+      defaults: ['target-org', 'target-dev-hub'].map((key) => config.getPropertyValue<string>(key)),
       aliases: (await StateAggregator.getInstance()).aliases.getAll(),
       definition: JSON.parse(fs.readFileSync(file, 'utf8')),
     };
@@ -700,6 +705,7 @@ In agent mode:
     let hubOrg: Org;
     let alias: string;
     let orgConfig: Record<string, unknown>;
+    let diagnostic = 'scratchCreateOnlyInvalid';
     try {
       // Reject an implicit hub before the Salesforce flag parser can resolve the default.
       const index = this.argv.findIndex((arg) => arg === '--target-dev-hub' || arg.startsWith('--target-dev-hub='));
@@ -710,11 +716,26 @@ In agent mode:
       const { flags } = await this.parse(ScratchCreate);
       hubOrg = flags['target-dev-hub'];
       const inputs = await this.isolatedInputs(PROJECT_SCRATCH_DEF_FILE);
+      const { project, aliases } = inputs;
+      diagnostic = 'scratchCreateOnlyHub';
       if (!flags['create-only'] || !hubOrg.isDevHubOrg() || hubOrg.getUsername() !== requested ||
-        (inputs.configuredHub && inputs.configuredHub !== requested) ||
-        !inputs.alias || !/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(inputs.alias) || inputs.alias in inputs.aliases) {
+        [project.devHubAlias, inputs.configuredHub].some((name) => name &&
+          (typeof name !== 'string' || (Object.hasOwn(aliases, name) ? aliases[name] : name) !== requested))) {
         throw new Error();
       }
+      diagnostic = 'scratchCreateOnlyPolicy';
+      if (project.poolConfig || project.useScratchOrgSnapshot || project.scratchOrgSnapshot ||
+        (!project.orgInitSteps && (fs.existsSync(path.join('scripts', 'data', 'ScratchInit')) ||
+          project.installedPackages?.some((pkg) => pkg.installOnScratchOrgs !== false))) ||
+        [project.orgInitSteps, project.initPermissionSets, project.scratchOrgInitApexScripts, project.preCommands, project.postCommands]
+          .some((value) => value != null && (!Array.isArray(value) || value.length > 0))) {
+        throw new Error();
+      }
+      diagnostic = 'scratchCreateOnlyAlias';
+      if (!inputs.alias || !/^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(inputs.alias) || inputs.alias in aliases || inputs.defaults.includes(inputs.alias)) {
+        throw new Error();
+      }
+      diagnostic = 'scratchCreateOnlyInvalid';
       alias = inputs.alias;
       orgConfig = inputs.definition;
       const validation = validateScratchOrgDef(orgConfig);
@@ -723,12 +744,14 @@ In agent mode:
         throw new Error();
       }
     } catch {
-      throw new SfError(t('scratchCreateOnlyInvalid'));
+      throw new SfError(t(diagnostic));
     }
 
+    let created = false;
     try {
       const result = await this.signup({ hubOrg, alias, orgConfig, setDefault: false, retry: 0, durationDays: 1 });
       const signedUp = result.scratchOrgInfo?.Username ?? result.scratchOrgInfo?.SignupUsername;
+      created = Boolean(signedUp && result.username === signedUp);
       if (!result.username || result.username !== signedUp || result.authFields?.username !== result.username ||
         result.authFields.devHubUsername !== hubOrg.getUsername() || await this.isolatedAliasOwner(alias) !== result.username) {
         throw new Error();
@@ -736,7 +759,7 @@ In agent mode:
       return { created: true };
     } catch {
       // Signup may already have succeeded. Never replay the request or delete an unverified org.
-      throw new SfError(t('scratchCreateOnlyUncertain'));
+      throw new SfError(t(created ? 'scratchCreateOnlyCreated' : 'scratchCreateOnlyUncertain'));
     }
   }
 

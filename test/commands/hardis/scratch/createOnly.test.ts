@@ -1,3 +1,10 @@
+import { mock } from 'node:test';
+import { ChildProcess } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { ConfigAggregator, StateAggregator } from '@salesforce/core';
+import fs from '../../../../src/common/utils/fsUtils.js';
 import { Parser } from '@oclif/core';
 import { expect } from 'chai';
 import ScratchCreate from '../../../../src/commands/hardis/scratch/create.js';
@@ -17,7 +24,7 @@ function probe() {
     configInfo: { poolConfig: {}, scratchOrgSnapshot: {}, orgInitSteps: [] },
     isolatedInputs: async (file: string) => {
       expect(file).to.equal(PROJECT_SCRATCH_DEF_FILE);
-      return { alias, configuredHub: username, aliases: {}, definition };
+      return { project: {}, defaults: [], alias, configuredHub: username, aliases: {}, definition };
     },
     isolatedAliasOwner: async () => 'new',
     signup: async (options: any) => {
@@ -77,10 +84,16 @@ describe('hardis:scratch:create --create-only', () => {
     }
   });
 
-  it('reports an alias pointing at a different org as uncertain', async () => {
+  it('reports confirmed creation even when authorization cannot be verified', async () => {
+    const { command } = probe();
+    command.signup = async () => ({ username: 'new', scratchOrgInfo: { Username: 'new' } });
+    expect(await failure(command)).to.match(/was created/i);
+  });
+
+  it('reports an alias pointing at a different org as created', async () => {
     const { command, calls } = probe();
     command.isolatedAliasOwner = async () => 'other';
-    expect(await failure(command)).to.match(/manual/i);
+    expect(await failure(command)).to.match(/was created/i);
     expect(calls).to.have.length(1);
   });
 
@@ -134,4 +147,80 @@ describe('create-only flag parsing', () => {
       expect(calls).to.have.length(0);
     });
   }
+});
+
+describe('create-only project and local state', () => {
+  for (const project of [{ devHubAlias: 'other' }, { orgInitSteps: [{}] }, { initPermissionSets: ['Example'] },
+    { scratchOrgInitApexScripts: ['example.apex'] }, { installedPackages: [{}] }, { poolConfig: {} }, { useScratchOrgSnapshot: true }, { preCommands: [{}] }, { postCommands: [{}] }]) {
+    it('rejects ' + JSON.stringify(project), async () => {
+      const { command, calls } = probe();
+      const inputs = command.isolatedInputs;
+      command.isolatedInputs = async (file: string) => ({ ...await inputs(file), project });
+      await failure(command);
+      expect(calls).to.be.empty;
+    });
+  }
+
+  for (const scenario of ['target-org', 'target-dev-hub', 'project conflict', 'success', 'authorization failure']) {
+    it('preserves defaults and recovery state for ' + scenario, async () => {
+      const { command, calls } = probe();
+      delete command.isolatedInputs;
+      const cwd = process.cwd();
+      const dir = mkdtempSync(join(tmpdir(), 'create-only-'));
+      const env = process.env;
+      const effects: string[] = [];
+      const aliases = { getAll: () => ({ projectHub: scenario === 'project conflict' ? 'other' : username, envHub: username }), set: () => effects.push('alias') };
+      try {
+        process.chdir(dir);
+        process.env = { ...env, SCRATCH_ORG_ALIAS: alias, DEVHUB_ALIAS: scenario.startsWith('target-') ? username : 'envHub' };
+        if (scenario === 'project conflict') delete process.env.DEVHUB_ALIAS;
+        mkdirSync('config');
+        writeFileSync(PROJECT_SCRATCH_DEF_FILE, JSON.stringify(definition));
+        writeFileSync('.sfdx-hardis.yml', 'devHubAlias: projectHub\norgInitSteps: []\n');
+        mock.method(StateAggregator, 'getInstance', async () => ({ aliases }));
+        mock.method(ConfigAggregator, 'create', async () => ({
+          getPropertyValue: (key: string) => key === scenario ? alias : 'existing',
+          set: () => effects.push('config'),
+        }));
+        for (const key of ['writeFile', 'writeFileSync', 'writeJson', 'remove'] as const) {
+          mock.method(fs, key, () => { effects.push(key); throw new Error(key); });
+        }
+        mock.method(ChildProcess.prototype as any, 'spawn', () => { effects.push('command'); throw new Error('command'); });
+        if (scenario === 'authorization failure') {
+          command.signup = async () => {
+            calls.push('signup');
+            writeFileSync('resume', 'pending');
+            throw new Error('sensitive');
+          };
+          expect(await failure(command)).to.match(/may have created/i).and.not.include('sensitive');
+          expect(readFileSync('resume', 'utf8')).to.equal('pending');
+          expect(calls).to.have.length(1);
+        } else if (scenario === 'success') {
+          expect(await command.run()).to.deep.equal({ created: true });
+          expect(calls).to.have.length(1);
+        } else {
+          expect(await failure(command)).to.include(scenario === 'project conflict' ? 'Dev Hub' : 'SCRATCH_ORG_ALIAS');
+          expect(calls).to.be.empty;
+        }
+        expect(effects).to.be.empty;
+      } finally {
+        mock.restoreAll();
+        process.env = env;
+        process.chdir(cwd);
+        rmSync(dir, { recursive: true, force: true });
+      }
+    });
+  }
+
+  it('continues ordinary creation through the user update', async () => {
+    const { command, calls } = probe();
+    command.argv = [];
+    command.parse = async () => ({ flags: { 'target-dev-hub': hub } });
+    command.initConfig = () => calls.push('init');
+    command.createScratchOrg = () => calls.push(command.devHubAlias);
+    command.updateScratchOrgUser = () => calls.push('update');
+    command.stepsConfig = () => { calls.push('steps'); throw new Error('stop'); };
+    await failure(command);
+    expect(calls).to.deep.equal(['init', username, 'update', 'steps']);
+  });
 });
