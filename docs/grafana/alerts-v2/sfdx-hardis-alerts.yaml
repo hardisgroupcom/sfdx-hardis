@@ -353,7 +353,7 @@ groups:
       # ----------------------------------------------------------------------
       # 8. Consumption card approaching its full allowance
       # ----------------------------------------------------------------------
-      - uid: sfdx-hardis-v2-consumption-alert-critical
+      - uid: sfdx-hardis-v2-consumption-critical
         title: Salesforce consumption card near its full allowance
         condition: C
         isPaused: true
