@@ -1301,6 +1301,7 @@
   "deploymentRepositorySkipped": "Nessun repository di distribuzione: puoi impostare deploymentRepository in .sfdx-hardis.yml più tardi",
   "deploymentSimulationAlreadyCompleted": "La simulazione di distribuzione {{jobId}} è già terminata ({{status}}): niente da annullare.",
   "deploymentSimulationCancelled": "Simulazione di distribuzione {{jobId}} annullata nell'org {{username}}.",
+  "deploymentStillRunningAfterWait": "La distribuzione {{deployId}} è ancora in corso nella org, ma l'attesa del suo risultato è terminata. Seguila con sf project deploy report --job-id {{deployId}}, oppure attendila di nuovo con sf project deploy resume --job-id {{deployId}}. Per attendere di più la prossima volta, aumenta SFDX_DEPLOY_WAIT_MINUTES.",
   "deploymentWaitForInvalid": "deploymentWaitFor non è valido: {{errors}}",
   "deploymentWaitForNotMet": "L'org non è pronta dopo la distribuzione, quindi le azioni di post-distribuzione non sono state eseguite (deploymentWaitFor): {{message}}",
   "deploymentWaitForStart": "In attesa di {{count}} condizione/i deploymentWaitFor prima delle azioni di post-distribuzione",

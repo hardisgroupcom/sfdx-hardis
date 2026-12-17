@@ -324,6 +324,9 @@ export interface DeploymentMetrics {
   delta: boolean;
   success: boolean;
   durationSeconds: number;
+  // Job id and status of the last deployment sent to the org, so a caller can follow it
+  deployId?: string | null;
+  deployStatus?: string | null;
 }
 
 /**
@@ -372,6 +375,28 @@ function accumulateComponentChanges(deploymentMetrics: DeploymentMetrics, deploy
   deploymentMetrics.componentsChangeTotal += changes.total;
 }
 
+/**
+ * Keep the job id and the status of a deploy result in the metrics. The placeholder result of a
+ * deployment of destructive changes only has no job id in the org.
+ */
+export function recordDeployIdAndStatus(deploymentMetrics: DeploymentMetrics, deployResultJson: any): void {
+  const deployId = deployResultJson?.id;
+  if (!deployId || deployId === 'destructiveChangesOnly') {
+    return;
+  }
+  deploymentMetrics.deployId = deployId;
+  deploymentMetrics.deployStatus = deployResultJson.status || null;
+}
+
+/**
+ * Job id of a deployment that is still running in the org when the Salesforce CLI stopped waiting
+ * for it (--wait reached), else null
+ */
+export function getClientTimeoutDeployId(deployErrorJson: any): string | null {
+  const clientTimeout = deployErrorJson?.name === 'ClientTimeoutError' || deployErrorJson?.code === 'ClientTimeoutError';
+  return clientTimeout ? deployErrorJson?.data?.id || null : null;
+}
+
 function buildEmptyDeploymentMetrics(options: { quickDeploy: boolean; delta: boolean; startTime: number }): DeploymentMetrics {
   return {
     componentsDeployed: 0,
@@ -391,6 +416,8 @@ function buildEmptyDeploymentMetrics(options: { quickDeploy: boolean; delta: boo
     delta: options.delta,
     success: true,
     durationSeconds: Math.round((Date.now() - options.startTime) / 1000),
+    deployId: null,
+    deployStatus: null,
   };
 }
 
@@ -627,6 +654,7 @@ export async function smartDeploy(
               if (quickDeployResultJson) {
                 deploymentMetrics.componentsDeployed += Number(quickDeployResultJson.numberComponentsDeployed || 0);
                 accumulateComponentChanges(deploymentMetrics, quickDeployResultJson);
+                recordDeployIdAndStatus(deploymentMetrics, quickDeployResultJson);
                 recordDeployedMetadataInPrData(deploymentMetrics, check, true);
                 recordDeployResult(quickDeployResultJson, { quickDeploy: true });
                 deploymentMetrics.componentsTotal += Number(quickDeployResultJson.numberComponentsTotal || 0);
@@ -770,6 +798,7 @@ export async function smartDeploy(
           if (deployResultJson) {
             deploymentMetrics.componentsDeployed += Number(deployResultJson.numberComponentsDeployed || 0);
             accumulateComponentChanges(deploymentMetrics, deployResultJson);
+            recordDeployIdAndStatus(deploymentMetrics, deployResultJson);
             recordDeployedMetadataInPrData(deploymentMetrics, check);
             recordDeployResult(deployResultJson);
             deploymentMetrics.componentsTotal += Number(deployResultJson.numberComponentsTotal || 0);
@@ -1007,6 +1036,15 @@ async function handleDeployError(
   recordDeployResult(jsonResult?.result, { failuresOnly: check !== true });
   await postDeploymentPullRequestComment(check);
   killBoringExitHandlers();
+  // The wait ran out but the deployment goes on in the org, so give its job id to follow it
+  const stillRunningDeployId = getClientTimeoutDeployId(jsonResult);
+  if (stillRunningDeployId) {
+    throw SfError.create({
+      name: 'DeploymentStillRunning',
+      message: t('deploymentStillRunningAfterWait', { deployId: stillRunningDeployId }),
+      data: { deployId: stillRunningDeployId },
+    });
+  }
   throw new SfError('Deployment failure. Check messages above');
 }
 

@@ -1224,6 +1224,7 @@
   "deploymentRepositorySkipped": "Sem repositório de implantação: você pode definir deploymentRepository em .sfdx-hardis.yml mais tarde",
   "deploymentSimulationAlreadyCompleted": "A simulação de implantação {{jobId}} já foi concluída ({{status}}): nada a cancelar.",
   "deploymentSimulationCancelled": "Simulação de implantação {{jobId}} cancelada na org {{username}}.",
+  "deploymentStillRunningAfterWait": "A implantação {{deployId}} ainda está em execução na org, mas a espera pelo resultado terminou. Acompanhe-a com sf project deploy report --job-id {{deployId}}, ou aguarde novamente com sf project deploy resume --job-id {{deployId}}. Para aguardar mais da próxima vez, aumente SFDX_DEPLOY_WAIT_MINUTES.",
   "deployProfilesDescription": "Fazer deploy de perfis com atributos silenciados? Revise as alterações antes de confirmar.",
   "deployResultJsonReportTitle": "JSON do resultado do deploy",
   "deployResultSummaryArtifactsDocHint": "Se o seu workflow de CI ainda não publica a pasta hardis-report como artefato do job, consulte {{url}} para adicionar a etapa que falta",

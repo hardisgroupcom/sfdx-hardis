@@ -4,7 +4,9 @@
 
 ### CI/CD pipeline
 
-- [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/): a partial wildcard in `manifest/package-no-overwrite.xml`, like `MyPrefix_*`, now protects the matching items that exist in the target org, instead of deploying (overwriting) them.
+- [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/):
+  - A partial wildcard in `manifest/package-no-overwrite.xml`, like `MyPrefix_*`, now protects the matching items that exist in the target org, instead of deploying (overwriting) them.
+  - The `--json` output gives the job id and the status of the deployment. When the wait for the result runs out, the error gives the job id of the deployment still running in the org, so it can be followed or resumed.
 - [data deployment actions](https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-data/): data steps can now stop at the first SFDMU warning (such as rows rejected by the Bulk API) with the opt-in `failOnWarning` parameter or the `dataFailOnWarning` key. Rows already written stay written.
 - [Deployment actions](https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions/#wait-for-an-org-condition) and [org initialization steps](https://sfdx-hardis.cloudity.com/salesforce-devops-org-initialization/#wait-for-an-org-condition): a new `waitFor` property, on any action type, waits after the action until SOQL queries return rows or none (for example permission set group recalculation after `deploy-sources`, or a feature provisioned after a settings deployment), with a poll interval and a timeout, instead of a fixed sleep. For work started by the metadata deployment itself (for example decision table activation), the new [`deploymentWaitFor`](https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions/#wait-for-the-org-after-the-deployment) config key waits after the deployment of `sf hardis:project:deploy:smart`, before the post-deployment actions.
 

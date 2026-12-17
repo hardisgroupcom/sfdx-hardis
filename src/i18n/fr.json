@@ -1301,6 +1301,7 @@
   "deploymentRepositorySkipped": "Pas de repository de déploiement : vous pourrez définir deploymentRepository dans .sfdx-hardis.yml plus tard",
   "deploymentSimulationAlreadyCompleted": "La simulation de déploiement {{jobId}} est déjà terminée ({{status}}) : rien à annuler.",
   "deploymentSimulationCancelled": "Simulation de déploiement {{jobId}} annulée dans l'org {{username}}.",
+  "deploymentStillRunningAfterWait": "Le déploiement {{deployId}} est toujours en cours dans l'org, mais l'attente de son résultat est terminée. Suivez-le avec sf project deploy report --job-id {{deployId}}, ou attendez-le de nouveau avec sf project deploy resume --job-id {{deployId}}. Pour attendre plus longtemps la prochaine fois, augmentez SFDX_DEPLOY_WAIT_MINUTES.",
   "deploymentWaitForInvalid": "deploymentWaitFor n'est pas valide : {{errors}}",
   "deploymentWaitForNotMet": "L'org n'est pas prête après le déploiement, les actions post-déploiement n'ont donc pas été exécutées (deploymentWaitFor) : {{message}}",
   "deploymentWaitForStart": "Attente de {{count}} condition(s) deploymentWaitFor avant les actions post-déploiement",

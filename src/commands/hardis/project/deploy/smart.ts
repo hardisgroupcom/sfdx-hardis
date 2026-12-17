@@ -888,8 +888,13 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
       // The development orgs that target this branch now miss what was just merged
       await updateDevOrgsAfterMerge(currentGitBranch || '', this);
     }
-    // Return result
-    return { orgId: this.targetOrg.getOrgId(), outputString: messages.join('\n') };
+    // Return result, with the job id of the last deployment so a caller can follow it in the org
+    return {
+      orgId: this.targetOrg.getOrgId(),
+      deployId: deploymentMetrics.deployId ?? null,
+      deployStatus: deploymentMetrics.deployStatus ?? null,
+      outputString: messages.join('\n'),
+    };
   }
 
   /**

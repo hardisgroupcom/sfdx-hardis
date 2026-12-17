@@ -1301,6 +1301,7 @@
   "deploymentRepositorySkipped": "Geen deployment-repository: je kunt deploymentRepository later instellen in .sfdx-hardis.yml",
   "deploymentSimulationAlreadyCompleted": "Implementatiesimulatie {{jobId}} is al voltooid ({{status}}): er is niets te annuleren.",
   "deploymentSimulationCancelled": "Implementatiesimulatie {{jobId}} in org {{username}} geannuleerd.",
+  "deploymentStillRunningAfterWait": "De implementatie {{deployId}} loopt nog in de org, maar de wachttijd op het resultaat is verstreken. Volg de implementatie met sf project deploy report --job-id {{deployId}}, of wacht opnieuw met sf project deploy resume --job-id {{deployId}}. Verhoog SFDX_DEPLOY_WAIT_MINUTES om de volgende keer langer te wachten.",
   "deploymentWaitForInvalid": "deploymentWaitFor is ongeldig: {{errors}}",
   "deploymentWaitForNotMet": "De org is na de implementatie niet gereed, dus de post-deploy acties zijn niet uitgevoerd (deploymentWaitFor): {{message}}",
   "deploymentWaitForStart": "Wachten op {{count}} deploymentWaitFor-voorwaarde(n) vóór de post-deploy acties",

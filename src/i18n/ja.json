@@ -1299,6 +1299,7 @@
   "deploymentRepositorySkipped": "デプロイリポジトリはありません。後で .sfdx-hardis.yml に deploymentRepository を設定できます",
   "deploymentSimulationAlreadyCompleted": "デプロイシミュレーション {{jobId}} は既に完了しています ({{status}})。キャンセルするものはありません。",
   "deploymentSimulationCancelled": "組織 {{username}} のデプロイシミュレーション {{jobId}} をキャンセルしました。",
+  "deploymentStillRunningAfterWait": "デプロイ {{deployId}} は org でまだ実行中ですが、結果の待機時間が終了しました。sf project deploy report --job-id {{deployId}} で状況を確認するか、sf project deploy resume --job-id {{deployId}} で再度待機してください。次回より長く待機するには、SFDX_DEPLOY_WAIT_MINUTES を増やしてください。",
   "deploymentWaitForInvalid": "deploymentWaitFor が無効です: {{errors}}",
   "deploymentWaitForNotMet": "デプロイ後に org の準備ができていないため、デプロイ後アクションは実行されませんでした (deploymentWaitFor): {{message}}",
   "deploymentWaitForStart": "デプロイ後アクションの前に {{count}} 件の deploymentWaitFor 条件を待機しています",

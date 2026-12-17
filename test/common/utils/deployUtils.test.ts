@@ -4,7 +4,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { simpleGit } from 'simple-git';
 import fs from '../../../src/common/utils/fsUtils.js';
-import { buildDeploymentSuccessPrData, isDeployCheckCoverageOnlyFailure, shouldReportNoMetadataDeploymentSuccess, smartDeploy } from '../../../src/common/utils/deployUtils.js';
+import { buildDeploymentSuccessPrData, DeploymentMetrics, getClientTimeoutDeployId, isDeployCheckCoverageOnlyFailure, recordDeployIdAndStatus, shouldReportNoMetadataDeploymentSuccess, smartDeploy } from '../../../src/common/utils/deployUtils.js';
 import { getPullRequestData } from '../../../src/common/utils/gitUtils.js';
 
 describe('Deploy Utils - No metadata deployed success', () => {
@@ -203,5 +203,60 @@ describe('Deploy Utils - Pull Request without metadata changes', () => {
     expect(prData.metadataOutcome).to.equal('nothing-to-deploy');
     expect(prData.status).to.equal('valid');
     expect(prData.deployErrorsMarkdownBody).to.equal(reason);
+  });
+});
+
+describe('Deploy Utils - Job id of the deployment', () => {
+  // The JSON output of the command gives the job id, so a caller can follow the deployment in the org
+  it('keeps the job id and the status of a deploy result', () => {
+    const metrics = { deployId: null, deployStatus: null } as unknown as DeploymentMetrics;
+    recordDeployIdAndStatus(metrics, { id: '0Af000000000001AAA', status: 'Succeeded' });
+    expect(metrics.deployId).to.equal('0Af000000000001AAA');
+    expect(metrics.deployStatus).to.equal('Succeeded');
+  });
+
+  it('keeps the last job id when a deployment is made of several package.xml files', () => {
+    const metrics = { deployId: null, deployStatus: null } as unknown as DeploymentMetrics;
+    recordDeployIdAndStatus(metrics, { id: '0Af000000000001AAA', status: 'Succeeded' });
+    recordDeployIdAndStatus(metrics, { id: '0Af000000000002AAA', status: 'Failed' });
+    expect(metrics.deployId).to.equal('0Af000000000002AAA');
+    expect(metrics.deployStatus).to.equal('Failed');
+  });
+
+  it('ignores the placeholder result of a deployment of destructive changes only', () => {
+    const metrics = { deployId: null, deployStatus: null } as unknown as DeploymentMetrics;
+    recordDeployIdAndStatus(metrics, { id: 'destructiveChangesOnly', success: true });
+    recordDeployIdAndStatus(metrics, undefined);
+    expect(metrics.deployId).to.equal(null);
+    expect(metrics.deployStatus).to.equal(null);
+  });
+
+  // Output of the Salesforce CLI when --wait runs out while the deployment goes on in the org
+  it('finds the job id of a deployment still running after the wait ran out', () => {
+    const clientTimeout = {
+      name: 'ClientTimeoutError',
+      code: 'ClientTimeoutError',
+      message: 'The command has timed out, although the deployment is still running.',
+      data: { id: '0Af000000000003AAA' },
+      status: 1,
+    };
+    expect(getClientTimeoutDeployId(clientTimeout)).to.equal('0Af000000000003AAA');
+  });
+
+  it('finds no job id in a failed deployment', () => {
+    expect(getClientTimeoutDeployId({ name: 'DeployFailed', data: { id: '0Af000000000004AAA' }, status: 1 })).to.equal(null);
+    expect(getClientTimeoutDeployId({ status: 1, result: { id: '0Af000000000004AAA', status: 'Failed' } })).to.equal(null);
+    expect(getClientTimeoutDeployId(null)).to.equal(null);
+  });
+
+  it('gives no job id when no metadata is sent to the org', async () => {
+    const result = await smartDeploy('missing-package.xml', true, 'RunLocalTests', false, null, {
+      targetUsername: 'nobody@example.com',
+      conn: null,
+      testClasses: '',
+      skipMetadataDeployment: { reason: 'No metadata to deploy.' },
+    });
+    expect(result.deploymentMetrics.deployId).to.equal(null);
+    expect(result.deploymentMetrics.deployStatus).to.equal(null);
   });
 });
