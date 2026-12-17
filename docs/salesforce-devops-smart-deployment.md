@@ -611,24 +611,24 @@ The PR comment includes:
 
 ### .sfdx-hardis.yml properties
 
-| Property                                    | Type     | Description                                                                                                                                                    |
-|:--------------------------------------------|:---------|:---------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `useDeltaDeployment`                        | boolean  | Enable [delta deployments](salesforce-devops-config-delta-deployment.md) between minor and major branches                                                      |
-| `enableDeltaDeploymentBetweenMajorBranches` | boolean  | Force [delta](salesforce-devops-config-delta-deployment.md) even between major branches (not recommended)                                                      |
-| `skipDeploymentWithoutMetadataChanges`      | boolean  | Set to `false` to deploy even when the Pull Request [changed no metadata](#skip-deployments-without-metadata-changes) (default: `true`)                        |
-| `useSmartDeploymentTests`                   | boolean  | Skip tests if only [non-impacting metadata types](#delta-processing) in delta                                                                                  |
-| `testLevel`                                 | string   | Default [test level](#test-level-test-class-resolution)                                                                                                        |
-| `enableDeploymentApexTestClasses`           | boolean  | Enable custom [test class list](#test-level-test-class-resolution) from config/PRs                                                                             |
-| `deploymentApexTestClasses`                 | string[] | Explicit list of [Apex test classes](https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_testing.htm) to run                         |
-| `installedPackages`                         | object[] | [Packages to install](salesforce-devops-work-on-user-story-install-packages.md) during deployment                                                              |
-| `installPackagesDuringCheckDeploy`          | boolean  | Install [packages](salesforce-devops-work-on-user-story-install-packages.md) even in check-only mode                                                           |
-| `commandsPreDeploy`                         | object[] | [Commands to run before deployment](salesforce-devops-work-on-user-story-deployment-actions.md)                                                                |
-| `commandsPostDeploy`                        | object[] | [Commands to run after deployment](salesforce-devops-work-on-user-story-deployment-actions.md)                                                                 |
+| Property                                    | Type     | Description                                                                                                                                                                       |
+|:--------------------------------------------|:---------|:----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| `useDeltaDeployment`                        | boolean  | Enable [delta deployments](salesforce-devops-config-delta-deployment.md) between minor and major branches                                                                         |
+| `enableDeltaDeploymentBetweenMajorBranches` | boolean  | Force [delta](salesforce-devops-config-delta-deployment.md) even between major branches (not recommended)                                                                         |
+| `skipDeploymentWithoutMetadataChanges`      | boolean  | Set to `false` to deploy even when the Pull Request [changed no metadata](#skip-deployments-without-metadata-changes) (default: `true`)                                           |
+| `useSmartDeploymentTests`                   | boolean  | Skip tests if only [non-impacting metadata types](#delta-processing) in delta                                                                                                     |
+| `testLevel`                                 | string   | Default [test level](#test-level-test-class-resolution)                                                                                                                           |
+| `enableDeploymentApexTestClasses`           | boolean  | Enable custom [test class list](#test-level-test-class-resolution) from config/PRs                                                                                                |
+| `deploymentApexTestClasses`                 | string[] | Explicit list of [Apex test classes](https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_testing.htm) to run                                            |
+| `installedPackages`                         | object[] | [Packages to install](salesforce-devops-work-on-user-story-install-packages.md) during deployment                                                                                 |
+| `installPackagesDuringCheckDeploy`          | boolean  | Install [packages](salesforce-devops-work-on-user-story-install-packages.md) even in check-only mode                                                                              |
+| `commandsPreDeploy`                         | object[] | [Commands to run before deployment](salesforce-devops-work-on-user-story-deployment-actions.md)                                                                                   |
+| `commandsPostDeploy`                        | object[] | [Commands to run after deployment](salesforce-devops-work-on-user-story-deployment-actions.md)                                                                                    |
 | `deploymentWaitFor`                         | object[] | SOQL conditions to [wait for after the deployment](salesforce-devops-work-on-user-story-deployment-actions.md#wait-for-the-org-after-the-deployment), before `commandsPostDeploy` |
-| `packageNoOverwritePath`                    | string   | Custom path to [package-no-overwrite.xml](salesforce-devops-config-overwrite.md)                                                                               |
-| `testCoverageNotBlocking`                   | boolean  | Allow deployment even with insufficient [code coverage](https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_code_coverage_intro.htm) |
-| `skipCodeCoverage`                          | boolean  | Skip [code coverage](https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_code_coverage_intro.htm) reporting                          |
-| `useRestDeploy`                             | boolean  | Set to `false` to deploy with the SOAP Metadata API instead of the [Metadata REST API](hardis/project/deploy/smart.md#metadata-rest-api) (default: `true`)     |
+| `packageNoOverwritePath`                    | string   | Custom path to [package-no-overwrite.xml](salesforce-devops-config-overwrite.md)                                                                                                  |
+| `testCoverageNotBlocking`                   | boolean  | Allow deployment even with insufficient [code coverage](https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_code_coverage_intro.htm)                    |
+| `skipCodeCoverage`                          | boolean  | Skip [code coverage](https://developer.salesforce.com/docs/atlas.en-us.apexcode.meta/apexcode/apex_code_coverage_intro.htm) reporting                                             |
+| `useRestDeploy`                             | boolean  | Set to `false` to deploy with the SOAP Metadata API instead of the [Metadata REST API](hardis/project/deploy/smart.md#metadata-rest-api) (default: `true`)                        |
 
 ### Environment Variables
 
@@ -672,15 +672,15 @@ Keywords match in any case. `NO_DELTA`, `FORCE_DEPLOY` and `nosmart` also accept
 
 ## Check Mode vs. Process Mode
 
-| Aspect                                                                      | Check Mode (`--check`)                   | Process Mode (no flag)                                                                 |
-|:----------------------------------------------------------------------------|:-----------------------------------------|:---------------------------------------------------------------------------------------|
-| Deployment                                                                  | Dry-run / validation                     | Actual deployment                                                                      |
-| [Quick Deploy](#quick-deploy)                                               | Stores deployment ID in PR               | Uses stored deployment ID                                                              |
-| [Delta](salesforce-devops-config-delta-deployment.md) scope                 | PR source branch → target branch         | HEAD^ → HEAD                                                                           |
-| [Packages](salesforce-devops-work-on-user-story-install-packages.md)        | Warns about missing packages             | Installs packages                                                                      |
-| [Post commands](salesforce-devops-work-on-user-story-deployment-actions.md) | Skips `process-deployment-only` commands | Skips `check-deployment-only` commands                                                 |
+| Aspect                                                                                                                  | Check Mode (`--check`)                   | Process Mode (no flag)                                                                 |
+|:------------------------------------------------------------------------------------------------------------------------|:-----------------------------------------|:---------------------------------------------------------------------------------------|
+| Deployment                                                                                                              | Dry-run / validation                     | Actual deployment                                                                      |
+| [Quick Deploy](#quick-deploy)                                                                                           | Stores deployment ID in PR               | Uses stored deployment ID                                                              |
+| [Delta](salesforce-devops-config-delta-deployment.md) scope                                                             | PR source branch → target branch         | HEAD^ → HEAD                                                                           |
+| [Packages](salesforce-devops-work-on-user-story-install-packages.md)                                                    | Warns about missing packages             | Installs packages                                                                      |
+| [Post commands](salesforce-devops-work-on-user-story-deployment-actions.md)                                             | Skips `process-deployment-only` commands | Skips `check-deployment-only` commands                                                 |
 | [`deploymentWaitFor`](salesforce-devops-work-on-user-story-deployment-actions.md#wait-for-the-org-after-the-deployment) | Checked, not waited for                  | Waited for before the post commands                                                    |
-| [Notifications](salesforce-devops-setup-integrations-home.md)               | Posts check results to PR                | Sends deployment success [notifications](salesforce-devops-setup-integrations-home.md) |
+| [Notifications](salesforce-devops-setup-integrations-home.md)                                                           | Posts check results to PR                | Sends deployment success [notifications](salesforce-devops-setup-integrations-home.md) |
 
 <!-- training-links:start -->
 
