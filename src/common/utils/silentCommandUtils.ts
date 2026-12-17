@@ -13,6 +13,7 @@ export interface SilentCommandOptions {
   /** Written to the standard input, which is then closed */
   input?: string;
   timeoutMs?: number;
+  maxBuffer?: number;
 }
 
 export interface SilentCommandResult {
@@ -49,8 +50,22 @@ export function runSilentCommand(executable: string, args: string[], options: Si
       child.kill();
       settle(1);
     }, options.timeoutMs ?? DEFAULT_TIMEOUT_MS);
-    child.stdout?.on('data', (data) => (stdout += data));
-    child.stderr?.on('data', (data) => (stderr += data));
+    let bytes = 0;
+    for (const stream of [child.stdout, child.stderr]) {
+      stream?.setEncoding('utf8');
+      stream?.on('data', (data: string) => {
+        if (settled) return;
+        bytes += Buffer.byteLength(data);
+        if (options.maxBuffer !== undefined && bytes > options.maxBuffer) {
+          stdout = stderr = '';
+          child.kill();
+          settle(1);
+          return;
+        }
+        if (stream === child.stdout) stdout += data;
+        else stderr += data;
+      });
+    }
     child.on('error', () => settle(1));
     child.on('close', (code) => settle(code ?? 1));
     // A command that exits before reading its input must not crash the process
@@ -65,11 +80,18 @@ export function runSilentCommand(executable: string, args: string[], options: Si
 function spawnSilent(executable: string, args: string[], options: SilentCommandOptions): ReturnType<typeof spawn> {
   const spawnOptions = { cwd: options.cwd, env: options.env || process.env, windowsHide: true };
   if (process.platform === 'win32' && /\.(cmd|bat)$/i.test(executable)) {
+    // Only the generated sf flags directory may contain spaces or backslashes.
+    const dir = args.at(-1);
+    let suffix = '';
+    if (executable === 'sf.cmd' && args.at(-2) === '--flags-dir' && dir && /^[A-Za-z]:[\\/][\w .\\/-]+[\\/]sf-key-\w{6}$/.test(dir)) {
+      suffix = ` "${dir}"`;
+      args = args.slice(0, -1);
+    }
     const unsafe = args.find((arg) => !SAFE_SHELL_ARGUMENT.test(arg));
     if (unsafe !== undefined || executable.includes('"')) {
       throw new Error('Refused argument for a command run through cmd.exe');
     }
-    return spawn(`"${executable}" ${args.join(' ')}`, [], { ...spawnOptions, shell: true });
+    return spawn(`"${executable}" ${args.join(' ')}${suffix}`, [], { ...spawnOptions, shell: true });
   }
   return spawn(executable, args, spawnOptions);
 }

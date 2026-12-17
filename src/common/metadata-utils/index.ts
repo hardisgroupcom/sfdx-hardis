@@ -1,3 +1,6 @@
+import type { ExecFileOptions } from 'node:child_process';
+import { withInstallationKey } from '../utils/installationKey.js';
+import { runSilentCommand } from '../utils/silentCommandUtils.js';
 import { SfError } from '@salesforce/core';
 import c from 'chalk';
 import AdmZip from 'adm-zip';
@@ -229,28 +232,25 @@ Issue tracking: https://github.com/forcedotcom/cli/issues/2426`)
           );
         }
         const securityType = package1.SecurityType || 'AdminsOnly';
-        let packageInstallCommand =
-          'sf package install' +
-          ` --package ${package1.SubscriberPackageVersionId}` +
-          ' --no-prompt' +
-          ` --security-type ${securityType}` +
-          ' --wait 60' +
-          ' --json ' +
-          (package1.installationkey != null && package1.installationkey != ''
-            ? ` --installationkey ${package1.installationkey}`
-            : '');
+        const args = [
+          'package', 'install', '--package', package1.SubscriberPackageVersionId,
+          '--no-prompt', '--security-type', securityType, '--wait', '60', '--json',
+        ];
         if (orgAlias != null) {
-          packageInstallCommand += ` -u ${orgAlias}`;
+          args.push('-u', orgAlias);
         }
+        const key = String(package1.installationkey ?? '');
+        const packageInstallCommand = ['sf', ...args].join(' ') + (key ? ' --installationkey [REDACTED]' : '');
         elapseStart(`Install package ${package1.SubscriberPackageName}`);
         try {
           await execCommand(packageInstallCommand, null, {
             fail: true,
             output: true,
-          });
+          }, key ? opts => installWithKey(args, key, opts) : undefined);
           options.onInstalled?.(package1.SubscriberPackageVersionId);
         } catch (ex: any) {
-          if (ex.message.includes('Installation key not valid')) {
+          const reason = key ? ex.reason : classifyInstallFailure(ex.message ?? '');
+          if (reason === 'invalidKey') {
             uxLog(
               "warning",
               this,
@@ -261,12 +261,7 @@ Issue tracking: https://github.com/forcedotcom/cli/issues/2426`)
             );
             throw ex;
           }
-          const ignoredErrors = [
-            'Une version plus récente de ce package est installée.',
-            'A newer version of this package is currently installed.',
-          ];
-          // If ex.message contains at least one of the ignoredError, don't rethrow exception
-          if (!ignoredErrors.some((msg) => ex.message && ex.message.includes(msg))) {
+          if (reason !== 'newerVersion') {
             throw ex;
           }
           uxLog(
@@ -626,3 +621,39 @@ Issue tracking: https://github.com/forcedotcom/cli/issues/2426`)
 }
 
 export { MetadataUtils };
+
+const ignoredErrors = [
+  'Une version plus récente de ce package est installée.',
+  'A newer version of this package is currently installed.',
+];
+function classifyInstallFailure(message: string): 'invalidKey' | 'newerVersion' | 'failed' {
+  if (message.includes('Installation key not valid')) return 'invalidKey';
+  return ignoredErrors.some(msg => message.includes(msg)) ? 'newerVersion' : 'failed';
+}
+
+async function installWithKey(args: string[], key: string, options: ExecFileOptions) {
+  let response: { status?: unknown; message?: unknown } | null;
+  let succeeded: boolean;
+  try {
+    const result = await withInstallationKey(key, (dir, quiet) =>
+      runSilentCommand(process.platform === 'win32' ? 'sf.cmd' : 'sf', [...args, '--flags-dir', dir], {
+        env: { ...options.env, ...quiet }, cwd: options.cwd as string, maxBuffer: options.maxBuffer,
+        timeoutMs: 65 * 60_000, // Allow for startup and shutdown around --wait 60.
+      }));
+    succeeded = result.status === 0;
+    response = JSON.parse(result.stdout);
+  } catch {
+    // Both process errors and JSON syntax errors can include private arguments.
+    response = null;
+    succeeded = false;
+  }
+  // Never send raw output to logs, editor events or the generic JSON fallback.
+  if (succeeded && response?.status === 0) {
+    return { stdout: '{"status":0}', stderr: '' };
+  }
+  const message = typeof response?.status === 'number' && response.status !== 0 && typeof response.message === 'string'
+    ? response.message : '';
+  const reason = classifyInstallFailure(message);
+  const description = reason === 'invalidKey' ? 'Invalid package installation key' : 'Package installation failed or returned an invalid response';
+  throw Object.assign(new Error(description), { reason, stdout: '', stderr: '' });
+}

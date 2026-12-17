@@ -1,3 +1,5 @@
+import { ChildProcess } from 'node:child_process';
+import sinon from 'sinon';
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 import { expect } from 'chai';
 // Loaded first, as the application does: a provider class imported alone meets the import cycle
@@ -155,6 +157,28 @@ describe('providerCliAuthUtils', () => {
   });
 
   describe('runSilentCommand', () => {
+    it('discards both streams on overflow', async () => {
+      const result = await runSilentCommand(process.execPath, ['-e', 'console.log("large")'], { maxBuffer: 3 });
+      expect(result).to.deep.equal({ status: 1, stdout: '', stderr: '' });
+    });
+
+    it('quotes only the generated flags directory for sf.cmd', async () => {
+      const sandbox = sinon.createSandbox();
+      try {
+        sandbox.stub(process, 'platform').value('win32');
+        const spawn = sandbox.stub(ChildProcess.prototype as any, 'spawn').throws();
+        const dir = 'C:\\User Name\\Temp\\sf-key-abc123';
+        await runSilentCommand('sf.cmd', ['install', '--flags-dir', dir]);
+        expect(spawn.firstCall.args[0].args.join(' ')).to.include('"sf.cmd" install --flags-dir "' + dir + '"');
+        await runSilentCommand('sf.cmd', ['install', '--flags-dir', dir.replace('Name', '%PATH%')]);
+        await runSilentCommand('sf.cmd', ['x & calc', '--flags-dir', dir]);
+        await runSilentCommand('az.cmd', ['--flags-dir', dir]);
+        expect(spawn.callCount).to.equal(1);
+      } finally {
+        sandbox.restore();
+      }
+    });
+
     it('returns the output and the exit code without displaying anything', async () => {
       const result = await runSilentCommand(process.execPath, ['-e', 'process.stdout.write("out");process.stderr.write("err");process.exit(3)']);
       expect(result).to.deep.equal({ status: 3, stdout: 'out', stderr: 'err' });

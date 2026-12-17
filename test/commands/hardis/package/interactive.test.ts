@@ -1,12 +1,14 @@
 import fs from '../../../../src/common/utils/fsUtils.js';
+import { createHash, randomUUID } from 'node:crypto';
+import { inspect } from 'node:util';
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { withInstallationKey } from '../../../../src/common/utils/installationKey.js';
 import { fileURLToPath } from 'node:url';
 import { expect } from 'chai';
 import { MockTestOrgData, TestContext } from '@salesforce/core/testSetup';
-import { stubSfCommandUx } from '@salesforce/sf-plugins-core';
 import PackageVersionInstall from '../../../../src/commands/hardis/package/install.js';
 import { MetadataUtils } from '../../../../src/common/metadata-utils/index.js';
 import { WebSocketClient } from '../../../../src/common/websocketClient.js';
@@ -58,17 +60,18 @@ if (process.env.CI != null) {
       }
     });
 
+    const stubSend = () => $$.SANDBOX.stub(WebSocketClient, 'sendMessage');
+    let send: ReturnType<typeof stubSend>;
 
     beforeEach(async () => {
       await $$.stubAuths(org);
-      stubSfCommandUx($$.SANDBOX);
       dir = mkdtempSync(join(tmpdir(), 'interactive-install-'));
       process.chdir(dir);
       writeFileSync('.sfdx-hardis.yml', 'installedPackages: []\n');
       answers = [];
       choices = [];
       $$.SANDBOX.stub(WebSocketClient, 'isAlive').returns(true);
-      $$.SANDBOX.stub(WebSocketClient, 'sendMessage');
+      send = stubSend();
       $$.SANDBOX.stub(WebSocketClient, 'sendPrompts').callsFake(async ([question]) => {
         if (question.type === 'multiselect') {
           choices = question.choices.map((choice) => ({ ...choice.value }));
@@ -84,6 +87,116 @@ if (process.env.CI != null) {
       process.chdir(cwd);
       rmSync(dir, { recursive: true, force: true });
       $$.restore();
+    });
+
+    it('rejects lossy installation keys before launch', async () => {
+      let launched = false;
+      for (const key of ['', ' x', 'x ', '#x', '//x', 'x\n--wait', 'x\r', '\0', '\ud800']) {
+        const error = await withInstallationKey(key, async () => { launched = true; }).catch(e => e);
+        expect(error?.message).to.equal('Unsupported installation key format');
+      }
+      expect(launched).to.equal(false);
+    });
+    for (const [label, status, exit, collision] of [
+      ['success', 0, 0], ['failure', 1, 1], ['exit alone', 0, 2],
+      ['unknown option', 0, 0, '--unknown'], ['short prefix', 0, 0, '-zabc'], ['terminator', 0, 0, '--'],
+      ['field collision', 1, 0, 'status'], ['digit collision', 1, 0, '1'],
+      ['quote collision', 1, 0, '"'], ['malformed', null, 0], ['missing status', undefined, 0],
+    ] as const) {
+      it(`keeps the installation key private and checks sf responses for ${label}`, async () => {
+        const nonce = randomUUID();
+        const key = collision ?? (status === 0 ? nonce : nonce + String.fromCharCode(32, 36, 38, 39, 34, 92, 59, 96, 124));
+        const digest = createHash('sha256').update(key).digest('hex');
+        answers = ['other', installed.SubscriberPackageVersionId, key, 'all', 'scratch-deploy'];
+        const list = $$.SANDBOX.stub(MetadataUtils, 'listInstalledPackages');
+        list.onFirstCall().resolves([]);
+        list.resolves([installed]);
+        // Echo the actual argument on both streams, recording only whether it arrived intact.
+        writeFileSync('fixture.cjs', `
+          const args = process.argv.slice(2);
+          const fs = require('node:fs');
+          const flags = args[args.indexOf('--flags-dir') + 1];
+          const file = require('node:path').join(flags, 'installation-key');
+          const value = fs.readFileSync(file, 'utf8');
+          fs.writeFileSync('flags-path', flags);
+          const privateModes = process.platform === 'win32' ||
+            ((fs.statSync(flags).mode & 0o777) === 0o700 && (fs.statSync(file).mode & 0o777) === 0o600);
+          const exact = privateModes && (value.length < 8 || ![...args, ...Object.values(process.env)].some(item => item.includes(value))) &&
+            !process.env.DEBUG && !process.env.NODE_DEBUG && process.env.SF_DISABLE_LOG_FILE === 'true' &&
+            require('node:crypto').createHash('sha256').update(value).digest('hex') === '${digest}';
+          require('node:fs').appendFileSync('calls', exact ? 'Y' : 'N');
+          console.error(value);
+          console.log(${status} === null ? value : JSON.stringify({ status: ${status}, message: 'fixture ' + value }));
+          process.exitCode = ${exit};
+        `);
+        if (process.platform === 'win32') {
+          writeFileSync('sf.cmd', `@echo off\r\n"${process.execPath}" fixture.cjs %*\r\n`);
+        } else {
+          writeFileSync('sf', `#!/bin/sh\nexec "${process.execPath}" fixture.cjs "$@"\n`, { mode: 0o700 });
+        }
+
+        const leaks = new Set<string>();
+        const check = (channel: string, value: unknown) => {
+          if (String(value).includes(nonce)) leaks.add(channel);
+          return true;
+        };
+        const events: string[] = [];
+        const outcomes: boolean[] = [];
+        send.callsFake(({ event, data }) => {
+          events.push(event);
+          if (event === 'commandSubCommandEnd') outcomes.push(data.success);
+          check(event, JSON.stringify(data));
+        });
+        const originalPath = process.env.PATH;
+        const originalLog = globalThis.hardisLogFileStream;
+        const stdout = $$.SANDBOX.stub(process.stdout, 'write').callsFake(chunk => check('stdout/JSON', chunk));
+        const stderr = $$.SANDBOX.stub(process.stderr, 'write').callsFake(chunk => check('stderr/spinner', chunk));
+        let failed = false;
+        try {
+          process.env.PATH = dir;
+          globalThis.hardisLogFileStream = { write: (chunk: unknown) => check('log', chunk) } as typeof originalLog;
+          const result = await PackageVersionInstall.run(['--target-org', org.username, '--json']);
+          check('result', JSON.stringify(result));
+        } catch (error) {
+          failed = true;
+          check('error', inspect(error, { depth: null, maxStringLength: null }));
+          check('serialized error', JSON.stringify(error));
+        } finally {
+          stdout.restore();
+          stderr.restore();
+          globalThis.hardisLogFileStream = originalLog;
+          process.env.PATH = originalPath;
+        }
+        expect(readFileSync('calls', 'utf8')).to.equal('Y');
+        expect(existsSync(readFileSync('flags-path', 'utf8'))).to.equal(false);
+        expect(failed).to.equal(status !== 0 || exit !== 0);
+        expect(outcomes).to.deep.equal([!failed]);
+        expect(events).to.include.members(['commandSubCommandStart', 'commandSubCommandEnd']);
+        expect([...leaks]).to.deep.equal([]);
+      });
+    }
+
+    it('recognizes a newer version even when the key overlaps the message', async () => {
+      $$.SANDBOX.stub(MetadataUtils, 'listInstalledPackages').resolves([]);
+      const onInstalled = $$.SANDBOX.spy();
+      writeFileSync('newer.cjs', `
+        console.log(JSON.stringify({ status: 1, message: 'A newer version of this package is currently installed.' }));
+        process.exitCode = 1;
+      `);
+      if (process.platform === 'win32') {
+        writeFileSync('sf.cmd', `@echo off\r\n"${process.execPath}" newer.cjs\r\n`);
+      } else {
+        writeFileSync('sf', `#!/bin/sh\nexec "${process.execPath}" newer.cjs\n`, { mode: 0o700 });
+      }
+      const originalPath = process.env.PATH;
+      try {
+        process.env.PATH = dir;
+        await MetadataUtils.installPackagesOnOrg([{ ...installed, installationkey: 'newer' }], 'offline', null, 'none',
+          { failOnListError: true, onInstalled });
+        expect(onInstalled.called).to.equal(false);
+      } finally {
+        process.env.PATH = originalPath;
+      }
     });
 
     for (const mode of ['scratch-deploy', 'none']) {
