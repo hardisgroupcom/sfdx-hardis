@@ -56,7 +56,7 @@ The command's technical implementation involves:
 
 ### Create Only Mode
 
-Use `SCRATCH_ORG_ALIAS=fresh-test sf hardis:scratch:create --create-only --skip-hardis-hooks --target-dev-hub hub@example.com --json` for a fresh one-day org. Pass this flag and `--skip-hardis-hooks` directly on the command line. Without `--skip-hardis-hooks` the command refuses to run, because Hardis hooks run before flags are parsed. Supply the authenticated Dev Hub username and an unused alias. The command uses `config/project-scratch-def.json` as supplied, skips Hardis hooks, pools, snapshots and initialization, and leaves defaults and passwords alone. Success returns `created`, `alias`, `username`, `devHubUsername`, plus `orgId` and `expirationDate` when the signup gives them. No password, token or auth URL is returned. Use the alias only with commands that honor explicit targeting. Check the Dev Hub before retrying an uncertain signup.
+Use `sf hardis:scratch:create --create-only --skip-hardis-hooks --alias fresh-test --target-dev-hub hub@example.com --json` for a fresh one-day org. Pass `--alias` (or `-a`), this flag and `--skip-hardis-hooks` directly on the command line. `--alias` is required in this mode. `SCRATCH_ORG_ALIAS` does not name the org here, and the command refuses to run if it is set to a different value. `--alias` is refused outside `--create-only`. Without `--skip-hardis-hooks` the command refuses to run, because Hardis hooks run before flags are parsed. Supply the authenticated Dev Hub username and an unused alias. The command uses `config/project-scratch-def.json` as supplied, skips Hardis hooks, pools, snapshots and initialization, and leaves defaults and passwords alone. Success returns `created`, `alias`, `username`, `devHubUsername`, plus `orgId` and `expirationDate` when the signup gives them. No password, token or auth URL is returned. Use the alias only with commands that honor explicit targeting. Check the Dev Hub before retrying an uncertain signup.
 
 The project and environment Dev Hub aliases must resolve to that username. Neither default may name the new alias. Configured pools, snapshots, initialization steps or command hooks are incompatible. Salesforce Core writes a local resume record after submission, including the definition, hub and alias. It removes the record on success. A failure may leave recovery data, authentication or an alias behind. Preserve these records and check the Dev Hub manually before retrying. Hardis never retries or deletes the org in this mode.
 
@@ -87,6 +87,7 @@ _The scratch org helios-HEL-42 is created from the Dev Hub and initialized with 
 | Name                  |  Type   | Description                                                                                                       | Default | Required | Options |
 |:----------------------|:-------:|:------------------------------------------------------------------------------------------------------------------|:-------:|:--------:|:-------:|
 | agent                 | boolean | Run in non-interactive mode for agents and automation                                                             |         |          |         |
+| alias<br/>-a          | option  | Alias for the new org in --create-only mode. Required with --create-only.                                         |         |          |         |
 | create-only           | boolean | Create a fresh one-day org without Hardis initialization                                                          |         |          |         |
 | debug<br/>-d          | boolean | Activate debug mode (more logs)                                                                                   |         |          |         |
 | flags-dir             | option  | Import flag values from a directory.                                                                              |         |          |         |
@@ -109,7 +110,7 @@ $ sf hardis:scratch:create --agent
 ```
 
 ```shell
-$ SCRATCH_ORG_ALIAS=fresh-test sf hardis:scratch:create --create-only --skip-hardis-hooks --target-dev-hub hub@example.com --json
+sf hardis:scratch:create --create-only --skip-hardis-hooks --alias fresh-test --target-dev-hub my-devhub --json
 ```
 
 

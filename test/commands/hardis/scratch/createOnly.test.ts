@@ -19,13 +19,13 @@ const definition = { edition: 'Developer', orgName: 'Example' };
 function probe() {
   const calls: any[] = [];
   const command = Object.assign(Object.create(ScratchCreate.prototype), {
-    argv: ['--create-only', '--skip-hardis-hooks', '--target-dev-hub', username],
-    parse: async () => ({ flags: { 'create-only': true, 'target-dev-hub': hub } }),
+    argv: ['--create-only', '--skip-hardis-hooks', '--alias', alias, '--target-dev-hub', username],
+    parse: async () => ({ flags: { 'create-only': true, alias, 'target-dev-hub': hub } }),
     initConfig: () => { throw new Error('normal initialization'); },
     configInfo: { poolConfig: {}, scratchOrgSnapshot: {}, orgInitSteps: [] },
     isolatedInputs: async (file: string) => {
       expect(file).to.equal(PROJECT_SCRATCH_DEF_FILE);
-      return { project: {}, defaults: [], alias, configuredHub: username, aliases: {}, definition };
+      return { project: {}, defaults: [], envAlias: undefined, configuredHub: username, aliases: {}, definition };
     },
     isolatedAliasOwner: async () => 'new',
     signup: async (options: any) => {
@@ -69,7 +69,7 @@ describe('hardis:scratch:create --create-only', () => {
     expect(await command.run()).to.deep.equal({ created: true, alias, username: 'new', devHubUsername: username });
   });
 
-  for (const invalid of [{ aliases: { [alias]: 'existing' } }, { configuredHub: 'other' }, { alias: '' },
+  for (const invalid of [{ aliases: { [alias]: 'existing' } }, { configuredHub: 'other' },
     { definition: {} }, { definition: { ...definition, snapshot: 'old' } }]) {
     it('rejects ' + JSON.stringify(invalid) + ' before signup', async () => {
       const { command, calls } = probe();
@@ -217,7 +217,7 @@ describe('create-only project and local state', () => {
           expect(await command.run()).to.include({ created: true, alias, username: 'new' });
           expect(calls).to.have.length(1);
         } else {
-          expect(await failure(command)).to.include(scenario === 'project conflict' ? 'Dev Hub' : 'SCRATCH_ORG_ALIAS');
+          expect(await failure(command)).to.include(scenario === 'project conflict' ? 'Dev Hub' : '--alias');
           expect(calls).to.be.empty;
         }
         expect(effects).to.be.empty;
@@ -256,6 +256,98 @@ describe('create-only needs the generic hooks flag', () => {
     command.argv = [];
     command.parse = async () => ({ flags: { 'skip-hardis-hooks': true } });
     expect(await failure(command)).to.equal(t('scratchSkipHardisHooksInvalid'));
+    expect(calls).to.have.length(0);
+  });
+});
+
+describe('create-only alias flag', () => {
+  async function withEnvAlias(value: string | undefined, run: () => Promise<void>) {
+    const previous = process.env.SCRATCH_ORG_ALIAS;
+    if (value === undefined) delete process.env.SCRATCH_ORG_ALIAS;
+    else process.env.SCRATCH_ORG_ALIAS = value;
+    try {
+      await run();
+    } finally {
+      if (previous === undefined) delete process.env.SCRATCH_ORG_ALIAS;
+      else process.env.SCRATCH_ORG_ALIAS = previous;
+    }
+  }
+
+  const bare = ['--create-only', '--skip-hardis-hooks', '--target-dev-hub', username];
+
+  it('requires --alias on the command line', async () => {
+    const { command, calls } = probe();
+    command.argv = bare;
+    command.parse = async () => ({ flags: { 'create-only': true, 'target-dev-hub': hub } });
+    expect(await failure(command)).to.equal(t('scratchCreateOnlyAliasRequired'));
+    expect(calls).to.have.length(0);
+  });
+
+  it('does not accept SCRATCH_ORG_ALIAS alone', async () => {
+    await withEnvAlias(alias, async () => {
+      const { command, calls } = probe();
+      command.argv = bare;
+      command.parse = async () => ({ flags: { 'create-only': true, 'target-dev-hub': hub } });
+      expect(await failure(command)).to.equal(t('scratchCreateOnlyAliasRequired'));
+      expect(calls).to.have.length(0);
+    });
+  });
+
+  it('does not accept an alias that only comes from a flags file', async () => {
+    const { command, calls } = probe();
+    command.argv = bare;
+    command.parse = async () => ({ flags: { 'create-only': true, alias, 'target-dev-hub': hub } });
+    expect(await failure(command)).to.equal(t('scratchCreateOnlyAliasRequired'));
+    expect(calls).to.have.length(0);
+  });
+
+  it('rejects a flags file alias that differs from the command line', async () => {
+    const { command, calls } = probe();
+    command.parse = async () => ({ flags: { 'create-only': true, alias: 'other', 'target-dev-hub': hub } });
+    expect(await failure(command)).to.equal(t('scratchCreateOnlyInvalid'));
+    expect(calls).to.have.length(0);
+  });
+
+  it('accepts the short -a form', async () => {
+    const { command, calls } = probe();
+    command.argv = ['--create-only', '--skip-hardis-hooks', '-a', alias, '--target-dev-hub', username];
+    expect(await command.run()).to.include({ created: true, alias });
+    expect(calls).to.have.length(1);
+  });
+
+  it('accepts SCRATCH_ORG_ALIAS when it matches the flag', async () => {
+    const { command, calls } = probe();
+    const inputs = command.isolatedInputs;
+    command.isolatedInputs = async (file: string) => ({ ...await inputs(file), envAlias: alias });
+    expect(await command.run()).to.include({ created: true, alias });
+    expect(calls).to.have.length(1);
+  });
+
+  it('rejects a conflicting SCRATCH_ORG_ALIAS before signup', async () => {
+    const { command, calls } = probe();
+    const inputs = command.isolatedInputs;
+    command.isolatedInputs = async (file: string) => ({ ...await inputs(file), envAlias: 'other-name' });
+    expect(await failure(command)).to.equal(t('scratchCreateOnlyAliasConflict'));
+    expect(calls).to.have.length(0);
+  });
+
+  it('applies the existing alias checks to the flag', async () => {
+    for (const bad of ['bad name', '-x', 'existing', username]) {
+      const { command, calls } = probe();
+      command.argv = ['--create-only', '--skip-hardis-hooks', '--alias', bad, '--target-dev-hub', username];
+      command.parse = async () => ({ flags: { 'create-only': true, alias: bad, 'target-dev-hub': hub } });
+      const inputs = command.isolatedInputs;
+      command.isolatedInputs = async (file: string) => ({ ...await inputs(file), aliases: { existing: 'x' }, defaults: [username] });
+      await failure(command);
+      expect(calls, bad).to.have.length(0);
+    }
+  });
+
+  it('refuses --alias outside --create-only', async () => {
+    const { command, calls } = probe();
+    command.argv = ['--alias', alias];
+    command.parse = async () => ({ flags: { alias } });
+    expect(await failure(command)).to.equal(t('scratchAliasNeedsCreateOnly'));
     expect(calls).to.have.length(0);
   });
 });
