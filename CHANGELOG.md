@@ -2,10 +2,6 @@
 
 ## [beta] (main)
 
-### Scratch orgs
-
-- [hardis:scratch:create](https://sfdx-hardis.cloudity.com/hardis/scratch/create/): use `--create-only` to create a fresh scratch org without changing defaults, generating a password or running Hardis initialization.
-
 ### CI/CD pipeline
 
 - [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/):
@@ -17,6 +13,10 @@
 ### Documentation generation
 
 - [hardis:doc:project2markdown](https://sfdx-hardis.cloudity.com/hardis/doc/project2markdown/): the object diagrams list their objects and relationships in the same order on each run, so a monitoring backup no longer commits object pages that changed only in order.
+
+### Other commands
+
+- [hardis:scratch:create](https://sfdx-hardis.cloudity.com/hardis/scratch/create/): use `--create-only` to create a fresh scratch org without changing defaults, generating a password or running Hardis initialization.
 
 ## [8.29.0] 2026-12-13
 

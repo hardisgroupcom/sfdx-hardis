@@ -65,12 +65,6 @@ export default class ScratchCreate extends SfCommand<any> {
   public static description = `
 ## Command Behavior
 
-Use \`SCRATCH_ORG_ALIAS=fresh-test sf hardis:scratch:create --create-only --target-dev-hub hub@example.com --json\` for a fresh one-day org. Pass this flag directly on the command line. Supply the authenticated Dev Hub username and an unused alias. The command uses \`config/project-scratch-def.json\` as supplied, skips Hardis hooks, pools, snapshots and initialization, and leaves defaults and passwords alone. Success returns \`{ "created": true }\`. Use the alias only with commands that honor explicit targeting. Check the Dev Hub before retrying an uncertain signup.
-
-The project and environment Dev Hub aliases must resolve to that username. Neither default may name the new alias. Configured pools, snapshots, initialization steps or command hooks are incompatible. Salesforce Core writes a local resume record after submission, including the definition, hub and alias. It removes the record on success. A failure may leave recovery data, authentication or an alias behind. Preserve these records and check the Dev Hub manually before retrying. Hardis never retries or deletes the org in this mode.
-
-### Default behavior
-
 **Creates and fully initializes a Salesforce scratch org with complete development environment setup.**
 
 This command is a comprehensive scratch org provisioning tool that automates the entire process of creating, configuring, and initializing a Salesforce scratch org for development work. It handles everything from basic org creation to advanced configuration including package installation, metadata deployment, and data initialization.
@@ -115,6 +109,12 @@ The command's technical implementation involves:
 - **WebSocket Integration:** Provides real-time status updates and file reporting through WebSocket connections for VS Code extension integration.
 </details>
 
+### Create Only Mode
+
+Use \`SCRATCH_ORG_ALIAS=fresh-test sf hardis:scratch:create --create-only --target-dev-hub hub@example.com --json\` for a fresh one-day org. Pass this flag directly on the command line. Supply the authenticated Dev Hub username and an unused alias. The command uses \`config/project-scratch-def.json\` as supplied, skips Hardis hooks, pools, snapshots and initialization, and leaves defaults and passwords alone. Success returns \`{ "created": true }\`. Use the alias only with commands that honor explicit targeting. Check the Dev Hub before retrying an uncertain signup.
+
+The project and environment Dev Hub aliases must resolve to that username. Neither default may name the new alias. Configured pools, snapshots, initialization steps or command hooks are incompatible. Salesforce Core writes a local resume record after submission, including the definition, hub and alias. It removes the record on success. A failure may leave recovery data, authentication or an alias behind. Preserve these records and check the Dev Hub manually before retrying. Hardis never retries or deletes the org in this mode.
+
 ### Agent Mode
 
 Supports non-interactive execution with \`--agent\`:
@@ -129,7 +129,11 @@ In agent mode:
 - All other interactive prompts are skipped.
 `;
 
-  public static examples = ['$ sf hardis:scratch:create', '$ sf hardis:scratch:create --agent'];
+  public static examples = [
+    '$ sf hardis:scratch:create',
+    '$ sf hardis:scratch:create --agent',
+    '$ SCRATCH_ORG_ALIAS=fresh-test sf hardis:scratch:create --create-only --target-dev-hub hub@example.com --json',
+  ];
 
   // public static args = [{name: 'file'}];
 
@@ -740,7 +744,7 @@ In agent mode:
       orgConfig = inputs.definition;
       const validation = validateScratchOrgDef(orgConfig);
       if (validation.errors.length || validation.warnings.length || !orgConfig.edition ||
-        Object.keys(orgConfig).some((key) => ['snapshot', 'sourceorg'].includes(key.toLowerCase()))) {
+        Object.keys(orgConfig).some((key) => ['snapshot', 'sourceOrg'].some((name) => name.toLowerCase() === key.toLowerCase()))) {
         throw new Error();
       }
     } catch {

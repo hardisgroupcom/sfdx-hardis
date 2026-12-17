@@ -54,6 +54,12 @@ The command's technical implementation involves:
 - **WebSocket Integration:** Provides real-time status updates and file reporting through WebSocket connections for VS Code extension integration.
 </details>
 
+### Create Only Mode
+
+Use `SCRATCH_ORG_ALIAS=fresh-test sf hardis:scratch:create --create-only --target-dev-hub hub@example.com --json` for a fresh one-day org. Pass this flag directly on the command line. Supply the authenticated Dev Hub username and an unused alias. The command uses `config/project-scratch-def.json` as supplied, skips Hardis hooks, pools, snapshots and initialization, and leaves defaults and passwords alone. Success returns `{ "created": true }`. Use the alias only with commands that honor explicit targeting. Check the Dev Hub before retrying an uncertain signup.
+
+The project and environment Dev Hub aliases must resolve to that username. Neither default may name the new alias. Configured pools, snapshots, initialization steps or command hooks are incompatible. Salesforce Core writes a local resume record after submission, including the definition, hub and alias. It removes the record on success. A failure may leave recovery data, authentication or an alias behind. Preserve these records and check the Dev Hub manually before retrying. Hardis never retries or deletes the org in this mode.
+
 ### Agent Mode
 
 Supports non-interactive execution with `--agent`:
@@ -81,6 +87,7 @@ _The scratch org helios-HEL-42 is created from the Dev Hub and initialized with 
 | Name                  |  Type   | Description                                                                                                       | Default | Required | Options |
 |:----------------------|:-------:|:------------------------------------------------------------------------------------------------------------------|:-------:|:--------:|:-------:|
 | agent                 | boolean | Run in non-interactive mode for agents and automation                                                             |         |          |         |
+| create-only           | boolean | Create a fresh one-day org without Hardis initialization                                                          |         |          |         |
 | debug<br/>-d          | boolean | Activate debug mode (more logs)                                                                                   |         |          |         |
 | flags-dir             | option  | Import flag values from a directory.                                                                              |         |          |         |
 | forcenew<br/>-n       | boolean | If an existing scratch org exists, do not reuse it but create a new one                                           |         |          |         |
@@ -98,6 +105,10 @@ $ sf hardis:scratch:create
 
 ```shell
 $ sf hardis:scratch:create --agent
+```
+
+```shell
+$ SCRATCH_ORG_ALIAS=fresh-test sf hardis:scratch:create --create-only --target-dev-hub hub@example.com --json
 ```
 
 
