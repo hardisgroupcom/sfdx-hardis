@@ -16,7 +16,7 @@
 
 ### Other commands
 
-- [hardis:scratch:create](https://sfdx-hardis.cloudity.com/hardis/scratch/create/): `--alias` names the new scratch org in normal creation too (it cannot be combined with `--pool`). `--create-only` with `--alias` and `--skip-hardis-hooks` creates a fresh scratch org for one day without changing defaults, generating a password or running Hardis initialization. The `--json` result returns the verified alias, username, Dev Hub username, and the org id and expiration date when available, without any credential.
+- [hardis:scratch:create](https://sfdx-hardis.cloudity.com/hardis/scratch/create/): `--alias` names the new scratch org in normal creation too (it cannot be combined with `--pool`). `--create-only` with `--alias` and `--skip-hardis-hooks` creates a fresh scratch org for one day without changing defaults, generating a password or running Hardis initialization. The `--json` result has the same keys as normal creation, and passwords and auth URLs are `null`. New in both modes: `scratchOrgId`, `scratchOrgDevHubUsername` and `scratchOrgExpirationDate`.
 
 ## [8.29.0] 2026-12-13
 

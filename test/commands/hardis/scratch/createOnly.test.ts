@@ -15,6 +15,11 @@ const username = 'hub@example.invalid';
 const alias = 'fresh-test';
 const hub = { getUsername: () => username, isDevHubOrg: () => true };
 const definition = { edition: 'Developer', orgName: 'Example' };
+// Top-level keys of normal creation, which create-only must return too
+const NORMAL_RESULT_KEYS = [
+  'status', 'scratchOrgAlias', 'scratchOrgInfo', 'scratchOrgUsername', 'scratchOrgPassword', 'scratchOrgSfdxAuthUrl',
+  'authFileJson', 'orgInit', 'outputString', 'scratchOrgId', 'scratchOrgDevHubUsername', 'scratchOrgExpirationDate',
+];
 
 function probe() {
   const calls: any[] = [];
@@ -35,7 +40,7 @@ function probe() {
         scratchOrgInfo: { SignupUsername: 'new', ExpirationDate: '2026-12-18' },
         authFields: {
           username: 'new', devHubUsername: username, orgId: '00D000000000001AAA', expirationDate: '2026-12-18',
-          accessToken: 'sensitive', refreshToken: 'sensitive', authUrl: 'sensitive', sfdxAuthUrl: 'sensitive', password: 'sensitive',
+          accessToken: 'sensitive', refreshToken: 'sensitive',
         },
       };
     },
@@ -56,17 +61,35 @@ describe('hardis:scratch:create --create-only', () => {
   it('signs up once without defaults and returns the verified identity without credentials', async () => {
     const { command, calls } = probe();
     const output = await command.run();
-    expect(output).to.deep.equal({
-      created: true, alias, username: 'new', devHubUsername: username, orgId: '00D000000000001AAA', expirationDate: '2026-12-18',
+    expect(output).to.have.all.keys(NORMAL_RESULT_KEYS);
+    expect(output).to.include({
+      status: 0,
+      scratchOrgAlias: alias,
+      scratchOrgUsername: 'new',
+      scratchOrgPassword: null,
+      scratchOrgSfdxAuthUrl: null,
+      authFileJson: null,
+      orgInit: null,
+      scratchOrgId: '00D000000000001AAA',
+      scratchOrgDevHubUsername: username,
+      scratchOrgExpirationDate: '2026-12-18',
     });
-    expect(JSON.stringify(output)).not.to.match(/password|accessToken|refreshToken|authUrl|sfdxAuthUrl|sensitive/i);
+    // scratchOrgInfo mirrors the sf CLI create result: the AuthCode is dropped and the access token is a marker
+    expect(output.scratchOrgInfo).to.have.all.keys(['username', 'scratchOrgInfo', 'authFields', 'warnings', 'orgId']);
+    expect(output.scratchOrgInfo.authFields.accessToken).to.match(/^\[REDACTED\]/);
+    expect(output.scratchOrgInfo.authFields.refreshToken).to.be.undefined;
+    expect(output.scratchOrgInfo.authFields.clientSecret).to.be.undefined;
+    expect(JSON.stringify(output)).not.to.include('sensitive');
+    expect(JSON.stringify(output)).not.to.match(/"(password|refreshToken|clientSecret|authUrl|sfdxAuthUrl)"/i);
     expect(calls).to.deep.equal([{ alias, hubOrg: hub, orgConfig: definition, setDefault: false, retry: 0, durationDays: 1 }]);
   });
 
-  it('omits orgId and expirationDate when the signup does not give them', async () => {
+  it('returns null for orgId and expirationDate when the signup does not give them, with the same keys', async () => {
     const { command } = probe();
     command.signup = async () => ({ username: 'new', scratchOrgInfo: { SignupUsername: 'new' }, authFields: { username: 'new', devHubUsername: username } });
-    expect(await command.run()).to.deep.equal({ created: true, alias, username: 'new', devHubUsername: username });
+    const output = await command.run();
+    expect(output).to.have.all.keys(NORMAL_RESULT_KEYS);
+    expect(output).to.include({ scratchOrgId: null, scratchOrgExpirationDate: null, scratchOrgDevHubUsername: username });
   });
 
   for (const invalid of [{ aliases: { [alias]: 'existing' } }, { configuredHub: 'other' },
@@ -153,7 +176,7 @@ describe('create-only flag parsing', () => {
     const { command } = probe();
     command.argv.push('--agent');
     command.parse = () => Parser.parse(command.argv, { flags });
-    expect(await command.run()).to.include({ created: true, alias, username: 'new' });
+    expect(await command.run()).to.include({ status: 0, scratchOrgAlias: alias, scratchOrgUsername: 'new' });
   });
 
   for (const flag of ['--pool', '--forcenew', '--debug', '--skipauth']) {
@@ -214,7 +237,7 @@ describe('create-only project and local state', () => {
           expect(readFileSync('resume', 'utf8')).to.equal('pending');
           expect(calls).to.have.length(1);
         } else if (scenario === 'success') {
-          expect(await command.run()).to.include({ created: true, alias, username: 'new' });
+          expect(await command.run()).to.include({ status: 0, scratchOrgAlias: alias, scratchOrgUsername: 'new' });
           expect(calls).to.have.length(1);
         } else {
           expect(await failure(command)).to.include(scenario === 'project conflict' ? 'Dev Hub' : '--alias');
@@ -311,7 +334,7 @@ describe('create-only alias flag', () => {
   it('accepts the short -a form', async () => {
     const { command, calls } = probe();
     command.argv = ['--create-only', '--skip-hardis-hooks', '-a', alias, '--target-dev-hub', username];
-    expect(await command.run()).to.include({ created: true, alias });
+    expect(await command.run()).to.include({ status: 0, scratchOrgAlias: alias });
     expect(calls).to.have.length(1);
   });
 
@@ -319,7 +342,7 @@ describe('create-only alias flag', () => {
     const { command, calls } = probe();
     const inputs = command.isolatedInputs;
     command.isolatedInputs = async (file: string) => ({ ...await inputs(file), envAlias: alias });
-    expect(await command.run()).to.include({ created: true, alias });
+    expect(await command.run()).to.include({ status: 0, scratchOrgAlias: alias });
     expect(calls).to.have.length(1);
   });
 
@@ -349,5 +372,23 @@ describe('create-only alias flag', () => {
     command.parse = async () => ({ flags: { alias } });
     expect(await failure(command)).to.equal('normal initialization');
     expect(calls).to.have.length(0);
+  });
+});
+
+describe('hardis:scratch:create identity keys in normal creation', () => {
+  it('reads the top-level identity from the sf CLI create result', async () => {
+    const { scratchOrgIdentity } = await import('../../../../src/commands/hardis/scratch/create.js');
+    expect(scratchOrgIdentity({
+      username: 'new', orgId: '00D000000000001AAA',
+      scratchOrgInfo: { ExpirationDate: '2026-12-18' }, authFields: { devHubUsername: username },
+    })).to.deep.equal({ scratchOrgId: '00D000000000001AAA', scratchOrgDevHubUsername: username, scratchOrgExpirationDate: '2026-12-18' });
+  });
+
+  it('reads the same keys from an org list entry and gives null when unknown', async () => {
+    const { scratchOrgIdentity } = await import('../../../../src/commands/hardis/scratch/create.js');
+    expect(scratchOrgIdentity({ orgId: '00D000000000002AAA', devHubUsername: username, expirationDate: '2026-12-19' })).to.deep.equal({
+      scratchOrgId: '00D000000000002AAA', scratchOrgDevHubUsername: username, scratchOrgExpirationDate: '2026-12-19',
+    });
+    expect(scratchOrgIdentity(undefined)).to.deep.equal({ scratchOrgId: null, scratchOrgDevHubUsername: null, scratchOrgExpirationDate: null });
   });
 });

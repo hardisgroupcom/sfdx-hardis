@@ -80,6 +80,49 @@ function isValidScratchOrgAlias(alias: string): boolean {
   return /^[a-zA-Z0-9][a-zA-Z0-9_-]*$/.test(alias);
 }
 
+// Result keys shared by normal creation and --create-only, with the same meaning in both
+export type ScratchCreateResult = {
+  status: number;
+  scratchOrgAlias: string;
+  scratchOrgInfo: AnyJson;
+  scratchOrgUsername: string;
+  scratchOrgPassword: string | null;
+  scratchOrgSfdxAuthUrl: string | null;
+  authFileJson: AnyJson;
+  orgInit: AnyJson;
+  outputString: string;
+  scratchOrgId: string | null;
+  scratchOrgDevHubUsername: string | null;
+  scratchOrgExpirationDate: string | null;
+};
+
+// Same marker the sf CLI prints in place of an access token in its create result
+const ACCESS_TOKEN_REDACTED = "[REDACTED] Use 'sf org auth show-access-token' to view";
+
+// The signup result holds the AuthCode and the tokens. This builds the object the sf CLI returns for create, so
+// --create-only returns the same scratchOrgInfo as normal creation.
+function redactSignupResult(result: any): AnyJson {
+  const { AuthCode: _authCode, ...scratchOrgInfo } = result.scratchOrgInfo ?? {};
+  return {
+    username: result.username,
+    scratchOrgInfo,
+    authFields: result.authFields
+      ? { ...result.authFields, accessToken: ACCESS_TOKEN_REDACTED, refreshToken: undefined, clientSecret: undefined }
+      : undefined,
+    warnings: result.warnings ?? [],
+    orgId: result.authFields?.orgId,
+  };
+}
+
+// Top-level identity values, read the same way in both modes from the scratch org info they return
+export function scratchOrgIdentity(info: any): Pick<ScratchCreateResult, 'scratchOrgId' | 'scratchOrgDevHubUsername' | 'scratchOrgExpirationDate'> {
+  return {
+    scratchOrgId: info?.orgId ?? info?.authFields?.orgId ?? null,
+    scratchOrgDevHubUsername: info?.devHubUsername ?? info?.authFields?.devHubUsername ?? null,
+    scratchOrgExpirationDate: info?.expirationDate ?? info?.authFields?.expirationDate ?? info?.scratchOrgInfo?.ExpirationDate ?? null,
+  };
+}
+
 export default class ScratchCreate extends SfCommand<any> {
   public static title = 'Create and initialize scratch org';
 
@@ -136,7 +179,7 @@ Pass \`--alias <name>\` (or \`-a\`) to name the org in normal creation, for exam
 
 ### Create Only Mode
 
-Use \`sf hardis:scratch:create --create-only --skip-hardis-hooks --alias fresh-test --target-dev-hub hub@example.com --json\` for a fresh one-day org. Pass \`--alias\` (or \`-a\`), this flag and \`--skip-hardis-hooks\` directly on the command line. \`--alias\` is required in this mode. \`SCRATCH_ORG_ALIAS\` does not name the org here, and the command refuses to run if it is set to a different value. Without \`--skip-hardis-hooks\` the command refuses to run, because Hardis hooks run before flags are parsed. Supply the authenticated Dev Hub username and an unused alias. The command uses \`config/project-scratch-def.json\` as supplied, skips Hardis hooks, pools, snapshots and initialization, and leaves defaults and passwords alone. Success returns \`created\`, \`alias\`, \`username\`, \`devHubUsername\`, plus \`orgId\` and \`expirationDate\` when the signup gives them. No password, token or auth URL is returned. Use the alias only with commands that honor explicit targeting. Check the Dev Hub before retrying an uncertain signup.
+Use \`sf hardis:scratch:create --create-only --skip-hardis-hooks --alias fresh-test --target-dev-hub hub@example.com --json\` for a fresh one-day org. Pass \`--alias\` (or \`-a\`), this flag and \`--skip-hardis-hooks\` directly on the command line. \`--alias\` is required in this mode. \`SCRATCH_ORG_ALIAS\` does not name the org here, and the command refuses to run if it is set to a different value. Without \`--skip-hardis-hooks\` the command refuses to run, because Hardis hooks run before flags are parsed. Supply the authenticated Dev Hub username and an unused alias. The command uses \`config/project-scratch-def.json\` as supplied, skips Hardis hooks, pools, snapshots and initialization, and leaves defaults and passwords alone. Success returns the same JSON keys as normal creation, with \`status: 0\`. \`scratchOrgAlias\`, \`scratchOrgUsername\`, \`scratchOrgId\`, \`scratchOrgDevHubUsername\` and \`scratchOrgExpirationDate\` hold the verified identity (the last three are \`null\` when the signup does not give them). \`scratchOrgPassword\`, \`scratchOrgSfdxAuthUrl\`, \`authFileJson\` and \`orgInit\` are \`null\`. \`scratchOrgInfo\` is the same redacted object the sf CLI returns for create: its access token is a marker, and the refresh token and client secret are removed. Use the alias only with commands that honor explicit targeting. Check the Dev Hub before retrying an uncertain signup.
 
 The project and environment Dev Hub aliases must resolve to that username. Neither default may name the new alias. Configured pools, snapshots, initialization steps or command hooks are incompatible. Salesforce Core writes a local resume record after submission, including the definition, hub and alias. It removes the record on success. A failure may leave recovery data, authentication or an alias behind. Preserve these records and check the Dev Hub manually before retrying. Hardis never retries or deletes the org in this mode.
 
@@ -394,6 +437,7 @@ In agent mode:
       authFileJson: this.authFileJson,
       orgInit: (this.poolOrgInit as any) ?? null,
       outputString: 'Created and initialized scratch org',
+      ...scratchOrgIdentity(this.scratchOrgInfo),
     };
   }
 
@@ -755,7 +799,7 @@ In agent mode:
     return (await StateAggregator.getInstance()).aliases.getUsername(alias);
   }
 
-  private async createOnly(): Promise<AnyJson> {
+  private async createOnly(): Promise<ScratchCreateResult> {
     let hubOrg: Org;
     let alias: string;
     let orgConfig: Record<string, unknown>;
@@ -831,22 +875,20 @@ In agent mode:
         result.authFields.devHubUsername !== hubOrg.getUsername() || await this.isolatedAliasOwner(alias) !== result.username) {
         throw new Error();
       }
-      // Only identity values checked above. Tokens, passwords and auth URLs are never returned.
-      const identity: Record<string, string | boolean> = {
-        created: true,
-        alias,
-        username: result.username as string,
-        devHubUsername: hubOrg.getUsername() as string,
+      // Same keys as normal creation. Passwords and auth URLs are never generated here, and tokens are redacted.
+      const scratchOrgInfo = redactSignupResult(result);
+      return {
+        status: 0,
+        scratchOrgAlias: alias,
+        scratchOrgInfo,
+        scratchOrgUsername: result.username as string,
+        scratchOrgPassword: null,
+        scratchOrgSfdxAuthUrl: null,
+        authFileJson: null,
+        orgInit: null,
+        outputString: 'Created scratch org in create-only mode, without initialization',
+        ...scratchOrgIdentity(scratchOrgInfo),
       };
-      const orgId = result.authFields?.orgId;
-      if (typeof orgId === 'string' && orgId) {
-        identity.orgId = orgId;
-      }
-      const expirationDate = result.authFields?.expirationDate ?? result.scratchOrgInfo?.ExpirationDate;
-      if (typeof expirationDate === 'string' && expirationDate) {
-        identity.expirationDate = expirationDate;
-      }
-      return identity;
     } catch {
       // Signup may already have succeeded. Never replay the request or delete an unverified org.
       throw new SfError(t(created ? 'scratchCreateOnlyCreated' : 'scratchCreateOnlyUncertain'));
