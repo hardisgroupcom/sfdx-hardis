@@ -336,3 +336,13 @@ CVE-2026-97047
 CVE-2026-97048
 CVE-2026-97049
 CVE-2026-97053
+
+# https://avd.aquasec.com/nvd/cve-2026-150246
+# shadow-utils 1:4.17.4-2ubuntu3.2 in the Ubuntu base image (login.defs and passwd packages), no fixed version published yet. The --prefix option processing of usermod and the other account tools takes an attacker-controlled argument starting with "--prefix=" as the filesystem prefix, which with a symlink race can overwrite the password file. The attack needs a privileged process that passes a user-controlled string to usermod, such as AccountsService with a user's real name.
+# The image runs apt-get upgrade at build time, so the patched package will land by itself. sfdx-hardis is a one-shot CI/CD CLI: no AccountsService is installed in the image, nothing calls usermod, and no local attacker shares the container. Remove once Ubuntu publishes the fix. Added 2026-12-17.
+CVE-2026-150246
+
+# https://avd.aquasec.com/nvd/cve-2026-97050
+# Go stdlib v1.27.3 compiled into the pebble binary of the Ubuntu base image (usr/bin/pebble), fixed in Go 1.27.5. encoding/json: with ReportErrorsWithLegacySemantics(true), always set by encoding/json, a malicious input makes decoding build a large number of error values, so CPU and memory use is disproportionate to the input size.
+# Same situation as the pebble entries above: the Go runtime is statically linked into a binary Canonical ships in ubuntu:latest, so nothing in this repo can upgrade it. It goes away when the base image is rebuilt with a patched Go. It needs pebble to decode untrusted JSON; pebble is Canonical's service manager, never invoked by sfdx-hardis (one-shot CI/CD CLI). Added 2026-12-17.
+CVE-2026-97050
