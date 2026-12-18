@@ -2,6 +2,8 @@
 
 ## [beta] (main)
 
+## [8.30.0] 2026-12-18
+
 ### CI/CD pipeline
 
 - [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/):
