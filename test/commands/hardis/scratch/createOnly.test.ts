@@ -81,7 +81,84 @@ describe('hardis:scratch:create --create-only', () => {
     expect(output.scratchOrgInfo.authFields.clientSecret).to.be.undefined;
     expect(JSON.stringify(output)).not.to.include('sensitive');
     expect(JSON.stringify(output)).not.to.match(/"(password|refreshToken|clientSecret|authUrl|sfdxAuthUrl)"/i);
-    expect(calls).to.deep.equal([{ alias, hubOrg: hub, orgConfig: definition, setDefault: false, retry: 0, durationDays: 1 }]);
+    expect(calls).to.have.length(1);
+    const { wait, ...options } = calls[0];
+    expect(options).to.deep.equal({ alias, hubOrg: hub, orgConfig: definition, setDefault: false, retry: 0, durationDays: 1 });
+    // Same wait as normal creation, not the 6 minutes of @salesforce/core
+    expect(wait.minutes).to.equal(15);
+  });
+
+  it('waits SCRATCH_ORG_WAIT minutes for the signup', async () => {
+    const previous = process.env.SCRATCH_ORG_WAIT;
+    process.env.SCRATCH_ORG_WAIT = '30';
+    try {
+      const { command, calls } = probe();
+      await command.run();
+      expect(calls[0].wait.minutes).to.equal(30);
+    } finally {
+      if (previous === undefined) delete process.env.SCRATCH_ORG_WAIT;
+      else process.env.SCRATCH_ORG_WAIT = previous;
+    }
+  });
+
+  it('signs up with the connected app of normal creation, then puts the environment back', async () => {
+    const previous = { app: process.env.SF_SCRATCH_SIGNUP_CONNECTED_APP, secret: process.env.SFDX_CLIENT_SECRET };
+    delete process.env.SF_SCRATCH_SIGNUP_CONNECTED_APP;
+    delete process.env.SFDX_CLIENT_SECRET;
+    try {
+      const { command } = probe();
+      const signup = command.signup;
+      let appDuringSignup: string | undefined;
+      command.signup = async (options: any) => {
+        appDuringSignup = process.env.SF_SCRATCH_SIGNUP_CONNECTED_APP;
+        return signup(options);
+      };
+      await command.run();
+      expect(appDuringSignup).to.equal('PlatformCLI');
+      expect(process.env.SF_SCRATCH_SIGNUP_CONNECTED_APP).to.be.undefined;
+    } finally {
+      if (previous.app !== undefined) process.env.SF_SCRATCH_SIGNUP_CONNECTED_APP = previous.app;
+      if (previous.secret !== undefined) process.env.SFDX_CLIENT_SECRET = previous.secret;
+    }
+  });
+
+  for (const hubArgs of [['-v', username], ['--targetdevhubusername=' + username], ['--target-dev-hub', 'my-devhub']]) {
+    it('accepts the Dev Hub given as ' + hubArgs.join(' '), async () => {
+      const { command, calls } = probe();
+      command.argv = ['--create-only', '--skip-hardis-hooks', '--alias', alias, ...hubArgs];
+      const inputs = command.isolatedInputs;
+      command.isolatedInputs = async (file: string) => ({ ...await inputs(file), aliases: { 'my-devhub': username } });
+      expect(await command.run()).to.include({ status: 0, scratchOrgAlias: alias });
+      expect(calls).to.have.length(1);
+    });
+  }
+
+  it('rejects a Dev Hub alias that stands for another username', async () => {
+    const { command, calls } = probe();
+    command.argv = ['--create-only', '--skip-hardis-hooks', '--alias', alias, '--target-dev-hub', 'my-devhub'];
+    const inputs = command.isolatedInputs;
+    command.isolatedInputs = async (file: string) => ({ ...await inputs(file), aliases: { 'my-devhub': 'other@example.invalid' } });
+    expect(await failure(command)).to.include(t('scratchCreateOnlyHub'));
+    expect(calls).to.have.length(0);
+  });
+
+  it('shows the error behind a failure before the signup', async () => {
+    const { command, calls } = probe();
+    command.parse = async () => {
+      throw new Error('--debug cannot also be provided when using --create-only');
+    };
+    expect(await failure(command)).to.include(t('scratchCreateOnlyInvalid')).and.include('--debug cannot also be provided');
+    expect(calls).to.have.length(0);
+  });
+
+  it('shows only the Salesforce error code of a failed signup', async () => {
+    const { command } = probe();
+    command.signup = async () => {
+      throw new Error('The request to create a scratch org failed with error code: C-1016.');
+    };
+    const message = await failure(command);
+    expect(message).to.include(t('scratchCreateOnlyUncertain')).and.include('C-1016');
+    expect(message).not.to.include('The request to create');
   });
 
   it('returns null for orgId and expirationDate when the signup does not give them, with the same keys', async () => {

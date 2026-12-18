@@ -67,6 +67,24 @@ describe('hardis:scratch:create --alias in normal creation', () => {
     });
   });
 
+  it('does not ask to reuse an org when the alias comes from --alias', async () => {
+    await withEnvAlias(undefined, async () => {
+      // Interactive run: a reuse prompt would answer No and exit, so reaching the end means no prompt
+      const command = normalProbe('brand-new-alias');
+      command.agentMode = false;
+      const originalExit = process.exit;
+      process.exit = ((code?: number) => {
+        throw new Error('process.exit(' + code + ')');
+      }) as never;
+      try {
+        await command.initConfig();
+      } finally {
+        process.exit = originalExit;
+      }
+      expect(command.scratchOrgAlias).to.equal(`${ciPrefix}brand-new-alias`);
+    });
+  });
+
   it('refuses --alias with --pool before any signup', async () => {
     const command = Object.assign(Object.create(ScratchCreate.prototype), {
       argv: ['--alias', 'my-feature', '--pool'],

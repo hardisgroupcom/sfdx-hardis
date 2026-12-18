@@ -1,6 +1,7 @@
 /* jscpd:ignore-start */
 import { SfCommand, Flags, requiredHubFlagWithDeprecations } from '@salesforce/sf-plugins-core';
 import { AuthInfo, ConfigAggregator, Messages, Org, scratchOrgCreate, SfError, StateAggregator } from '@salesforce/core';
+import { Duration } from '@salesforce/kit';
 import { AnyJson } from '@salesforce/ts-types';
 import c from 'chalk';
 import { hasSkipHardisHooksFlag } from '../../../hooks/skipHardisHooks.js';
@@ -64,15 +65,56 @@ function hasCreateOnlyFlag(argv: readonly string[]): boolean {
   return argv.some((arg) => arg === '--create-only' || arg.startsWith('--create-only='));
 }
 
-// Values of --alias (or -a) read from argv only, like the other create-only flags. Returns every occurrence.
-function argvAliasValues(argv: readonly string[]): (string | undefined)[] {
+// Names of the flags create-only reads from argv: --alias, and --target-dev-hub with its short and deprecated forms
+const ALIAS_FLAG_NAMES = ['--alias', '-a'];
+const DEV_HUB_FLAG_NAMES = ['--target-dev-hub', '-v', '--targetdevhubusername'];
+
+// Values of a flag read from argv only, like the other create-only flags. Returns every occurrence of every name.
+function argvFlagValues(argv: readonly string[], names: readonly string[]): (string | undefined)[] {
   const values: (string | undefined)[] = [];
   argv.forEach((arg, index) => {
-    if (arg === '--alias' || arg === '-a') values.push(argv[index + 1]);
-    else if (arg.startsWith('--alias=')) values.push(arg.slice('--alias='.length));
-    else if (arg.startsWith('-a=')) values.push(arg.slice('-a='.length));
+    for (const name of names) {
+      if (arg === name) values.push(argv[index + 1]);
+      else if (arg.startsWith(name + '=')) values.push(arg.slice(name.length + 1));
+    }
   });
   return values;
+}
+
+// The username an alias stands for, or the value itself when it is no alias
+function resolveAliasUsername(aliases: Record<string, string | undefined>, name: string): string | undefined {
+  return Object.hasOwn(aliases, name) ? aliases[name] : name;
+}
+
+// Minutes the create-only signup is waited for: the same as the --wait of normal creation
+function scratchOrgWaitMinutes(): number {
+  return Number(process.env.SCRATCH_ORG_WAIT || 15);
+}
+
+// The message of a create-only failure, followed by what caused it. The create-only checks throw errors without a
+// message: only the diagnostic is shown then. A signup error shows only its Salesforce error code or its name, never
+// its message, which could carry what the signup returned.
+function createOnlyError(key: string, error: unknown, signup = false): SfError {
+  let cause = error instanceof Error ? error.message : '';
+  if (signup && error instanceof Error) {
+    const code = /error code: ([A-Z]+-\d+)/.exec(error.message)?.[1];
+    cause = code ?? (['Error', 'SfError'].includes(error.name) ? '' : error.name);
+  }
+  return new SfError(cause ? `${t(key)}\n${cause}` : t(key));
+}
+
+// Sets environment variables for the duration of a call, then puts back the previous values
+async function withEnv<T>(vars: Record<string, string>, call: () => Promise<T>): Promise<T> {
+  const previous = Object.fromEntries(Object.keys(vars).map((key) => [key, process.env[key]]));
+  Object.assign(process.env, vars);
+  try {
+    return await call();
+  } finally {
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
+    }
+  }
 }
 
 // Shared by --create-only and normal creation: letters or digits first, then letters, digits, hyphens and underscores.
@@ -179,9 +221,9 @@ Pass \`--alias <name>\` (or \`-a\`) to name the org in normal creation, for exam
 
 ### Create Only Mode
 
-Use \`sf hardis:scratch:create --create-only --skip-hardis-hooks --alias fresh-test --target-dev-hub hub@example.com --json\` for a fresh one-day org. Pass \`--alias\` (or \`-a\`), this flag and \`--skip-hardis-hooks\` directly on the command line. \`--alias\` is required in this mode. \`SCRATCH_ORG_ALIAS\` does not name the org here, and the command refuses to run if it is set to a different value. Without \`--skip-hardis-hooks\` the command refuses to run, because Hardis hooks run before flags are parsed. Supply the authenticated Dev Hub username and an unused alias. The command uses \`config/project-scratch-def.json\` as supplied, skips Hardis hooks, pools, snapshots and initialization, and leaves defaults and passwords alone. Success returns the same JSON keys as normal creation, with \`status: 0\`. \`scratchOrgAlias\`, \`scratchOrgUsername\`, \`scratchOrgId\`, \`scratchOrgDevHubUsername\` and \`scratchOrgExpirationDate\` hold the verified identity (the last three are \`null\` when the signup does not give them). \`scratchOrgPassword\`, \`scratchOrgSfdxAuthUrl\`, \`authFileJson\` and \`orgInit\` are \`null\`. \`scratchOrgInfo\` is the same redacted object the sf CLI returns for create: its access token is a marker, and the refresh token and client secret are removed. Use the alias only with commands that honor explicit targeting. Check the Dev Hub before retrying an uncertain signup.
+Use \`sf hardis:scratch:create --create-only --skip-hardis-hooks --alias fresh-test --target-dev-hub hub@example.com --json\` for a fresh one-day org. Pass \`--alias\` (or \`-a\`), this flag and \`--skip-hardis-hooks\` directly on the command line. \`--alias\` is required in this mode. \`SCRATCH_ORG_ALIAS\` does not name the org here, and the command refuses to run if it is set to a different value. Without \`--skip-hardis-hooks\` the command refuses to run, because Hardis hooks run before flags are parsed. Supply the authenticated Dev Hub, by username or alias, with \`--target-dev-hub\` (or \`-v\`) and an unused alias. The signup waits \`SCRATCH_ORG_WAIT\` minutes (15 by default) and uses the same connected app as normal creation. The command uses \`config/project-scratch-def.json\` as supplied, skips Hardis hooks, pools, snapshots and initialization, and leaves defaults and passwords alone. Success returns the same JSON keys as normal creation, with \`status: 0\`. \`scratchOrgAlias\`, \`scratchOrgUsername\`, \`scratchOrgId\`, \`scratchOrgDevHubUsername\` and \`scratchOrgExpirationDate\` hold the verified identity (the last three are \`null\` when the signup does not give them). \`scratchOrgPassword\`, \`scratchOrgSfdxAuthUrl\`, \`authFileJson\` and \`orgInit\` are \`null\`. \`scratchOrgInfo\` is the same redacted object the sf CLI returns for create: its access token is a marker, and the refresh token and client secret are removed. Use the alias only with commands that honor explicit targeting. Check the Dev Hub before retrying an uncertain signup.
 
-The project and environment Dev Hub aliases must resolve to that username. Neither default may name the new alias. Configured pools, snapshots, initialization steps or command hooks are incompatible. Salesforce Core writes a local resume record after submission, including the definition, hub and alias. It removes the record on success. A failure may leave recovery data, authentication or an alias behind. Preserve these records and check the Dev Hub manually before retrying. Hardis never retries or deletes the org in this mode.
+The project and environment Dev Hub aliases must resolve to the same username. Neither default may name the new alias. Configured pools, snapshots, initialization steps or command hooks are incompatible. Salesforce Core writes a local resume record after submission, including the definition, hub and alias. It removes the record on success. A failure may leave recovery data, authentication or an alias behind. Preserve these records and check the Dev Hub manually before retrying. Hardis never retries or deletes the org in this mode.
 
 ### Agent Mode
 
@@ -462,8 +504,9 @@ In agent mode:
     if (this.pool === true) {
       this.scratchOrgAlias = 'PO-' + Math.random().toString(36).substr(2, 2) + this.scratchOrgAlias;
     }
-    // Verify that the user wants to resume scratch org creation
-    if (!isCI && !this.agentMode && this.scratchOrgAlias !== newScratchName && this.pool === false) {
+    // Verify that the user wants to resume scratch org creation. An alias passed with --alias is the user's choice:
+    // its org is reused when it exists, and created otherwise, without asking.
+    if (!isCI && !this.agentMode && !this.requestedAlias && this.scratchOrgAlias !== newScratchName && this.pool === false) {
       const checkRes = await prompts({
         type: 'confirm',
         name: 'value',
@@ -809,7 +852,7 @@ In agent mode:
       throw new SfError(t('scratchCreateOnlyNeedsSkipHooks'));
     }
     // The alias must come from the command line. SCRATCH_ORG_ALIAS alone does not satisfy create-only.
-    const aliasValues = argvAliasValues(this.argv);
+    const aliasValues = argvFlagValues(this.argv, ALIAS_FLAG_NAMES);
     if (aliasValues.length === 0) {
       throw new SfError(t('scratchCreateOnlyAliasRequired'));
     }
@@ -818,9 +861,10 @@ In agent mode:
       if (!requestedAlias || requestedAlias.startsWith('-')) {
         throw new Error();
       }
-      // Reject an implicit hub before the Salesforce flag parser can resolve the default.
-      const index = this.argv.findIndex((arg) => arg === '--target-dev-hub' || arg.startsWith('--target-dev-hub='));
-      const requested = this.argv[index] === '--target-dev-hub' ? this.argv[index + 1] : this.argv[index]?.split('=')[1];
+      // Reject an implicit hub before the Salesforce flag parser can resolve the default. The username or an alias of
+      // it, from --target-dev-hub, -v or the deprecated --targetdevhubusername.
+      const hubValues = argvFlagValues(this.argv, DEV_HUB_FLAG_NAMES);
+      const requested = hubValues.length === 1 ? hubValues[0] : undefined;
       if (!requested || requested.startsWith('-')) {
         throw new Error();
       }
@@ -833,9 +877,10 @@ In agent mode:
       const inputs = await this.isolatedInputs(PROJECT_SCRATCH_DEF_FILE);
       const { project, aliases } = inputs;
       diagnostic = 'scratchCreateOnlyHub';
-      if (!flags['create-only'] || !hubOrg.isDevHubOrg() || hubOrg.getUsername() !== requested ||
+      const hubUsername = hubOrg.getUsername();
+      if (!flags['create-only'] || !hubOrg.isDevHubOrg() || resolveAliasUsername(aliases, requested) !== hubUsername ||
         [project.devHubAlias, inputs.configuredHub].some((name) => name &&
-          (typeof name !== 'string' || (Object.hasOwn(aliases, name) ? aliases[name] : name) !== requested))) {
+          (typeof name !== 'string' || resolveAliasUsername(aliases, name) !== hubUsername))) {
         throw new Error();
       }
       diagnostic = 'scratchCreateOnlyPolicy';
@@ -862,13 +907,24 @@ In agent mode:
         Object.keys(orgConfig).some((key) => ['snapshot', 'sourceOrg'].some((name) => name.toLowerCase() === key.toLowerCase()))) {
         throw new Error();
       }
-    } catch {
-      throw new SfError(t(diagnostic));
+    } catch (error) {
+      throw createOnlyError(diagnostic, error);
     }
 
     let created = false;
     try {
-      const result = await this.signup({ hubOrg, alias, orgConfig, setDefault: false, retry: 0, durationDays: 1 });
+      // Same wait and same signup connected app as normal creation
+      const result = await withEnv(getScratchSignupEnv(), () =>
+        this.signup({
+          hubOrg,
+          alias,
+          orgConfig,
+          setDefault: false,
+          retry: 0,
+          durationDays: 1,
+          wait: Duration.minutes(scratchOrgWaitMinutes()),
+        })
+      );
       const signedUp = result.scratchOrgInfo?.Username ?? result.scratchOrgInfo?.SignupUsername;
       created = Boolean(signedUp && result.username === signedUp);
       if (!result.username || result.username !== signedUp || result.authFields?.username !== result.username ||
@@ -889,9 +945,9 @@ In agent mode:
         outputString: 'Created scratch org in create-only mode, without initialization',
         ...scratchOrgIdentity(scratchOrgInfo),
       };
-    } catch {
+    } catch (error) {
       // Signup may already have succeeded. Never replay the request or delete an unverified org.
-      throw new SfError(t(created ? 'scratchCreateOnlyCreated' : 'scratchCreateOnlyUncertain'));
+      throw createOnlyError(created ? 'scratchCreateOnlyCreated' : 'scratchCreateOnlyUncertain', error, true);
     }
   }
 
