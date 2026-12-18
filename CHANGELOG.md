@@ -5,6 +5,7 @@
 ### CI/CD pipeline
 
 - [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/):
+  - A successful deployment no longer ends with an error line when no ticketing system is connected, as in a local run without the CI/CD variables: a warning names the variables to set for the `ticketingProvider` the project declares, and a project without one gets a plain line.
   - A partial wildcard in `manifest/package-no-overwrite.xml`, like `MyPrefix_*`, now protects the matching items that exist in the target org, instead of deploying (overwriting) them.
   - The `--json` output gives the job id and the status of the deployment. When the wait for the result runs out, the error gives the job id of the deployment still running in the org, so it can be followed or resumed.
 - [data deployment actions](https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-data/): data steps can now stop at the first SFDMU warning (such as rows rejected by the Bulk API) with the opt-in `failOnWarning` parameter or the `dataFailOnWarning` key. Rows already written stay written.

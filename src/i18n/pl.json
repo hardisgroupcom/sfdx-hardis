@@ -4692,6 +4692,7 @@
   "ticketProviderCredentialsRefused": "{{provider}} odrzucił dane uwierzytelniające: {{message}}",
   "ticketProviderFoundTickets": "Znaleziono {{count}} zgłoszeń w treści commit",
   "ticketProviderNoCredential": "Brak możliwych do użycia danych uwierzytelniających dla {{provider}}: należy sprawdzić jego zmienne (JIRA_HOST z JIRA_EMAIL + JIRA_TOKEN, JIRA_PAT lub JIRA_CLIENT_ID + JIRA_CLIENT_SECRET)",
+  "ticketProviderDeclaredNotConfigured": "ticketingProvider to {{provider}} w .sfdx-hardis.yml, ale jego zmienne nie są ustawione: zgłoszenia są wymienione bez szczegółów i nie otrzymują komentarza o wdrożeniu. {{help}}",
   "ticketProviderNotConfigured": "Nie skonfigurowano dostawcy zgłoszeń",
   "ticketProvidersSkipped": "ticketingProvider ma wartość {{declared}} w .sfdx-hardis.yml: odwołania do ticketów nie są wyszukiwane za pomocą {{skipped}}.",
   "ticketQueryInvalid": "System zgłoszeń odrzucił zapytanie: {{message}}",

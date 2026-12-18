@@ -4689,6 +4689,7 @@
   "ticketProviderCredentialsRefused": "{{provider}} が認証情報を拒否しました: {{message}}",
   "ticketProviderFoundTickets": "commit 本文内に {{count}} 件のチケットが見つかりました",
   "ticketProviderNoCredential": "{{provider}} に使用できる認証情報がありません。その変数を確認してください (JIRA_EMAIL + JIRA_TOKEN を伴う JIRA_HOST、JIRA_PAT、または JIRA_CLIENT_ID + JIRA_CLIENT_SECRET)",
+  "ticketProviderDeclaredNotConfigured": ".sfdx-hardis.yml の ticketingProvider は {{provider}} ですが、その変数が設定されていません。チケットは詳細なしで一覧表示され、デプロイのコメントも投稿されません。{{help}}",
   "ticketProviderNotConfigured": "チケットプロバイダーが構成されていません",
   "ticketProvidersSkipped": ".sfdx-hardis.yml の ticketingProvider は {{declared}} です。{{skipped}} ではチケット参照を検索しません。",
   "ticketQueryInvalid": "チケットシステムがクエリを拒否しました: {{message}}",

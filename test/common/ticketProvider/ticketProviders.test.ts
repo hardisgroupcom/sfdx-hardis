@@ -4,12 +4,13 @@ import { expect } from 'chai';
 // extends TicketProviderRoot). Entering through the barrel resolves it in the order the app proves
 // to work; entering through a provider module would throw "Cannot access 'TicketProviderRoot'
 // before initialization".
-import { allTicketProviders, ticketDetailsProviderKeys, Ticket } from '../../../src/common/ticketProvider/index.js';
+import { allTicketProviders, missingTicketProviderLog, ticketDetailsProviderKeys, Ticket } from '../../../src/common/ticketProvider/index.js';
 import { AzureBoardsProvider } from '../../../src/common/ticketProvider/azureBoardsProvider.js';
 import { GenericTicketingProvider } from '../../../src/common/ticketProvider/genericProvider.js';
 import { JiraProvider } from '../../../src/common/ticketProvider/jiraProvider.js';
 import { ServiceNowProvider } from '../../../src/common/ticketProvider/serviceNowProvider.js';
 import { setFetchForTests } from '../../../src/common/utils/httpUtils.js';
+import { t } from '../../../src/common/utils/i18n.js';
 import { restoreProcessEnv } from '../utils/envTestHelper.js';
 
 /** Sets env vars for the duration of one test, and restores whatever was there before */
@@ -655,5 +656,42 @@ describe('GenericTicketingProvider.collectTicketsInfo', () => {
     expect(tickets.every((one) => !one.foundOnServer)).to.equal(true);
     expect(getTicketCollectionIssues()).to.have.length(1);
     expect(getTicketCollectionIssues()[0]).to.contain('2 of 2');
+  });
+});
+
+describe('missingTicketProviderLog', () => {
+  const envBefore = { ...process.env };
+  // The variables that make a connector available, so that the machine running the tests decides nothing
+  beforeEach(() => {
+    for (const key of Object.keys(process.env)) {
+      if (/^(JIRA_|SYSTEM_COLLECTIONURI|SERVICENOW_|AHA_|GENERIC_TICKETING_PROVIDER_)/.test(key)) {
+        delete process.env[key];
+      }
+    }
+  });
+  afterEach(() => restoreProcessEnv(envBefore));
+
+  it('warns with what to set when the declared ticketing system has no credentials', () => {
+    const result = missingTicketProviderLog({ ticketingProvider: 'JIRA', jiraHost: 'https://acme.atlassian.net' });
+    expect(result?.level).to.equal('warning');
+    expect(result?.text).to.contain('JIRA').and.to.contain(JiraProvider.getConnectionHelp());
+  });
+
+  it('warns about the declared ticketing system even when another connector is available', () => {
+    Object.assign(process.env, SERVICENOW_ENV);
+    expect(missingTicketProviderLog({ ticketingProvider: 'JIRA' })?.level).to.equal('warning');
+  });
+
+  it('reports no ticketing system as a plain log line, not an error', () => {
+    expect(missingTicketProviderLog({})).to.deep.equal({ level: 'log', text: t('ticketProviderNotConfigured') });
+  });
+
+  it('says nothing when the declared ticketing system has its credentials', () => {
+    process.env.JIRA_PAT = 'token';
+    expect(missingTicketProviderLog({ ticketingProvider: 'JIRA', jiraHost: 'https://acme.atlassian.net' })).to.equal(null);
+  });
+
+  it('says nothing when no ticketing system is declared and a connector is available', () => {
+    expect(missingTicketProviderLog({ genericTicketingProviderRegex: '(US-[0-9]+)', genericTicketingProviderUrlBuilder: 'https://x.invalid/{REF}' })).to.equal(null);
   });
 });

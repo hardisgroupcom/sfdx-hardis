@@ -4692,6 +4692,7 @@
   "ticketProviderCredentialsRefused": "{{provider}} heeft de inloggegevens geweigerd: {{message}}",
   "ticketProviderFoundTickets": "{{count}} tickets gevonden in commit-berichten",
   "ticketProviderNoCredential": "Geen bruikbare inloggegevens voor {{provider}}: controleer de bijbehorende variabelen (JIRA_HOST met JIRA_EMAIL + JIRA_TOKEN, JIRA_PAT, of JIRA_CLIENT_ID + JIRA_CLIENT_SECRET)",
+  "ticketProviderDeclaredNotConfigured": "ticketingProvider is {{provider}} in .sfdx-hardis.yml, maar de variabelen ervan zijn niet ingesteld: tickets worden zonder details weergegeven en krijgen geen deploymentcommentaar. {{help}}",
   "ticketProviderNotConfigured": "Er is geen ticketprovider geconfigureerd",
   "ticketProvidersSkipped": "ticketingProvider is {{declared}} in .sfdx-hardis.yml: ticketreferenties worden niet gezocht met {{skipped}}.",
   "ticketQueryInvalid": "Het ticketsysteem heeft de query geweigerd: {{message}}",

@@ -170,8 +170,11 @@ export abstract class TicketProvider {
     clearTicketCollectionIssues();
     const config = await getConfig("project");
     const ticketProviders = this.getInstances(config);
-    if (ticketProviders.length === 0) {
-      uxLog("error", this, c.grey('[TicketProvider] ' + t('ticketProviderNotConfigured')));
+    const missingProvider = missingTicketProviderLog(config);
+    if (missingProvider?.level === "warning") {
+      uxLog("warning", this, c.yellow('[TicketProvider] ' + missingProvider.text));
+    } else if (missingProvider) {
+      uxLog("log", this, c.grey('[TicketProvider] ' + missingProvider.text));
     }
     for (const ticketProvider of ticketProviders) {
       if (ticketProvider.isActive) {
@@ -394,6 +397,26 @@ export abstract class TicketProvider {
     }
     return status;
   }
+}
+
+/**
+ * Why tickets get no details from a ticketing system, or null when one is connected. Neither case
+ * fails anything: a project may have no ticketing system, and a local run usually lacks the CI/CD
+ * variables of the declared one. Only the second is worth a warning, as it names what to set.
+ */
+export function missingTicketProviderLog(config: any = {}): { level: "warning" | "log"; text: string } | null {
+  const declared = String(config?.ticketingProvider || "").toUpperCase();
+  const declaredProvider = allTicketProviders.find((provider) => provider.providerKey.toUpperCase() === declared);
+  if (declaredProvider && !declaredProvider.isAvailable(config)) {
+    return {
+      level: "warning",
+      text: t('ticketProviderDeclaredNotConfigured', { provider: declaredProvider.providerLabel, help: declaredProvider.getConnectionHelp() }),
+    };
+  }
+  if (!allTicketProviders.some((provider) => provider.isAvailable(config))) {
+    return { level: "log", text: t('ticketProviderNotConfigured') };
+  }
+  return null;
 }
 
 export interface Ticket {
