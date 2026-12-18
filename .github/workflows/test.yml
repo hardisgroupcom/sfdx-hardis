@@ -134,3 +134,10 @@ jobs:
       fail-fast: false
     with:
       os: ${{ matrix.os }}
+      # Node 26.14.0 and later (lts/* since December 2026) resolve some parallel
+      # import() calls before the module has run when the graph has top-level
+      # await (yoga-layout via ink via sf-plugins-core). `oclif manifest` imports
+      # every command at once and fails with "Cannot access 'default' before
+      # initialization". Node 26.13 and Node 27 are fine. Go back to lts/* once
+      # a fixed Node 26 release is out.
+      nodeVersion: "24"
