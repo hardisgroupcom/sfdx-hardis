@@ -81,7 +81,7 @@ All interactive package selection prompts are skipped. The \`managePackageConfig
     const agentMode = flags.agent === true;
     const packagesRaw = await fs.readFile(this.allPackagesFileName, 'utf8');
     const packages = JSON.parse(packagesRaw);
-    const packageId = flags.package || null;
+    const packageId = flags.package?.trim() || null;
     const packagesToInstall: any[] = [];
 
     // In agent mode, require the --package flag
@@ -129,7 +129,7 @@ All interactive package selection prompts are skipped. The \`managePackageConfig
           },
         ]);
         const pckg: { SubscriberPackageVersionId?: string; installationkey?: string } = {
-          SubscriberPackageVersionId: packageDtlResponse.value,
+          SubscriberPackageVersionId: String(packageDtlResponse.value ?? '').trim(),
         };
         if (packageDtlResponse.installationkey) {
           pckg.installationkey = packageDtlResponse.installationkey;

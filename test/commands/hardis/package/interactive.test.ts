@@ -2,7 +2,7 @@ import fs from '../../../../src/common/utils/fsUtils.js';
 import { createHash, randomUUID } from 'node:crypto';
 import { inspect } from 'node:util';
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, mkdirSync, mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { withInstallationKey } from '../../../../src/common/utils/installationKey.js';
@@ -175,6 +175,48 @@ if (process.env.CI != null) {
         expect([...leaks]).to.deep.equal([]);
       });
     }
+
+    it('shows why a keyed install failed with the key masked', async () => {
+      $$.SANDBOX.stub(MetadataUtils, 'listInstalledPackages').resolves([]);
+      writeFileSync('dependency.cjs', `
+        console.log(JSON.stringify({ status: 1, message: 'Dependency Base required, key secret-key refused' }));
+        process.exitCode = 1;
+      `);
+      if (process.platform === 'win32') {
+        writeFileSync('sf.cmd', `@echo off\r\n"${process.execPath}" dependency.cjs\r\n`);
+      } else {
+        writeFileSync('sf', `#!/bin/sh\nexec "${process.execPath}" dependency.cjs\n`, { mode: 0o700 });
+      }
+      const originalPath = process.env.PATH;
+      try {
+        process.env.PATH = dir;
+        const error = await MetadataUtils.installPackagesOnOrg([{ ...installed, installationkey: 'secret-key' }], 'offline', null, 'none',
+          { failOnListError: true }).catch(e => e);
+        expect(error?.message).to.include('Package installation failed: Dependency Base required, key *** refused');
+        expect(error?.message).not.to.include('secret-key');
+      } finally {
+        process.env.PATH = originalPath;
+      }
+    });
+
+    it('removes the key folders that a killed process left behind', async () => {
+      const stale = join(tmpdir(), 'sf-key-old999');
+      const recent = join(tmpdir(), 'sf-key-new999');
+      for (const folder of [stale, recent]) {
+        mkdirSync(folder, { recursive: true });
+        writeFileSync(join(folder, 'installation-key'), 'left');
+      }
+      const old = new Date(Date.now() - 3 * 60 * 60_000);
+      utimesSync(stale, old, old);
+      try {
+        await withInstallationKey('key', async () => undefined);
+        expect(existsSync(stale)).to.equal(false);
+        expect(existsSync(recent)).to.equal(true);
+      } finally {
+        rmSync(stale, { recursive: true, force: true });
+        rmSync(recent, { recursive: true, force: true });
+      }
+    });
 
     it('recognizes a newer version even when the key overlaps the message', async () => {
       $$.SANDBOX.stub(MetadataUtils, 'listInstalledPackages').resolves([]);

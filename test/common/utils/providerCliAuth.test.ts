@@ -162,22 +162,33 @@ describe('providerCliAuthUtils', () => {
       expect(result).to.deep.equal({ status: 1, stdout: '', stderr: '' });
     });
 
-    it('quotes only the generated flags directory for sf.cmd', async () => {
+    it('quotes for cmd.exe the arguments that are not plain words', async () => {
       const sandbox = sinon.createSandbox();
       try {
         sandbox.stub(process, 'platform').value('win32');
         const spawn = sandbox.stub(ChildProcess.prototype as any, 'spawn').throws();
+        const commandLine = (call: number) => spawn.getCall(call).args[0].args.join(' ');
         const dir = 'C:\\User Name\\Temp\\sf-key-abc123';
         await runSilentCommand('sf.cmd', ['install', '--flags-dir', dir]);
-        expect(spawn.firstCall.args[0].args.join(' ')).to.include('"sf.cmd" install --flags-dir "' + dir + '"');
+        expect(commandLine(0)).to.include('"sf.cmd" install --flags-dir "' + dir + '"');
         // Windows short names, as in the temporary folder of GitHub Windows runners
         const short = 'C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\sf-key-abc123';
         await runSilentCommand('sf.cmd', ['install', '--flags-dir', short]);
-        expect(spawn.secondCall.args[0].args.join(' ')).to.include('"sf.cmd" install --flags-dir "' + short + '"');
-        await runSilentCommand('sf.cmd', ['install', '--flags-dir', dir.replace('Name', '%PATH%')]);
-        await runSilentCommand('sf.cmd', ['x & calc', '--flags-dir', dir]);
-        await runSilentCommand('az.cmd', ['--flags-dir', dir]);
-        expect(spawn.callCount).to.equal(2);
+        expect(commandLine(1)).to.include('"sf.cmd" install --flags-dir "' + short + '"');
+        // Accented profile folders, parentheses, a + in a username, an installation path with spaces
+        const accented = 'C:\\Users\\Jérôme (dev)\\AppData\\Local\\Temp\\sf-key-abc123';
+        await runSilentCommand('C:\\Program Files\\sf\\bin\\sf.cmd', ['-u', 'user+dev@example.com', 'x & calc', '--flags-dir', accented]);
+        expect(commandLine(2)).to.include('"C:\\Program Files\\sf\\bin\\sf.cmd" -u "user+dev@example.com" "x & calc" --flags-dir "' + accented + '"');
+        // A trailing backslash must not escape the closing quote
+        await runSilentCommand('az.cmd', ['--dir', 'C:\\a b\\']);
+        expect(commandLine(3)).to.include('"az.cmd" --dir "C:\\a b\\\\"');
+        for (const refused of [dir.replace('Name', '%PATH%'), 'a"b', 'a!PATH!', 'a\nb']) {
+          // eslint-disable-next-line no-await-in-loop
+          const result = await runSilentCommand('sf.cmd', ['install', '--flags-dir', refused]);
+          expect(result.status).to.equal(1);
+          expect(result.stderr).to.include('Refused argument').and.not.to.include(refused);
+        }
+        expect(spawn.callCount).to.equal(4);
       } finally {
         sandbox.restore();
       }

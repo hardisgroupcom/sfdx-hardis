@@ -1,6 +1,7 @@
 import type { ExecFileOptions } from 'node:child_process';
 import { withInstallationKey } from '../utils/installationKey.js';
 import { runSilentCommand } from '../utils/silentCommandUtils.js';
+import { whichSync } from '../utils/whichUtils.js';
 import { SfError } from '@salesforce/core';
 import c from 'chalk';
 import AdmZip from 'adm-zip';
@@ -632,20 +633,23 @@ function classifyInstallFailure(message: string): 'invalidKey' | 'newerVersion' 
 }
 
 async function installWithKey(args: string[], key: string, options: ExecFileOptions) {
-  let response: { status?: unknown; message?: unknown } | null;
-  let succeeded: boolean;
+  let response: { status?: unknown; message?: unknown } | null = null;
+  let succeeded = false;
+  let output = '';
   try {
     const result = await withInstallationKey(key, (dir, quiet) =>
-      runSilentCommand(process.platform === 'win32' ? 'sf.cmd' : 'sf', [...args, '--flags-dir', dir], {
+      runSilentCommand(findSfExecutable(), [...args, '--flags-dir', dir], {
         env: { ...options.env, ...quiet }, cwd: options.cwd as string, maxBuffer: options.maxBuffer,
         timeoutMs: 65 * 60_000, // Allow for startup and shutdown around --wait 60.
       }));
     succeeded = result.status === 0;
+    output = result.stderr || result.stdout;
     response = JSON.parse(result.stdout);
-  } catch {
-    // Both process errors and JSON syntax errors can include private arguments.
-    response = null;
-    succeeded = false;
+  } catch (error) {
+    // JSON syntax errors quote the output: only the key format refusal, which quotes nothing, is kept
+    if (error instanceof Error && error.message === 'Unsupported installation key format') {
+      throw Object.assign(new Error(error.message), { reason: 'failed', stdout: '', stderr: '' });
+    }
   }
   // Never send raw output to logs, editor events or the generic JSON fallback.
   if (succeeded && response?.status === 0) {
@@ -654,6 +658,19 @@ async function installWithKey(args: string[], key: string, options: ExecFileOpti
   const message = typeof response?.status === 'number' && response.status !== 0 && typeof response.message === 'string'
     ? response.message : '';
   const reason = classifyInstallFailure(message);
-  const description = reason === 'invalidKey' ? 'Invalid package installation key' : 'Package installation failed or returned an invalid response';
-  throw Object.assign(new Error(description), { reason, stdout: '', stderr: '' });
+  const description = reason === 'invalidKey' ? 'Invalid package installation key' : 'Package installation failed';
+  // sf does not print the key, but its message is masked anyway before it is shown
+  const details = maskInstallationKey(message || output.trim().slice(0, 1000), key);
+  throw Object.assign(new Error(details ? `${description}: ${details}` : description), { reason, stdout: '', stderr: '' });
+}
+
+// The same sf as the installs without a key, which the shell finds through PATH and PATHEXT: sf.cmd
+// from npm or the installer, sf.exe from a version manager shim. The current folder is not searched.
+function findSfExecutable(): string {
+  const fallback = process.platform === 'win32' ? 'sf.cmd' : 'sf';
+  return whichSync('sf', { nothrow: true, skipCurrentDirectory: true }) || fallback;
+}
+
+function maskInstallationKey(text: string, key: string): string {
+  return key ? text.split(key).join('***') : text;
 }

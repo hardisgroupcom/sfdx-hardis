@@ -24,16 +24,23 @@ export interface SilentCommandResult {
 }
 
 const DEFAULT_TIMEOUT_MS = 30000;
-// The arguments of a .cmd or .bat file go through cmd.exe: only plain words are let through
-const SAFE_SHELL_ARGUMENT = /^[\w.:/@=-]+$/;
+
+class RefusedShellArgumentError extends Error {}
+
+// The arguments of a .cmd or .bat file go through cmd.exe: plain words are passed as they are
+const PLAIN_SHELL_ARGUMENT = /^[\w.:/@=-]+$/;
+// Inside double quotes cmd.exe still expands %VAR% (and !VAR! with delayed expansion): refused
+// eslint-disable-next-line no-control-regex
+const UNQUOTABLE_SHELL_ARGUMENT = /["%!\x00-\x1f]/;
 
 export function runSilentCommand(executable: string, args: string[], options: SilentCommandOptions = {}): Promise<SilentCommandResult> {
   return new Promise((resolve) => {
     let child: ReturnType<typeof spawn>;
     try {
       child = spawnSilent(executable, args, options);
-    } catch {
-      resolve({ status: 1, stdout: '', stderr: '' });
+    } catch (error) {
+      // Node errors may quote an argument: only the refusal message, which quotes none, is kept
+      resolve({ status: 1, stdout: '', stderr: error instanceof RefusedShellArgumentError ? error.message : '' });
       return;
     }
     let stdout = '';
@@ -75,23 +82,25 @@ export function runSilentCommand(executable: string, args: string[], options: Si
 }
 
 // Node refuses to start a .cmd or .bat file without a shell (CVE-2024-27980): the Azure CLI is
-// az.cmd on Windows. The path is quoted and the arguments are checked, so cmd.exe reads nothing
-// else than what is written here.
+// az.cmd on Windows, and so is sf when installed with npm. Every argument that is not a plain word
+// is double quoted, and the characters cmd.exe still reads inside quotes are refused, so cmd.exe
+// reads nothing else than what is written here.
 function spawnSilent(executable: string, args: string[], options: SilentCommandOptions): ReturnType<typeof spawn> {
   const spawnOptions = { cwd: options.cwd, env: options.env || process.env, windowsHide: true };
   if (process.platform === 'win32' && /\.(cmd|bat)$/i.test(executable)) {
-    // Only the generated sf flags directory may contain spaces, backslashes or short-name tildes.
-    const dir = args.at(-1);
-    let suffix = '';
-    if (executable === 'sf.cmd' && args.at(-2) === '--flags-dir' && dir && /^[A-Za-z]:[\\/][\w ~.\\/-]+[\\/]sf-key-\w{6}$/.test(dir)) {
-      suffix = ` "${dir}"`;
-      args = args.slice(0, -1);
-    }
-    const unsafe = args.find((arg) => !SAFE_SHELL_ARGUMENT.test(arg));
-    if (unsafe !== undefined || executable.includes('"')) {
-      throw new Error('Refused argument for a command run through cmd.exe');
-    }
-    return spawn(`"${executable}" ${args.join(' ')}${suffix}`, [], { ...spawnOptions, shell: true });
+    const command = [quoteForCmd(executable, true), ...args.map((arg) => quoteForCmd(arg, false))].join(' ');
+    return spawn(command, [], { ...spawnOptions, shell: true });
   }
   return spawn(executable, args, spawnOptions);
+}
+
+function quoteForCmd(arg: string, alwaysQuote: boolean): string {
+  if (UNQUOTABLE_SHELL_ARGUMENT.test(arg)) {
+    throw new RefusedShellArgumentError('Refused argument for a command run through cmd.exe: it contains a double quote, %, ! or a control character');
+  }
+  if (!alwaysQuote && PLAIN_SHELL_ARGUMENT.test(arg)) {
+    return arg;
+  }
+  // Backslashes just before the closing quote would escape it for the program reading its arguments
+  return `"${arg.replace(/(\\+)$/, '$1$1')}"`;
 }
