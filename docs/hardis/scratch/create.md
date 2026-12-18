@@ -54,6 +54,16 @@ The command's technical implementation involves:
 - **WebSocket Integration:** Provides real-time status updates and file reporting through WebSocket connections for VS Code extension integration.
 </details>
 
+### Alias in Normal Creation
+
+Pass `--alias <name>` (or `-a`) to name the org in normal creation, for example `sf hardis:scratch:create --alias my-feature`. The flag takes precedence over `SCRATCH_ORG_ALIAS` and the saved alias. The alias is still saved to user config, the `CI-` prefix applies in CI, and an active org with that alias is reused unless `--forcenew` is set. `--alias` cannot be combined with `--pool`, because pool orgs get generated `PO-` aliases.
+
+### Create Only Mode
+
+Use `sf hardis:scratch:create --create-only --skip-hardis-hooks --alias fresh-test --target-dev-hub hub@example.com --json` for a fresh one-day org. Pass `--alias` (or `-a`), this flag and `--skip-hardis-hooks` directly on the command line. `--alias` is required in this mode. `SCRATCH_ORG_ALIAS` does not name the org here, and the command refuses to run if it is set to a different value. Without `--skip-hardis-hooks` the command refuses to run, because Hardis hooks run before flags are parsed. Supply the authenticated Dev Hub, by username or alias, with `--target-dev-hub` (or `-v`) and an unused alias. The signup waits `SCRATCH_ORG_WAIT` minutes (15 by default) and uses the same connected app as normal creation. The command uses `config/project-scratch-def.json` as supplied, skips Hardis hooks, pools, snapshots and initialization, and leaves defaults and passwords alone. Success returns the same JSON keys as normal creation, with `status: 0`. `scratchOrgAlias`, `scratchOrgUsername`, `scratchOrgId`, `scratchOrgDevHubUsername` and `scratchOrgExpirationDate` hold the verified identity (the last three are `null` when the signup does not give them). `scratchOrgPassword`, `scratchOrgSfdxAuthUrl`, `authFileJson` and `orgInit` are `null`. `scratchOrgInfo` is the same redacted object the sf CLI returns for create: its access token is a marker, and the refresh token and client secret are removed. Use the alias only with commands that honor explicit targeting. Check the Dev Hub before retrying an uncertain signup.
+
+The project and environment Dev Hub aliases must resolve to the same username. Neither default may name the new alias. Configured pools, snapshots, initialization steps or command hooks are incompatible. Salesforce Core writes a local resume record after submission, including the definition, hub and alias. It removes the record on success. A failure may leave recovery data, authentication or an alias behind. Preserve these records and check the Dev Hub manually before retrying. Hardis never retries or deletes the org in this mode.
+
 ### Agent Mode
 
 Supports non-interactive execution with `--agent`:
@@ -78,17 +88,20 @@ _The scratch org helios-HEL-42 is created from the Dev Hub and initialized with 
 
 ## Parameters
 
-| Name                  |  Type   | Description                                                                                                       | Default | Required | Options |
-|:----------------------|:-------:|:------------------------------------------------------------------------------------------------------------------|:-------:|:--------:|:-------:|
-| agent                 | boolean | Run in non-interactive mode for agents and automation                                                             |         |          |         |
-| debug<br/>-d          | boolean | Activate debug mode (more logs)                                                                                   |         |          |         |
-| flags-dir             | option  | Import flag values from a directory.                                                                              |         |          |         |
-| forcenew<br/>-n       | boolean | If an existing scratch org exists, do not reuse it but create a new one                                           |         |          |         |
-| json                  | boolean | Format output as json.                                                                                            |         |          |         |
-| pool                  | boolean | Creates the scratch org for a scratch org pool                                                                    |         |          |         |
-| skipauth              | boolean | Skip authentication check when a default username is required                                                     |         |          |         |
-| target-dev-hub<br/>-v | option  | Username or alias of the Dev Hub org. Not required if the `target-dev-hub` configuration variable is already set. |         |   true   |         |
-| websocket             | option  | Websocket host:port for VsCode SFDX Hardis UI integration                                                         |         |          |         |
+| Name                  |  Type   | Description                                                                                                                                                        | Default | Required | Options |
+|:----------------------|:-------:|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------|:-------:|:--------:|:-------:|
+| agent                 | boolean | Run in non-interactive mode for agents and automation                                                                                                              |         |          |         |
+| alias<br/>-a          | option  | Alias for the new org. Required with --create-only. In normal creation it takes precedence over SCRATCH_ORG_ALIAS and the saved alias. Cannot be used with --pool. |         |          |         |
+| create-only           | boolean | Create a fresh one-day org without Hardis initialization                                                                                                           |         |          |         |
+| debug<br/>-d          | boolean | Activate debug mode (more logs)                                                                                                                                    |         |          |         |
+| flags-dir             | option  | Import flag values from a directory.                                                                                                                               |         |          |         |
+| forcenew<br/>-n       | boolean | If an existing scratch org exists, do not reuse it but create a new one                                                                                            |         |          |         |
+| json                  | boolean | Format output as json.                                                                                                                                             |         |          |         |
+| pool                  | boolean | Creates the scratch org for a scratch org pool                                                                                                                     |         |          |         |
+| skip-hardis-hooks     | boolean | Skip the Hardis lifecycle hooks for this run. Pass it on the command line.                                                                                         |         |          |         |
+| skipauth              | boolean | Skip authentication check when a default username is required                                                                                                      |         |          |         |
+| target-dev-hub<br/>-v | option  | Username or alias of the Dev Hub org. Not required if the `target-dev-hub` configuration variable is already set.                                                  |         |   true   |         |
+| websocket             | option  | Websocket host:port for VsCode SFDX Hardis UI integration                                                                                                          |         |          |         |
 
 ## Examples
 
@@ -98,6 +111,14 @@ $ sf hardis:scratch:create
 
 ```shell
 $ sf hardis:scratch:create --agent
+```
+
+```shell
+$ sf hardis:scratch:create --alias my-feature
+```
+
+```shell
+sf hardis:scratch:create --create-only --skip-hardis-hooks --alias fresh-test --target-dev-hub my-devhub --json
 ```
 
 

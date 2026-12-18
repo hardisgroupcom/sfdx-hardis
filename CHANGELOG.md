@@ -5,6 +5,7 @@
 ### CI/CD pipeline
 
 - [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/):
+  - A successful deployment no longer ends with an error line when no ticketing system is connected, as in a local run without the CI/CD variables: a warning names the variables to set for the `ticketingProvider` the project declares, and a project without one gets a plain line.
   - A partial wildcard in `manifest/package-no-overwrite.xml`, like `MyPrefix_*`, now protects the matching items that exist in the target org, instead of deploying (overwriting) them.
   - The `--json` output gives the job id and the status of the deployment. When the wait for the result runs out, the error gives the job id of the deployment still running in the org, so it can be followed or resumed.
 - [data deployment actions](https://sfdx-hardis.cloudity.com/salesforce-devops-work-on-user-story-deployment-actions-data/): data steps can now stop at the first SFDMU warning (such as rows rejected by the Bulk API) with the opt-in `failOnWarning` parameter or the `dataFailOnWarning` key. Rows already written stay written.
@@ -17,6 +18,7 @@
 ### Other commands
 
 - [hardis:package:install](https://sfdx-hardis.cloudity.com/hardis/package/install/): lists and installs packages on the selected org. Keyed installs require a successful CLI exit and JSON status zero. Installation keys are passed through private temporary flag files and masked in command output, logs, editor events and errors. If the initial list fails, the command reports the error and stops before installation. Choosing Other now offers the installed version for configuration and skips the selection prompt when there are no new packages. It also skips installation when the same version is listed with a different ID length. After installation, it checks the requested versions before saving configuration or reporting success. If saving fails, the command confirms the packages are installed and explains how to retry.
+- [hardis:scratch:create](https://sfdx-hardis.cloudity.com/hardis/scratch/create/): `--alias` names the new scratch org in normal creation too (it cannot be combined with `--pool`). `--create-only` with `--alias` and `--skip-hardis-hooks` creates a fresh scratch org for one day without changing defaults, generating a password or running Hardis initialization. The `--json` result has the same keys as normal creation, and passwords and auth URLs are `null`. New in both modes: `scratchOrgId`, `scratchOrgDevHubUsername` and `scratchOrgExpirationDate`.
 
 ## [8.29.0] 2026-12-13
 

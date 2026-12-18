@@ -1771,19 +1771,19 @@
     typescript "^5.5.4"
     wireit "^0.14.5"
 
+"@salesforce/kit@4.0.10", "@salesforce/kit@^4.0.0", "@salesforce/kit@^4.0.10", "@salesforce/kit@^4.0.9":
+  version "4.0.10"
+  resolved "https://registry.npmjs.org/@salesforce/kit/-/kit-4.0.10.tgz"
+  integrity sha512-LXCswafab7AYmpaEvjHmpI3Ueg4dk9c/vFfHSEenVyx/dF1ABlxmf8kpVyox6iRBBh3RvM5/LkQMtXUv7iSd7w==
+  dependencies:
+    "@salesforce/ts-types" "^3.2.4"
+
 "@salesforce/kit@^3.2.4":
   version "3.2.6"
   resolved "https://registry.npmjs.org/@salesforce/kit/-/kit-3.2.6.tgz"
   integrity sha512-O8S4LWerHa9Zosqh+IoQjgLtpxMOfObRxaRnUdRV4MLtFUi+bQxQiyFvve6eEaBaMP1b1xVDQpvSvQ+PXEDGFQ==
   dependencies:
     "@salesforce/ts-types" "^2.0.12"
-
-"@salesforce/kit@^4.0.0", "@salesforce/kit@^4.0.10", "@salesforce/kit@^4.0.9":
-  version "4.0.10"
-  resolved "https://registry.npmjs.org/@salesforce/kit/-/kit-4.0.10.tgz"
-  integrity sha512-LXCswafab7AYmpaEvjHmpI3Ueg4dk9c/vFfHSEenVyx/dF1ABlxmf8kpVyox6iRBBh3RvM5/LkQMtXUv7iSd7w==
-  dependencies:
-    "@salesforce/ts-types" "^3.2.4"
 
 "@salesforce/prettier-config@^0.0.3":
   version "0.0.3"
@@ -2009,10 +2009,10 @@
   resolved "https://registry.npmjs.org/@slack/types/-/types-3.3.1.tgz"
   integrity sha512-F4JJd1SY5Nro1O6O4izMrBv0/IOpr+a8GGewr23tnP8zO1t9mWFLBjpNPv6nxuxhhw4JVRM9CPltBnLkZj7Ucw==
 
-"@slack/web-api@8.5.0":
-  version "8.5.0"
-  resolved "https://registry.npmjs.org/@slack/web-api/-/web-api-8.5.0.tgz"
-  integrity sha512-mbqNGN/geNqV4j0VB8pq/HR5RA2KpvwPxuSe3Y0VZtel9b419hZNeIyEx4aluuIaxXSEhEZiFnp0QniBsk8/SA==
+"@slack/web-api@8.6.0":
+  version "8.6.0"
+  resolved "https://registry.yarnpkg.com/@slack/web-api/-/web-api-8.6.0.tgz#95d242de3aefb6ba9c9ff4fb29954cda42bcd7f4"
+  integrity sha512-D4s7vNgU2bT28+GM64cYkDIAWYxsArxQlZZVhQr38fuzVPBCFIc0XhjkH3qcakOnpj+fjtDKGcMMDoIUOIiNJQ==
   dependencies:
     "@slack/logger" "^5.0.0"
     "@slack/types" "^3.3.1"
