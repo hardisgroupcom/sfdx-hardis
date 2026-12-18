@@ -176,6 +176,7 @@ describe('providerCliAuthUtils', () => {
         await runSilentCommand('sf.cmd', ['install', '--flags-dir', short]);
         expect(commandLine(1)).to.include('"sf.cmd" install --flags-dir "' + short + '"');
         // Accented profile folders, parentheses, a + in a username, an installation path with spaces
+        // cspell:disable-next-line
         const accented = 'C:\\Users\\Jérôme (dev)\\AppData\\Local\\Temp\\sf-key-abc123';
         await runSilentCommand('C:\\Program Files\\sf\\bin\\sf.cmd', ['-u', 'user+dev@example.com', 'x & calc', '--flags-dir', accented]);
         expect(commandLine(2)).to.include('"C:\\Program Files\\sf\\bin\\sf.cmd" -u "user+dev@example.com" "x & calc" --flags-dir "' + accented + '"');
