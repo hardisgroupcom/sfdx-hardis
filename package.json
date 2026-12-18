@@ -13,6 +13,7 @@
     "@inquirer/select": "5.3.1",
     "@oclif/core": "5.1.14",
     "@salesforce/core": "9.6.0",
+    "@salesforce/kit": "4.0.10",
     "@salesforce/sf-plugins-core": "13.0.9",
     "@salesforce/source-deploy-retrieve": "13.14.3",
     "@slack/web-api": "8.6.0",
