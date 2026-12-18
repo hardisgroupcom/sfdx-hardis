@@ -10,6 +10,7 @@ import * as path from 'path';
 import { MetadataUtils } from '../../../common/metadata-utils/index.js';
 import { isCI, uxLog } from '../../../common/utils/index.js';
 import { managePackageConfig } from '../../../common/utils/orgUtils.js';
+import { samePackageId } from '../../../common/utils/packageId.js';
 import { prompts } from '../../../common/utils/prompts.js';
 import { PACKAGE_ROOT_DIR } from '../../../settings.js';
 import { WebSocketClient } from '../../../common/websocketClient.js';
@@ -80,7 +81,7 @@ All interactive package selection prompts are skipped. The \`managePackageConfig
     const agentMode = flags.agent === true;
     const packagesRaw = await fs.readFile(this.allPackagesFileName, 'utf8');
     const packages = JSON.parse(packagesRaw);
-    const packageId = flags.package || null;
+    const packageId = flags.package?.trim() || null;
     const packagesToInstall: any[] = [];
 
     // In agent mode, require the --package flag
@@ -121,13 +122,14 @@ All interactive package selection prompts are skipped. The \`managePackageConfig
           {
             type: 'text',
             name: 'installationkey',
+            sensitive: true,
             message: c.cyanBright(t('enterPackagePasswordOrLeaveEmpty')),
             description: t('provideInstallationPasswordIfProtected'),
             placeholder: t('exMypassword123'),
           },
         ]);
         const pckg: { SubscriberPackageVersionId?: string; installationkey?: string } = {
-          SubscriberPackageVersionId: packageDtlResponse.value,
+          SubscriberPackageVersionId: String(packageDtlResponse.value ?? '').trim(),
         };
         if (packageDtlResponse.installationkey) {
           pckg.installationkey = packageDtlResponse.installationkey;
@@ -176,13 +178,32 @@ All interactive package selection prompts are skipped. The \`managePackageConfig
       })
     );
     // Install packages
-    await MetadataUtils.installPackagesOnOrg(packagesToInstallCompleted, null, this, 'install');
-    const installedPackages = await MetadataUtils.listInstalledPackages(null, this);
+    const targetUsername = flags['target-org'].getUsername();
+    const versionsToVerify: string[] = [];
+    await MetadataUtils.installPackagesOnOrg(packagesToInstallCompleted, targetUsername, this, 'install', {
+      failOnListError: true,
+      onInstalled: (versionId) => versionsToVerify.push(versionId),
+    });
+    let installedPackages: any[];
+    try {
+      installedPackages = await MetadataUtils.listInstalledPackages(targetUsername, this, { failOnListError: 'refresh' });
+    } catch (error) {
+      // The raw CLI error includes its arguments and arbitrary stdout/stderr in JSON mode.
+      const code = (error as { code?: unknown })?.code;
+      const cause = new Error('sf package installed list' + (typeof code === 'number' ? ` (exit ${code})` : ''));
+      throw new SfError(t('packageInstallRefreshFailed'), undefined, undefined, cause);
+    }
+    if (versionsToVerify.length && !installedPackages.length) {
+      throw new SfError(t('packageInstallRefreshEmpty'));
+    }
+    if (versionsToVerify.some((id) => !installedPackages.some((row) => samePackageId(id, row?.SubscriberPackageVersionId)))) {
+      throw new SfError(t('packageInstallVersionMissing'));
+    }
     uxLog("other", this, c.italic(c.grey(t('newPackageListOnOrg') + JSON.stringify(installedPackages, null, 2))));
 
     if (!isCI && !agentMode) {
       // Manage package install config storage
-      await managePackageConfig(installedPackages, packagesToInstallCompleted);
+      await managePackageConfig(installedPackages, packagesToInstallCompleted, false, t('packageInstallConfigSaveFailed'));
     }
     WebSocketClient.sendRefreshPipelineMessage();
     // Return an object to be displayed with --json

@@ -1,8 +1,13 @@
+import type { ExecFileOptions } from 'node:child_process';
+import { withInstallationKey } from '../utils/installationKey.js';
+import { runSilentCommand } from '../utils/silentCommandUtils.js';
+import { whichSync } from '../utils/whichUtils.js';
 import { SfError } from '@salesforce/core';
 import c from 'chalk';
 import AdmZip from 'adm-zip';
 import { MetadataResolver } from '@salesforce/source-deploy-retrieve';
 import fs from '../utils/fsUtils.js';
+import { samePackageId } from '../utils/packageId.js';
 import * as path from 'path';
 import sortArray from '../utils/sortArray.js';
 import {
@@ -126,7 +131,7 @@ class MetadataUtils {
   }
 
   // List installed packages on a org
-  public static async listInstalledPackages(orgAlias: string | null = null, commandThis: any): Promise<any[]> {
+  public static async listInstalledPackages(orgAlias: string | null = null, commandThis: any, options: { failOnListError?: boolean | 'refresh' } = {}): Promise<any[]> {
     let listCommand = 'sf package installed list';
     if (orgAlias != null) {
       listCommand += ` --target-org ${orgAlias}`;
@@ -134,10 +139,18 @@ class MetadataUtils {
     try {
       const alreadyInstalled = await execSfdxJson(listCommand, commandThis, {
         fail: true,
-        output: true,
+        output: options.failOnListError !== 'refresh',
       });
       return alreadyInstalled?.result || [];
     } catch (e) {
+      if (options.failOnListError === 'refresh') {
+        throw e;
+      }
+      if (options.failOnListError) {
+        const cause = e instanceof Error ? e : new Error(String(e));
+        uxLog("error", commandThis, c.red(cause.message));
+        throw new SfError(t("packageInstallListFailed"), undefined, undefined, cause);
+      }
       uxLog(
         "warning",
         this,
@@ -156,11 +169,12 @@ class MetadataUtils {
     packages: any[],
     orgAlias: string | null = null,
     commandThis: any = null,
-    context = 'none'
+    context = 'none',
+    options: { failOnListError?: boolean; onInstalled?: (versionId: string) => void } = {}
   ) {
     uxLog("action", commandThis, c.cyan(`Listing packages installed on ` + (orgAlias ? c.green(orgAlias) : 'current org') + '...'));
-    const alreadyInstalled = await MetadataUtils.listInstalledPackages(orgAlias, this);
-    if (globalThis?.workaroundCliPackages === true) {
+    const alreadyInstalled = await MetadataUtils.listInstalledPackages(orgAlias, this, options);
+    if (!options.failOnListError && globalThis?.workaroundCliPackages === true) {
       uxLog(
         "warning",
         commandThis,
@@ -172,9 +186,9 @@ Issue tracking: https://github.com/forcedotcom/cli/issues/2426`)
     }
     for (const package1 of packages) {
       if (
-        alreadyInstalled.filter(
-          (installedPackage: any) => package1.SubscriberPackageVersionId === installedPackage.SubscriberPackageVersionId
-        ).length === 0
+        !alreadyInstalled.some(
+          (installedPackage: any) => samePackageId(package1.SubscriberPackageVersionId, installedPackage?.SubscriberPackageVersionId)
+        )
       ) {
         if (context === 'scratch' && package1.installOnScratchOrgs === false) {
           uxLog(
@@ -219,27 +233,25 @@ Issue tracking: https://github.com/forcedotcom/cli/issues/2426`)
           );
         }
         const securityType = package1.SecurityType || 'AdminsOnly';
-        let packageInstallCommand =
-          'sf package install' +
-          ` --package ${package1.SubscriberPackageVersionId}` +
-          ' --no-prompt' +
-          ` --security-type ${securityType}` +
-          ' --wait 60' +
-          ' --json ' +
-          (package1.installationkey != null && package1.installationkey != ''
-            ? ` --installationkey ${package1.installationkey}`
-            : '');
+        const args = [
+          'package', 'install', '--package', package1.SubscriberPackageVersionId,
+          '--no-prompt', '--security-type', securityType, '--wait', '60', '--json',
+        ];
         if (orgAlias != null) {
-          packageInstallCommand += ` -u ${orgAlias}`;
+          args.push('-u', orgAlias);
         }
+        const key = String(package1.installationkey ?? '');
+        const packageInstallCommand = ['sf', ...args].join(' ') + (key ? ' --installationkey [REDACTED]' : '');
         elapseStart(`Install package ${package1.SubscriberPackageName}`);
         try {
           await execCommand(packageInstallCommand, null, {
             fail: true,
             output: true,
-          });
+          }, key ? opts => installWithKey(args, key, opts) : undefined);
+          options.onInstalled?.(package1.SubscriberPackageVersionId);
         } catch (ex: any) {
-          if (ex.message.includes('Installation key not valid')) {
+          const reason = key ? ex.reason : classifyInstallFailure(ex.message ?? '');
+          if (reason === 'invalidKey') {
             uxLog(
               "warning",
               this,
@@ -250,12 +262,7 @@ Issue tracking: https://github.com/forcedotcom/cli/issues/2426`)
             );
             throw ex;
           }
-          const ignoredErrors = [
-            'Une version plus récente de ce package est installée.',
-            'A newer version of this package is currently installed.',
-          ];
-          // If ex.message contains at least one of the ignoredError, don't rethrow exception
-          if (!ignoredErrors.some((msg) => ex.message && ex.message.includes(msg))) {
+          if (reason !== 'newerVersion') {
             throw ex;
           }
           uxLog(
@@ -615,3 +622,55 @@ Issue tracking: https://github.com/forcedotcom/cli/issues/2426`)
 }
 
 export { MetadataUtils };
+
+const ignoredErrors = [
+  'Une version plus récente de ce package est installée.',
+  'A newer version of this package is currently installed.',
+];
+function classifyInstallFailure(message: string): 'invalidKey' | 'newerVersion' | 'failed' {
+  if (message.includes('Installation key not valid')) return 'invalidKey';
+  return ignoredErrors.some(msg => message.includes(msg)) ? 'newerVersion' : 'failed';
+}
+
+async function installWithKey(args: string[], key: string, options: ExecFileOptions) {
+  let response: { status?: unknown; message?: unknown } | null = null;
+  let succeeded = false;
+  let output = '';
+  try {
+    const result = await withInstallationKey(key, (dir, quiet) =>
+      runSilentCommand(findSfExecutable(), [...args, '--flags-dir', dir], {
+        env: { ...options.env, ...quiet }, cwd: options.cwd as string, maxBuffer: options.maxBuffer,
+        timeoutMs: 65 * 60_000, // Allow for startup and shutdown around --wait 60.
+      }));
+    succeeded = result.status === 0;
+    output = result.stderr || result.stdout;
+    response = JSON.parse(result.stdout);
+  } catch (error) {
+    // JSON syntax errors quote the output: only the key format refusal, which quotes nothing, is kept
+    if (error instanceof Error && error.message === 'Unsupported installation key format') {
+      throw Object.assign(new Error(error.message), { reason: 'failed', stdout: '', stderr: '' });
+    }
+  }
+  // Never send raw output to logs, editor events or the generic JSON fallback.
+  if (succeeded && response?.status === 0) {
+    return { stdout: '{"status":0}', stderr: '' };
+  }
+  const message = typeof response?.status === 'number' && response.status !== 0 && typeof response.message === 'string'
+    ? response.message : '';
+  const reason = classifyInstallFailure(message);
+  const description = reason === 'invalidKey' ? 'Invalid package installation key' : 'Package installation failed';
+  // sf does not print the key, but its message is masked anyway before it is shown
+  const details = maskInstallationKey(message || output.trim().slice(0, 1000), key);
+  throw Object.assign(new Error(details ? `${description}: ${details}` : description), { reason, stdout: '', stderr: '' });
+}
+
+// The same sf as the installs without a key, which the shell finds through PATH and PATHEXT: sf.cmd
+// from npm or the installer, sf.exe from a version manager shim. The current folder is not searched.
+function findSfExecutable(): string {
+  const fallback = process.platform === 'win32' ? 'sf.cmd' : 'sf';
+  return whichSync('sf', { nothrow: true, skipCurrentDirectory: true }) || fallback;
+}
+
+function maskInstallationKey(text: string, key: string): string {
+  return key ? text.split(key).join('***') : text;
+}

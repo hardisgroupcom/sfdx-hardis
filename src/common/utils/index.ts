@@ -1173,7 +1173,8 @@ export async function execCommand(
     output: false,
     debug: false,
     spinner: true,
-  }
+  },
+  execute?: (options: child.ExecFileOptions) => Promise<{ stdout: string; stderr: string }>,
 ): Promise<any> {
   let commandLog = isCI && process.env.GITHUB_ACTIONS ?
     `[sfdx-hardis][command] ${c.bold(c.bgBlue(c.yellow(command)))}` :
@@ -1223,7 +1224,7 @@ export async function execCommand(
     );
   }
   try {
-    commandResult = await exec(command, execOptions);
+    commandResult = execute ? await execute(execOptions) : await exec(command, execOptions);
     // A secret read by sfdx-hardis (replacement rules) never leaves the process through a command output
     commandResult.stdout = redactCommandOutput(commandResult.stdout);
     commandResult.stderr = redactCommandOutput(commandResult.stderr);
@@ -1281,7 +1282,7 @@ export async function execCommand(
             uxLog("other", this, `Waiting ${retry.retryDelay} seconds before retrying command`);
             await new Promise((resolve) => setTimeout(resolve, retry.retryDelay! * 1000));
           }
-          return await execCommand(command, commandThis, options);
+          return await execCommand(command, commandThis, options, execute);
         }
       }
       throw e;
