@@ -90,6 +90,11 @@ function httpError(status: number, data: any = {}): any {
 function stubbedJira(client: any): JiraProvider {
   const provider = new JiraProvider({});
   (provider as any).jiraClient = client;
+  // A 401 discards the active client. Keep every queued retry on the same stub.
+  for (const auth of (provider as any).nextAuths) {
+    delete auth.headers;
+    auth.buildClient = async () => client;
+  }
   return provider;
 }
 
@@ -497,8 +502,13 @@ describe('JiraProvider qualification operations', () => {
   }));
 
   it('[J14][J46] errors: a refused credential is TicketProviderNotConfigured, the JSON errors of JIRA are kept', withEnv(JIRA_ENV, async () => {
-    const refused = stubbedJira({ myself: { getCurrentUser: async () => { throw httpError(401); } } });
+    let attempts = 0;
+    const refused = stubbedJira({ myself: { getCurrentUser: async () => {
+      attempts++;
+      throw httpError(401);
+    } } });
     expect((await rejectionOf(refused.whoAmI())).name).to.equal(TICKET_ERROR.providerNotConfigured);
+    expect(attempts).to.be.at.least(1);
     const invalid = stubbedJira({
       issueSearch: { searchForIssuesUsingJqlEnhancedSearchPost: async () => { throw httpError(400, { errorMessages: ['Field "x" does not exist'] }); } },
     });

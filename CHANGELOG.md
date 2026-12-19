@@ -2,6 +2,8 @@
 
 ## [beta] (main)
 
+- Jira unit tests now retry rejected credentials without contacting a Jira server.
+
 ## [8.30.0] 2026-12-18
 
 ### CI/CD pipeline
