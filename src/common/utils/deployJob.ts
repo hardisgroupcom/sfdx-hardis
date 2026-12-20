@@ -52,8 +52,8 @@ export async function reserveOrg(org: Pick<Org, 'getOrgId' | 'getConnection'>, r
 
 // Source files belong to the checkout, not the org. Serialize only packaging,
 // including temporary rewrites. A failed restore deliberately leaves the lock.
-export async function withDeploySources<T>(submit: () => Promise<T>, restore?: () => Promise<void>, cwd = process.cwd()) {
-  const dir = join(cwd, '.cache', 'sfdx-hardis');
+export async function withDeploySources<T>(submit: () => Promise<T>, restore?: () => Promise<void>) {
+  const dir = join(process.cwd(), '.cache', 'sfdx-hardis');
   mkdirSync(dir, { recursive: true });
   const lock = join(dir, 'packaging');
   const deadline = Date.now() + 20 * 60_000;

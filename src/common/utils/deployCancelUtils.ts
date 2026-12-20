@@ -101,7 +101,7 @@ export function startDeployJobIdWatcher(
 // Cancels in the org the deployment simulation recorded by the current CI job. Never throws: it runs in cleanup hooks.
 export async function cancelRunningDeploymentSimulation(
   commandThis: any,
-  options: { file?: string; verified?: RunningDeploymentSimulation; debug?: boolean; execSfdxJsonFn?: typeof execSfdxJson } = {}
+  options: { file?: string; debug?: boolean; execSfdxJsonFn?: typeof execSfdxJson } = {}
 ): Promise<CancelDeploymentSimulationResult> {
   const execFn = options.execSfdxJsonFn || execSfdxJson;
   if (!options.file) {
@@ -119,7 +119,7 @@ export async function cancelRunningDeploymentSimulation(
         const report = await execFn(`sf project deploy report --job-id ${id} --target-org ${saved.targetUsername}`,
           commandThis, { fail: false, output: false });
         if (report.status !== 0 || report.result?.id !== id || report.result.checkOnly !== true) throw new Error();
-        const result = await cancelRunningDeploymentSimulation(commandThis, { ...options, file, verified: saved });
+        const result = await cancelSimulation(saved, commandThis, execFn, options.debug === true);
         if (result.status === 'canceled' || result.status === 'already-completed') await removeRunningDeploymentSimulationFile(file);
         results.push(result);
       } catch {
@@ -130,14 +130,20 @@ export async function cancelRunningDeploymentSimulation(
     }
     if (results.length) return results.find(result => result.status === 'failed') ?? results[0];
   }
-  const running = options.verified ?? readRunningDeploymentSimulation(options.file);
+  const running = readRunningDeploymentSimulation(options.file);
   if (!running) {
     uxLog('action', commandThis, c.cyan(t('noRunningDeploymentSimulationToCancel')));
     return { status: 'nothing-to-cancel' };
   }
   // The job was killed before the watcher could delete the file: delete it now, so a workspace kept
   // between runs (self-hosted agents) never cancels the job id of an older run
-  if (!options.verified) await removeRunningDeploymentSimulationFile(options.file);
+  await removeRunningDeploymentSimulationFile(options.file);
+  return cancelSimulation(running, commandThis, execFn, options.debug === true);
+}
+
+async function cancelSimulation(
+  running: RunningDeploymentSimulation, commandThis: any, execFn: typeof execSfdxJson, debug: boolean
+): Promise<CancelDeploymentSimulationResult> {
   const { jobId, targetUsername } = running;
   if (running.dryRun !== true) {
     uxLog('warning', commandThis, c.yellow(t('deploymentIsNotASimulationNotCancelled', { jobId })));
@@ -152,7 +158,7 @@ export async function cancelRunningDeploymentSimulation(
     const cancelRes = await execFn(cancelCommand, commandThis, {
       fail: false,
       output: false,
-      debug: options.debug === true,
+      debug,
     });
     if (cancelRes?.status === 0) {
       uxLog('success', commandThis, c.green(t('deploymentSimulationCancelled', { jobId, username: targetUsername || '-' })));
@@ -163,7 +169,7 @@ export async function cancelRunningDeploymentSimulation(
     message = (e as Error).message;
   }
   // Most frequent reason: the simulation was already completed (the file is kept after a failed simulation)
-  const completedStatus = await getCompletedDeploymentStatus(jobId, targetUsername, commandThis, execFn, options.debug === true);
+  const completedStatus = await getCompletedDeploymentStatus(jobId, targetUsername, commandThis, execFn, debug);
   if (completedStatus) {
     uxLog('action', commandThis, c.cyan(t('deploymentSimulationAlreadyCompleted', { jobId, status: completedStatus })));
     return { status: 'already-completed', jobId, targetUsername, message: completedStatus };
