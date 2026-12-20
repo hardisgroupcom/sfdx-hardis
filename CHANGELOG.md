@@ -2,6 +2,8 @@
 
 ## [beta] (main)
 
+- The Mermaid Docker command test now simulates Windows consistently on macOS and Linux.
+
 ## [8.30.0] 2026-12-18
 
 ### CI/CD pipeline
