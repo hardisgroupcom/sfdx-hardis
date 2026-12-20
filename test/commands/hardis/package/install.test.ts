@@ -7,6 +7,7 @@ import { MockTestOrgData, TestContext } from '@salesforce/core/testSetup';
 import { stubSfCommandUx } from '@salesforce/sf-plugins-core';
 import PackageVersionInstall from '../../../../src/commands/hardis/package/install.js';
 import { MetadataUtils } from '../../../../src/common/metadata-utils/index.js';
+import { AsyncJob } from '../../../../src/common/utils/asyncJob.js';
 
 const PACKAGE_VERSION_ID = '04t000000000001AAA';
 
@@ -69,6 +70,21 @@ echo '{"status":0,"result":[]}'
     expect(install).to.include(`package install --package ${PACKAGE_VERSION_ID} `).and.to.include(` -u ${testOrg.username}`);
     expect(refresh).to.equal(initial);
     expect(globalThis.workaroundCliPackages).to.be.true;
+  });
+
+  it('checks the selected org and leaves asynchronous submission success undecided', async () => {
+    const list = $$.SANDBOX.stub(MetadataUtils, 'listInstalledPackages').resolves([]);
+    const id = '0Hf000000000001AAA';
+    $$.SANDBOX.stub(AsyncJob.prototype, 'start').callsFake(async (_options, prepare) => {
+      await prepare();
+      return { id, status: 'Queued', done: false };
+    });
+    const result = await PackageVersionInstall.run([
+      '--agent', '--async', '--approve', '--package', PACKAGE_VERSION_ID, '--target-org', testOrg.username,
+    ]);
+    expect(list.callCount).to.equal(1);
+    expect(list.firstCall.args[0]).to.equal(testOrg.username);
+    expect(result).to.include({ id, done: false, success: null });
   });
 
   it('preserves the current list error and never starts installation', async () => {

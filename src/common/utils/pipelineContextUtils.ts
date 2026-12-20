@@ -1,3 +1,4 @@
+import { actionConnection } from './deployHookTarget.js';
 import { Connection } from '@salesforce/core';
 import { getCurrentGitBranch, git } from './index.js';
 import { GitProvider } from '../gitProvider/index.js';
@@ -110,7 +111,7 @@ export async function buildPipelineContext(options: {
   context.repoUrl = (await safely(() => GitProvider.getCurrentBranchUrl())) || '';
   context.jobUrl = (await safely(() => GitProvider.getJobUrl())) || '';
 
-  const connection: Connection | undefined = globalThis.jsForceConn;
+  const connection: Connection | undefined = actionConnection();
   if (connection) {
     context.orgUsername = connection.getUsername() || '';
     context.orgInstanceUrl = connection.instanceUrl || '';

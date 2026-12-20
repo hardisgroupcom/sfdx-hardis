@@ -1,3 +1,4 @@
+import { actionConnection } from '../utils/deployHookTarget.js';
 import { AuthInfo, Connection, SfError } from '@salesforce/core';
 import c from 'chalk';
 import { ActionResult, ActionWhen, PrePostCommand, ActionParameterDescription } from './actionsProvider.js';
@@ -151,7 +152,7 @@ export class UserAccessPolicyAction extends BrowserforceActionsProvider {
       const authInfo = await AuthInfo.create({ username: this.customUsernameToUse });
       return Connection.create({ authInfo });
     }
-    return globalThis.jsForceConn;
+    return actionConnection();
   }
 
   private async readPolicies(names: string[], conn: Connection): Promise<UserAccessPolicyRecord[]> {

@@ -1,3 +1,4 @@
+import { deployHookUsername } from './deployHookTarget.js';
 import c from 'chalk';
 import * as child from 'child_process';
 import * as crypto from 'crypto';
@@ -1188,6 +1189,8 @@ export async function execCommand(
   }
 
   const env = Object.assign({}, process.env);
+  const hookUsername = deployHookUsername();
+  if (hookUsername) env.SF_TARGET_ORG = hookUsername;
   // Disable colors for json parsing
   // Remove NODE_OPTIONS in case it contains --inspect-brk to avoid to trigger again the debugger
   env.FORCE_COLOR = '0';

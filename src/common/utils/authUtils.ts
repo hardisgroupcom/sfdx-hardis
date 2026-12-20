@@ -1,4 +1,5 @@
 import c from 'chalk';
+import { writeSync } from 'node:fs';
 import fs from './fsUtils.js';
 import * as path from 'path';
 import { exec as childExec, spawn as childSpawn } from 'node:child_process';
@@ -223,6 +224,9 @@ export async function runAuthHook(commandThis: any, options: AuthOrgOptions): Pr
 
 // Authorize an org with sfdxAuthUrl, manually or with JWT
 export async function authOrg(orgAlias: string, options: AuthOrgOptions): Promise<boolean> {
+  const ciDeploy = isCI && /^hardis:project:deploy:(start|validate|quick)$/.test(options.Command?.id ?? "");
+  // A detached checkout can leave the hook without an alias. Still run the normal auth checks.
+  if (ciDeploy) orgAlias ??= "";
   const isDevHub = orgAlias.includes('DevHub');
 
   let doConnect = true;
@@ -380,6 +384,13 @@ export async function authOrg(orgAlias: string, options: AuthOrgOptions): Promis
               ? process.env.TARGET_USERNAME
               : config.targetUsername || null;
     if (username == null && isCI) {
+      if (ciDeploy && options.argv?.includes("--json")) {
+        // Prerun exits before SfCommand can serialize errors. Keep branch and alias data out of the output.
+        const error = new SfError("CI authentication requires targetUsername.", "MissingTargetUsername");
+        console.error(error.message);
+        writeSync(1, JSON.stringify({ ...error.toObject(), status: error.exitCode }) + "\n");
+        process.exit(error.exitCode);
+      }
       // A CI Pull Request check runs on a detached HEAD, so the branch cannot be read
       // from git. The CI variables hold it, and without them the message named a file
       // called ".sfdx-hardis.null.yml", which does not help anybody.

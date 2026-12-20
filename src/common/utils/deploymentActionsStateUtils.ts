@@ -1190,7 +1190,7 @@ function findEntryAnyStatus(actionId: string, orgBranch: string | null, ownerPrs
  * for their org branch, and tick the same checkbox in the other comments where it appears.
  * Must be called AFTER loadDeploymentActionsState, so already-recorded actions are known.
  */
-export async function syncManualActionCheckboxes(sourcePrNumbers: number[]): Promise<void> {
+export async function syncManualActionCheckboxes(sourcePrNumbers: number[], claimActions?: () => void): Promise<void> {
   const state = getMultiPrState();
   const prsToScan = [...new Set(sourcePrNumbers)].filter((n) => n > 0 && !state.syncedCheckboxPrs.has(n));
   if (prsToScan.length === 0) {
@@ -1263,6 +1263,7 @@ export async function syncManualActionCheckboxes(sourcePrNumbers: number[]): Pro
     }
   }
   if (newlyConfirmed > 0) {
+    claimActions?.();
     await persistDeploymentActionsState();
   }
 
@@ -1281,6 +1282,7 @@ export async function syncManualActionCheckboxes(sourcePrNumbers: number[]): Pro
       }
     }
     if (changed) {
+      claimActions?.();
       await GitProvider.tryUpdatePullRequestCommentByRef(comment, updatedBody);
       uxLog("log", null, c.grey(`[DeploymentActions] ${t('manualActionCheckboxPropagated', { pr: comment.prNumber })}`));
     }

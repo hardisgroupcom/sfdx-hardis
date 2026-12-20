@@ -26,7 +26,14 @@ include:
 # When a deployment simulation job is cancelled or reaches its timeout, also cancel its deployment simulation in the Salesforce org:
 # killing the job does not stop it in the org, where the next simulations would wait for it.
 # Requires GitLab 17.0 or later and GitLab Runner 16.11 or later (after_script runs for cancelled jobs)
-# Login again first: with the Docker executor, after_script runs in a new container without the job authentication.
+# Authenticate again because after_script may lack the original login and deployment cache.
+# Optional missing-cache recovery on a dedicated Linux Docker runner accepting trusted jobs only:
+# Pre-create /srv/hardis-receipts on the host outside builds, mode 0700, owned by the container
+# user on a filesystem supporting hard links. Add "/srv/hardis-receipts:/receipts:rw" to
+# [runners.docker].volumes and set HARDIS_GITLAB_SIMULATION_DIR=/receipts in runners.environment.
+# This bind mount persists across jobs. Protect it and CI job variables from untrusted writes.
+# Both steps need the same UID. Remove expired receipts and claims after three days when idle.
+# Windows and runners shared with untrusted jobs cannot use this option.
 # GitLab runs no after_script once the job timeout is reached: RUNNER_SCRIPT_TIMEOUT stops the script 5 minutes before.
 # Keep it 5 minutes below the timeout of the jobs that extend this template.
 .cancel_deployment_simulation_on_job_cancel:

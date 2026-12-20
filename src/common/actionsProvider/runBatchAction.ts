@@ -1,3 +1,4 @@
+import { actionConnection } from '../utils/deployHookTarget.js';
 import { Connection, SfError } from '@salesforce/core';
 import { ActionsProvider, ActionResult, PrePostCommand, buildActionOutput, ActionParameterDescription, isMissing } from './actionsProvider.js';
 import {
@@ -276,7 +277,7 @@ export class RunBatchAction extends ActionsProvider {
     const options = resolveRunBatchOptions(cmd.parameters);
     const targetOrgFlag = this.customUsernameToUse ? ` --target-org ${this.customUsernameToUse}` : '';
 
-    const conn: Connection = globalThis.jsForceConn;
+    const conn: Connection = actionConnection();
 
     // 1. Verify the Apex class exists and implements Database.Batchable
     uxLog('log', this, c.grey(`[DeploymentActions] ${t('runBatchVerifyingClass', { className })}`));

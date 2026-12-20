@@ -21,9 +21,15 @@ export interface SilentCommandResult {
   status: number;
   stdout: string;
   stderr: string;
+  incomplete?: boolean;
 }
 
 const DEFAULT_TIMEOUT_MS = 30000;
+
+// Salesforce can colour even piped --json output when the parent forces colour.
+export function sfJsonEnv(overrides?: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  return { ...process.env, ...overrides, FORCE_COLOR: '0' };
+}
 
 class RefusedShellArgumentError extends Error {}
 
@@ -46,11 +52,11 @@ export function runSilentCommand(executable: string, args: string[], options: Si
     let stdout = '';
     let stderr = '';
     let settled = false;
-    const settle = (status: number) => {
+    const settle = (status: number, incomplete = true) => {
       if (!settled) {
         settled = true;
         clearTimeout(timer);
-        resolve({ status, stdout, stderr });
+        resolve({ status, stdout, stderr, ...(incomplete && stdout ? { incomplete: true } : {}) });
       }
     };
     const timer = setTimeout(() => {
@@ -74,7 +80,7 @@ export function runSilentCommand(executable: string, args: string[], options: Si
       });
     }
     child.on('error', () => settle(1));
-    child.on('close', (code) => settle(code ?? 1));
+    child.on('close', (code) => settle(code ?? 1, code === null));
     // A command that exits before reading its input must not crash the process
     child.stdin?.on('error', () => undefined);
     child.stdin?.end(options.input || '');

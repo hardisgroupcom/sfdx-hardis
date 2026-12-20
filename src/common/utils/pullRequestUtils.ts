@@ -244,7 +244,46 @@ function logResolvedScope(pullRequests: CommonPullRequestInfo[]): void {
   uxLog("log", null, c.grey(`[GitProvider] ${t('pullRequestScopeResolved', { count: pullRequests.length, prList: prList || '-' })}`));
 }
 
+// Saved Smart jobs bind the Pull Request actions they were validated with. Once frozen, every
+// reader in this process gets the bound values, never a later edit of a file or a description.
+let _frozenScopedConfigs: Map<string, string> | null = null;
+
+/**
+ * Read the Pull Request scoped configs once and serve them unchanged for the rest of the process.
+ * Returns the pre and post deployment actions of the Pull Requests that have any, for a fingerprint.
+ * A Pull Request outside the frozen scope is refused: its actions were never bound.
+ */
+export async function freezePullRequestScopedConfigs(pullRequests: CommonPullRequestInfo[]): Promise<unknown[]> {
+  const frozen = new Map<string, string>();
+  const actions: unknown[] = [];
+  for (const pr of pullRequests) {
+    const config: any = await readPullRequestScopedSfdxHardisConfig(pr);
+    const serialized = JSON.stringify(config ?? null);
+    if (frozen.has(pr.idStr)) {
+      if (frozen.get(pr.idStr) !== serialized) throw new SfError(t('asyncSmartUnsupported'));
+      continue;
+    }
+    frozen.set(pr.idStr, serialized);
+    const commands = [config?.commandsPreDeploy ?? null, config?.commandsPostDeploy ?? null];
+    if (commands.some(value => value !== null && !(Array.isArray(value) && value.length === 0))) {
+      actions.push([pr.idStr, ...commands]);
+    }
+  }
+  _frozenScopedConfigs = frozen;
+  return actions;
+}
+
 export async function getPullRequestScopedSfdxHardisConfig(pr: CommonPullRequestInfo): Promise<object | null> {
+  if (_frozenScopedConfigs) {
+    const frozen = _frozenScopedConfigs.get(pr.idStr);
+    if (frozen === undefined) throw new SfError(t('asyncSmartUnsupported'));
+    // A fresh copy: callers annotate the commands they collect
+    return JSON.parse(frozen);
+  }
+  return readPullRequestScopedSfdxHardisConfig(pr);
+}
+
+async function readPullRequestScopedSfdxHardisConfig(pr: CommonPullRequestInfo): Promise<object | null> {
   const configFromPrDescription = getYamlFromPrDescription(pr);
   let configFromFile: object | null = null;
   const prConfigFileName = path.join("scripts", "actions", `.sfdx-hardis.${pr.idStr}.yml`);
@@ -399,8 +438,19 @@ export async function listAllPullRequestsForCurrentScope(checkOnly: boolean): Pr
   if (isMajorBranchCheckMode()) {
     return [];
   }
+  // An empty lookup may have returned before setting the cache. Keep its frozen scope empty.
+  if (!_cachedPullRequests && _frozenScopedConfigs?.size === 0) return [];
   if (_cachedPullRequests) {
-    return _cachedPullRequests;
+    const cachedCheckOnly = _scopeKind === 'check' || _scopeKind === 'promotion-check';
+    if (cachedCheckOnly === checkOnly) return _cachedPullRequests;
+    // A saved job must never switch windows after binding its actions.
+    if (_frozenScopedConfigs) throw new SfError(t('asyncSmartUnsupported'));
+    _cachedPullRequests = null;
+    _scopeKind = null;
+    _alreadyPromoted = [];
+    _inheritedBehaviors = [];
+    GitProvider.inheritedCustomBehaviors = null;
+    GitProvider.inheritedCustomBehaviorsPrId = null;
   }
   const gitProvider = await GitProvider.getInstance();
   if (!gitProvider) {

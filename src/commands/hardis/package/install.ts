@@ -1,5 +1,6 @@
 /* jscpd:ignore-start */
-import { SfCommand, Flags, requiredOrgFlagWithDeprecations } from '@salesforce/sf-plugins-core';
+import { AsyncCommand } from '../../../common/utils/asyncCommand.js';
+import { Flags, requiredOrgFlagWithDeprecations } from '@salesforce/sf-plugins-core';
 import { Messages, SfError } from '@salesforce/core';
 import { AnyJson } from '@salesforce/ts-types';
 import { httpGet } from '../../../common/utils/httpUtils.js';
@@ -11,6 +12,7 @@ import { MetadataUtils } from '../../../common/metadata-utils/index.js';
 import { isCI, uxLog } from '../../../common/utils/index.js';
 import { managePackageConfig } from '../../../common/utils/orgUtils.js';
 import { samePackageId } from '../../../common/utils/packageId.js';
+import { runAsyncPackageInstall } from '../../../common/utils/asyncPackageInstall.js';
 import { prompts } from '../../../common/utils/prompts.js';
 import { PACKAGE_ROOT_DIR } from '../../../settings.js';
 import { WebSocketClient } from '../../../common/websocketClient.js';
@@ -19,18 +21,27 @@ import { t } from '../../../common/utils/i18n.js';
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('sfdx-hardis', 'org');
 
-export default class PackageVersionInstall extends SfCommand<any> {
+export default class PackageVersionInstall extends AsyncCommand {
   public static title = 'Install packages in an org';
 
   public static description = `Install a package in an org using its id (starting with **04t**)
 
 Assisted menu to propose to update \`installedPackages\` property in \`.sfdx-hardis.yml\`
 
+By default, Hardis waits for installation and checks the installed version. If a request is still pending after a timeout, check it with **sf package install report** before retrying.
+
+### Asynchronous installation
+
+Use **--async --package 04t... --approve** for one version. Approval includes enabling external sites
+requested by the package. Run **--resume** on the same project and org to check once. Add
+**--job-id 0Hf...** to confirm the saved installation request ID. If Hardis did not save the ID, compare the request in Salesforce with your local records manually. Do not supply an ID, remove the lock or resubmit.
+Resume each installation to completion before submitting the next package in a bundle.
+
 ### Agent Mode
 
 Use \`--agent\` to disable all interactive prompts. Required flags in agent mode:
 
-- \`--package\`: Package Version Id to install (starting with 04t). Required.
+- \`--package\`: Package Version Id to install (starting with 04t). Required unless resuming.
 - \`--installationkey\`: Optional installation key for the package.
 
 All interactive package selection prompts are skipped. The \`managePackageConfig\` step is also skipped.
@@ -39,11 +50,29 @@ All interactive package selection prompts are skipped. The \`managePackageConfig
   public static examples = [
     '$ sf hardis:package:install',
     '$ sf hardis:package:install --agent --package 04t...',
+    '$ sf hardis:package:install --async --package 04t... --approve',
+    '$ sf hardis:package:install --resume --job-id 0Hf...',
   ];
 
   // public static args = [{name: 'file'}];
 
   public static flags: any = {
+    async: Flags.boolean({
+      description: t('asyncPackageSubmit'),
+      dependsOn: ['package', 'approve'],
+    }),
+    approve: Flags.boolean({
+      description: t('asyncPackageApprove'),
+      dependsOn: ['async'],
+    }),
+    resume: Flags.boolean({
+      description: t('asyncPackageResume'),
+      exclusive: ['async', 'package', 'approve'],
+    }),
+    'job-id': Flags.string({
+      description: t('asyncPackageJobId'),
+      dependsOn: ['resume'],
+    }),
     agent: Flags.boolean({
       default: false,
       description: 'Run in non-interactive mode for agents and automation',
@@ -61,6 +90,8 @@ All interactive package selection prompts are skipped. The \`managePackageConfig
       description: messages.getMessage('websocket'),
     }),
     installationkey: Flags.string({
+      // oclif prints the conflicting flag's value. Keep the key out of parse errors.
+      exclusive: ['resume'],
       char: 'k',
       default: '',
       description: messages.getMessage('packageInstallationKey'),
@@ -79,6 +110,26 @@ All interactive package selection prompts are skipped. The \`managePackageConfig
   public async run(): Promise<AnyJson> {
     const { flags } = await this.parse(PackageVersionInstall);
     const agentMode = flags.agent === true;
+    if (flags.async || flags.resume) {
+      const org = flags['target-org'];
+      if (!org.getUsername()) throw new SfError(t('asyncJobMissing'));
+      const result = await runAsyncPackageInstall(org, flags, !isCI && !agentMode, async () => {
+        try {
+          return await MetadataUtils.listInstalledPackages(org.getUsername(), this, { failOnListError: 'refresh' });
+        } catch {
+          throw new SfError(t(flags.resume ? 'packageInstallRefreshFailed' : 'packageInstallListFailed'));
+        }
+      }, async (rows, version, configure) => {
+        if (configure) {
+          await managePackageConfig(rows, [{ SubscriberPackageVersionId: version }], false, t('packageInstallConfigSaveFailed'));
+        }
+        WebSocketClient.sendRefreshPipelineMessage();
+      });
+      const hint = result.done ? '' : ' (sf hardis:package:install --resume --job-id ' + result.id + ')';
+      uxLog('log', this, [result.id, result.status].filter(Boolean).join(' ') + hint);
+      if (result.status === 'ERROR') process.exitCode = 1;
+      return { ...result, success: 'success' in result && result.done ? result.success : null };
+    }
     const packagesRaw = await fs.readFile(this.allPackagesFileName, 'utf8');
     const packages = JSON.parse(packagesRaw);
     const packageId = flags.package?.trim() || null;

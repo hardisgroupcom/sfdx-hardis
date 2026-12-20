@@ -1,3 +1,4 @@
+import { actionConnection } from '../utils/deployHookTarget.js';
 import { Connection, SfError } from '@salesforce/core';
 import c from 'chalk';
 import { getCurrentGitBranch, uxLog } from '../utils/index.js';
@@ -420,8 +421,8 @@ export abstract class ActionsProvider {
   }
 
   /**
-   * Runs the action, then waits for the conditions of its waitFor property, on the org of
-   * globalThis.jsForceConn. What every runner calls: org initialization, deployments, backpromote.
+   * Runs the action, then checks waitFor against the deployment connection when scoped,
+   * otherwise against the connection set by the caller.
    */
   public async runWithWaitFor(cmd: PrePostCommand): Promise<ActionResult> {
     const result = await this.run(cmd);
@@ -429,7 +430,7 @@ export abstract class ActionsProvider {
       return result;
     }
     const { waitForActionConditions } = await import('../utils/waitForUtils.js');
-    return await waitForActionConditions(cmd, result, globalThis.jsForceConn);
+    return await waitForActionConditions(cmd, result, actionConnection());
   }
 
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -444,7 +445,7 @@ export abstract class ActionsProvider {
     }
     if (cmd.customUsername) {
       const agentMode = globalThis._agentMode === true;
-      const conn: Connection = globalThis.jsForceConn;
+      const conn: Connection = actionConnection();
       const user = await findUserByUsernameLike(cmd.customUsername, conn);
       if (!user) {
         const reason = `Custom username [${cmd.customUsername}] not found`;

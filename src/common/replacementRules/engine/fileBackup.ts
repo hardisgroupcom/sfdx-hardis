@@ -7,6 +7,7 @@ import * as crypto from 'crypto';
 import * as nodeFs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
+import { commandSignal } from '../../utils/asyncCommand.js';
 import fs from '../../utils/fsUtils.js';
 import { createTempDir } from '../../utils/index.js';
 
@@ -64,6 +65,9 @@ export class ReplacementFileBackup {
     // Synchronous on purpose: nothing asynchronous runs in an exit handler
     this.exitHandler = () => this.restore();
     process.on('exit', this.exitHandler);
+    // AsyncCommand lets submission settle before Smart restores files and releases its lock.
+    // Keep the synchronous exit fallback for a second interrupt.
+    if (commandSignal.getStore()) return;
     this.signalHandler = (signal: NodeJS.Signals) => {
       this.restore();
       process.exit(signal === 'SIGINT' ? 130 : 143);

@@ -6,12 +6,15 @@ import * as path from 'path';
 import { ActionResult, ActionsProvider, buildActionOutput, PrePostCommand } from '../actionsProvider/actionsProvider.js';
 import { ORG_INIT_ACTION_TYPES } from '../actionsProvider/actionTypes.js';
 import { loadYaml } from './yamlUtils.js';
+import { commandSignal } from './commandSignal.js';
 import { createTempDir, elapseEnd, elapseStart, execSfdxJson, getCurrentGitBranch, git, uxLog } from './index.js';
 import { uxLogTableWithReport } from './filesUtils.js';
 import fs from './fsUtils.js';
 import { t } from './i18n.js';
 import { getTargetBranchName } from './targetBranchUtils.js';
-import { listWaitForDefinitionErrors } from './waitForUtils.js';
+import { listWaitForDefinitionErrors, waitForActionConditions } from './waitForUtils.js';
+
+type InitExecution = { conn: Connection; pause?: (ms: number) => Promise<void> };
 
 export type OrgInitOrgType = 'scratch' | 'sandbox';
 
@@ -314,11 +317,8 @@ export function selectOrgInitSteps(
   });
 }
 
-/**
- * Run the initialization steps on an org. A failed step stops the run unless it allows failure:
- * the remaining steps are then reported as skipped and an error is thrown after the summary.
- */
-export async function runOrgInitSteps(options: OrgInitRunOptions): Promise<OrgInitStepResult[]> {
+/** Resolve and validate the selected steps before either runner starts an action. */
+export async function resolveOrgInitSteps(options: OrgInitRunOptions): Promise<PrePostCommand[]> {
   const stepsInfo = getOrgInitSteps(options.config);
   if (stepsInfo.source === 'legacy' && stepsInfo.legacyKeys.length > 0) {
     uxLog('log', this, c.grey(t('orgInitUsingLegacyConfig', { keys: stepsInfo.legacyKeys.join(', ') })));
@@ -350,13 +350,23 @@ export async function runOrgInitSteps(options: OrgInitRunOptions): Promise<OrgIn
     return [];
   }
   await throwOnDefinitionErrors(steps);
+  return steps;
+}
+
+/**
+ * Run the initialization steps on an org. A failed step stops the run unless it allows failure:
+ * the remaining steps are then reported as skipped and an error is thrown after the summary.
+ */
+export async function runOrgInitSteps(options: OrgInitRunOptions, foreground?: InitExecution): Promise<OrgInitStepResult[]> {
+  const steps = await resolveOrgInitSteps(options);
+  if (!steps.length) return [];
   uxLog(
     'action',
     this,
     c.cyan(t('orgInitStarting', { orgType: options.orgType, orgUsername: c.green(options.orgUsername), count: steps.length }))
   );
   elapseStart('Initialize org');
-  const results = await runSelectedSteps(steps, options);
+  const results = await runSelectedSteps(steps, options, foreground);
   elapseEnd('Initialize org');
   await logOrgInitSummary(results, options.orgUsername);
   const blockingFailure = results.find((result) => result.status === 'failed');
@@ -731,10 +741,12 @@ function listUnknownScratchOrgDefValues(definition: any): string[] {
   return warnings;
 }
 
-async function runSelectedSteps(steps: PrePostCommand[], options: OrgInitRunOptions): Promise<OrgInitStepResult[]> {
+async function runSelectedSteps(steps: PrePostCommand[], options: OrgInitRunOptions, foreground?: InitExecution): Promise<OrgInitStepResult[]> {
+  const signal = commandSignal.getStore();
   const results: OrgInitStepResult[] = [];
-  const restoreOrgEnvironment = await targetOrgForSteps(options);
+  const restoreOrgEnvironment = foreground ? undefined : await targetOrgForSteps(options);
   try {
+    signal?.throwIfAborted();
     let stoppedBy: PrePostCommand | null = null;
     for (const [index, step] of steps.entries()) {
       if (stoppedBy) {
@@ -743,7 +755,9 @@ async function runSelectedSteps(steps: PrePostCommand[], options: OrgInitRunOpti
       }
       uxLog('action', this, c.cyan(t('orgInitRunningStep', { index: index + 1, count: steps.length, label: c.bold(step.label) })));
       const startTime = Date.now();
-      const result = await runOneStep(step, options);
+      const result = await runOneStep(step, options, false, foreground);
+      // The foreground caller can stop waiting while this action is still running.
+      signal?.throwIfAborted();
       const stepResult = buildStepResult(step, result, (Date.now() - startTime) / 1000);
       if (result.statusCode === 'failed' && step.allowFailure) {
         stepResult.status = 'warning';
@@ -754,12 +768,12 @@ async function runSelectedSteps(steps: PrePostCommand[], options: OrgInitRunOpti
       results.push(stepResult);
     }
   } finally {
-    restoreOrgEnvironment();
+    restoreOrgEnvironment?.();
   }
   return results;
 }
 
-async function runOneStep(step: PrePostCommand, options: OrgInitRunOptions): Promise<ActionResult> {
+export async function runOneStep(step: PrePostCommand, options: OrgInitRunOptions, deferWait = false, execution?: InitExecution): Promise<ActionResult> {
   const cmd: PrePostCommand = {
     ...step,
     orgInitContext: {
@@ -772,6 +786,9 @@ async function runOneStep(step: PrePostCommand, options: OrgInitRunOptions): Pro
     },
   };
   const provider = await ActionsProvider.buildActionInstance(cmd);
+  // Resumable steps record their outcome separately before yielding the claim.
+  const signal = deferWait ? undefined : commandSignal.getStore();
+  signal?.throwIfAborted();
   if (!provider) {
     return cmd.result || { statusCode: 'failed', skippedReason: t('actionValidationUnknownType', { type: cmd.type }) };
   }
@@ -781,15 +798,49 @@ async function runOneStep(step: PrePostCommand, options: OrgInitRunOptions): Pro
     provider.customUsernameToUse = options.orgUsername;
   }
   try {
-    return await provider.runWithWaitFor(cmd);
+    if (!execution) return deferWait ? await provider.run(cmd) : await provider.runWithWaitFor(cmd);
+    // Package submission and every report already use the explicit org in orgInitContext.
+    const result = cmd.type === 'install-packages' ? await provider.run(cmd)
+      : await runTargetedAction(options, execution.conn, () => {
+        signal?.throwIfAborted();
+        return provider.run(cmd);
+      });
+    signal?.throwIfAborted();
+    return deferWait ? result : await waitForActionConditions(cmd, result, execution.conn, execution.pause);
   } catch (e) {
+    if (signal?.aborted && e === signal.reason) throw e;
     uxLog('error', this, c.red(`[OrgInit] ${(e as Error).message}`));
     return { statusCode: 'failed', output: buildActionOutput(e) || (e as Error).message };
   }
 }
 
+// Legacy providers read process.env and globalThis. Serialize only those provider calls
+// in this process, never package reporting, waitFor checks or the interval between checks.
+let targetAvailable = Promise.resolve();
+function runTargetedAction(options: OrgInitRunOptions, conn: Connection, run: () => Promise<ActionResult>) {
+  const action = targetAvailable.then(async () => {
+    const restore = await targetOrgForSteps(options, conn);
+    try {
+      return await run();
+    } finally {
+      restore();
+    }
+  });
+  targetAvailable = action.then(() => {}, () => {});
+  return action;
+}
+
+export async function orgInitConnection(options: OrgInitRunOptions): Promise<Connection> {
+  try {
+    return await Connection.create({ authInfo: await AuthInfo.create({ username: options.orgUsername }) });
+  } catch (e) {
+    throw new SfError(t('orgInitNoConnection', { org: options.orgUsername, message: (e as Error).message }));
+  }
+}
+
 // Points every sf command and jsforce call of the steps to the org, and returns how to undo it
-async function targetOrgForSteps(options: OrgInitRunOptions): Promise<() => void> {
+export async function targetOrgForSteps(options: OrgInitRunOptions, conn?: Connection): Promise<() => void> {
+  const target = conn ?? await orgInitConnection(options);
   const previousEnv = {
     SF_TARGET_ORG: process.env.SF_TARGET_ORG,
     SFDX_HARDIS_ORG_USERNAME: process.env.SFDX_HARDIS_ORG_USERNAME,
@@ -809,13 +860,7 @@ async function targetOrgForSteps(options: OrgInitRunOptions): Promise<() => void
     }
     globalThis.jsForceConn = previousConn;
   };
-  try {
-    const authInfo = await AuthInfo.create({ username: options.orgUsername });
-    globalThis.jsForceConn = await Connection.create({ authInfo });
-  } catch (e) {
-    restore();
-    throw new SfError(t('orgInitNoConnection', { org: options.orgUsername, message: (e as Error).message }));
-  }
+  globalThis.jsForceConn = target;
   return restore;
 }
 
@@ -846,7 +891,7 @@ function buildStepResult(step: PrePostCommand, result: ActionResult, durationSec
   };
 }
 
-async function logOrgInitSummary(results: OrgInitStepResult[], orgUsername: string): Promise<void> {
+export async function logOrgInitSummary(results: OrgInitStepResult[], orgUsername: string): Promise<void> {
   const rows = results.map((result) => ({
     step: result.label,
     type: result.type,

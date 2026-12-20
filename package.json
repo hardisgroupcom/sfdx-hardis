@@ -12,6 +12,7 @@
     "@inquirer/number": "4.3.1",
     "@inquirer/select": "5.3.1",
     "@oclif/core": "5.1.15",
+    "@salesforce/apex-node": "9.1.1",
     "@salesforce/core": "9.6.0",
     "@salesforce/kit": "4.0.10",
     "@salesforce/sf-plugins-core": "13.0.9",

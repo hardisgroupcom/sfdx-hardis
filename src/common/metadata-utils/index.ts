@@ -1,5 +1,5 @@
 import type { ExecFileOptions } from 'node:child_process';
-import { withInstallationKey } from '../utils/installationKey.js';
+import { InstallationKeyFormatError, withInstallationKey } from '../utils/installationKey.js';
 import { runSilentCommand } from '../utils/silentCommandUtils.js';
 import { whichSync } from '../utils/whichUtils.js';
 import { SfError } from '@salesforce/core';
@@ -8,6 +8,7 @@ import AdmZip from 'adm-zip';
 import { MetadataResolver } from '@salesforce/source-deploy-retrieve';
 import fs from '../utils/fsUtils.js';
 import { samePackageId } from '../utils/packageId.js';
+import { waitForPackageInstall } from './packageInstallWait.js';
 import * as path from 'path';
 import sortArray from '../utils/sortArray.js';
 import {
@@ -235,7 +236,7 @@ Issue tracking: https://github.com/forcedotcom/cli/issues/2426`)
         const securityType = package1.SecurityType || 'AdminsOnly';
         const args = [
           'package', 'install', '--package', package1.SubscriberPackageVersionId,
-          '--no-prompt', '--security-type', securityType, '--wait', '60', '--json',
+          '--no-prompt', '--security-type', securityType, '--wait', '0', '--publish-wait', '0', '--json',
         ];
         if (orgAlias != null) {
           args.push('-u', orgAlias);
@@ -244,10 +245,37 @@ Issue tracking: https://github.com/forcedotcom/cli/issues/2426`)
         const packageInstallCommand = ['sf', ...args].join(' ') + (key ? ' --installationkey [REDACTED]' : '');
         elapseStart(`Install package ${package1.SubscriberPackageName}`);
         try {
-          await execCommand(packageInstallCommand, null, {
+          const deadline = Date.now() + 60 * 60_000;
+          const response = await execCommand(packageInstallCommand, null, {
             fail: true,
             output: true,
           }, key ? opts => installWithKey(args, key, opts) : undefined);
+          // The keyed submission has already removed its flags directory before polling.
+          const pending = installRequest(response.result);
+          const version = package1.SubscriberPackageVersionId;
+          let status = pending?.Status;
+          if (pending?.SubscriberPackageVersionKey != null && !samePackageId(pending.SubscriberPackageVersionKey, version)) {
+            status = 'UNVERIFIED';
+          } else if (pending?.Id && (status === 'IN_PROGRESS' || status === 'UNKNOWN')) {
+            status = await waitForPackageInstall(findSfExecutable(), pending.Id, version, orgAlias, deadline);
+          }
+          if (status === 'ERROR') throw new SfError(t('asyncPackageFailed'));
+          if ((pending && status !== 'SUCCESS') || response.jsonParseError) {
+            const safeTarget = !orgAlias || /^[a-zA-Z0-9_][a-zA-Z0-9_.@+-]*$/.test(orgAlias);
+            const reportCommand = pending?.Id && safeTarget
+              ? `sf package install report --request-id ${pending.Id}${orgAlias ? ` --target-org ${orgAlias}` : ''}` : undefined;
+            throw SfError.create({
+              name: 'PackageInstallStillRunning',
+              message: reportCommand
+                ? t('packageInstallStillRunningAfterWait', {
+                  reportCommand, defaultValue: 'Package installation is still pending. Check its status with {{reportCommand}}.',
+                })
+                : t('packageInstallPendingCheckOrg', {
+                  defaultValue: 'Package installation is still pending. Check the target org before retrying.',
+                }),
+              data: { requestId: pending?.Id, reportCommand },
+            });
+          }
           options.onInstalled?.(package1.SubscriberPackageVersionId);
         } catch (ex: any) {
           const reason = key ? ex.reason : classifyInstallFailure(ex.message ?? '');
@@ -632,28 +660,38 @@ function classifyInstallFailure(message: string): 'invalidKey' | 'newerVersion' 
   return ignoredErrors.some(msg => message.includes(msg)) ? 'newerVersion' : 'failed';
 }
 
+function installRequest(result?: { Id?: unknown; Status?: unknown; SubscriberPackageVersionKey?: unknown }) {
+  if (result?.Status == null && result?.Id == null) return undefined;
+  const Id = typeof result.Id === 'string' && /^0Hf[a-zA-Z0-9]{12}([a-zA-Z0-9]{3})?$/.test(result.Id) ? result.Id : undefined;
+  const Status = ['IN_PROGRESS', 'UNKNOWN', 'SUCCESS', 'ERROR'].find(value => value === result.Status) ?? 'UNVERIFIED';
+  const version = result.SubscriberPackageVersionKey;
+  const SubscriberPackageVersionKey = typeof version === 'string' && /^04t[a-zA-Z0-9]{12}([a-zA-Z0-9]{3})?$/.test(version)
+    ? version : version == null ? undefined : 'invalid';
+  return { Id, Status, SubscriberPackageVersionKey };
+}
+
 async function installWithKey(args: string[], key: string, options: ExecFileOptions) {
-  let response: { status?: unknown; message?: unknown } | null = null;
+  let response: { status?: unknown; message?: unknown; result?: { Id?: unknown; Status?: unknown } } | null = null;
   let succeeded = false;
   let output = '';
   try {
     const result = await withInstallationKey(key, (dir, quiet) =>
       runSilentCommand(findSfExecutable(), [...args, '--flags-dir', dir], {
         env: { ...options.env, ...quiet }, cwd: options.cwd as string, maxBuffer: options.maxBuffer,
-        timeoutMs: 65 * 60_000, // Allow for startup and shutdown around --wait 60.
+        timeoutMs: 60_000,
       }));
     succeeded = result.status === 0;
     output = result.stderr || result.stdout;
     response = JSON.parse(result.stdout);
   } catch (error) {
     // JSON syntax errors quote the output: only the key format refusal, which quotes nothing, is kept
-    if (error instanceof Error && error.message === 'Unsupported installation key format') {
-      throw Object.assign(new Error(error.message), { reason: 'failed', stdout: '', stderr: '' });
+    if (error instanceof InstallationKeyFormatError) {
+      throw Object.assign(new Error(t('asyncInitKey')), { reason: 'failed', stdout: '', stderr: '' });
     }
   }
   // Never send raw output to logs, editor events or the generic JSON fallback.
   if (succeeded && response?.status === 0) {
-    return { stdout: '{"status":0}', stderr: '' };
+    return { stdout: JSON.stringify({ status: 0, result: installRequest(response.result) }), stderr: '' };
   }
   const message = typeof response?.status === 'number' && response.status !== 0 && typeof response.message === 'string'
     ? response.message : '';

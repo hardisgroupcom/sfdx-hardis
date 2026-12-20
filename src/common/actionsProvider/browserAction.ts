@@ -1,3 +1,4 @@
+import { actionConnection } from '../utils/deployHookTarget.js';
 import { SfError } from '@salesforce/core';
 import c from 'chalk';
 import fs from 'fs';
@@ -215,7 +216,7 @@ export class BrowserAction extends BrowserforceActionsProvider {
     const validity = await this.checkValidityIssues(cmd);
     if (validity) return validity;
     // Without an org, sf browserforce apply would get --target-org "" and fail with an unrelated message
-    const username: string | undefined = this.customUsernameToUse || globalThis.jsForceConn?.getUsername();
+    const username: string | undefined = this.customUsernameToUse || actionConnection()?.getUsername();
     if (!username) {
       const message = t('browserforceNoTargetOrg');
       uxLog('error', this, c.red(`[DeploymentActions] ${message}`));

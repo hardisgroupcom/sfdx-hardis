@@ -1,6 +1,9 @@
-import { SfError } from '@salesforce/core';
+import { type Org, SfError } from '@salesforce/core';
+import { definitiveCompletionFailure } from './asyncJob.js';
+import { directSmartCheckTarget, formatSmartCoverage, QuickDeployIneligible, reserveSmartSources, runSmartCheck, smartActionFacts, smartActionSummary, smartArgs, smartCoverage, SmartContext, SmartPlan } from './asyncSmartDeploy.js';
 import c from 'chalk';
 import fs from './fsUtils.js';
+import { smartSteps } from './asyncSmartSteps.js';
 import { glob } from 'glob';
 import * as path from 'path';
 import sortArray from './sortArray.js';
@@ -43,7 +46,7 @@ import { finalizeDeploymentComponentsReport, recordDeployResult, recordNoOverwri
 import { t } from './i18n.js';
 import { assertDeploymentWaitForValid, waitForDeploymentConditions } from './waitForUtils.js';
 import { autoFixDeployErrors } from './deployErrorAutoFix.js';
-import { startDeployJobIdWatcher } from './deployCancelUtils.js';
+import { RUNNING_DEPLOYMENT_SIMULATION_FILE, trackSimulation } from './deployCancelUtils.js';
 import { isJenkins } from '../gitProvider/utils/jenkinsUtils.js';
 import { emitSalesforceRunEvent, getDeployRunEventName } from './pluginEventUtils.js';
 import { countDeployComponentChanges, isComponentChangeDetailComplete, logDeployResultSummary, summarizeDeployErrorMessage, writeDeployResultReportFile } from './deployResultSummary.js';
@@ -430,6 +433,8 @@ export async function smartDeploy(
   options: {
     targetUsername: string;
     conn: any; // Connection from Salesforce
+    // Only initOrgMetadatas may opt out of a validation inherited from CI.
+    scratchInit?: boolean;
     testClasses: string;
     postDestructiveChanges?: string;
     preDestructiveChanges?: string;
@@ -444,8 +449,16 @@ export async function smartDeploy(
     replacementRules?: { targetBranch: string | null } | false;
     // The Pull Request changed no metadata: run the deployment actions, send nothing to the org
     skipMetadataDeployment?: { reason: string };
+    asyncPlan?: SmartPlan;
+    smartTarget?: { org: Org; agent?: boolean; major?: boolean };
   }
 ): Promise<any> {
+
+  if (!check && options.asyncPlan && (!options.conn || !options.targetUsername ||
+    (options.conn.getUsername && options.conn.getUsername() !== options.targetUsername))) {
+    throw new SfError(t('asyncJobMissing'));
+  }
+
   elapseStart('all deployments');
   // Start from a clean slate so the post-deployment notification only reports this run's actions,
   // and so custom function outputs never leak from a previous deployment of the same process
@@ -505,6 +518,7 @@ export async function smartDeploy(
   const splitDeployments = await buildDeploymentPackageXmls(packageXmlFile, check, debugMode, options);
   const messages: any[] = [];
   let deployXmlCount = splitDeployments.length;
+  const originallySplit = deployXmlCount > 1;
 
   // If no deployments are planned but we have destructive changes, add a deployment with the existing package.xml
   if (deployXmlCount === 0 && hasDestructiveChanges) {
@@ -521,23 +535,68 @@ export async function smartDeploy(
     });
   }
   // Run deployment pre-commands
+  if (options.asyncPlan && (splitDeployments.some(item => !item.packageXmlFile || item.dataPath || item.retry ||
+    item.waitBefore || item.waitAfter) || new Set(splitDeployments.map(item => item.packageXmlFile)).size !== splitDeployments.length ||
+    (splitDeployments.length > 1 && (check || hasDestructiveChanges)) ||
+    (!check && (options.destructiveChangesAfterDeployment || options.extraCommands?.length)))) {
+    throw new SfError(t('asyncSmartUnsupported'));
+  }
   // Expose the package.xml files of the deployment plan so pre-deploy actions can update them
   // (ex: remove-packagexml-items actions filter their content before the metadata deploy step)
   globalThis.pendingDeploymentPackageXmlFiles = splitDeployments.map((deployment) => deployment.packageXmlFile);
   try {
-    await executePrePostCommands('commandsPreDeploy', { success: true, checkOnly: check, extraCommands: options.extraCommands });
+    if (options.asyncPlan) setPullRequestData({ preDeployActions: undefined });
+    await executePrePostCommands('commandsPreDeploy', { success: true, checkOnly: check, extraCommands: options.extraCommands, claimActions: options.asyncPlan?.claimActions });
   } finally {
     delete globalThis.pendingDeploymentPackageXmlFiles;
   }
+  // Freeze the filtered order after pre-actions. No later process rebuilds the plan.
+  if (options.asyncPlan && splitDeployments.length > 1) {
+    for (let i = splitDeployments.length - 1; i >= 0; i--) {
+      const file = splitDeployments[i].packageXmlFile;
+      if (await isPackageXmlEmpty(file, { ignoreStandaloneParentItems: true }) || await countPackageXmlItems(file) === 0) {
+        splitDeployments.splice(i, 1);
+        deployXmlCount--;
+      }
+    }
+  }
   // Replacement rules: the files of the deployment are changed in place for the target org, and
   // always restored. Quick deploy reuses the validated package, which got the same changes.
-  const replacementSession = options.replacementRules === false
+  // Configured retries belong to execCommand. Otherwise stage only the metadata being submitted.
+  const direct = check && (isCI || isJenkins()) && !options.asyncPlan && !options.smartTarget
+    ? directSmartCheckTarget(options.conn, options.targetUsername) : undefined;
+  const target = !splitDeployments.some(item => item.retry) && (!process.env.SFDX_DEPLOY_DEV_DEBUG || check)
+    ? options.smartTarget ?? (direct ? { org: direct, agent: false, major: false } : undefined) : undefined;
+  let dummyActions = process.env.CI_DEPLOY_QUICK_ACTIONS_DUMMY === 'true';
+  const replacementSession = target || options.asyncPlan || options.replacementRules === false
     ? null
     : await startDeploymentReplacementRules(splitDeployments, commandThis, options);
   // Replace quick actions with dummy content in case we have dependencies between Flows & QuickActions.
   // Done after the replacement rules: restoreQuickActions puts back the files the rules changed, then
   // the restore of the rules puts back the files of git, in the reverse order of the changes.
-  await replaceQuickActionsWithDummy();
+  const backups = new Map<string, Buffer>();
+  if (!target && !options.asyncPlan && dummyActions) await replaceQuickActionsWithDummy(backups);
+  const stage = async (plan: SmartPlan, deployment: any) => {
+    plan.destructive = hasDestructiveChanges;
+    const release = await reserveSmartSources();
+    let session: Awaited<ReturnType<typeof startDeploymentReplacementRules>> = null;
+    plan.restore = async () => {
+      await restoreQuickActions(backups);
+      if (session && session.restore() < session.changedFiles) throw release.blocked();
+      if (!session && options.replacementRules !== false) throw release.blocked();
+      release();
+    };
+    if (options.replacementRules !== false) {
+      release.staging();
+      session = await startDeploymentReplacementRules([deployment], commandThis, options);
+      if (!session) throw release.blocked();
+    }
+    if (dummyActions) {
+      release.staging();
+      await replaceQuickActionsWithDummy(backups);
+    }
+    release.staging(!!session?.possiblyEdited || backups.size > 0);
+  };
   // Deployments that were actually sent to the org. A deployment whose package.xml ends up empty is
   // skipped below, and when every one of them is skipped nothing sets the deployment result: the
   // Pull Request comment then displays no status, no banner and no code coverage section.
@@ -606,21 +665,29 @@ export async function smartDeploy(
         const branchConfig = await getConfig('branch');
         // Try QuickDeploy
         if (check === false && (process.env?.SFDX_HARDIS_QUICK_DEPLOY || '') !== 'false') {
-          const deploymentCheckId = await GitProvider.getDeploymentCheckId();
+          // A validation covers one ZIP. Never replay the same Quick Deploy for each serial step.
+          // initOrgMetadatas deploys to a fresh scratch by username only. A CI validation belongs to another org.
+          const scratchInit = options.scratchInit === true && options.conn === null && !options.smartTarget && !options.asyncPlan &&
+            options.targetUsername && testlevel === 'NoTestRun' && !options.testClasses;
+          const deploymentCheckId = !scratchInit && splitDeployments.length === 1 && !originallySplit
+            ? await GitProvider.getDeploymentCheckId() : null;
+          if (deploymentCheckId && options.asyncPlan) {
+            options.asyncPlan.quickValidation = deploymentCheckId;
+            options.asyncPlan.context = {
+              real: true, quick: true, testlevel: 'NoTestRun', testClasses: '', delta: options.delta === true,
+              label: 'quick-deploy', started: deployStartTime, preActions: smartActionFacts(getPullRequestData().preDeployActions),
+            };
+            return { messages, quickDeploy: true, deployXmlCount, deploymentMetrics };
+          }
           if (deploymentCheckId) {
-            const quickDeployCommand =
-              `sf project deploy quick` +
-              ` --job-id ${deploymentCheckId} ` +
-              (options.targetUsername ? ` -o ${options.targetUsername}` : '') +
-              ` --wait ${getEnvVar("SFDX_DEPLOY_WAIT_MINUTES") || '120'}` +
-              (debugMode ? ' --verbose' : '') +
-              (process.env.SFDX_DEPLOY_DEV_DEBUG ? ' --dev-debug' : '');
+            // Even when the full deploy uses CLI retries, Quick Deploy must never be replayed.
+            const org = options.smartTarget?.org ?? directSmartCheckTarget(options.conn, options.targetUsername);
+            if (!org) throw new SfError(t('asyncJobMissing'));
             const quickDeployStartTime = Date.now();
-            const quickDeployRes = await execSfdxJson(quickDeployCommand, commandThis, {
-              output: false,
-              debug: debugMode,
-              fail: false,
-            });
+            const quickDeployRes = await foregroundQuickDeploy(org, deploymentCheckId, {
+              real: true, testlevel: 'NoTestRun', testClasses: '', delta: options.delta === true,
+              label: deployment.label, started: quickDeployStartTime,
+            }, undefined, debugMode);
             if (quickDeployRes.status === 0) {
               uxLog("success", commandThis, c.green(t('successfullyProcessedQuickdeployForDeploymentid', { deploymentCheckId })));
               if (options.testSelectionPlugin) {
@@ -640,7 +707,7 @@ export async function smartDeploy(
               // Store complete deployment result as a CI artifact, then display a readable summary
               const quickDeployReportFile = await writeDeployResultReportFile(
                 { status: quickDeployRes.status, result: quickDeployRes.result },
-                deployment.label
+                target ? deployment.label + '-' + quickDeployRes.result.id : deployment.label
               );
               logDeployResultSummary(commandThis, { status: quickDeployRes.status, result: quickDeployRes.result }, {
                 check: check,
@@ -681,18 +748,7 @@ export async function smartDeploy(
                   `Unable to perform QuickDeploy for deploymentId ${deploymentCheckId}.\n${summarizeDeployErrorMessage(quickDeployRes.errorMessage)}.`
                 )
               );
-              uxLog("success", commandThis, c.green("Switching back to effective deployment not using QuickDeploy: that's ok 😊"));
-              const isProdOrg = await isProductionOrg(options.targetUsername || "", options);
-              if (!isProdOrg) {
-                testlevel = 'NoTestRun';
-                uxLog(
-                  "success",
-                  commandThis,
-                  c.green(
-                    'Note: run with NoTestRun to improve perfs as we had previously succeeded to simulate the deployment'
-                  )
-                );
-              }
+              uxLog("warning", commandThis, c.yellow("Switching back to effective deployment not using QuickDeploy: that's ok 😊"));
             }
           }
           // Adjust testlevel for deployment if needed for special case testCoverageNotBlocking
@@ -715,199 +771,129 @@ export async function smartDeploy(
           uxLog("warning", commandThis, c.yellow(t('pluginTestSelectionNotRun', { plugin: options.testSelectionPlugin, mode: 'NoTestRun' })));
         }
         // No QuickDeploy Available, or QuickDeploy failing : try full deploy
-        const reportDir = await getReportDirectory();
-        const hasCoverageFormatterJson =
-          process.env?.COVERAGE_FORMATTER_JSON === "true" && testlevel !== 'NoTestRun' ?
-            true :
-            (testlevel === 'NoTestRun' || branchConfig?.skipCodeCoverage === true) ?
-              false :
-              true
-          ;
-        const hasCoverageFormatterJsonSummary = (testlevel === 'NoTestRun' || branchConfig?.skipCodeCoverage === true) ? false : true;
-        const deployCommand =
-          `sf project deploy` +
-          // (check && testlevel !== 'NoTestRun' ? ' validate' : ' start') + // Not until validate command is correct and accepts ignore-warnings
-          ' start' +
-          // (check && testlevel === 'NoTestRun' ? ' --dry-run' : '') + // validate with NoTestRun does not work, so use --dry-run
-          (check ? ' --dry-run' : '') +
-          ` --manifest "${deployment.packageXmlFile}"` +
-          ' --ignore-warnings' + // So it does not fail in for objectTranslations stuff for example
-          ' --ignore-conflicts' + // With CICD we are supposed to ignore them
-          ((hasCoverageFormatterJson || hasCoverageFormatterJsonSummary) ? ` --results-dir "${reportDir}"` : '') +
-          ` --test-level ${testlevel}` +
-          (options.testClasses && testlevel !== 'NoTestRun' ? ` --tests ${options.testClasses}` : '') +
-          (options.preDestructiveChanges ? ` --pre-destructive-changes "${options.preDestructiveChanges}"` : '') +
-          (options.postDestructiveChanges && !(options.destructiveChangesAfterDeployment === true) ? ` --post-destructive-changes "${options.postDestructiveChanges}"` : '') +
-          (options.targetUsername ? ` -o ${options.targetUsername}` : '') +
-          (hasCoverageFormatterJsonSummary ? ' --coverage-formatters json-summary' : '') +
-          (hasCoverageFormatterJson ? ' --coverage-formatters json' : '') +
-          (debugMode ? ' --verbose' : '') +
-          ` --wait ${getEnvVar("SFDX_DEPLOY_WAIT_MINUTES") || '120'}` +
-          (process.env.SFDX_DEPLOY_DEV_DEBUG ? ' --dev-debug' : '') +
-          ` --json`;
-        let deployRes;
-        const deployCommandStartTime = Date.now();
-        // In CI, record the job id of the simulation so a cancelled CI job can cancel it in the org (sf hardis:project:deploy:cancel).
-        // Jenkins does not set CI in its default template, so it is detected on its own.
-        const deployJobIdWatcher = check && (isCI || isJenkins()) ? startDeployJobIdWatcher(options.targetUsername, true) : null;
-        try {
-          deployRes = await execCommand(deployCommand, commandThis, {
-            output: false,
-            debug: debugMode,
-            fail: true,
-            retry: deployment.retry || null,
-          });
-          await deployJobIdWatcher?.stop();
-        } catch (e: any) {
-          // Keep the job id file: this failure can be the cancellation of the CI job, whose hook needs it
-          await deployJobIdWatcher?.stop({ removeFile: false });
-          await generateApexCoverageOutputFile();
-
-          // Special handling for "nothing to deploy" error with destructive changes
-          if ((e.stdout + e.stderr).includes("No local changes to deploy") && hasDestructiveChanges) {
-
-            uxLog("warning", commandThis, c.yellow(c.bold(
-              'Received "Nothing to Deploy" error, but destructive changes are present. ' +
-              'This can happen when only destructive changes are being deployed.'
-            )));
-
-            // Create a minimal response to avoid terminal freeze
-            deployRes = {
-              status: 0,  // Treat as success
-              stdout: JSON.stringify({
-                status: 0,
-                result: {
-                  success: true,
-                  id: "destructiveChangesOnly",
-                  details: {
-                    componentSuccesses: [],
-                    runTestResult: null
-                  }
-                }
-              }),
-              stderr: ""
-            };
-          } else {
-            deployRes = await handleDeployError(e, check, branchConfig, commandThis, options, deployment);
-          }
-        }
-
-        // Accumulate deploy result metrics for this split deployment (before deployRes.stdout gets overwritten below)
-        try {
-          const deployResultJson = deployRes.result ?? JSON.parse(deployRes.stdout || '{}')?.result;
-          if (deployResultJson) {
-            deploymentMetrics.componentsDeployed += Number(deployResultJson.numberComponentsDeployed || 0);
-            accumulateComponentChanges(deploymentMetrics, deployResultJson);
-            recordDeployIdAndStatus(deploymentMetrics, deployResultJson);
-            recordDeployedMetadataInPrData(deploymentMetrics, check);
-            recordDeployResult(deployResultJson);
-            deploymentMetrics.componentsTotal += Number(deployResultJson.numberComponentsTotal || 0);
-            deploymentMetrics.componentsFailed += Number(deployResultJson.numberComponentErrors || 0);
-            deploymentMetrics.testsRun += Number(deployResultJson.numberTestsCompleted || 0);
-            deploymentMetrics.testsFailed += Number(deployResultJson.numberTestErrors || 0);
-            deploymentMetrics.testsTotal += Number(deployResultJson.numberTestsTotal || 0);
-          }
-        } catch {
-          // Deploy result JSON not parseable for this split deployment: metrics for it are skipped
-        }
-        deploymentMetrics.success = deploymentMetrics.success && deployRes.status === 0;
-
-        if (typeof deployRes === 'object') {
-          deployRes.stdout = JSON.stringify(deployRes);
-        }
-        await generateApexCoverageOutputFile();
-
-        // Keep the complete deployment result available as a CI artifact, as it is not displayed in the console anymore
-        const deployResultJsonForReport = deployRes.result
-          ? { status: deployRes.status, result: deployRes.result }
-          : findJsonInString(`${deployRes.stdout || ''}${deployRes.stderr || ''}`);
-        const deployResultReportFile = await writeDeployResultReportFile(deployResultJsonForReport, deployment.label);
-
-        // Set deployment id
-        await getDeploymentId(deployRes.stdout + deployRes.stderr || '');
-        // Stored so the Pull Request comment only promises Quick Deploy for validations that ran tests
-        if (check) {
-          setPullRequestData({ checkTestLevel: testlevel });
-        }
-
-        // The plugins get the result of this deployment as soon as Salesforce answered, before the
-        // code coverage check that can throw an error
-        await emitSalesforceRunEvent(commandThis, {
-          event: getDeployRunEventName(check),
-          checkOnly: check,
-          status: deployRes.status === 0 ? 'success' : 'failed',
-          deploymentLabel: deployment.label,
-          coverageExpected: testlevel !== 'NoTestRun',
-          targetUsername: options.targetUsername,
-        });
-
-        // Check org coverage if found in logs
-        const orgCoveragePercent = await extractOrgCoverageFromLog(deployRes.stdout + deployRes.stderr || '');
-
-        // Display a readable summary of the deployment, before the code coverage check that can throw an error
-        logDeployResultSummary(commandThis, deployResultJsonForReport, {
-          check: check,
-          label: deployment.label,
-          delta: options.delta === true,
-          quickDeploy: quickDeploy,
-          orgCoveragePercent: orgCoveragePercent,
-          durationMs: Date.now() - deployCommandStartTime,
-          reportFile: deployResultReportFile,
-        });
-
-        if (orgCoveragePercent) {
-          deploymentMetrics.codeCoveragePercent = Number(orgCoveragePercent);
-          try {
-            await checkDeploymentOrgCoverage(Number(orgCoveragePercent), { check: check, testlevel: testlevel, testClasses: options.testClasses });
-          } catch (errCoverage) {
-            await postDeploymentPullRequestComment(check);
-            killBoringExitHandlers();
-            throw errCoverage;
-          }
-        } else {
-          // Handle notif message when there is no apex
-          const prDataCodeCoverage: Partial<PullRequestData> = {
-            ...buildDeploymentSuccessPrData(getPullRequestData(), { check: check, quickDeploy: quickDeploy }),
-            testsNotRunReason: testlevel === 'NoTestRun' ? 'smart-tests' : branchConfig?.skipCodeCoverage === true ? 'coverage-skipped' : 'no-apex',
-            codeCoverageMarkdownBody:
-              testlevel === 'NoTestRun'
-                ? '⚠️ Apex Tests has not been run thanks to useSmartDeploymentTests' :
-                branchConfig?.skipCodeCoverage === true
-                  ? '✅⚠️ Code coverage has been skipped for this level'
-                  : '✅ No code coverage: It seems there is not Apex in this project',
+        if (options.asyncPlan) {
+          options.asyncPlan.args = smartArgs(deployment.packageXmlFile, testlevel, options, check);
+          options.asyncPlan.context = {
+            testlevel, testClasses: options.testClasses || '', delta: options.delta === true,
+            label: check ? deployment.label : 'smart-deploy', started: deployStartTime, real: !check,
+            steps: splitDeployments.length > 1 ? smartSteps(splitDeployments.slice(1).map(item => item.packageXmlFile)) : undefined,
+            preActions: smartActionFacts(getPullRequestData().preDeployActions),
           };
-          setPullRequestData(prDataCodeCoverage);
+          // The reserved job submits immediately after preparation. Keep substitutions in place
+          // until Salesforce has received the ZIP, even though this function returns first.
+          await stage(options.asyncPlan, deployment);
+          options.asyncPlan.finish = async report => {
+            const output = await finishSmartReport(report, deploymentMetrics, true, testlevel, branchConfig, commandThis,
+              options, deployment, deployStartTime);
+            await executePrePostCommands('commandsPostDeploy', { success: true, checkOnly: true, extraCommands: options.extraCommands });
+            await postDeploymentPullRequestComment(true);
+            return output;
+          };
+          elapseEnd(`deploy ${deployment.label}`);
+          elapseEnd('all deployments');
+          return { messages, quickDeploy, deployXmlCount, deploymentMetrics };
         }
-
-        let extraInfo = options?.delta === true ? 'DELTA Deployment' : 'FULL Deployment';
-        if (quickDeploy === true) {
-          extraInfo += ' (using Quick Deploy)';
-        }
-
-        // Display deployment status
-        if (deployRes.status === 0) {
-          message =
-            `[sfdx-hardis] Successfully ${check ? 'checked deployment of' : 'deployed'} ${c.bold(
-              deployment.label
-            )} to target Salesforce org - ` + extraInfo;
-          uxLog("success", commandThis, c.green(message));
-          if (deployRes?.testCoverageNotBlockingActivated === true) {
-            uxLog(
-              "warning",
-              commandThis,
-              c.yellow(
-                'There is a code coverage issue, but the check is passing by design because you configured testCoverageNotBlocking: true in your branch .sfdx-hardis.yml'
-              )
-            );
-          }
+        if (target) {
+          const username = target.org.getUsername();
+          if (!username) throw new SfError(t('asyncJobMissing'));
+          const started = Date.now();
+          await runSmartCheck(target.org, {
+            agent: target.agent, 'major-branch-check': target.major, check,
+            wait: getEnvVar('SFDX_DEPLOY_WAIT_MINUTES') || '120',
+          }, async plan => {
+            plan.args = smartArgs(deployment.packageXmlFile, testlevel, { ...options, targetUsername: username }, check);
+            if (process.env.SFDX_DEPLOY_DEV_DEBUG) plan.args.push('--dev-debug');
+            if (debugMode) plan.args.push('--verbose');
+            plan.context = {
+              testlevel, testClasses: options.testClasses || '', delta: options.delta === true,
+              label: deployment.label, started, real: !check, stepOnly: splitDeployments.length > 1,
+              preActions: smartActionFacts(getPullRequestData().preDeployActions),
+            };
+            await stage(plan, deployment);
+          }, async report => {
+            message = await finishSmartReport(report, deploymentMetrics, check, testlevel, branchConfig, commandThis,
+              { ...options, targetUsername: username }, deployment, started);
+          }, undefined, undefined, check && (isCI || isJenkins()) ? { file: RUNNING_DEPLOYMENT_SIMULATION_FILE } : undefined);
         } else {
-          message = `[sfdx-hardis] Unable to deploy ${c.bold(deployment.label)} to target Salesforce org - ` + extraInfo;
-          uxLog("error", commandThis, c.red(c.bold(deployRes.errorMessage)));
-          await displayDeploymentLink(deployRes.errorMessage, options);
+          const reportDir = await getReportDirectory();
+          const hasCoverageFormatterJson =
+            process.env?.COVERAGE_FORMATTER_JSON === "true" && testlevel !== 'NoTestRun' ?
+              true :
+              (testlevel === 'NoTestRun' || branchConfig?.skipCodeCoverage === true) ?
+                false :
+                true
+            ;
+          const hasCoverageFormatterJsonSummary = (testlevel === 'NoTestRun' || branchConfig?.skipCodeCoverage === true) ? false : true;
+          const deployCommand =
+            `sf project deploy` +
+            // (check && testlevel !== 'NoTestRun' ? ' validate' : ' start') + // Not until validate command is correct and accepts ignore-warnings
+            ' start' +
+            // (check && testlevel === 'NoTestRun' ? ' --dry-run' : '') + // validate with NoTestRun does not work, so use --dry-run
+            (check ? ' --dry-run' : '') +
+            ` --manifest "${deployment.packageXmlFile}"` +
+            ' --ignore-warnings' + // So it does not fail in for objectTranslations stuff for example
+            ' --ignore-conflicts' + // With CICD we are supposed to ignore them
+            ((hasCoverageFormatterJson || hasCoverageFormatterJsonSummary) ? ` --results-dir "${reportDir}"` : '') +
+            ` --test-level ${testlevel}` +
+            (options.testClasses && testlevel !== 'NoTestRun' ? ` --tests ${options.testClasses}` : '') +
+            (options.preDestructiveChanges ? ` --pre-destructive-changes "${options.preDestructiveChanges}"` : '') +
+            (options.postDestructiveChanges && !(options.destructiveChangesAfterDeployment === true) ? ` --post-destructive-changes "${options.postDestructiveChanges}"` : '') +
+            (options.targetUsername ? ` -o ${options.targetUsername}` : '') +
+            (hasCoverageFormatterJsonSummary ? ' --coverage-formatters json-summary' : '') +
+            (hasCoverageFormatterJson ? ' --coverage-formatters json' : '') +
+            (debugMode ? ' --verbose' : '') +
+            ` --wait ${getEnvVar("SFDX_DEPLOY_WAIT_MINUTES") || '120'}` +
+            (process.env.SFDX_DEPLOY_DEV_DEBUG ? ' --dev-debug' : '') +
+            ` --json`;
+          let deployRes;
+          const deployCommandStartTime = Date.now();
+          // The legacy child does not expose an accepted ID until exit. Never guess from another job's cache.
+          try {
+            deployRes = await execCommand(deployCommand, commandThis, {
+              output: false,
+              debug: debugMode,
+              fail: true,
+              retry: deployment.retry || null,
+            });
+          } catch (e: any) {
+            await generateApexCoverageOutputFile();
+
+            // Special handling for "nothing to deploy" error with destructive changes
+            if ((e.stdout + e.stderr).includes("No local changes to deploy") && hasDestructiveChanges) {
+
+              uxLog("warning", commandThis, c.yellow(c.bold(
+                'Received "Nothing to Deploy" error, but destructive changes are present. ' +
+                'This can happen when only destructive changes are being deployed.'
+              )));
+
+              // Create a minimal response to avoid terminal freeze
+              deployRes = {
+                status: 0,  // Treat as success
+                stdout: JSON.stringify({
+                  status: 0,
+                  result: {
+                    success: true,
+                    id: "destructiveChangesOnly",
+                    details: {
+                      componentSuccesses: [],
+                      runTestResult: null
+                    }
+                  }
+                }),
+                stderr: ""
+              };
+            } else {
+              deployRes = await handleDeployError(e, check, branchConfig, commandThis, options, deployment);
+            }
+          }
+
+          message = await finishSmartResult(deployRes, deploymentMetrics, check, quickDeploy, testlevel,
+            branchConfig, commandThis, options, deployment, deployCommandStartTime);
         }
         // Restore quickActions after deployment of main package
-        if (deployment.packageXmlFile.includes('mainPackage.xml')) {
-          await restoreQuickActions();
+        if (deployment.label === 'calculated-package-xml' || deployment.packageXmlFile.includes('mainPackage.xml')) {
+          dummyActions = false;
+          await restoreQuickActions(backups);
         }
         elapseEnd(`deploy ${deployment.label}`);
       }
@@ -925,7 +911,10 @@ export async function smartDeploy(
       messages.push(message);
     }
   } finally {
-    replacementSession?.restore();
+    if (!target && !options.asyncPlan) {
+      await restoreQuickActions(backups);
+      replacementSession?.restore();
+    }
   }
   // Nothing was sent to the org because every planned deployment was skipped: report the same
   // success as the paths that detect an empty package.xml before building the deployment plan,
@@ -945,8 +934,9 @@ export async function smartDeploy(
     await waitForDeploymentConditions(deploymentWaitFor, options.conn || globalThis.jsForceConn);
   }
   // Run deployment post commands
-  await executePrePostCommands('commandsPostDeploy', { success: true, checkOnly: check, extraCommands: options.extraCommands });
+  await executePrePostCommands('commandsPostDeploy', { success: true, checkOnly: check, extraCommands: options.extraCommands, claimActions: options.asyncPlan?.claimActions });
   // Post pull request comment if available
+  options.asyncPlan?.claimActions?.();
   await postDeploymentPullRequestComment(check, { defer: options.deferSuccessPullRequestComment === true });
   elapseEnd('all deployments');
   deploymentMetrics.quickDeploy = quickDeploy;
@@ -960,14 +950,15 @@ export async function smartDeploy(
  */
 async function completeWithoutMetadataDeployment(
   check: boolean,
-  options: { delta?: boolean; extraCommands?: any[]; deferSuccessPullRequestComment?: boolean },
+  options: { asyncPlan?: SmartPlan; delta?: boolean; extraCommands?: any[]; deferSuccessPullRequestComment?: boolean },
   deployStartTime: number,
   outcome: { log?: () => void; reason?: string }
 ): Promise<{ messages: any[]; quickDeploy: boolean; deployXmlCount: number; deploymentMetrics: DeploymentMetrics }> {
-  await executePrePostCommands('commandsPreDeploy', { success: true, checkOnly: check, extraCommands: options.extraCommands });
+  await executePrePostCommands('commandsPreDeploy', { success: true, checkOnly: check, extraCommands: options.extraCommands, claimActions: options.asyncPlan?.claimActions });
   outcome.log?.();
   setNoMetadataDeploymentSuccess(check, outcome.reason);
-  await executePrePostCommands('commandsPostDeploy', { success: true, checkOnly: check, extraCommands: options.extraCommands });
+  await executePrePostCommands('commandsPostDeploy', { success: true, checkOnly: check, extraCommands: options.extraCommands, claimActions: options.asyncPlan?.claimActions });
+  options.asyncPlan?.claimActions?.();
   await postDeploymentPullRequestComment(check, { defer: options.deferSuccessPullRequestComment === true });
   return {
     messages: [],
@@ -975,6 +966,233 @@ async function completeWithoutMetadataDeployment(
     deployXmlCount: 0,
     deploymentMetrics: buildEmptyDeploymentMetrics({ quickDeploy: false, delta: options.delta === true, startTime: deployStartTime }),
   };
+}
+
+export async function stageSmartStep(file: string, commandThis: any, targetUsername: string, conn: any) {
+  const { resolveReplacementRulesTargetBranch } = await import('../replacementRules/engine/ruleEngine.js');
+  const replacementRules = { targetBranch: await resolveReplacementRulesTargetBranch() };
+  const release = await reserveSmartSources();
+  release.staging();
+  const session = await startDeploymentReplacementRules([{ packageXmlFile: file }], commandThis, { targetUsername, conn, replacementRules });
+  if (!session) throw release.blocked();
+  release.staging(session.possiblyEdited);
+  return () => {
+    if (session.restore() < session.changedFiles) throw release.blocked();
+    release();
+  };
+}
+
+export async function foregroundQuickDeploy(org: Parameters<typeof runSmartCheck>[0], validation: string, context: SmartContext,
+  job?: Parameters<typeof runSmartCheck>[4], debugMode = false) {
+  // Fixed stderr messages only. API reports and errors can contain credentials or customer data.
+  const debug = debugMode || process.env.SFDX_DEPLOY_DEV_DEBUG === 'true';
+  if (debug) console.error('[Quick Deploy] Checking validation via Metadata API');
+  let result: ReturnType<typeof finishSmartQuickDeploy> | undefined;
+  // Only this preparation failure permits fallback. Never classify a submission or polling error by message.
+  try {
+    await runSmartCheck(org, { wait: getEnvVar('SFDX_DEPLOY_WAIT_MINUTES') || '120' }, async plan => {
+      plan.quickValidation = validation;
+      plan.context = context;
+    }, async report => {
+      result = finishSmartQuickDeploy(report);
+    }, job);
+  } catch (error) {
+    if (!(error instanceof QuickDeployIneligible)) {
+      if (debug) console.error('[Quick Deploy] Could not confirm deployment success');
+      throw error;
+    }
+    if (debug) console.error('[Quick Deploy] Validation ineligible before submission');
+    return { status: 1, errorMessage: error.message, result: undefined };
+  }
+  if (!result) throw new SfError(t('asyncJobUnknown'));
+  if (debug) console.error('[Quick Deploy] Deployment succeeded');
+  return result;
+}
+
+// A submitted Quick Deploy is terminal. Never issue another metadata submission.
+export function finishSmartQuickDeploy(report: any) {
+  if (!report.success) throw definitiveCompletionFailure(new SfError(report.id + ' ' + report.status));
+  return { status: 0, result: report, errorMessage: report.errorMessage || report.status };
+}
+
+export async function finishSmartCheck(report: any, context: SmartContext, commandThis: any, targetUsername: string, conn: any,
+  defer = false) {
+  const { testlevel, testClasses, delta, label, started } = context;
+  const options = { targetUsername, conn, testClasses, delta };
+  const branchConfig = await getConfig('branch');
+  setPullRequestData({ preDeployActions: smartActionSummary(context.preActions) });
+  const check = !context.real;
+  const metrics = buildEmptyDeploymentMetrics({ quickDeploy: !!context.quick, delta, startTime: started });
+  for (const prior of context.previous ?? []) {
+    metrics.componentsDeployed += prior.componentsDeployed;
+    metrics.componentsTotal += prior.componentsTotal;
+    metrics.componentsCreated += prior.componentsCreated;
+    metrics.componentsUpdated += prior.componentsUpdated;
+    metrics.componentsDeleted += prior.componentsDeleted;
+    metrics.componentsUnchanged += prior.componentsUnchanged;
+    metrics.componentsChangeTotal += prior.componentsChangeTotal;
+    metrics.componentsChangeDetail ||= prior.componentsChangeTotal > 0;
+    metrics.testsRun += prior.testsRun;
+    metrics.testsTotal += prior.testsTotal;
+  }
+  await finishSmartReport(report, metrics, check, testlevel, branchConfig, commandThis, options, { label }, started);
+  if (!check) {
+    if (!report.success) throw new SfError(report.id + ' ' + report.status);
+    await waitForDeploymentConditions(branchConfig.deploymentWaitFor, conn);
+  }
+  await executePrePostCommands('commandsPostDeploy', { success: true, checkOnly: check });
+  await postDeploymentPullRequestComment(check, { defer });
+  metrics.durationSeconds = Math.round((Date.now() - started) / 1000);
+  return metrics;
+}
+
+async function finishSmartReport(report: any, metrics: DeploymentMetrics, check: boolean, testlevel: string,
+  branchConfig: any, commandThis: any, options: any, deployment: any, started: number) {
+  const summary = branchConfig?.skipCodeCoverage !== true;
+  let formattedCoverage: string | undefined;
+  if (report.done === true && testlevel !== 'NoTestRun' && (summary || process.env.COVERAGE_FORMATTER_JSON === 'true')) {
+    try {
+      const orgId = options.smartTarget?.org.getOrgId() || options.conn?.userInfo?.organizationId;
+      const root = path.join(await getReportDirectory(), orgId?.slice(0, 15) || '', report.id);
+      await fs.ensureDir(root);
+      formattedCoverage = await formatSmartCoverage(report, options.targetUsername, root, summary, undefined, undefined, check);
+    } catch {
+      // Older CLIs may lack report formatters. The verified metadata response remains authoritative.
+      uxLog('warning', commandThis, c.yellow(t('errorWhileGeneratingApexCoverageOutputFile', { message: report.id })));
+    }
+  }
+  const response = { status: report.success ? 0 : 1, result: report };
+  const output = { stdout: JSON.stringify(response), stderr: '' };
+  // Cancellation and infrastructure failures can also have zero test and component errors.
+  // Only a reported coverage warning may qualify for the project's non-blocking policy.
+  const coverageFailure = report.status === 'Failed' && report.details?.runTestResult?.codeCoverageWarnings?.length > 0;
+  const errorConfig = coverageFailure ? branchConfig : { ...branchConfig, testCoverageNotBlocking: false };
+  const deployRes = report.success ? { ...response, ...output } :
+    { ...await handleDeployError(output, check, errorConfig, commandThis, { ...options, isolatedJob: report.id }, deployment), result: report };
+  return finishSmartResult(deployRes, metrics, check, metrics.quickDeploy, testlevel, branchConfig, commandThis, options, deployment, started, true, formattedCoverage);
+}
+
+async function finishSmartResult(deployRes: any, deploymentMetrics: DeploymentMetrics, check: boolean, quickDeploy: boolean,
+  testlevel: string, branchConfig: any, commandThis: any, options: any, deployment: any, deployCommandStartTime: number,
+  resumed = false, formattedCoverage?: string) {
+  let message = '';
+  // Accumulate deploy result metrics for this split deployment (before deployRes.stdout gets overwritten below)
+  try {
+    const deployResultJson = deployRes.result ?? JSON.parse(deployRes.stdout || '{}')?.result;
+    if (deployResultJson) {
+      deploymentMetrics.componentsDeployed += Number(deployResultJson.numberComponentsDeployed || 0);
+      accumulateComponentChanges(deploymentMetrics, deployResultJson);
+      recordDeployIdAndStatus(deploymentMetrics, deployResultJson);
+      recordDeployedMetadataInPrData(deploymentMetrics, check, quickDeploy);
+      recordDeployResult(deployResultJson, { quickDeploy });
+      deploymentMetrics.componentsTotal += Number(deployResultJson.numberComponentsTotal || 0);
+      deploymentMetrics.componentsFailed += Number(deployResultJson.numberComponentErrors || 0);
+      deploymentMetrics.testsRun += Number(deployResultJson.numberTestsCompleted || 0);
+      deploymentMetrics.testsFailed += Number(deployResultJson.numberTestErrors || 0);
+      deploymentMetrics.testsTotal += Number(deployResultJson.numberTestsTotal || 0);
+    }
+  } catch {
+    // Deploy result JSON not parseable for this split deployment: metrics for it are skipped
+  }
+  deploymentMetrics.success = deploymentMetrics.success && deployRes.status === 0;
+
+  if (typeof deployRes === 'object') {
+    deployRes.stdout = JSON.stringify(deployRes);
+  }
+  if (!resumed) await generateApexCoverageOutputFile();
+
+  // Keep the complete deployment result available as a CI artifact, as it is not displayed in the console anymore
+  const deployResultJsonForReport = deployRes.result
+    ? { status: deployRes.status, result: deployRes.result }
+    : findJsonInString(`${deployRes.stdout || ''}${deployRes.stderr || ''}`);
+  const deployResultReportFile = await writeDeployResultReportFile(deployResultJsonForReport,
+    resumed ? deployment.label + '-' + deployRes.result.id : deployment.label);
+
+  // Set deployment id
+  await getDeploymentId(deployRes.stdout + deployRes.stderr || '');
+  // Stored so the Pull Request comment only promises Quick Deploy for validations that ran tests
+  if (check) {
+    setPullRequestData({ checkTestLevel: testlevel });
+  }
+
+  // The plugins get the result of this deployment as soon as Salesforce answered, before the
+  // code coverage check that can throw an error
+  await emitSalesforceRunEvent(commandThis, {
+    event: getDeployRunEventName(check),
+    checkOnly: check,
+    status: deployRes.status === 0 ? 'success' : 'failed',
+    deploymentLabel: deployment.label,
+    // The plugin looks only in the shared directory, which can belong to another job.
+    coverageExpected: !resumed && testlevel !== 'NoTestRun',
+    targetUsername: options.targetUsername,
+  });
+
+  // Check org coverage if found in logs
+  const orgCoveragePercent = resumed ? formattedCoverage ?? smartCoverage(deployRes.result.details?.runTestResult?.codeCoverage) :
+    await extractOrgCoverageFromLog(deployRes.stdout + deployRes.stderr || '');
+
+  // Display a readable summary of the deployment, before the code coverage check that can throw an error
+  logDeployResultSummary(commandThis, deployResultJsonForReport, {
+    check: check,
+    label: deployment.label,
+    delta: options.delta === true,
+    quickDeploy: quickDeploy,
+    orgCoveragePercent: orgCoveragePercent,
+    durationMs: Date.now() - deployCommandStartTime,
+    reportFile: deployResultReportFile,
+  });
+
+  if (orgCoveragePercent) {
+    deploymentMetrics.codeCoveragePercent = Number(orgCoveragePercent);
+    try {
+      await checkDeploymentOrgCoverage(Number(orgCoveragePercent), { check: check, testlevel: testlevel, testClasses: options.testClasses });
+    } catch (errCoverage) {
+      await postDeploymentPullRequestComment(check);
+      killBoringExitHandlers();
+      throw errCoverage;
+    }
+  } else {
+    // Handle notif message when there is no apex
+    const prDataCodeCoverage: Partial<PullRequestData> = {
+      ...buildDeploymentSuccessPrData(getPullRequestData(), { check: check, quickDeploy: quickDeploy }),
+      testsNotRunReason: testlevel === 'NoTestRun' ? 'smart-tests' : branchConfig?.skipCodeCoverage === true ? 'coverage-skipped' : 'no-apex',
+      codeCoverageMarkdownBody:
+        testlevel === 'NoTestRun'
+          ? '⚠️ Apex Tests has not been run thanks to useSmartDeploymentTests' :
+          branchConfig?.skipCodeCoverage === true
+            ? '✅⚠️ Code coverage has been skipped for this level'
+            : '✅ No code coverage: It seems there is not Apex in this project',
+    };
+    setPullRequestData(prDataCodeCoverage);
+  }
+
+  let extraInfo = options?.delta === true ? 'DELTA Deployment' : 'FULL Deployment';
+  if (quickDeploy === true) {
+    extraInfo += ' (using Quick Deploy)';
+  }
+
+  // Display deployment status
+  if (deployRes.status === 0) {
+    message =
+      `[sfdx-hardis] Successfully ${check ? 'checked deployment of' : 'deployed'} ${c.bold(
+        deployment.label
+      )} to target Salesforce org - ` + extraInfo;
+    uxLog("success", commandThis, c.green(message));
+    if (deployRes?.testCoverageNotBlockingActivated === true) {
+      uxLog(
+        "warning",
+        commandThis,
+        c.yellow(
+          'There is a code coverage issue, but the check is passing by design because you configured testCoverageNotBlocking: true in your branch .sfdx-hardis.yml'
+        )
+      );
+    }
+  } else {
+    message = `[sfdx-hardis] Unable to deploy ${c.bold(deployment.label)} to target Salesforce org - ` + extraInfo;
+    uxLog("error", commandThis, c.red(c.bold(deployRes.errorMessage)));
+    await displayDeploymentLink(deployRes.errorMessage, options);
+  }
+  return message;
 }
 
 async function handleDeployError(
@@ -988,6 +1206,23 @@ async function handleDeployError(
   const output: string = (e as any).stdout + (e as any).stderr;
   // The deploy output can weigh several MB: it is parsed once
   const jsonResult = findJsonInString(output);
+  // A blocking CLI timeout can carry the exact accepted ID. It is still running,
+  // so neither failure actions nor a failure comment are appropriate.
+  const stillRunningDeployId = getClientTimeoutDeployId(jsonResult);
+  if (stillRunningDeployId) {
+    if (check && (isCI || isJenkins())) {
+      const org = options.smartTarget?.org ?? directSmartCheckTarget(options.conn, options.targetUsername);
+      if (org && org.getUsername() === options.targetUsername) {
+        await trackSimulation({ file: RUNNING_DEPLOYMENT_SIMULATION_FILE, connection: () => org.getConnection() },
+          stillRunningDeployId, options.targetUsername, false, org.getOrgId());
+      }
+    }
+    throw SfError.create({
+      name: 'DeploymentStillRunning',
+      message: t('deploymentStillRunningAfterWait', { deployId: stillRunningDeployId }),
+      data: { deployId: stillRunningDeployId },
+    });
+  }
   // Handle coverage error if ignored
   if (
     check === true &&
@@ -1008,10 +1243,12 @@ async function handleDeployError(
     checkOnly: check,
     status: 'failed',
     deploymentLabel: deployment.label,
+    coverageExpected: options.isolatedJob ? false : undefined,
     targetUsername: options.targetUsername,
   });
   // Keep the complete deployment result available as a CI artifact, as it is not displayed in the console anymore
-  const deployResultReportFile = await writeDeployResultReportFile(jsonResult, deployment.label);
+  const deployResultReportFile = await writeDeployResultReportFile(jsonResult,
+    options.isolatedJob ? deployment.label + '-' + options.isolatedJob : deployment.label);
   // Handle Effective error
   const { errLog, errorsAndTips: deployErrorsAndTips, failedTests: deployFailedTests } = await analyzeDeployErrorLogs(output, true, { check: check, label: deployment.label, deployResultReportFile: deployResultReportFile });
   uxLog("error", commandThis, c.red(c.bold(t('sadlyThereHasBeenDeploymentError'))));
@@ -1036,16 +1273,9 @@ async function handleDeployError(
   recordDeployResult(jsonResult?.result, { failuresOnly: check !== true });
   await postDeploymentPullRequestComment(check);
   killBoringExitHandlers();
-  // The wait ran out but the deployment goes on in the org, so give its job id to follow it
-  const stillRunningDeployId = getClientTimeoutDeployId(jsonResult);
-  if (stillRunningDeployId) {
-    throw SfError.create({
-      name: 'DeploymentStillRunning',
-      message: t('deploymentStillRunningAfterWait', { deployId: stillRunningDeployId }),
-      data: { deployId: stillRunningDeployId },
-    });
-  }
-  throw new SfError('Deployment failure. Check messages above');
+
+  // Only the expected failure after all hooks completed is safe to release.
+  throw definitiveCompletionFailure(new SfError('Deployment failure. Check messages above'));
 }
 
 /**
@@ -1678,25 +1908,13 @@ export async function deployMetadatas(
   return deployRes;
 }
 
-let quickActionsBackUpFolder: string;
-
-// Replace QuickAction content with Dummy content that will always pass
-async function replaceQuickActionsWithDummy() {
-  if (process.env.CI_DEPLOY_QUICK_ACTIONS_DUMMY === 'true') {
-    uxLog("action", this, c.cyan(t('replacingQuickactionsContentWithDummyContentThat')));
-    quickActionsBackUpFolder = await createTempDir();
-    const patternQuickActions = process.cwd() + '/force-app/' + `**/quickActions/*__c.*.quickAction-meta.xml`;
-    const matchQuickActions = await glob(patternQuickActions, { cwd: process.cwd(), ignore: GLOB_IGNORE_PATTERNS });
-    for (const quickActionFile of matchQuickActions) {
-      const tmpBackupFile = path.join(
-        quickActionsBackUpFolder,
-        path.resolve(quickActionFile).replace(path.resolve(process.cwd()), '')
-      );
-      await fs.ensureDir(path.dirname(tmpBackupFile));
-      await fs.copy(quickActionFile, tmpBackupFile);
-      await fs.writeFile(
-        quickActionFile,
-        `<?xml version="1.0" encoding="UTF-8"?>
+// Keep the original bytes local to this submission, including any replacement rules.
+async function replaceQuickActionsWithDummy(backups: Map<string, Buffer>) {
+  uxLog("action", this, c.cyan(t('replacingQuickactionsContentWithDummyContentThat')));
+  const files = await glob('force-app/**/quickActions/*__c.*.quickAction-meta.xml', { absolute: true, ignore: GLOB_IGNORE_PATTERNS });
+  for (const quickActionFile of files) {
+    backups.set(quickActionFile, await fs.readFile(quickActionFile));
+    await fs.writeFile(quickActionFile, `<?xml version="1.0" encoding="UTF-8"?>
 <QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
     <height>500</height>
     <label>Deployment in progress - ${Math.random()}</label>
@@ -1704,29 +1922,14 @@ async function replaceQuickActionsWithDummy() {
     <optionsCreateFeedItem>false</optionsCreateFeedItem>
     <type>LightningComponent</type>
     <width>100</width>
-</QuickAction>`
-      );
-      uxLog("log", this, c.grey(t('backupedAndReplaced') + quickActionFile));
-    }
+</QuickAction>`);
   }
 }
 
-// Restore original QuickActions
-async function restoreQuickActions() {
-  if (process.env.CI_DEPLOY_QUICK_ACTIONS_DUMMY === 'true') {
-    const patternQuickActionsBackup =
-      quickActionsBackUpFolder + '/force-app/' + `**/quickActions/*.quickAction-meta.xml`;
-    const matchQuickActions = await glob(patternQuickActionsBackup, {
-      cwd: process.cwd(),
-      ignore: GLOB_IGNORE_PATTERNS
-    });
-    for (const quickActionFile of matchQuickActions) {
-      const prevFileName = path
-        .resolve(quickActionFile)
-        .replace(path.resolve(quickActionsBackUpFolder), path.resolve(process.cwd()));
-      await fs.copy(quickActionFile, prevFileName);
-      uxLog("log", this, c.grey(t('restored') + quickActionFile));
-    }
+async function restoreQuickActions(backups: Map<string, Buffer>) {
+  for (const [file, bytes] of backups) {
+    await fs.writeFile(file, bytes);
+    backups.delete(file);
   }
 }
 
@@ -1962,17 +2165,8 @@ export async function extractOrgCoverageFromLog(stdout) {
   // Get from JSON Mode (might be best to use output file)
   const jsonLog = findJsonInString(stdout);
   if (jsonLog && jsonLog?.result?.details?.runTestResult?.codeCoverage?.length > 0) {
-    let numLocationsNb = 0;
-    let coveredLocationsNb = 0;
-    for (const coverageRes of jsonLog.result.details.runTestResult.codeCoverage) {
-      numLocationsNb = numLocationsNb + coverageRes.numLocations;
-      if (coverageRes?.numLocationsNotCovered > 0) {
-        coveredLocationsNb = coveredLocationsNb + (coverageRes.numLocations - coverageRes.numLocationsNotCovered);
-      }
-    }
-    orgCoverage = (coveredLocationsNb / numLocationsNb) * 100;
     uxLog("warning", this, c.yellow("Code coverage has been calculated manually, if the number seems strange to you, you better use option \"--coverage-formatters json-summary\""));
-    return orgCoverage.toFixed(2);
+    return smartCoverage(jsonLog.result.details.runTestResult.codeCoverage);
   }
   uxLog(
     "warning",
@@ -2027,12 +2221,12 @@ export async function checkDeploymentOrgCoverage(orgCoverage: number, options: a
   const minCoverage = parseFloat(minCoverageConf);
   if (isNaN(minCoverage)) {
     killBoringExitHandlers();
-    throw new SfError(`[sfdx-hardis] Invalid minimum coverage configuration: ${minCoverageConf}`);
+    throw definitiveCompletionFailure(new SfError(`[sfdx-hardis] Invalid minimum coverage configuration: ${minCoverageConf}`));
   }
 
   if (minCoverage < 75.0) {
     killBoringExitHandlers();
-    throw new SfError(`[sfdx-hardis] Good try, hacker, but minimum ${codeCoverageText} can't be less than 75% 😊`);
+    throw definitiveCompletionFailure(new SfError(`[sfdx-hardis] Good try, hacker, but minimum ${codeCoverageText} can't be less than 75% 😊`));
   }
 
   if (orgCoverage < minCoverage) {
@@ -2041,9 +2235,9 @@ export async function checkDeploymentOrgCoverage(orgCoverage: number, options: a
     } else {
       await updatePullRequestResultCoverage('invalid', orgCoverage, minCoverage, options);
       killBoringExitHandlers();
-      throw new SfError(
+      throw definitiveCompletionFailure(new SfError(
         `[sfdx-hardis][apextest] Test run ${codeCoverageText} ${orgCoverage}% should be greater than ${minCoverage}%`
-      );
+      ));
     }
   } else {
     await updatePullRequestResultCoverage('valid', orgCoverage, minCoverage, options);
@@ -2189,7 +2383,7 @@ async function startDeploymentReplacementRules(
   splitDeployments: any[],
   commandThis: any,
   options: { targetUsername: string; conn: any; replacementRules?: { targetBranch: string | null } | false }
-): Promise<{ restore: () => number } | null> {
+): Promise<{ restore: () => number; changedFiles: number; possiblyEdited: boolean } | null> {
   try {
     const { applyReplacementRules } = await import('../replacementRules/engine/ruleEngine.js');
     const { buildReplacementRulesMarkdown } = await import('../replacementRules/engine/replacementReport.js');
@@ -2202,7 +2396,9 @@ async function startDeploymentReplacementRules(
       commandThis,
     });
     setPullRequestData({ replacementRulesMarkdownBody: buildReplacementRulesMarkdown(session.report) });
-    return session;
+    const changedFiles = new Set(session.report.results.filter(item => item.status === 'changed').map(item => item.file)).size;
+    const possiblyEdited = changedFiles > 0 || session.report.warnings.some(item => item.kind === 'file-error');
+    return { restore: session.restore, changedFiles, possiblyEdited };
   } catch (e: any) {
     uxLog("warning", commandThis, c.yellow(t('replacementRulesError', { message: e.message })));
     return null;

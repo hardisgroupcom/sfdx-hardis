@@ -1,3 +1,4 @@
+import { actionConnection } from './deployHookTarget.js';
 import { Connection, SfError } from '@salesforce/core';
 import c from 'chalk';
 import fs from './fsUtils.js';
@@ -93,7 +94,7 @@ export async function importData(sfdmuPath: string, commandThis: any, options: a
   }
   let targetUsername = options.targetUsername || commandThis?.org?.getConnection().username;
   if (!targetUsername) {
-    const conn: Connection = globalThis.jsForceConn;
+    const conn: Connection = actionConnection();
     targetUsername = conn.getUsername();
   }
   uxLog("action", commandThis, c.cyan(t('importingDataFromInto', { dtl: c.green(dtl?.full_label), targetUsername })));

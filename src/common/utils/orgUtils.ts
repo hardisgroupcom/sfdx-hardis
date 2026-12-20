@@ -625,6 +625,7 @@ export async function initOrgMetadatas(
     await smartDeploy(packageXmlFile, false, 'NoTestRun', debugMode, this, {
       targetUsername: orgUsername,
       conn: null,
+      scratchInit: true,
       testClasses: ""
     });
   } else {
