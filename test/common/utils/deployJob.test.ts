@@ -80,9 +80,24 @@ if (process.argv[2] === 'deploy-worker') {
         sandbox.stub(process, 'platform').value('win32');
         sandbox.stub(process, 'env').value({ ...process.env, PATH: bin, PATHEXT: '.cmd;.exe' });
         const run = sandbox.stub().resolves(report(first));
-        await deployJob(await fixture(), run);
+        await deployJob({ ...await fixture(), reportArgs: ['--results-dir', '100% coverage'] }, run);
         sinon.assert.calledOnce(run);
         assert.equal(run.firstCall.args[0], join(bin, 'sf.exe'));
+      } finally {
+        sandbox.restore();
+      }
+    });
+
+    it('rejects an unsupported sf.cmd results path before submission', async () => {
+      const sandbox = sinon.createSandbox();
+      try {
+        sandbox.stub(process, 'platform').value('win32');
+        sandbox.stub(process, 'env').value({ ...process.env, PATH: getDir(), PATHEXT: '.cmd' });
+        const job = await fixture();
+        const submit = sandbox.spy(job, 'submit');
+        await assert.rejects(deployJob({ ...job, reportArgs: ['--results-dir', '100% coverage'] },
+          sandbox.stub().resolves(report(first))), /Refused argument/);
+        sinon.assert.notCalled(submit);
       } finally {
         sandbox.restore();
       }

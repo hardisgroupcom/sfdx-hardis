@@ -87,11 +87,14 @@ export function runSilentCommand(executable: string, args: string[], options: Si
 // reads nothing else than what is written here.
 function spawnSilent(executable: string, args: string[], options: SilentCommandOptions): ReturnType<typeof spawn> {
   const spawnOptions = { cwd: options.cwd, env: options.env || process.env, windowsHide: true };
-  if (process.platform === 'win32' && /\.(cmd|bat)$/i.test(executable)) {
-    const command = [quoteForCmd(executable, true), ...args.map((arg) => quoteForCmd(arg, false))].join(' ');
-    return spawn(command, [], { ...spawnOptions, shell: true });
-  }
+  const command = buildCmdCommand(executable, args);
+  if (command) return spawn(command, [], { ...spawnOptions, shell: true });
   return spawn(executable, args, spawnOptions);
+}
+
+export function buildCmdCommand(executable: string, args: string[]): string | undefined {
+  if (process.platform !== 'win32' || !/\.(cmd|bat)$/i.test(executable)) return undefined;
+  return [quoteForCmd(executable, true), ...args.map((arg) => quoteForCmd(arg, false))].join(' ');
 }
 
 function quoteForCmd(arg: string, alwaysQuote: boolean): string {

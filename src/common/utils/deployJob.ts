@@ -7,7 +7,7 @@ import type { ExecCommandRetryOptions } from './index.js';
 import type { Org } from '@salesforce/core';
 import { DEPLOY_JOB_ID, matchesDeployTarget, readSfDeployCache, getSfDeployCacheFile, RUNNING_DEPLOYMENT_SIMULATION_FILE } from './deployCancelUtils.js';
 import { restoreLeftoverReplacementFiles } from '../replacementRules/engine/fileBackup.js';
-import { runSilentCommand } from './silentCommandUtils.js';
+import { buildCmdCommand, runSilentCommand } from './silentCommandUtils.js';
 import { findSfExecutable } from './whichUtils.js';
 
 const terminalStatuses = ['Succeeded', 'Failed', 'Canceled', 'SucceededPartial', 'FinalizingFailed'];
@@ -143,6 +143,12 @@ export async function trySmartQuickDeploy(job: Deployment, run = runSilentComman
 export async function deployJob(job: Deployment, run = runSilentCommand, attempt = 1): Promise<any> {
   const { username, check, reservation, progress } = job;
   if (!username || !Number.isFinite(job.wait) || job.wait <= 0) throw new Error('Invalid deployment target or timeout');
+  const track = job.track && !check;
+  const args = ['project', 'deploy', ...(track ? ['resume'] : ['report', '--target-org', username])];
+  const reportArgs = job.reportArgs ?? [];
+  const sf = findSfExecutable();
+  // Check polling arguments before starting a deployment we could not follow.
+  if (!job.detached) buildCmdCommand(sf, [...args, ...reportArgs]);
   const receipt = await withDeploySources(async () => {
     await job.prepare?.();
     reservation.record('submitting');
@@ -177,10 +183,7 @@ export async function deployJob(job: Deployment, run = runSilentCommand, attempt
   // Report prefers its cached org to --target-org. Resume needs the cache to
   // update source tracking and forces dry-run off, so never resume a check.
   const deadline = Date.now() + job.wait * 60_000;
-  const track = job.track && !check;
-  const args = ['project', 'deploy', ...(track ? ['resume'] : ['report', '--target-org', username])];
-  args.push('--job-id', id, '--json', ...(job.reportArgs ?? []), '--wait', String(track ? job.wait : 1));
-  const sf = findSfExecutable();
+  args.push('--job-id', id, '--json', ...reportArgs, '--wait', String(track ? job.wait : 1));
   while (Date.now() < deadline) {
     let cache: Record<string, any> = {};
     try {
