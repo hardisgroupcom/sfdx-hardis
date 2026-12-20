@@ -61,7 +61,6 @@ export async function withDeploySources<T>(submit: () => Promise<T>, restore?: (
   for (;;) {
     try {
       mkdirSync(lock, { mode: 0o700 });
-      writeFileSync(join(lock, 'owner.json'), JSON.stringify({ host: hostname(), pid: process.pid }), { flag: 'wx', mode: 0o600 });
       break;
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
@@ -77,6 +76,13 @@ export async function withDeploySources<T>(submit: () => Promise<T>, restore?: (
       }
       await delay(250);
     }
+  }
+  try {
+    writeFileSync(join(lock, 'owner.json'), JSON.stringify({ host: hostname(), pid: process.pid }), { flag: 'wx', mode: 0o600 });
+  } catch (error) {
+    // No source files have been touched yet. A partial owner file cannot identify us.
+    rmSync(lock, { recursive: true });
+    throw error;
   }
   // A previous owner may have been stopped during a file write. Only recover under the checkout lock.
   restoreLeftoverReplacementFiles();
@@ -237,7 +243,7 @@ export async function quickSubmission(metadata: any, validation: string) {
     const id = await metadata.deployRecentValidation({ id: validation, rest: process.env.SF_ORG_METADATA_REST_DEPLOY === 'true' });
     return { status: 0, result: { id, done: false, status: 'Queued' } };
   } catch (error: any) {
-    // jsforce exposes SOAP faultcode as errorCode. Generic server faults and
+    // jsforce exposes the SOAP fault code as errorCode. Generic server faults and
     // transport errors do not establish whether Salesforce accepted the job.
     const code = String(error.errorCode ?? error.faultcode ?? '').split(':').pop();
     if (code && ['INVALID_CROSS_REFERENCE_KEY', 'INVALID_ID_FIELD', 'INVALID_OPERATION'].includes(code)) {

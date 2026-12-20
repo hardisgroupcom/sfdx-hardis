@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { fork } from 'node:child_process';
 import { once } from 'node:events';
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import fs, { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
 import { hostname } from 'node:os';
 import { join } from 'node:path';
 import sinon from 'sinon';
@@ -167,6 +168,23 @@ if (process.argv[2] === 'deploy-worker') {
       assert.equal(restoreLeftoverReplacementFiles(), 1);
       assert.equal(readFileSync('other', 'utf8'), 'saved');
       assert.equal(readFileSync('source', 'utf8'), 'later edit');
+    });
+
+    it('releases the packaging lock if writing its owner fails before submission', async () => {
+      const job = await fixture();
+      const submit = sinon.spy(job.submit);
+      const failure = new Error('owner write failed');
+      const write = sinon.stub(fs, 'writeFileSync').callThrough();
+      write.withArgs(join(process.cwd(), '.cache', 'sfdx-hardis', 'packaging', 'owner.json')).throws(failure);
+      try {
+        syncBuiltinESMExports();
+        await assert.rejects(deployJob({ ...job, submit }, async () => report(first)), error => error === failure);
+      } finally {
+        write.restore();
+        syncBuiltinESMExports();
+      }
+      assert.equal(submit.called, false);
+      assert.equal(existsSync('.cache/sfdx-hardis/packaging'), false);
     });
 
     it('retains a dead owner lock with recovery guidance', async () => {
