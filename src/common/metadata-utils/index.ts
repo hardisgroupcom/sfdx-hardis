@@ -1,7 +1,7 @@
 import type { ExecFileOptions } from 'node:child_process';
 import { withInstallationKey } from '../utils/installationKey.js';
 import { runSilentCommand } from '../utils/silentCommandUtils.js';
-import { whichSync } from '../utils/whichUtils.js';
+import { findSfExecutable } from '../utils/whichUtils.js';
 import { SfError } from '@salesforce/core';
 import c from 'chalk';
 import AdmZip from 'adm-zip';
@@ -693,13 +693,6 @@ async function installWithKey(args: string[], key: string, options: ExecFileOpti
   // sf does not print the key, but its message is masked anyway before it is shown
   const details = maskInstallationKey(message || output.trim().slice(0, 1000), key);
   throw Object.assign(new Error(details ? `${description}: ${details}` : description), { reason, stdout: '', stderr: '' });
-}
-
-// The same sf as the installs without a key, which the shell finds through PATH and PATHEXT: sf.cmd
-// from npm or the installer, sf.exe from a version manager shim. The current folder is not searched.
-function findSfExecutable(): string {
-  const fallback = process.platform === 'win32' ? 'sf.cmd' : 'sf';
-  return whichSync('sf', { nothrow: true, skipCurrentDirectory: true }) || fallback;
 }
 
 function maskInstallationKey(text: string, key: string): string {

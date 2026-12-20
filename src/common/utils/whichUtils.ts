@@ -81,3 +81,9 @@ export function whichSync(command: string, options: WhichOptions = {}): string |
 export async function which(command: string, options: WhichOptions = {}): Promise<string | null> {
   return whichSync(command, options);
 }
+
+// The sf the shell finds through PATH and PATHEXT: sf.cmd from npm or the installer, sf.exe from a
+// version manager shim. The current folder is not searched.
+export function findSfExecutable(): string {
+  return whichSync('sf', { nothrow: true, skipCurrentDirectory: true }) || (process.platform === 'win32' ? 'sf.cmd' : 'sf');
+}

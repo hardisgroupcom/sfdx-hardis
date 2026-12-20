@@ -8,6 +8,7 @@ import type { Org } from '@salesforce/core';
 import { DEPLOY_JOB_ID, matchesDeployTarget, readSfDeployCache, getSfDeployCacheFile, RUNNING_DEPLOYMENT_SIMULATION_FILE } from './deployCancelUtils.js';
 import { restoreLeftoverReplacementFiles } from '../replacementRules/engine/fileBackup.js';
 import { runSilentCommand } from './silentCommandUtils.js';
+import { findSfExecutable } from './whichUtils.js';
 
 const terminalStatuses = ['Succeeded', 'Failed', 'Canceled', 'SucceededPartial', 'FinalizingFailed'];
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
@@ -173,6 +174,7 @@ export async function deployJob(job: Deployment, run = runSilentCommand, attempt
   const track = job.track && !check;
   const args = ['project', 'deploy', ...(track ? ['resume'] : ['report', '--target-org', username])];
   args.push('--job-id', id, '--json', ...(job.reportArgs ?? []), '--wait', String(track ? job.wait : 1));
+  const sf = findSfExecutable();
   while (Date.now() < deadline) {
     let cache: Record<string, any> = {};
     try {
@@ -183,7 +185,7 @@ export async function deployJob(job: Deployment, run = runSilentCommand, attempt
     if (!matchesDeployTarget(cache, id, username, track)) {
       throw new Error('Cannot verify deployment target for ' + id);
     }
-    const response = await run(process.platform === 'win32' ? 'sf.cmd' : 'sf', args,
+    const response = await run(sf, args,
       { timeoutMs: Math.max(1, deadline - Date.now() + 30000), maxBuffer: 100000000 });
     let envelope;
     try { envelope = JSON.parse(response.stdout); } catch { /* Handle missing reports below. */ }

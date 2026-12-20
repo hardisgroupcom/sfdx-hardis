@@ -4,6 +4,7 @@ import { once } from 'node:events';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { hostname } from 'node:os';
 import { join } from 'node:path';
+import sinon from 'sinon';
 import { setupTmpDir } from './actionTestHelper.js';
 import { prepareQuickActions } from '../../../src/common/utils/deployUtils.js';
 import { ReplacementFileBackup, restoreLeftoverReplacementFiles } from '../../../src/common/replacementRules/engine/fileBackup.js';
@@ -67,6 +68,24 @@ if (process.argv[2] === 'deploy-worker') {
     const cwd = process.cwd();
     const { getDir } = setupTmpDir(`deploy-job-${process.pid}`);
     beforeEach(() => writeFileSync('source', 'original'));
+
+    it('polls with sf.exe when it is the only Salesforce CLI on the Windows PATH', async () => {
+      const bin = join(getDir(), 'bin');
+      mkdirSync(bin);
+      writeFileSync(join(bin, 'sf.exe'), '');
+      writeFileSync('sf.cmd', '');
+      const sandbox = sinon.createSandbox();
+      try {
+        sandbox.stub(process, 'platform').value('win32');
+        sandbox.stub(process, 'env').value({ ...process.env, PATH: bin, PATHEXT: '.cmd;.exe' });
+        const run = sandbox.stub().resolves(report(first));
+        await deployJob(await fixture(), run);
+        sinon.assert.calledOnce(run);
+        assert.equal(run.firstCall.args[0], join(bin, 'sf.exe'));
+      } finally {
+        sandbox.restore();
+      }
+    });
 
     it('releases restored sources to another org during polling but rejects an alias of the first org', async function () {
       this.timeout(30000);
