@@ -2,6 +2,7 @@
 
 ## [beta] (main)
 
+- Jira unit tests now retry rejected credentials without contacting a Jira server.
 - The Mermaid Docker command test now simulates Windows consistently on macOS and Linux.
 
 ## [8.30.0] 2026-12-18
