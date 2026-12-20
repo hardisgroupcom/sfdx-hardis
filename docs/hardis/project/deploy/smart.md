@@ -9,6 +9,20 @@ description: "Smart deploy of SFDX sources to target org, with many useful optio
 
 Smart deploy of SFDX sources to target org, with many useful options.
 
+## Command Behavior
+
+By default, Hardis waits for each submitted job. Foreground Smart deployments can reserve a local slot for the target org one step at a time. A timeout or Ctrl+C after submission leaves the slot reserved. Salesforce can keep working, and Hardis blocks new tracked deployments to the same org across aliases sharing the same local state.
+
+Run this command on the same org with **--resume --job-id ID** to check the saved job. Repeat while it is pending. For a real foreground deployment or an individually tracked split step, resume reports the outcome only. Reconcile the remaining steps and actions manually.
+
+Use **--async** to submit a deployment or Quick Deploy, or **--check --async** to validate.
+Run **--resume --job-id ID** with the latest returned ID to check once. For ordered metadata
+packages, a successful step submits the next package and returns its new ID. Keep the same
+clean checkout, commit, temporary files, target org, CI context and branch overrides.
+Repeat **--agent** or **--major-branch-check** if used. Empty plans finish immediately.
+Use synchronous mode for data imports, retries, timed steps, split actions and post actions
+that reference pre-action outputs. Real asynchronous deployments also exclude package installation and separate flow deletion steps. Verify uncertain real submissions in Deployment Status.
+
 In case of errors, [tips to fix them](https://sfdx-hardis.cloudity.com/deployTips/) will be included within the error messages.
 
 > See the [whole sfdx-hardis smart deployment workflow explained in detail](https://sfdx-hardis.cloudity.com/salesforce-devops-smart-deployment/)
@@ -25,9 +39,15 @@ Outside CI and agent mode, you are then asked to confirm the org. The deployment
 
 ### Quick Deploy
 
-In case Pull Request comments are configured on the project, Quick Deploy will try to be used (equivalent to button Quick Deploy)
+Smart Deploy can reuse a validation ID from a pull request comment. The target org must confirm that the exact ID belongs to a successful, completed check-only validation. A mismatched ID, a deployment instead of a validation, or an unverified, pending or partially successful result stops the command without automatic fallback.
 
-If you do not want to use QuickDeploy, define variable `SFDX_HARDIS_QUICK_DEPLOY=false`
+The completion timestamp must include a valid calendar date, time through seconds and an explicit time zone (Z or a numeric offset), for example `2026-12-18T09:30:00Z`. The validation must have finished **less than 10 days ago**. Exactly 10 days is too old. Even a few seconds in the future rules out Quick Deploy. Check the runner's clock if the timestamp is ahead.
+
+If the completion time is missing, invalid, expired or in the future, or the validation failed or was canceled, foreground mode falls back to a full deployment with the configured tests before submitting any Quick Deploy. **--async** stops without falling back.
+
+After a refusal, verify the target org and validation ID. To request a full deployment, rerun with `SFDX_HARDIS_QUICK_DEPLOY=false` **only after confirming that no deployment was submitted**.
+
+If submission is uncertain, do not rerun. Check Deployment Status in the target org. For a saved Smart job, use **--resume --job-id ID** on the same org with the exact deployment job ID. Never substitute the validation ID. If you cannot identify the job, stop.
 
 - [GitHub Pull Requests comments config](https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-github/)
 - [Gitlab Merge requests notes config](https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-gitlab/)
@@ -46,6 +66,22 @@ To activate delta deployments, define property `useDeltaDeployment: true` in `co
 This will activate delta deployments only between minor and major branches (major to major remains full deployment mode)
 
 If you want to force the delta deployment into major orgs (ex: preprod to prod), this is not recommended but you can use env variable ALWAYS_ENABLE_DELTA_DEPLOYMENT=true
+
+### Skip deployments without metadata changes
+
+In a CI job, a Pull Request that changed no metadata deploys no metadata, delta or not. The deployment actions still run, the Pull Request comment says **no metadata to deploy**, and after the merge the release version is still tagged and the notification says that no metadata was deployed.
+
+These changed files count as metadata changes: a file under the `packageDirectories` of `sfdx-project.json`, anything under `manifest/`, the `.xml` files directly under `config/`, the manifests configured with `packageXmlToDeploy`, `packageXmlToDelete`, `packageXmlToDeletePreDeploy` or `packageNoOverwritePath`, `sfdx-project.json`, `.forceignore`, `config/.sfdx-hardis.yml` and the config file of the target branch. A README, a CI file or the deployment actions file of a Pull Request do not.
+
+- The deployment check compares the Pull Request with its target branch, as a delta deployment does. The deployment after the merge compares the merge commit with its first parent: with a rebase or fast-forward merge, only the last commit is seen.
+- A merge without metadata does not deploy again what an earlier failed deployment left out: the next merge with metadata deploys it.
+- When the changed files can not be listed (no target branch, a shallow clone without the parent commit, a git error), the metadata is deployed as before.
+- Local runs, `--agent` runs and `--major-branch-check` always deploy.
+
+To deploy anyway:
+
+- For one Pull Request: add **FORCE_DEPLOY** to its title or description (or to the latest commit message), or set env variable `FORCE_DEPLOY=true` (`FORCE_DEPLOY_<target branch>=true` for one target branch)
+- For every Pull Request: define `skipDeploymentWithoutMetadataChanges: false` in `config/.sfdx-hardis.yml` (or in a branch config file), or set env variable `SKIP_DEPLOYMENT_WITHOUT_METADATA_CHANGES=false`
 
 ### Smart Deployments Tests
 
@@ -326,11 +362,12 @@ Notes:
 
 If some words are found **in the Pull Request description**, special behaviors will be applied.
 
-Keywords match in any case. NO_DELTA also accepts its words joined by `-`, a space or nothing (`no_delta`, `No-Delta`, `no delta` and `nodelta` all work). PURGE_FLOW_VERSIONS and DESTRUCTIVE_CHANGES_AFTER_DEPLOYMENT start destructive steps, so they keep their underscores (`purge_flow_versions` works, `purge flow versions` does not). A keyword inside a path or a branch name does not count, nor one inside an HTML comment (`<!-- -->`) or a fenced code block: a Pull Request template can list them without applying them, and the job log warns when a keyword is found only there.
+Keywords match in any case. NO_DELTA and FORCE_DEPLOY also accept their words joined by `-`, a space or nothing (`no_delta`, `No-Delta`, `no delta` and `nodelta` all work). PURGE_FLOW_VERSIONS and DESTRUCTIVE_CHANGES_AFTER_DEPLOYMENT start destructive steps, so they keep their underscores (`purge_flow_versions` works, `purge flow versions` does not). A keyword inside a path or a branch name does not count, nor one inside an HTML comment (`<!-- -->`) or a fenced code block: a Pull Request template can list them without applying them, and the job log warns when a keyword is found only there.
 
 | Word                                 | Behavior                                                                                                                                                                                                                                                                             |
 |:-------------------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | NO_DELTA                             | Even if delta deployments are activated, a deployment in mode **full** will be performed for this Pull Request. Also works in the latest commit message.                                                                                                                             |
+| FORCE_DEPLOY                         | The metadata is deployed even if the Pull Request changed none (see [Skip deployments without metadata changes](#skip-deployments-without-metadata-changes)). Also works in the Pull Request title and in the latest commit message.                                                 |
 | PURGE_FLOW_VERSIONS                  | After deployment, inactive and obsolete Flow Versions will be deleted (equivalent to command sf hardis:org:purge:flow)<br/>**Caution: This will also purge active Flow Interviews !**                                                                                                |
 | DESTRUCTIVE_CHANGES_AFTER_DEPLOYMENT | If a file manifest/destructiveChanges.xml is found, it will be executed in a separate step, after the deployment of the main package                                                                                                                                                 |
 | FLOW_DELETE_INTERVIEWS               | Authorizes deleting the Flow Interviews that block the deletion of a Flow listed in destructive changes. The directive must be on its own line (or in a checked Markdown checkbox).<br/>**Caution: deleting Flow Interviews is irreversible and destroys in-flight process state !** |
@@ -431,7 +468,7 @@ The default CI/CD templates hold this job, ready to be scheduled. With `enableMa
 
 ### Release versioning
 
-When the branch config of the deployed branch declares `releaseVersioning: true`, each successful deployment creates a semver tag on the deployed commit, through the API of the git provider. The highest versioned branch of the chain (usually main) gets plain versions (`v1.5.0`), the other versioned branches get release candidates (`v1.5.0-rc.3`, or the name set by `releaseVersioningTagFormat`, like `v1.5.0-pi2-it4-uat-rc3`). The Pull Request comment, the notification and the tickets show the version. On the highest versioned branch, the release notes are generated and published as a GitHub or GitLab Release. A failure there never fails the deployment. [More info](https://sfdx-hardis.cloudity.com/salesforce-ci-cd-release-versioning/)
+When the branch config of the deployed branch declares `releaseVersioning: true`, each successful deployment creates a semver tag on the deployed commit, through the API of the git provider. The highest versioned branch of the chain (usually main) gets plain versions (`v1.5.0`), the other versioned branches get release candidates (`v1.5.0-rc.3`, or the name set by `releaseVersioningTagFormat`, like `v1.5.0-pi2-it4-uat-rc3`). The Pull Request comment, the notification and the tickets show the version. On the highest versioned branch, the release notes are generated and published as a GitHub or GitLab Release; a branch whose config sets `releaseVersioningCreateRelease: true` publishes one for its release candidates too. A failure there never fails the deployment. [More info](https://sfdx-hardis.cloudity.com/salesforce-ci-cd-release-versioning/)
 
 ### Development orgs list
 
@@ -496,15 +533,18 @@ _The Helios sources deployed to a scratch org with their deployment actions, Ape
 | Name                     |  Type   | Description                                                                                                                                                                                                                                                                | Default | Required |                                                                          Options                                                                          |
 |:-------------------------|:-------:|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:-------:|:--------:|:---------------------------------------------------------------------------------------------------------------------------------------------------------:|
 | agent                    | boolean | Run in non-interactive mode for agents and automation                                                                                                                                                                                                                      |         |          |                                                                                                                                                           |
+| async                    | boolean | Submit a Smart deployment or validation without waiting                                                                                                                                                                                                                    |         |          |                                                                                                                                                           |
 | check<br/>-c             | boolean | Only checks the deployment, there is no impact on target org                                                                                                                                                                                                               |         |          |                                                                                                                                                           |
 | debug<br/>-d             | boolean | Activate debug mode (more logs)                                                                                                                                                                                                                                            |         |          |                                                                                                                                                           |
 | delta                    | boolean | Applies sfdx-git-delta to package.xml before other deployment processes                                                                                                                                                                                                    |         |          |                                                                                                                                                           |
 | flags-dir                | option  | Import flag values from a directory.                                                                                                                                                                                                                                       |         |          |                                                                                                                                                           |
+| job-id                   | option  | Confirm the saved Smart deployment or validation ID                                                                                                                                                                                                                        |         |          |                                                                                                                                                           |
 | json                     | boolean | Format output as json.                                                                                                                                                                                                                                                     |         |          |                                                                                                                                                           |
 | major-branch-check       | boolean | Checks that the current major branch can be deployed to its own org: full simulation (implies --check), without reading any Pull Request nor running deployment actions. Meant for a scheduled job                                                                         |         |          |                                                                                                                                                           |
 | packagexml<br/>-p        | option  | Path to package.xml containing what you want to deploy in target org                                                                                                                                                                                                       |         |          |                                                                                                                                                           |
 | post-deploy-actions-only | boolean | Runs only the post-deployment actions, with no metadata deployment and no pre-deployment action. For a CI pipeline that splits a deployment into several jobs. Requires enableSplitDeploymentJobs: true (not recommended)                                                  |         |          |                                                                                                                                                           |
 | pre-deploy-actions-only  | boolean | Runs only the pre-deployment actions, with no metadata deployment and no post-deployment action. For a CI pipeline that splits a deployment into several jobs. Requires enableSplitDeploymentJobs: true (not recommended)                                                  |         |          |                                                                                                                                                           |
+| resume                   | boolean | Check the active job once and advance Smart Deploy when ready                                                                                                                                                                                                              |         |          |                                                                                                                                                           |
 | runtests<br/>-r          | option  | If testlevel=RunSpecifiedTests, please provide a list of classes.<br/>If testlevel=RunRepositoryTests, can contain a regular expression to keep only class names matching it. If not set, will run all test classes found in the repo.                                     |         |          |                                                                                                                                                           |
 | skip-post-deploy-actions | boolean | Does not run the post-deployment actions: another job of the pipeline runs them. Requires enableSplitDeploymentJobs: true (not recommended)                                                                                                                                |         |          |                                                                                                                                                           |
 | skip-pre-deploy-actions  | boolean | Does not run the pre-deployment actions: another job of the pipeline runs them. The actions that change the content of this deployment (remove-packagexml-items) are still run, they can not run anywhere else. Requires enableSplitDeploymentJobs: true (not recommended) |         |          |                                                                                                                                                           |
@@ -519,6 +559,14 @@ _The Helios sources deployed to a scratch org with their deployment actions, Ape
 
 ```shell
 $ sf hardis:project:deploy:smart
+```
+
+```shell
+$ sf hardis:project:deploy:smart --async
+```
+
+```shell
+$ sf hardis:project:deploy:smart --resume --job-id 0Af000000000001AAA
 ```
 
 ```shell

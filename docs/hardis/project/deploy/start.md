@@ -9,7 +9,30 @@ description: "sfdx-hardis wrapper for sf project deploy start that displays tips
 
 sfdx-hardis wrapper for **sf project deploy start** that displays tips to solve deployment errors.
 
-Note: Use **--json** argument to have better results
+Use **--json** for structured results.
+
+## Command Behavior
+
+By default, Hardis reserves a local slot for the target org, submits the job and waits for the final report. **--wait** defaults to 33 minutes and requires at least 1 minute.
+
+If the wait expires, Hardis exits with code 69 and the job ID. A timeout or Ctrl+C after submission leaves the slot reserved. Salesforce can keep working, and Hardis blocks new tracked deployments to the same org, even through another alias sharing the same local state.
+
+Use **--async** instead of **--wait 0** to return the job ID immediately after submission. You can work on another org while Salesforce runs the job. No background process waits for Salesforce.
+If source tracking finds no changes, the command returns **Nothing to deploy** with no job ID. There is nothing to resume.
+An empty explicit selection still fails, even with **--ignore-conflicts**.
+
+Once Hardis has saved the job ID, run the same command with **--resume** in the same directory, with the same target org and CI context. Each call checks once without resubmitting. Repeat until the job finishes.
+Only a final result triggers completion events, reports and post-deployment processing. Keep the default synchronous mode for a blocking CI gate.
+
+```sh
+sf hardis:project:deploy:start --target-org myOrg --manifest manifest/package.xml --dry-run --async --json
+sf hardis:project:deploy:start --target-org myOrg --resume --json
+```
+
+With **--async** or **--resume**, read **result.deployId**, **result.deployStatus** and **result.done**. An exit code of zero with **done=false** means the request is pending.
+In foreground **--json** mode, a successful job returns its ID in **result.outputstring.result.id**. A terminal deployment failure returns **result.deployId** and diagnostic text in **result.outputstring**.
+With a saved deployment ID, you can add **--job-id** to **--resume** to confirm it. If Hardis did not save the ID, compare Deployment Status in the target org with your local records manually. Do not supply an ID, remove the lock or resubmit.
+[Concurrency and recovery](https://sfdx-hardis.cloudity.com/async-jobs/)
 
 [![Assisted solving of Salesforce deployments errors](https://github.com/hardisgroupcom/sfdx-hardis/raw/main/docs/assets/images/article-deployment-errors.jpg)](https://nicolas.vuillamy.fr/assisted-solving-of-salesforce-deployments-errors-47f3666a9ed0)
 
@@ -90,7 +113,7 @@ _The Helios sources deployed with sf project deploy start, with the deployment a
 |:-------------------------|:-------:|:-------------------------------------------------------------------------------------------------------------|:-------:|:--------:|:-------:|
 | agent                    | boolean | Run in non-interactive mode for agents and automation                                                        |         |          |         |
 | api-version<br/>-a       | option  | api-version                                                                                                  |         |          |         |
-| async                    | boolean | async                                                                                                        |         |          |         |
+| async                    | boolean | Submit once and return the job ID without waiting                                                            |         |          |         |
 | coverage-formatters      | option  | coverage-formatters                                                                                          |         |          |         |
 | debug                    | boolean | debug                                                                                                        |         |          |         |
 | dry-run                  | boolean | dry-run                                                                                                      |         |          |         |
@@ -98,6 +121,7 @@ _The Helios sources deployed with sf project deploy start, with the deployment a
 | ignore-conflicts<br/>-c  | boolean | ignore-conflicts                                                                                             |         |          |         |
 | ignore-errors<br/>-r     | boolean | ignore-errors                                                                                                |         |          |         |
 | ignore-warnings<br/>-g   | boolean | ignore-warnings                                                                                              |         |          |         |
+| job-id                   | option  | Confirm the saved ID of the pending job                                                                      |         |          |         |
 | json                     | boolean | Format output as json.                                                                                       |         |          |         |
 | junit                    | boolean | junit                                                                                                        |         |          |         |
 | manifest<br/>-x          | option  | manifest                                                                                                     |         |          |         |
@@ -107,6 +131,7 @@ _The Helios sources deployed with sf project deploy start, with the deployment a
 | pre-destructive-changes  | option  | pre-destructive-changes                                                                                      |         |          |         |
 | purge-on-delete          | boolean | purge-on-delete                                                                                              |         |          |         |
 | results-dir              | option  | results-dir                                                                                                  |         |          |         |
+| resume                   | boolean | Check the pending job once and finish it when Salesforce has a final result                                  |         |          |         |
 | single-package           | boolean | single-package                                                                                               |         |          |         |
 | skipauth                 | boolean | Skip authentication check when a default username is required                                                |         |          |         |
 | source-dir<br/>-d        | option  | source-dir                                                                                                   |         |          |         |

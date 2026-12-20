@@ -9,7 +9,28 @@ description: "sfdx-hardis wrapper for sf project deploy validate that displays t
 
 sfdx-hardis wrapper for **sf project deploy validate** that displays tips to solve deployment errors.
 
-Note: Use **--json** argument to have better results
+Use **--json** for structured results.
+
+## Command Behavior
+
+By default, Hardis reserves a local slot for the target org, submits the job and waits for the final report. **--wait** defaults to 33 minutes and requires at least 1 minute.
+
+If the wait expires, Hardis exits with code 69 and the job ID. A timeout or Ctrl+C after submission leaves the slot reserved. Salesforce can keep working, and Hardis blocks new tracked deployments to the same org, even through another alias sharing the same local state.
+
+Use **--async** instead of **--wait 0** to return the job ID immediately after submission. You can work on another org while Salesforce runs the job. No background process waits for Salesforce.
+
+Once Hardis has saved the job ID, run the same command with **--resume** in the same directory, with the same target org and CI context. Each call checks once without resubmitting. Repeat until the job finishes.
+Only a final result triggers completion events, reports and post-deployment processing. Keep the default synchronous mode for a blocking CI gate.
+
+```sh
+sf hardis:project:deploy:validate --target-org myOrg --manifest manifest/package.xml --async --json
+sf hardis:project:deploy:validate --target-org myOrg --resume --json
+```
+
+With **--async** or **--resume**, read **result.deployId**, **result.deployStatus** and **result.done**. An exit code of zero with **done=false** means the request is pending.
+In foreground **--json** mode, a successful job returns its ID in **result.outputstring.result.id**. A terminal deployment failure returns **result.deployId** and diagnostic text in **result.outputstring**.
+With a saved validation ID, you can add **--job-id** to **--resume** to confirm it. If Hardis did not save the ID, compare Deployment Status in the target org with your local records manually. Do not supply an ID, remove the lock or resubmit.
+[Concurrency and recovery](https://sfdx-hardis.cloudity.com/async-jobs/)
 
 The validation always runs Apex tests and never saves anything in the org. Salesforce intends it for production orgs: on a sandbox, which runs no test by default, use [hardis:project:deploy:start](https://sfdx-hardis.cloudity.com/hardis/project/deploy/start/) with `--dry-run --test-level RunLocalTests`.
 
@@ -94,11 +115,12 @@ _The Helios sources validated without being deployed, with the deployment action
 |:-------------------------|:-------:|:-------------------------------------------------------------------------------------------------------------|:-------:|:--------:|:-------:|
 | agent                    | boolean | Run in non-interactive mode for agents and automation                                                        |         |          |         |
 | api-version<br/>-a       | option  | api-version                                                                                                  |         |          |         |
-| async                    | boolean | async                                                                                                        |         |          |         |
+| async                    | boolean | Submit once and return the job ID without waiting                                                            |         |          |         |
 | coverage-formatters      | option  | coverage-formatters                                                                                          |         |          |         |
 | debug                    | boolean | debug                                                                                                        |         |          |         |
 | flags-dir                | option  | Import flag values from a directory.                                                                         |         |          |         |
 | ignore-warnings<br/>-g   | boolean | ignore-warnings                                                                                              |         |          |         |
+| job-id                   | option  | Confirm the saved ID of the pending job                                                                      |         |          |         |
 | json                     | boolean | Format output as json.                                                                                       |         |          |         |
 | junit                    | boolean | junit                                                                                                        |         |          |         |
 | manifest<br/>-x          | option  | manifest                                                                                                     |         |          |         |
@@ -108,6 +130,7 @@ _The Helios sources validated without being deployed, with the deployment action
 | pre-destructive-changes  | option  | pre-destructive-changes                                                                                      |         |          |         |
 | purge-on-delete          | boolean | purge-on-delete                                                                                              |         |          |         |
 | results-dir              | option  | results-dir                                                                                                  |         |          |         |
+| resume                   | boolean | Check the pending job once and finish it when Salesforce has a final result                                  |         |          |         |
 | single-package           | boolean | single-package                                                                                               |         |          |         |
 | skipauth                 | boolean | Skip authentication check when a default username is required                                                |         |          |         |
 | source-dir<br/>-d        | option  | source-dir                                                                                                   |         |          |         |

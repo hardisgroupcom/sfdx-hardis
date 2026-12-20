@@ -17,6 +17,8 @@ Runs the initialization steps of the project on an existing scratch org or sandb
 - **Org type:** the command reads whether the org is a scratch org or a sandbox, and only runs the steps that apply to it. It refuses production orgs.
 - **Step selection:** the user picks the steps to run (all are selected), or passes their ids with `--steps`.
 - **Failures:** a failed step stops the run unless it allows failure. A summary table lists the outcome of every step.
+- **Default:** Hardis holds the org reservation while it runs the selected steps and waits for their conditions. An interrupted foreground run requires manual reconciliation.
+- **Resumable initialization:** `--async` runs at most one step and checks at most one `waitFor` condition. Repeat with `--resume` on the same checkout, target and user until `done` is true. Keep the local job directory and configuration unchanged. Individual actions still run synchronously. If interrupted during an action, verify its outcome manually before recovery.
 
 Configure the steps from the Org Initialization panel of the VS Code extension, or in `orgInitSteps` (see [sfdx-hardis configuration](https://sfdx-hardis.cloudity.com/schema/sfdx-hardis-json-schema-parameters.html)). [hardis:config:org-init](https://sfdx-hardis.cloudity.com/hardis/config/org-init/) lists them with their ids.
 
@@ -59,9 +61,12 @@ _The initialization steps of the Helios project run on a scratch org, with the o
 | Name              |  Type   | Description                                                                                                  | Default | Required | Options |
 |:------------------|:-------:|:-------------------------------------------------------------------------------------------------------------|:-------:|:--------:|:-------:|
 | agent             | boolean | Run in non-interactive mode for agents and automation                                                        |         |          |         |
+| async             | boolean | Run one initialization step and check at most one waitFor condition. Actions themselves run synchronously.   |         |          |         |
 | debug<br/>-d      | boolean | Activate debug mode (more logs)                                                                              |         |          |         |
 | flags-dir         | option  | Import flag values from a directory.                                                                         |         |          |         |
+| job-id            | option  | Verify the initialization job ID on resume.                                                                  |         |          |         |
 | json              | boolean | Format output as json.                                                                                       |         |          |         |
+| resume            | boolean | Continue initialization using the original step selection.                                                   |         |          |         |
 | skipauth          | boolean | Skip authentication check when a default username is required                                                |         |          |         |
 | steps             | option  | Comma-separated ids of the steps to run. Default: every step that applies to the org                         |         |          |         |
 | target-org<br/>-o | option  | Username or alias of the target org. Not required if the `target-org` configuration variable is already set. |         |   true   |         |
@@ -79,6 +84,14 @@ $ sf hardis:org:init --target-org my-scratch@example.com --steps legacy-permissi
 
 ```shell
 $ sf hardis:org:init --agent
+```
+
+```shell
+$ sf hardis:org:init --agent --async --target-org myOrg --json
+```
+
+```shell
+$ sf hardis:org:init --resume --target-org myOrg --json
 ```
 
 
