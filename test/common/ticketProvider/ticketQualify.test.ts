@@ -508,7 +508,7 @@ describe('JiraProvider qualification operations', () => {
       throw httpError(401);
     } } });
     expect((await rejectionOf(refused.whoAmI())).name).to.equal(TICKET_ERROR.providerNotConfigured);
-    expect(attempts).to.be.at.least(1);
+    expect(attempts).to.equal(2);
     const invalid = stubbedJira({
       issueSearch: { searchForIssuesUsingJqlEnhancedSearchPost: async () => { throw httpError(400, { errorMessages: ['Field "x" does not exist'] }); } },
     });
