@@ -1,3 +1,4 @@
+import { reserveOrg } from './deployJob.js';
 import { samePackageId } from './packageId.js';
 import { MetadataUtils } from '../metadata-utils/index.js';
 import { prompts } from './prompts.js';
@@ -10,7 +11,7 @@ import { WebSocketClient } from '../websocketClient.js';
 import { getConfig, getEnvVar, setConfig } from '../../config/index.js';
 import { isValidEmail } from './stringUtils.js';
 import sortArray from './sortArray.js';
-import { AuthInfo, Connection, SfdcUrl, SfError, StateAggregator } from '@salesforce/core';
+import { AuthInfo, Connection, Org, SfdcUrl, SfError, StateAggregator } from '@salesforce/core';
 import { soqlQuery, soqlQueryTooling } from './apiUtils.js';
 import { open } from './openUtils.js';
 import { isSfdxProject } from './projectUtils.js';
@@ -622,12 +623,15 @@ export async function initOrgMetadatas(
   if (packageXmlFile) {
     // if CI, use sf project deploy start to make sure package.xml is consistent
     uxLog("action", this, c.cyan(t('deployingProjectSourcesToOrg', { orgAlias: c.green(orgAlias) })));
-    await smartDeploy(packageXmlFile, false, 'NoTestRun', debugMode, this, {
-      targetUsername: orgUsername,
-      conn: null,
-      scratchInit: true,
-      testClasses: ""
-    });
+    const org = await Org.create({ aliasOrUsername: orgUsername });
+    const reservation = await reserveOrg(org);
+    try {
+      await smartDeploy(packageXmlFile, false, 'NoTestRun', debugMode, this, {
+        targetUsername: org.getUsername() || orgUsername, conn: org.getConnection(), testClasses: '', reservation, scratchInit: true,
+      });
+    } finally {
+      reservation.release();
+    }
   } else {
     // Use push for local scratch orgs
     uxLog(

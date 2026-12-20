@@ -16,7 +16,7 @@ When a CI job running [hardis:project:deploy:smart](https://sfdx-hardis.cloudity
 
 Call this command from the cancellation hook of your CI job, after the job has been cancelled:
 
-- GitLab: `after_script`, when the job did not succeed and its job id file exists
+- GitLab: `after_script`, when the job did not succeed and a simulation receipt exists
 - GitHub Actions: a step with `if: cancelled()`
 - Azure Pipelines: a step with `condition: canceled()`
 - Jenkins: `post { unsuccessful }` of the stage that runs the simulation
@@ -27,8 +27,7 @@ The default sfdx-hardis CI/CD templates already do it.
 
 Key behaviors:
 
-- **Job ownership** is checked against the current CI job. If several records match, supply `--org-id` and `--job-id` to select the exact simulation. Outside a recognized CI job both flags are required.
-- **After cancellation:** resume the original Hardis job to observe its final status and release its reservation. Cancellation alone does not complete the job.
+- **Current CI job only.** Smart records each simulation separately. Run the cancellation hook in the same workspace with the same CI job identity. Use isolated workspaces when the CI system does not provide a unique job identity.
 - **Simulations only:** a real deployment is never cancelled.
 - **Never fails:** if there is nothing to cancel, or if the deployment is already completed, it logs the reason and exits with code 0, so it cannot make a CI job fail.
 
@@ -45,13 +44,9 @@ This command has no interactive prompt: `--agent` changes nothing, it is accepte
 <details markdown="1">
 <summary>Technical explanations</summary>
 
-- The submitter records the accepted simulation id under `.cache/sfdx-hardis/running-deployment-simulation-<orgId15>-<jobId>.json`. Both this record and the Salesforce CLI deploy cache entry must be less than three days old, matching the CLI cache lifetime.
-- The hook requires exactly one record matching the CI owner and any supplied IDs. Outside CI, both IDs are required and the record must have no CI owner.
-- The CLI cache must match the job ID, username and dry-run flag. The authenticated username and org ID must match the recorded target. A live Salesforce report must confirm that the same job is still running and check-only. The hook rechecks the record and cache before cancellation.
-- **Cancellation:** by default runs `sf project deploy cancel --job-id <id> --target-org <username> --async`. On GitLab Docker executor, run `sf hardis:auth:login` first.
-- **GitLab private receipts:** On a dedicated trusted POSIX runner set `HARDIS_GITLAB_SIMULATION_DIR` to an absolute directory outside the checkout. Provision it on the runner with mode 0700, hard links and the same owner in both steps. See the GitLab template for a persistent bind mount example. Protect storage and CI variables from untrusted jobs. Windows cannot use receipts.
-- Submission requires a fresh matching CLI cache entry and verifies the user through the submitting connection. If identity or directory checks fail, the marker only supports normal cached cancellation. The cache watcher alone cannot issue receipts.
-- Once issued, the receipt is mandatory. Only a missing cache file permits recovery. The hook checks the live identity and deployment creator, reports and cancels through the same connection and claims the receipt once even if the response is lost.
+- **Job id recording.** Smart saves the job ID returned by Salesforce and the selected username under .cache/sfdx-hardis until completion. Cancellation checks each saved ID and simulation mode before requesting cancellation. An interrupted submission with no receipt requires manual verification in Deployment Status.
+- **Why the working tree:** with some CI executors (GitLab Docker executor), the cancellation hook runs in a new container where the home folder of the job, and its Salesforce CLI cache, are lost. The working tree is kept.
+- **Cancellation:** runs `sf project deploy cancel --job-id <id> --target-org <username> --async`. On GitLab Docker executor, run `sf hardis:auth:login` before, as the authentication of the job is lost too.
 - **GitLab timeout:** GitLab runs no `after_script` once a job reaches its timeout. The default template sets `RUNNER_SCRIPT_TIMEOUT` 5 minutes below the job timeout, so the hook still runs. Raise both together.
 - **Result:** returns `status` (`canceled`, `nothing-to-cancel`, `already-completed`, `skipped-not-simulation` or `failed`), `jobId` and `targetUsername`.
 </details>
@@ -64,9 +59,7 @@ This command has no interactive prompt: `--agent` changes nothing, it is accepte
 | agent        | boolean | Run in non-interactive mode for agents and automation     |         |          |         |
 | debug<br/>-d | boolean | Activate debug mode (more logs)                           |         |          |         |
 | flags-dir    | option  | Import flag values from a directory.                      |         |          |         |
-| job-id       | option  | Exact deployment simulation ID returned by Salesforce     |         |          |         |
 | json         | boolean | Format output as json.                                    |         |          |         |
-| org-id       | option  | Salesforce org ID of the simulation                       |         |          |         |
 | websocket    | option  | Websocket host:port for VsCode SFDX Hardis UI integration |         |          |         |
 
 ## Examples
@@ -78,5 +71,3 @@ $ sf hardis:project:deploy:cancel
 ```shell
 $ sf hardis:project:deploy:cancel --agent
 ```
-
-

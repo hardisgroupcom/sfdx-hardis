@@ -2,23 +2,16 @@ import { rmSync } from 'node:fs';
 import { mkdtemp, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { commandSignal } from './commandSignal.js';
 
 const KEY_DIR_PREFIX = 'sf-key-';
 // Longer than the longest keyed install (--wait 60 plus startup): an older folder has no live owner
 const STALE_KEY_DIR_MS = 2 * 60 * 60_000;
 
-export class InstallationKeyFormatError extends Error {
-  constructor() {
-    super('Unsupported installation key format');
-  }
-}
-
 export async function withInstallationKey<T>(key: string, run: (dir: string, env: NodeJS.ProcessEnv) => Promise<T>) {
   // sf trims flag files, splits lines and skips comments. Let oclif reject recognized flag collisions.
   if (!key || key.trim() !== key || /[\r\n]|^(#|\/\/)/.test(key) ||
     key.includes('\0') || Buffer.from(key).toString() !== key) {
-    throw new InstallationKeyFormatError();
+    throw new Error('Unsupported installation key format');
   }
   await removeStaleKeyDirs();
   const dir = await mkdtemp(resolve(tmpdir(), KEY_DIR_PREFIX));
@@ -29,11 +22,8 @@ export async function withInstallationKey<T>(key: string, run: (dir: string, env
     process.exit(signal === 'SIGINT' ? 130 : 143);
   };
   process.on('exit', removeNow);
-  // AsyncCommand lets the first interrupt finish submission and persist the receipt.
-  if (!commandSignal.getStore()) {
-    process.once('SIGINT', onSignal);
-    process.once('SIGTERM', onSignal);
-  }
+  process.once('SIGINT', onSignal);
+  process.once('SIGTERM', onSignal);
   try {
     await writeFile(join(dir, 'installation-key'), key, { mode: 0o600, flag: 'wx' });
     // sf's pre-parse debug output includes the expanded file contents.
@@ -42,13 +32,10 @@ export async function withInstallationKey<T>(key: string, run: (dir: string, env
       SF_DISABLE_LOG_FILE: 'true', SF_LOG_LEVEL: 'fatal',
     });
   } finally {
-    try {
-      await rm(dir, { recursive: true, force: true });
-    } finally {
-      process.removeListener('exit', removeNow);
-      process.removeListener('SIGINT', onSignal);
-      process.removeListener('SIGTERM', onSignal);
-    }
+    process.removeListener('exit', removeNow);
+    process.removeListener('SIGINT', onSignal);
+    process.removeListener('SIGTERM', onSignal);
+    await rm(dir, { recursive: true, force: true });
   }
 }
 

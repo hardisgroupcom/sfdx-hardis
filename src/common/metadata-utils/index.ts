@@ -1,5 +1,5 @@
 import type { ExecFileOptions } from 'node:child_process';
-import { InstallationKeyFormatError, withInstallationKey } from '../utils/installationKey.js';
+import { withInstallationKey } from '../utils/installationKey.js';
 import { runSilentCommand } from '../utils/silentCommandUtils.js';
 import { whichSync } from '../utils/whichUtils.js';
 import { SfError } from '@salesforce/core';
@@ -8,7 +8,7 @@ import AdmZip from 'adm-zip';
 import { MetadataResolver } from '@salesforce/source-deploy-retrieve';
 import fs from '../utils/fsUtils.js';
 import { samePackageId } from '../utils/packageId.js';
-import { waitForPackageInstall } from './packageInstallWait.js';
+import { classifyInstallFailure, waitForPackageInstall } from './packageInstallWait.js';
 import * as path from 'path';
 import sortArray from '../utils/sortArray.js';
 import {
@@ -253,13 +253,15 @@ Issue tracking: https://github.com/forcedotcom/cli/issues/2426`)
           // The keyed submission has already removed its flags directory before polling.
           const pending = installRequest(response.result);
           const version = package1.SubscriberPackageVersionId;
-          let status = pending?.Status;
+          let status: string | undefined = pending?.Status;
           if (pending?.SubscriberPackageVersionKey != null && !samePackageId(pending.SubscriberPackageVersionKey, version)) {
             status = 'UNVERIFIED';
           } else if (pending?.Id && (status === 'IN_PROGRESS' || status === 'UNKNOWN')) {
             status = await waitForPackageInstall(findSfExecutable(), pending.Id, version, orgAlias, deadline);
           }
-          if (status === 'ERROR') throw new SfError(t('asyncPackageFailed'));
+          if (status === 'ERROR' || status === 'newerVersion' || status === 'invalidKey') {
+            throw Object.assign(new SfError('Package installation failed'), { reason: status });
+          }
           if ((pending && status !== 'SUCCESS') || response.jsonParseError) {
             const safeTarget = !orgAlias || /^[a-zA-Z0-9_][a-zA-Z0-9_.@+-]*$/.test(orgAlias);
             const reportCommand = pending?.Id && safeTarget
@@ -278,7 +280,7 @@ Issue tracking: https://github.com/forcedotcom/cli/issues/2426`)
           }
           options.onInstalled?.(package1.SubscriberPackageVersionId);
         } catch (ex: any) {
-          const reason = key ? ex.reason : classifyInstallFailure(ex.message ?? '');
+          const reason = ex.reason ?? (key ? 'failed' : classifyInstallFailure(ex.message ?? ''));
           if (reason === 'invalidKey') {
             uxLog(
               "warning",
@@ -651,15 +653,6 @@ Issue tracking: https://github.com/forcedotcom/cli/issues/2426`)
 
 export { MetadataUtils };
 
-const ignoredErrors = [
-  'Une version plus récente de ce package est installée.',
-  'A newer version of this package is currently installed.',
-];
-function classifyInstallFailure(message: string): 'invalidKey' | 'newerVersion' | 'failed' {
-  if (message.includes('Installation key not valid')) return 'invalidKey';
-  return ignoredErrors.some(msg => message.includes(msg)) ? 'newerVersion' : 'failed';
-}
-
 function installRequest(result?: { Id?: unknown; Status?: unknown; SubscriberPackageVersionKey?: unknown }) {
   if (result?.Status == null && result?.Id == null) return undefined;
   const Id = typeof result.Id === 'string' && /^0Hf[a-zA-Z0-9]{12}([a-zA-Z0-9]{3})?$/.test(result.Id) ? result.Id : undefined;
@@ -678,15 +671,15 @@ async function installWithKey(args: string[], key: string, options: ExecFileOpti
     const result = await withInstallationKey(key, (dir, quiet) =>
       runSilentCommand(findSfExecutable(), [...args, '--flags-dir', dir], {
         env: { ...options.env, ...quiet }, cwd: options.cwd as string, maxBuffer: options.maxBuffer,
-        timeoutMs: 60_000,
+        timeoutMs: 5 * 60_000,
       }));
     succeeded = result.status === 0;
     output = result.stderr || result.stdout;
     response = JSON.parse(result.stdout);
   } catch (error) {
     // JSON syntax errors quote the output: only the key format refusal, which quotes nothing, is kept
-    if (error instanceof InstallationKeyFormatError) {
-      throw Object.assign(new Error(t('asyncInitKey')), { reason: 'failed', stdout: '', stderr: '' });
+    if (error instanceof Error && error.message === 'Unsupported installation key format') {
+      throw Object.assign(new Error(error.message), { reason: 'failed', stdout: '', stderr: '' });
     }
   }
   // Never send raw output to logs, editor events or the generic JSON fallback.

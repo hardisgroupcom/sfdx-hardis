@@ -3,10 +3,17 @@ import * as fs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
 import { execFileSync } from 'child_process';
-import ScratchCreate from '../../../../src/commands/hardis/scratch/create.js';
+import ScratchCreate, { signupRejected } from '../../../../src/commands/hardis/scratch/create.js';
 import { SCRATCH_SNAPSHOT_DISABLED_ENV } from '../../../../src/common/utils/scratchSnapshotUtils.js';
 import { getCurrentGitBranch } from '../../../../src/common/utils/index.js';
 import { t } from '../../../../src/common/utils/i18n.js';
+
+it('distinguishes rejected scratch signups from interrupted requests', () => {
+  const failed = (name: string) => ({ error: { code: 1, stdout: JSON.stringify({ status: 1, name }) } });
+  expect(signupRejected(failed('RemoteOrgSignupFailed'))).to.equal(true);
+  expect(signupRejected(failed('ScratchOrgInfoTimeoutError'))).to.equal(false);
+  expect(signupRejected({ error: { stdout: 'interrupted' } })).to.equal(false);
+});
 
 // Records which source the command asks for, without a Dev Hub
 class CreateProbe extends ScratchCreate {

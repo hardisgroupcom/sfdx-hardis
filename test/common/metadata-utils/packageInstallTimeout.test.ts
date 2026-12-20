@@ -16,6 +16,20 @@ describe('package install reports', () => {
     }),
   });
 
+  it('classifies a newer version without returning the CLI message', async () => {
+    const message = 'A newer version of this package is currently installed.';
+    const result = JSON.parse(report('ERROR').stdout).result;
+    const requests = [
+      { status: 1, name: 'PackageInstallError', message },
+      { status: 0, result: { ...result, Errors: { errors: [{ message }] } } },
+    ];
+    for (const body of requests) {
+      const status = await waitForPackageInstall('sf', requestId, version, null, Date.now() + 5000,
+        async () => ({ status: body.status, stdout: JSON.stringify(body), stderr: '' }));
+      expect(status).to.equal('newerVersion');
+    }
+  });
+
   it('rejects a success payload when the process or JSON status signals failure', async () => {
     const success = report('SUCCESS');
     for (const result of [

@@ -1,3 +1,4 @@
+import { reserveOrg, type Reservation } from '../../../../common/utils/deployJob.js';
 /* jscpd:ignore-start */
 /*
 To test locally, you can call the command like that:
@@ -11,8 +12,7 @@ Azure: CI=true SYSTEM_ACCESSTOKEN=XXX SYSTEM_COLLECTIONURI=https://dev.azure.com
 
 */
 
-import { AsyncCommand } from '../../../../common/utils/asyncCommand.js';
-import { Flags, requiredOrgFlagWithDeprecations } from '@salesforce/sf-plugins-core';
+import { SfCommand, Flags, requiredOrgFlagWithDeprecations } from '@salesforce/sf-plugins-core';
 import { Messages, Org, SfError } from '@salesforce/core';
 import { AnyJson } from '@salesforce/ts-types';
 import c from 'chalk';
@@ -29,11 +29,7 @@ import {
 } from '../../../../common/utils/index.js';
 import { CONSTANTS, getConfig, getEnvVar } from '../../../../config/index.js';
 import { commitContainsDeploymentKeyword } from '../../../../common/utils/deploymentKeywordUtils.js';
-import { smartDeploy, finishSmartCheck, stageSmartStep, DeploymentMetrics, removePackageXmlContent, createEmptyPackageXml } from '../../../../common/utils/deployUtils.js';
-import { assertSmartFlags, runSmartCheck, SmartPlan } from '../../../../common/utils/asyncSmartDeploy.js';
-import { runSmartForeground } from '../../../../common/utils/asyncSmartForeground.js';
-import { RUNNING_DEPLOYMENT_SIMULATION_FILE } from '../../../../common/utils/deployCancelUtils.js';
-import { isJenkins } from '../../../../common/gitProvider/utils/jenkinsUtils.js';
+import { smartDeploy, removePackageXmlContent, createEmptyPackageXml } from '../../../../common/utils/deployUtils.js';
 import { emitDeploymentStartEvent, emitTestSelectionEvent } from '../../../../common/utils/pluginEventUtils.js';
 import { extendPackageFileWithDependencies, appendPackageModifications } from '../../../../common/utils/deltaUtils.js';
 import { isProductionOrg, promptOrgUsernameDefault, setConnectionVariables } from '../../../../common/utils/orgUtils.js';
@@ -42,7 +38,7 @@ import { listMajorOrgs, restoreListViewMine } from '../../../../common/utils/org
 import { GitProvider } from '../../../../common/gitProvider/index.js';
 import { buildCheckDeployCommitSummary, callSfdxGitDelta, getGitDeltaScope, handlePostDeploymentNotifications } from '../../../../common/utils/gitUtils.js';
 import { parsePackageXmlFile } from '../../../../common/utils/xmlUtils.js';
-import { applyPromotionInheritedBehaviors, freezePullRequestScopedConfigs, getPullRequestScopedSfdxHardisConfig, listAllPullRequestsForCurrentScope } from '../../../../common/utils/pullRequestUtils.js';
+import { applyPromotionInheritedBehaviors, listAllPullRequestsForCurrentScope } from '../../../../common/utils/pullRequestUtils.js';
 import { executePrePostCommands, isDeploymentActionsDisabled } from '../../../../common/utils/prePostCommandUtils.js';
 import { assertSplitDeploymentJobsAllowed, setActionsPhaseScope } from '../../../../common/utils/deploymentActionsPhaseUtils.js';
 import { arePullRequestCommentsDisabled } from '../../../../common/utils/prCommentsConfigUtils.js';
@@ -58,7 +54,7 @@ import { handlePostDeploymentReleaseVersion, isReleaseVersioningActive, publishV
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('sfdx-hardis', 'org');
 
-export default class SmartDeploy extends AsyncCommand {
+export default class SmartDeploy extends SfCommand<any> {
   public static title = 'Smart Deploy sfdx sources to org';
 
   public static aliases = [
@@ -66,20 +62,6 @@ export default class SmartDeploy extends AsyncCommand {
   ]
 
   public static description = `Smart deploy of SFDX sources to target org, with many useful options.
-
-## Command Behavior
-
-By default, Hardis waits for each submitted job. Foreground Smart deployments can reserve a local slot for the target org one step at a time. A timeout or Ctrl+C after submission leaves the slot reserved. Salesforce can keep working, and Hardis blocks new tracked deployments to the same org across aliases sharing the same local state.
-
-Run this command on the same org with **--resume --job-id ID** to check the saved job. Repeat while it is pending. For a real foreground deployment or an individually tracked split step, resume reports the outcome only. Reconcile the remaining steps and actions manually.
-
-Use **--async** to submit a deployment or Quick Deploy, or **--check --async** to validate.
-Run **--resume --job-id ID** with the latest returned ID to check once. For ordered metadata
-packages, a successful step submits the next package and returns its new ID. Keep the same
-clean checkout, commit, temporary files, target org, CI context and branch overrides.
-Repeat **--agent** or **--major-branch-check** if used. Empty plans finish immediately.
-Use synchronous mode for data imports, retries, timed steps, split actions and post actions
-that reference pre-action outputs. Real asynchronous deployments also exclude package installation and separate flow deletion steps. Verify uncertain real submissions in Deployment Status.
 
 In case of errors, [tips to fix them](${CONSTANTS.DOC_URL_ROOT}/deployTips/) will be included within the error messages.
 
@@ -97,15 +79,9 @@ Outside CI and agent mode, you are then asked to confirm the org. The deployment
 
 ### Quick Deploy
 
-Smart Deploy can reuse a validation ID from a pull request comment. The target org must confirm that the exact ID belongs to a successful, completed check-only validation. A mismatched ID, a deployment instead of a validation, or an unverified, pending or partially successful result stops the command without automatic fallback.
+In case Pull Request comments are configured on the project, Quick Deploy will try to be used (equivalent to button Quick Deploy)
 
-The completion timestamp must include a valid calendar date, time through seconds and an explicit time zone (Z or a numeric offset), for example \`2026-12-18T09:30:00Z\`. The validation must have finished **less than 10 days ago**. Exactly 10 days is too old. Even a few seconds in the future rules out Quick Deploy. Check the runner's clock if the timestamp is ahead.
-
-If the completion time is missing, invalid, expired or in the future, or the validation failed or was canceled, foreground mode falls back to a full deployment with the configured tests before submitting any Quick Deploy. **--async** stops without falling back.
-
-After a refusal, verify the target org and validation ID. To request a full deployment, rerun with \`SFDX_HARDIS_QUICK_DEPLOY=false\` **only after confirming that no deployment was submitted**.
-
-If submission is uncertain, do not rerun. Check Deployment Status in the target org. For a saved Smart job, use **--resume --job-id ID** on the same org with the exact deployment job ID. Never substitute the validation ID. If you cannot identify the job, stop.
+If you do not want to use QuickDeploy, define variable \`SFDX_HARDIS_QUICK_DEPLOY=false\`
 
 - [GitHub Pull Requests comments config](${CONSTANTS.DOC_URL_ROOT}/salesforce-devops-setup-integration-github/)
 - [Gitlab Merge requests notes config](${CONSTANTS.DOC_URL_ROOT}/salesforce-devops-setup-integration-gitlab/)
@@ -580,8 +556,6 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
 
   public static examples = [
     '$ sf hardis:project:deploy:smart',
-    '$ sf hardis:project:deploy:smart --async',
-    '$ sf hardis:project:deploy:smart --resume --job-id 0Af000000000001AAA',
     '$ sf hardis:project:deploy:smart --check',
     '$ sf hardis:project:deploy:smart --check --testlevel RunRepositoryTests',
     "$ sf hardis:project:deploy:smart --check --testlevel RunRepositoryTests --runtests '^(?!FLI|MyPrefix).*'",
@@ -601,9 +575,6 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
 
 
   public static flags: any = {
-    async: Flags.boolean({ description: t('asyncSmartSubmit'), exclusive: ['resume'] }),
-    resume: Flags.boolean({ description: t('asyncSmartResume') }),
-    'job-id': Flags.string({ description: t('asyncSmartJobId'), dependsOn: ['resume'] }),
     check: Flags.boolean({
       char: 'c',
       default: false,
@@ -717,7 +688,6 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
   public async run(): Promise<AnyJson> {
     const parseOutput = await this.parse(SmartDeploy);
     const flags = parseOutput.flags;
-    assertSmartFlags(flags);
     const agentMode = flags.agent === true;
     // Store agentMode globally so action providers can skip failing auth instead of failing
     globalThis._agentMode = agentMode;
@@ -740,11 +710,12 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
     this.configInfo = await getConfig('branch');
     this.applyRestDeploymentOption();
     // In agent mode, force simulation/check mode - no actual deployment allowed
-    // Keep resume in simulation mode until the saved context supplies the actual mode.
-    this.checkOnly = agentMode || flags.resume || flags.check || false;
+    this.checkOnly = agentMode ? true : (flags.check || false);
     if (agentMode && !flags.check) {
       uxLog("warning", this, c.yellow('[AgentMode] Forcing check/simulation mode - no changes will be applied to the org.'));
     }
+    const deltaFromArgs = flags.delta || false;
+    const packageXml = flags.packagexml || null;
     this.debugMode = flags.debug || false;
     this.actionsOnlyPhase = await this.applyDeploymentActionsSplit(flags);
     const currentGitBranch = await getCurrentGitBranch();
@@ -774,6 +745,17 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
     }
     // Every org call of the deployment must use the selected org, not the one of the --target-org flag
     this.targetOrg = await getTargetOrg(targetUsername, flags['target-org']);
+    targetUsername = this.targetOrg.getUsername() || targetUsername;
+    const reservation = await reserveOrg(this.targetOrg);
+    try {
+      return await this.deploy(flags, targetUsername, currentGitBranch, agentMode, deltaFromArgs, packageXml, reservation);
+    } finally {
+      reservation.release();
+    }
+  }
+
+  private async deploy(flags: any, targetUsername: string, currentGitBranch: string | null, agentMode: boolean,
+    deltaFromArgs: any, packageXml: any, reservation: Reservation): Promise<AnyJson> {
     // The sf commands started by the deployment without --target-org (deployment actions, sfdmu...) use the
     // default org: point it at the selected org for this process only, without touching the project config
     process.env.SF_TARGET_ORG = this.targetOrg.getUsername() || targetUsername;
@@ -783,86 +765,7 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
     // A promotion branch may only be validated, never deployed: a deployment job running from it
     // ships the promotion to the org before it is reviewed and merged. Checked before anything is
     // computed, because the answer is to fix the CI configuration, not to let the job continue.
-    if (!flags.resume) assertPromotionBranchIsNotDeployed(this, this.configInfo, this.checkOnly, currentGitBranch);
-
-    // Saved Smart jobs complete with this configuration, even after a foreground interruption.
-    const branchConfig = [this.configInfo.commandsPreDeploy, this.configInfo.commandsPostDeploy,
-      this.configInfo.deploymentPlan, this.configInfo.deploymentWaitFor, this.configInfo.releaseVersioning,
-      this.configInfo.listViewsToSetToMine, this.configInfo.skipCodeCoverage, this.configInfo.testCoverageNotBlocking];
-    // Completion also runs the Pull Request actions. An action file or a description edited between
-    // submission and completion must stop the job before it completes, so bind them on submission
-    // and on resume alike, and freeze them for the rest of this process. The fingerprint stays
-    // unchanged when no Pull Request in scope carries an action.
-    const resolveSmartConfig = async (checkOnly: boolean) => {
-      if (flags.resume) {
-        this.checkOnly = checkOnly;
-        assertPromotionBranchIsNotDeployed(this, this.configInfo, checkOnly, currentGitBranch);
-      }
-      if (isMajorBranchCheckMode() || isDeploymentActionsDisabled(this.configInfo)) return JSON.stringify(branchConfig);
-      const scope = await listAllPullRequestsForCurrentScope(checkOnly);
-      const pullRequestActions = await freezePullRequestScopedConfigs(scope);
-      if (flags.async || flags.resume) {
-        const checkOutputs = (config: any) => {
-          if (/\$\{\{\s*actions\./.test(JSON.stringify(config?.commandsPostDeploy || []))) {
-            throw new SfError(t('asyncSmartUnsupported'));
-          }
-        };
-        checkOutputs(this.configInfo);
-        for (const pr of scope) {
-          checkOutputs(await getPullRequestScopedSfdxHardisConfig(pr));
-        }
-      }
-      return JSON.stringify(pullRequestActions.length ? [...branchConfig, pullRequestActions] : branchConfig);
-    };
-    if (flags.async || flags.resume) {
-      const username = this.targetOrg.getUsername();
-      if (!username) throw new SfError(t('asyncJobMissing'));
-      // Only the saved job knows whether to bind the validation window or the merged batch.
-      const binding = flags.resume ? { resolveSmartConfig } : { smartConfig: await resolveSmartConfig(this.checkOnly) };
-      const result = await runSmartCheck(this.targetOrg, { ...flags, ...binding },
-        plan => this.processDeployment(flags, currentGitBranch, username, plan),
-        async (report, context) => {
-          if (context.skipPost) setActionsPhaseScope('post-deploy', 'none');
-          this.checkOnly = !context.real;
-          await applyPromotionInheritedBehaviors(this.checkOnly);
-          if (this.checkOnly && !isMajorBranchCheckMode()) await buildCheckDeployCommitSummary();
-          const release = !!context.real && await isReleaseVersioningActive(currentGitBranch, { checkOnly: false }, this);
-          const metrics = await finishSmartCheck(report, context, this, username, this.targetOrg.getConnection(), release);
-          if (context.real) {
-            this.delta = context.delta;
-            await this.completeDeployment(currentGitBranch, username, !!context.quick, metrics, true, release, release);
-          }
-        }, undefined, undefined, isCI || isJenkins() ? { file: RUNNING_DEPLOYMENT_SIMULATION_FILE } : undefined,
-        5000, file => stageSmartStep(file, this, username, this.targetOrg.getConnection()));
-      if (result.deployId) uxLog('log', this, result.deployId + ' ' + result.deployStatus);
-      if (result.recoveryCommand) uxLog('warning', this, t('asyncJobPending') + ' ' + result.recoveryCommand);
-      return result;
-    }
-    if (this.checkOnly && !this.actionsOnlyPhase && !process.env.SFDX_DEPLOY_DEV_DEBUG) {
-      const username = this.targetOrg.getUsername();
-      if (!username) throw new SfError(t('asyncJobMissing'));
-      let prepared: SmartPlan;
-      let outputString = '';
-      const smartConfig = await resolveSmartConfig(this.checkOnly);
-      const result = await runSmartCheck(this.targetOrg, { ...flags, smartConfig }, async plan => {
-        prepared = plan;
-        return this.processDeployment(flags, currentGitBranch, username, plan);
-      }, async report => {
-        if (!prepared.finish) throw new SfError(t('asyncSmartUnsupported'));
-        outputString = await prepared.finish(report);
-      }, undefined, undefined, isCI || isJenkins() ? { file: RUNNING_DEPLOYMENT_SIMULATION_FILE } : undefined);
-      return { orgId: result.orgId, deployId: result.deployId, deployStatus: result.deployStatus, outputString };
-    }
-    if (!this.checkOnly && !this.actionsOnlyPhase) {
-      return runSmartForeground(this.targetOrg.getOrgId(), () => this.processDeployment(flags, currentGitBranch, targetUsername));
-    }
-    return this.processDeployment(flags, currentGitBranch, targetUsername);
-  }
-
-  private async processDeployment(flags: any, currentGitBranch: string | null, targetUsername: string, asyncPlan?: SmartPlan): Promise<AnyJson> {
-    const agentMode = flags.agent === true;
-    const deltaFromArgs = flags.delta || false;
-    const packageXml = flags.packagexml || null;
+    assertPromotionBranchIsNotDeployed(this, this.configInfo, this.checkOnly, currentGitBranch);
 
     // The plugins can prepare the local sources (ex: recompose decomposed metadata) before the
     // package.xml, the delta, the replacement rules and the deployment read them
@@ -890,10 +793,7 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
 
     await this.initTestLevelAndTestClasses(flags.testlevel, flags.runtests);
 
-    if (flags.async && !this.checkOnly && this.configInfo.installedPackages?.some(pkg => pkg.installDuringDeployments !== false)) {
-      throw new SfError(t('asyncSmartUnsupported'));
-    }
-    if (!flags.async || this.checkOnly) await this.handlePackages(targetUsername);
+    await this.handlePackages(targetUsername);
 
     // Compute commitsSummary and store it in globalThis.pullRequestData.commitsSummary
     // (a major branch check has no Pull Request, so no commits to summarize)
@@ -921,10 +821,7 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
       targetOrg: this.targetOrg,
       smartDeployOptions: this.smartDeployOptions,
     });
-    const preManifest = this.smartDeployOptions.preDestructiveChanges;
     await this.flowDeletion.prepare();
-    if (asyncPlan && !this.checkOnly && (this.flowDeletion.hasPostDeployDeletions ||
-      preManifest !== this.smartDeployOptions.preDestructiveChanges)) throw new SfError(t('asyncSmartUnsupported'));
 
     // Set smart deploy options
     await this.setAdditionalOptions(targetUsername);
@@ -962,25 +859,10 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
       this.testLevel,
       this.debugMode,
       this,
-      asyncPlan ? { ...this.smartDeployOptions, asyncPlan } : {
-        ...this.smartDeployOptions,
-        smartTarget: { org: this.targetOrg, agent: flags.agent, major: flags['major-branch-check'] },
-      }
+      { ...this.smartDeployOptions, reservation }
     );
 
-    if (asyncPlan?.args || asyncPlan?.quickValidation) return { orgId: this.targetOrg.getOrgId() };
-    await this.completeDeployment(currentGitBranch, targetUsername, quickDeploy, deploymentMetrics,
-      !this.checkOnly && deployXmlCount > 0, releaseVersioningActive, this.smartDeployOptions.deferSuccessPullRequestComment);
-    return {
-      orgId: this.targetOrg.getOrgId(),
-      deployId: deploymentMetrics.deployId ?? null,
-      deployStatus: deploymentMetrics.deployStatus ?? null,
-      outputString: messages.join('\n'),
-    };
-  }
-
-  private async completeDeployment(currentGitBranch: string | null, targetUsername: string, quickDeploy: boolean,
-    deploymentMetrics: DeploymentMetrics, deployExecuted: boolean, releaseVersioningActive: boolean, defer = false) {
+    const deployExecuted = !this.checkOnly && deployXmlCount > 0 ? true : false;
 
     // Set ListViews to scope Mine if defined in .sfdx-hardis.yml
     // A list view left on "Everything" is a nuisance, not a failed deployment: the metadata is in the
@@ -998,17 +880,17 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
     // Post-destructive Flow deletions. The metadata is in the org by now: a Flow that can not be
     // deleted turns the comment section and the notification into a warning, not the command into a failure.
     if (!this.checkOnly) {
-      await this.flowDeletion?.execute('post');
+      await this.flowDeletion.execute('post');
       // The branch declares releaseVersioning: tag the deployed commit before the comment and the
       // notification, which both show the version
       const releaseVersion = releaseVersioningActive
         ? await handlePostDeploymentReleaseVersion({ branch: currentGitBranch || '', org: this.targetOrg?.getConnection()?.instanceUrl || null, commandRef: this })
         : null;
-      if (defer) {
+      if (this.smartDeployOptions.deferSuccessPullRequestComment === true) {
         await GitProvider.managePostPullRequestComment(this.checkOnly);
       }
       await handlePostDeploymentNotifications(this.targetOrg, targetUsername, quickDeploy, this.delta, this.debugMode, "", deploymentMetrics, {
-        flowsNotDeleted: this.flowDeletion?.flowsNotDeleted ?? [],
+        flowsNotDeleted: this.flowDeletion.flowsNotDeleted,
         releaseVersion: releaseVersion ? { tag: releaseVersion.tag, final: releaseVersion.final } : null,
         metadataSkipped: this.metadataDeploymentSkipped,
       });
@@ -1018,7 +900,13 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
       // The development orgs that target this branch now miss what was just merged
       await updateDevOrgsAfterMerge(currentGitBranch || '', this);
     }
-
+    // Return result, with the job id of the last deployment so a caller can follow it in the org
+    return {
+      orgId: this.targetOrg.getOrgId(),
+      deployId: deploymentMetrics.deployId ?? null,
+      deployStatus: deploymentMetrics.deployStatus ?? null,
+      outputString: messages.join('\n'),
+    };
   }
 
   /**

@@ -99,28 +99,7 @@ orgInitSteps:
 - A failed step does not wait: its error is reported as is.
 - The work started by the sources of a scratch org taken from the pool is not a step: put the `waitFor` on the first step with `runAtPoolFill: false`.
 
-To wait for rows of the user that initializes the org, such as its own permission set or permission set license assignment, write `{{orgUsername}}` inside a quoted string of the query. Each check replaces it with the username of the org being initialized, in a synchronous run and on every `--resume`, so rows of another user never meet the condition:
-
-```yaml
-orgInitSteps:
-  - id: assign-access
-    label: Assign access to the deploying user
-    type: assign-permission-sets
-    parameters:
-      permissionSets:
-        - ExampleAccess
-    waitFor:
-      - soql: "SELECT Id FROM PermissionSetAssignment WHERE PermissionSet.Name = 'ExampleAccess' AND Assignee.Username = '{{orgUsername}}' LIMIT 1"
-        until: has-rows
-      - soql: "SELECT Id FROM PermissionSetLicenseAssign WHERE PermissionSetLicense.DeveloperName = 'ExampleUserPsl' AND Assignee.Username = '{{orgUsername}}' LIMIT 1"
-        until: has-rows
-```
-
-- Quotes and backslashes in the username are escaped, so the value always stays one string literal.
-- Queries without `{{orgUsername}}` run as written.
-- Without an org username, a condition with `{{orgUsername}}` fails at once, without a query.
-
-`waitFor` works the same on [deployment actions](salesforce-devops-work-on-user-story-deployment-actions.md#wait-for-an-org-condition), except `{{orgUsername}}`: deployment actions and `deploymentWaitFor` have no org initialization user, so such a condition fails at once.
+`waitFor` works the same on [deployment actions](salesforce-devops-work-on-user-story-deployment-actions.md#wait-for-an-org-condition).
 
 ### The scratch org definition
 

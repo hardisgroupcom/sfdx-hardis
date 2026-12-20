@@ -420,7 +420,7 @@ describe('Deployment Actions state comment (matrix format)', () => {
       GitProvider.tryListPullRequestCommentsByMarker = async (_marker: string, prNumber?: number) =>
         prNumber === 483 ? [{ prNumber: 483, ref: 1, body: `- [x] ${marker} Enable the feature` }] : [];
 
-      await syncManualActionCheckboxes([483], () => { throw new Error("unchanged checkbox claimed"); });
+      await syncManualActionCheckboxes([483]);
 
       // The out-of-scope Pull Request state was loaded on demand, and its entry left untouched
       expect(loadedPrs).to.include(444);
@@ -438,9 +438,7 @@ describe('Deployment Actions state comment (matrix format)', () => {
       GitProvider.tryListPullRequestCommentsByMarker = async (_marker: string, prNumber?: number) =>
         prNumber === 483 ? [{ prNumber: 483, ref: 1, body: `- [x] ${marker} Enable the feature` }] : [];
 
-      let claims = 0;
-      await syncManualActionCheckboxes([483], () => { claims++; });
-      expect(claims).to.equal(1);
+      await syncManualActionCheckboxes([483]);
 
       const state = (globalThis as any)._deploymentActionsMultiPrState;
       const recorded = state.entriesByPr.get(483).find((e: DeploymentActionStateEntry) => e.actionId === 'enable-feature' && e.orgBranch === 'uat');

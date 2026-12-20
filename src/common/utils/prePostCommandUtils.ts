@@ -15,7 +15,6 @@ import { getPromotionScopeDetails, getPullRequestScopedSfdxHardisConfig, getPull
 import { buildAlreadyPromotedMarkdown, buildInheritedBehaviorsMarkdown, getCarriedBy, getPromotionBranchConfig, isPromotionPullRequest } from './promotionBranchUtils.js';
 import { listMajorOrgs } from './orgConfigUtils.js';
 import { t } from './i18n.js';
-import { definitiveCompletionFailure } from './asyncJob.js';
 import { isMajorBranchCheckMode } from './majorBranchCheckUtils.js';
 import { ActionWhen, DEV_SANDBOXES_BRANCH_NAME, buildActionTargetBranchCandidates, evaluateActionBranchFilter, getEffectiveActionContext, getPrIdFromUserConfig, normalizeMovedFrom } from './actionUtils.js';
 // Re-exported: its callers import it from here
@@ -83,22 +82,17 @@ export function isDeploymentActionsDisabled(branchConfig: any): boolean {
   return getEnvVarBoolean('SFDX_HARDIS_DISABLE_DEPLOYMENT_ACTIONS') ?? (branchConfig?.disableDeploymentActions === true);
 }
 
-export async function executePrePostCommands(property: 'commandsPreDeploy' | 'commandsPostDeploy', options: { success: boolean, checkOnly: boolean, extraCommands?: any[]; claimActions?: () => void }) {
+export async function executePrePostCommands(property: 'commandsPreDeploy' | 'commandsPostDeploy', options: { success: boolean, checkOnly: boolean, extraCommands?: any[] }) {
   if (property === 'commandsPreDeploy') {
     pendingPreDeployManualActions.length = 0;
   }
   // The Pull Requests whose actions run are read from git: a checkout git refuses would skip them
-  try {
-    await GitProvider.assertGitRepositoryNotRefused();
-  } catch (error) {
-    if (property === 'commandsPostDeploy' && error instanceof Error) definitiveCompletionFailure(error);
-    throw error;
-  }
+  await GitProvider.assertGitRepositoryNotRefused();
   await executeDeploymentActionsOfPhase(property, options);
   // A validation job stops right after its pre-deployment actions while one of its pre-deployment
   // manual actions is not done: no point checking a deployment that cannot be merged yet
   if (property === 'commandsPreDeploy' && options.checkOnly) {
-    await failOnPendingPreDeployManualActions(options.claimActions);
+    await failOnPendingPreDeployManualActions();
   }
 }
 
@@ -118,7 +112,7 @@ export function isDraftPullRequest(pr: Pick<CommonPullRequestInfo, 'title' | 'is
  */
 const pendingPreDeployManualActions: PrePostCommand[] = [];
 
-async function executeDeploymentActionsOfPhase(property: 'commandsPreDeploy' | 'commandsPostDeploy', options: { success: boolean, checkOnly: boolean, extraCommands?: any[]; claimActions?: () => void }) {
+async function executeDeploymentActionsOfPhase(property: 'commandsPreDeploy' | 'commandsPostDeploy', options: { success: boolean, checkOnly: boolean, extraCommands?: any[] }) {
   const actionLabel = t(property === 'commandsPreDeploy' ? 'preDeploymentActionsLabel' : 'postDeploymentActionsLabel');
   const branchConfig = await getConfig('branch');
   const deployWhen: ActionWhen = property === 'commandsPreDeploy' ? 'pre-deploy' : 'post-deploy';
@@ -149,20 +143,14 @@ async function executeDeploymentActionsOfPhase(property: 'commandsPreDeploy' | '
   // not absent, unknown. Continuing would deploy and then report "no action
   // defined", so a data load or a post-deployment script silently never runs and
   // the job is still green. That is the worst outcome available, so it throws.
-  // A draft file can cause a comment to be posted before the read-only lookup.
-  let draftCheckComplete = false;
   try {
-    const draftFailure = await checkForDraftCommandsFile(options.checkOnly, options.success, options.claimActions);
-    draftCheckComplete = true;
-    if (draftFailure) throw draftFailure;
-    await completeWithCommandsFromPullRequests(property, commands, options.checkOnly);
+    await completeWithCommandsFromPullRequests(property, commands, options.checkOnly, options.success);
   } catch (e) {
     uxLog("error", this, c.red(`[DeploymentActions] ${t('deploymentActionsLookupFailed', { actionLabel, message: (e as Error).message })}`));
     uxLog("log", this, c.grey((e as Error).stack || ''));
-    const failure = new SfError(
+    throw new SfError(
       `[DeploymentActions] ${t('deploymentActionsLookupFailed', { actionLabel, message: (e as Error).message })}`
     );
-    throw deployWhen === 'post-deploy' && draftCheckComplete ? definitiveCompletionFailure(failure) : failure;
   }
   // An action moved to a fix Pull Request runs from there only
   const keptCommands = dropActionsMovedToAnotherPullRequest(commands);
@@ -197,7 +185,7 @@ async function executeDeploymentActionsOfPhase(property: 'commandsPreDeploy' | '
       if (allPrsForSync.length > 0) {
         try {
           await loadDeploymentActionsState(allPrsForSync);
-          await syncManualActionCheckboxes(allPrsForSync, options.claimActions);
+          await syncManualActionCheckboxes(allPrsForSync);
         } catch (e) {
           uxLog("warning", this, c.yellow('[DeploymentActions] ' + t('deploymentActionsCheckboxSyncError', { message: (e as Error).message })));
         }
@@ -259,7 +247,7 @@ async function executeDeploymentActionsOfPhase(property: 'commandsPreDeploy' | '
       replayOutputsOfActionsRunInAnotherJob(allPrNumbers, orgBranchName, commands);
     }
     try {
-      await syncManualActionCheckboxes(allPrNumbers, options.claimActions);
+      await syncManualActionCheckboxes(allPrNumbers);
     } catch (e) {
       uxLog("warning", this, c.yellow('[DeploymentActions] ' + t('deploymentActionsCheckboxSyncError', { message: (e as Error).message })));
     }
@@ -273,14 +261,7 @@ async function executeDeploymentActionsOfPhase(property: 'commandsPreDeploy' | '
     targetBranch: orgBranchName,
   });
 
-  // A provider can turn an interrupted request or a batch timeout into a normal
-  // failed result. Even an earlier successful command may have detached work.
-  let possibleWrite = false;
   const runContext: SingleActionRunContext = {
-    claimActions: options.claimActions,
-    onActionExecuted: (cmd) => {
-      if (cmd.result?.dryRun !== true && cmd.result?.statusCode !== 'manual') possibleWrite = true;
-    },
     checkOnly: options.checkOnly,
     deployWhen,
     orgBranchName,
@@ -304,7 +285,6 @@ async function executeDeploymentActionsOfPhase(property: 'commandsPreDeploy' | '
       // Only post-deploy actions can be retried: a pre-deploy failure stops the whole deployment,
       // and the next one runs them all again
       if (hasGitProvider && !options.checkOnly && deployWhen === 'post-deploy') {
-        options.claimActions?.();
         await recordStoppedActions(cmd, stoppedCommands, {
           orgBranchName,
           currentPrNumber,
@@ -348,17 +328,13 @@ async function executeDeploymentActionsOfPhase(property: 'commandsPreDeploy' | '
         status: 'invalid',
       });
       setPullRequestData(prData);
-      options.claimActions?.();
       await GitProvider.managePostPullRequestComment(options.checkOnly);
-      const failure = new SfError(`One or more ${actionLabel} have failed. See logs for more details.`);
-      throw deployWhen === 'post-deploy' && !possibleWrite ? definitiveCompletionFailure(failure) : failure;
+      throw new SfError(`One or more ${actionLabel} have failed. See logs for more details.`);
     }
   }
 }
 
 export interface SingleActionRunContext {
-  claimActions?: () => void;
-  onActionExecuted?: (cmd: PrePostCommand) => void;
   checkOnly: boolean;
   deployWhen: ActionWhen;
   orgBranchName: string;
@@ -529,7 +505,6 @@ export async function runSingleDeploymentAction(cmd: PrePostCommand, ctx: Single
           // If the action label changed, update it in the PR comment.
           if (existingEntry.actionLabel !== cmd.label) {
             const sourcePr = cmd.pullRequest?.idNumber || ctx.currentPrNumber;
-            ctx.claimActions?.();
             upsertActionInState({ ...existingEntry, actionLabel: cmd.label }, sourcePr);
             await persistDeploymentActionsState();
           }
@@ -556,9 +531,7 @@ export async function runSingleDeploymentAction(cmd: PrePostCommand, ctx: Single
   if (!skipAction) {
     // Run command
     uxLog("action", this, c.cyan(`[DeploymentActions] Running action ${describeActionWithPr(cmd)}`));
-    ctx.claimActions?.();
     await executeAction(cmd);
-    ctx.onActionExecuted?.(cmd);
     // Display the failure details right where they happen, so the reason is next to the failure
     // in the job log instead of being buried in the PR comment (or lost entirely).
     if (cmd.result?.statusCode === "failed") {
@@ -749,7 +722,6 @@ async function recordActionOutcomeInState(cmd: PrePostCommand, ctx: SingleAction
   const status = getRecordedActionStatus(cmd);
   // A manual action reached from a workstation was not run by a job: no job id to show
   const reachedByHand = status === 'manual' && !isCI;
-  ctx.claimActions?.();
   upsertActionInState({
     actionId: cmd.id,
     actionLabel: cmd.label,
@@ -1068,7 +1040,8 @@ function pullRequestsLabel(count: number): string {
   return `${count} Pull ${count === 1 ? 'Request' : 'Requests'}`;
 }
 
-async function completeWithCommandsFromPullRequests(property: 'commandsPreDeploy' | 'commandsPostDeploy', commands: PrePostCommand[], checkOnly: boolean) {
+async function completeWithCommandsFromPullRequests(property: 'commandsPreDeploy' | 'commandsPostDeploy', commands: PrePostCommand[], checkOnly: boolean, deploySuccess: boolean) {
+  await checkForDraftCommandsFile(property, checkOnly, deploySuccess);
   const pullRequests = await listAllPullRequestsForCurrentScope(checkOnly);
   for (const pr of pullRequests) {
     // Check if there is a .sfdx-hardis.PULL_REQUEST_ID.yml file in the PR
@@ -1137,7 +1110,7 @@ function collectSourcePrNumbers(commands: PrePostCommand[], currentPrNumber: num
   return [...prNumbers];
 }
 
-async function checkForDraftCommandsFile(checkOnly: boolean, deploySuccess: boolean, claimActions?: () => void) {
+async function checkForDraftCommandsFile(property: 'commandsPreDeploy' | 'commandsPostDeploy', checkOnly: boolean, deploySuccess: boolean) {
   const prConfigFileName = path.join("scripts", "actions", `.sfdx-hardis.draft.yml`);
   if (fs.existsSync(prConfigFileName)) {
     let suggestedFileName = ".sfdx-hardis.PULL_REQUEST_ID.yml (ex: .sfdx-hardis.123.yml)";
@@ -1163,12 +1136,10 @@ To assign it, rename .sfdx-hardis.draft.yml into ${suggestedFileName}.
       prData = Object.assign(prData, { title: "❌ Error: Draft deployment actions file found", status: 'invalid' });
     }
     setPullRequestData(prData);
-    claimActions?.();
     await GitProvider.managePostPullRequestComment(checkOnly);
     uxLog("error", this, c.red(`[DeploymentActions] ${errorMessage}`));
-    return new SfError(`Draft commands file ${prConfigFileName} found. Please assign it to a Pull Request or delete it before proceeding.`);
+    throw new SfError(`Draft commands file ${prConfigFileName} found. Please assign it to a Pull Request or delete it before proceeding.`);
   }
-  return null;
 }
 
 async function executeAction(cmd: PrePostCommand): Promise<void> {
@@ -1212,7 +1183,7 @@ function manageResultMarkdownBody(property: 'commandsPreDeploy' | 'commandsPostD
  * Request be merged without it. Not on a draft Pull Request, still being worked on. Off by default:
  * turned on with failValidationOnPendingManualActions: true.
  */
-async function failOnPendingPreDeployManualActions(claimActions?: () => void): Promise<void> {
+async function failOnPendingPreDeployManualActions(): Promise<void> {
   if (pendingPreDeployManualActions.length === 0) {
     return;
   }
@@ -1241,7 +1212,6 @@ async function failOnPendingPreDeployManualActions(claimActions?: () => void): P
     status: 'invalid',
   });
   setPullRequestData(prData);
-  claimActions?.();
   await GitProvider.managePostPullRequestComment(true);
   throw new SfError(t('pendingManualActionsBlockValidation', { count: pendingPreDeployManualActions.length, orgBranch }));
 }

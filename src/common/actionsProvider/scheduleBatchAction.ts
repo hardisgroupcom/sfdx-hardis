@@ -1,4 +1,3 @@
-import { actionConnection } from '../utils/deployHookTarget.js';
 import { Connection } from '@salesforce/core';
 import { ActionsProvider, ActionResult, PrePostCommand, buildActionOutput, ActionParameterDescription } from './actionsProvider.js';
 import { createTempDir, execCommand, uxLog } from '../utils/index.js';
@@ -66,7 +65,7 @@ export class ScheduleBatchAction extends ActionsProvider {
     const jobName = (cmd.parameters?.jobName as string) || `${className}_Schedule`;
     const targetOrgFlag = this.customUsernameToUse ? ` --target-org ${this.customUsernameToUse}` : '';
 
-    const conn: Connection = actionConnection();
+    const conn: Connection = globalThis.jsForceConn;
 
     // 1. Verify the Apex class exists and implements Schedulable
     uxLog('log', this, c.grey(`[DeploymentActions] ${t('scheduleBatchVerifyingClass', { className })}`));

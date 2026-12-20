@@ -59,6 +59,8 @@ export interface ApplyReplacementRulesOptions {
   write: boolean;
   // With write: keep the changed files, no backup and no restore (hardis:project:replacement:apply)
   persist?: boolean;
+  // Share the deployment backup with temporary Quick Actions.
+  backup?: ReplacementFileBackup;
   // Only the rules whose result is the same for every org (engine/permanentRules.ts): no target
   // branch, no API version, no org
   permanent?: boolean;
@@ -93,7 +95,7 @@ export async function applyReplacementRules(options: ApplyReplacementRulesOption
       uxLog('warning', commandThis, c.yellow(t('replacementRulesRecovered', { count: recovered })));
     }
   }
-  const backup = new ReplacementFileBackup();
+  const backup = options.backup ?? new ReplacementFileBackup();
   const session: ReplacementRulesSession = {
     report: { target: { targetBranch: options.targetBranch, label: '', apiVersion: null }, results: [], warnings: [], appliedRules: [] },
     restore: () => {

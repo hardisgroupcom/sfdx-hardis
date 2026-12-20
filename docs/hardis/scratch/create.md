@@ -64,14 +64,6 @@ Use `sf hardis:scratch:create --create-only --skip-hardis-hooks --alias fresh-te
 
 The project and environment Dev Hub aliases must resolve to the same username. Neither default may name the new alias. Configured pools, snapshots, initialization steps or command hooks are incompatible. Salesforce Core writes a local resume record after submission, including the definition, hub and alias. It removes the record on success. A failure may leave recovery data, authentication or an alias behind. Preserve these records and check the Dev Hub manually before retrying. Hardis never retries or deletes the org in this mode.
 
-### Signup recovery
-
-By default, Hardis submits signup and waits for completion. To recover an ordinary pending signup, repeat the original options with **--alias**, **--resume** and the saved **--job-id**. Keep the same definition and Dev Hub. Pool and force-new options cannot be used for recovery.
-
-### Asynchronous create-only signup
-
-Add `--async` to the create-only example to submit once. Replace it with `--resume` in the same checkout with the same alias and Dev Hub to check once. Pass `--job-id` with `--resume` to confirm the saved signup ID. If Hardis did not save the ID, compare the signup in the Dev Hub with your local records manually. Do not supply an ID, remove the lock or resubmit. Keep the local Salesforce CLI cache. An Active signup still needs native authorization and settings deployment, which can take time. Only use the org after a successful resume.
-
 ### Agent Mode
 
 Supports non-interactive execution with `--agent`:
@@ -100,15 +92,12 @@ _The scratch org helios-HEL-42 is created from the Dev Hub and initialized with 
 |:----------------------|:-------:|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------|:-------:|:--------:|:-------:|
 | agent                 | boolean | Run in non-interactive mode for agents and automation                                                                                                              |         |          |         |
 | alias<br/>-a          | option  | Alias for the new org. Required with --create-only. In normal creation it takes precedence over SCRATCH_ORG_ALIAS and the saved alias. Cannot be used with --pool. |         |          |         |
-| async                 | boolean | Submit a create-only signup once and return its ID without waiting                                                                                                 |         |          |         |
 | create-only           | boolean | Create a fresh one-day org without Hardis initialization                                                                                                           |         |          |         |
 | debug<br/>-d          | boolean | Activate debug mode (more logs)                                                                                                                                    |         |          |         |
 | flags-dir             | option  | Import flag values from a directory.                                                                                                                               |         |          |         |
 | forcenew<br/>-n       | boolean | If an existing scratch org exists, do not reuse it but create a new one                                                                                            |         |          |         |
-| job-id                | option  | Confirm the saved scratch signup ID                                                                                                                                |         |          |         |
 | json                  | boolean | Format output as json.                                                                                                                                             |         |          |         |
 | pool                  | boolean | Creates the scratch org for a scratch org pool                                                                                                                     |         |          |         |
-| resume                | boolean | Check a signup once. For ordinary timeouts supply the same --alias, --job-id and Dev Hub.                                                                          |         |          |         |
 | skip-hardis-hooks     | boolean | Skip the Hardis lifecycle hooks for this run. Pass it on the command line.                                                                                         |         |          |         |
 | skipauth              | boolean | Skip authentication check when a default username is required                                                                                                      |         |          |         |
 | target-dev-hub<br/>-v | option  | Username or alias of the Dev Hub org. Not required if the `target-dev-hub` configuration variable is already set.                                                  |         |   true   |         |

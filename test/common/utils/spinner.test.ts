@@ -1,4 +1,5 @@
 import { expect } from 'chai';
+import { importOutsideCi } from '../../helpers/importOutsideCi.js';
 import { Writable } from 'stream';
 import { createSpinner, Spinner } from '../../../src/common/utils/spinner.js';
 
@@ -21,7 +22,6 @@ describe('Spinner', () => {
   beforeEach(() => {
     previousCi = process.env.CI;
     previousTerm = process.env.TERM;
-    delete process.env.CI;
     delete process.env.TERM;
   });
 
@@ -59,7 +59,8 @@ describe('Spinner', () => {
 
   it('animates on a TTY and clears the line on completion', async () => {
     const { stream, output } = fakeStream(true);
-    const spinner = createSpinner({ text: 'Loading', stream, interval: 5 }).start();
+    const interactive = await importOutsideCi<typeof import('../../../src/common/utils/spinner.js')>('common/utils/spinner.js');
+    const spinner = interactive.createSpinner({ text: 'Loading', stream, interval: 5 }).start();
     expect(spinner.isSpinning).to.equal(true);
     await new Promise((resolve) => setTimeout(resolve, 30));
     spinner.text = 'Loading more';

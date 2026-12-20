@@ -1,4 +1,3 @@
-import { actionConnection } from '../utils/deployHookTarget.js';
 import { AuthInfo, Connection, SfError } from '@salesforce/core';
 import c from 'chalk';
 import { ActionsProvider, ActionParameterDescription, ActionResult, PrePostCommand } from './actionsProvider.js';
@@ -96,7 +95,7 @@ export abstract class AgentActionBase extends ActionsProvider {
       const authInfo = await AuthInfo.create({ username: this.customUsernameToUse });
       return Connection.create({ authInfo });
     }
-    return actionConnection();
+    return globalThis.jsForceConn;
   }
 
   protected logSuccess(message: string, outputLines: string[]): void {

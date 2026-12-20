@@ -1,4 +1,3 @@
-import { deployHookUsername } from '../utils/deployHookTarget.js';
 import { ActionsProvider, ActionResult, PrePostCommand, buildActionOutput, ActionParameterDescription } from './actionsProvider.js';
 import { execCommand, getCurrentGitBranch, isCI, uxLog } from '../utils/index.js';
 import { AuthOrgOptions, authOrg, safeDeleteAuthTempFile } from '../utils/authUtils.js';
@@ -74,9 +73,10 @@ export class CommandAction extends ActionsProvider {
   // file path (even if login threw, so a partially created file is still cleaned up), or null.
   private async reauthKeepingCertFile(): Promise<string | null> {
     const authOptions: AuthOrgOptions = { checkAuth: true, keepCertFile: true };
-    const username = this.customUsernameToUse || deployHookUsername();
-    if (username) {
-      authOptions.forceUsername = username;
+    if (this.customUsernameToUse) {
+      // The command already targets this user via an explicit --target-org, so keep the
+      // existing default org untouched.
+      authOptions.forceUsername = this.customUsernameToUse;
       authOptions.setDefault = false;
     } else {
       // No explicit target org on the command: re-authenticate as the default org so the

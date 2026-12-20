@@ -1,12 +1,11 @@
 /* jscpd:ignore-start */
-import { AsyncCommand } from '../../../common/utils/asyncCommand.js';
-import { Flags, requiredHubFlagWithDeprecations } from '@salesforce/sf-plugins-core';
-import { AuthInfo, Config, ConfigAggregator, Messages, Org, scratchOrgCreate, scratchOrgResume, SfError, StateAggregator } from '@salesforce/core';
+import { SfCommand, Flags, requiredHubFlagWithDeprecations } from '@salesforce/sf-plugins-core';
+import { AuthInfo, ConfigAggregator, Messages, Org, scratchOrgCreate, SfError, StateAggregator } from '@salesforce/core';
 import { Duration } from '@salesforce/kit';
-import { asyncScratchCreate, ScratchMode, ScratchSignupRejected } from '../../../common/utils/asyncScratchCreate.js';
 import { AnyJson } from '@salesforce/ts-types';
 import c from 'chalk';
 import { hasSkipHardisHooksFlag } from '../../../hooks/skipHardisHooks.js';
+import { assert } from 'console';
 import fs from '../../../common/utils/fsUtils.js';
 import { dateHelper } from '../../../common/utils/dateHelper.js';
 import * as os from 'os';
@@ -87,6 +86,17 @@ function resolveAliasUsername(aliases: Record<string, string | undefined>, name:
   return Object.hasOwn(aliases, name) ? aliases[name] : name;
 }
 
+// Only these CLI diagnostics come from an explicit Dev Hub signup failure.
+export function signupRejected(result: any): boolean {
+  try {
+    const error = JSON.parse(result.error.stdout);
+    return error.status > 0 && error.status === result.error.code &&
+      ['RemoteOrgSignupFailed', 'signupFailedUnknown'].includes(error.name);
+  } catch {
+    return false;
+  }
+}
+
 // Minutes the create-only signup is waited for: the same as the --wait of normal creation
 function scratchOrgWaitMinutes(): number {
   return Number(process.env.SCRATCH_ORG_WAIT || 15);
@@ -104,24 +114,16 @@ function createOnlyError(key: string, error: unknown, signup = false): SfError {
   return new SfError(cause ? `${t(key)}\n${cause}` : t(key));
 }
 
-// Overlapping Core calls use the same connected app. Restore it after the last call,
-// without holding a lock or keeping the override during status polling.
-let signupCalls = 0;
-let previous: Record<string, string | undefined>;
-async function withSignupEnv<T>(call: () => Promise<T>): Promise<T> {
-  if (signupCalls++ === 0) {
-    const vars = getScratchSignupEnv();
-    previous = Object.fromEntries(Object.keys(vars).map((key) => [key, process.env[key]]));
-    Object.assign(process.env, vars);
-  }
+// Sets environment variables for the duration of a call, then puts back the previous values
+async function withEnv<T>(vars: Record<string, string>, call: () => Promise<T>): Promise<T> {
+  const previous = Object.fromEntries(Object.keys(vars).map((key) => [key, process.env[key]]));
+  Object.assign(process.env, vars);
   try {
     return await call();
   } finally {
-    if (--signupCalls === 0) {
-      for (const [key, value] of Object.entries(previous)) {
-        if (value === undefined) delete process.env[key];
-        else process.env[key] = value;
-      }
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[key];
+      else process.env[key] = value;
     }
   }
 }
@@ -174,7 +176,7 @@ export function scratchOrgIdentity(info: any): Pick<ScratchCreateResult, 'scratc
   };
 }
 
-export default class ScratchCreate extends AsyncCommand {
+export default class ScratchCreate extends SfCommand<any> {
   public static title = 'Create and initialize scratch org';
 
   public static description = `
@@ -234,14 +236,6 @@ Use \`sf hardis:scratch:create --create-only --skip-hardis-hooks --alias fresh-t
 
 The project and environment Dev Hub aliases must resolve to the same username. Neither default may name the new alias. Configured pools, snapshots, initialization steps or command hooks are incompatible. Salesforce Core writes a local resume record after submission, including the definition, hub and alias. It removes the record on success. A failure may leave recovery data, authentication or an alias behind. Preserve these records and check the Dev Hub manually before retrying. Hardis never retries or deletes the org in this mode.
 
-### Signup recovery
-
-By default, Hardis submits signup and waits for completion. To recover an ordinary pending signup, repeat the original options with **--alias**, **--resume** and the saved **--job-id**. Keep the same definition and Dev Hub. Pool and force-new options cannot be used for recovery.
-
-### Asynchronous create-only signup
-
-Add \`--async\` to the create-only example to submit once. Replace it with \`--resume\` in the same checkout with the same alias and Dev Hub to check once. Pass \`--job-id\` with \`--resume\` to confirm the saved signup ID. If Hardis did not save the ID, compare the signup in the Dev Hub with your local records manually. Do not supply an ID, remove the lock or resubmit. Keep the local Salesforce CLI cache. An Active signup still needs native authorization and settings deployment, which can take time. Only use the org after a successful resume.
-
 ### Agent Mode
 
 Supports non-interactive execution with \`--agent\`:
@@ -266,19 +260,6 @@ In agent mode:
   // public static args = [{name: 'file'}];
 
   public static flags: any = {
-    async: Flags.boolean({
-      description: t('asyncScratchSubmit'),
-      dependsOn: ['create-only'],
-      exclusive: ['resume'],
-    }),
-    resume: Flags.boolean({
-      description: t('asyncScratchResume'),
-      exclusive: ['async'],
-    }),
-    'job-id': Flags.string({
-      description: t('asyncScratchJobId'),
-      dependsOn: ['resume'],
-    }),
     'create-only': Flags.boolean({
       description: t('scratchCreateOnly'),
       exclusive: ['flags-dir', 'pool', 'forcenew', 'websocket', 'skipauth', 'debug'],
@@ -359,9 +340,7 @@ In agent mode:
     }
     const { flags } = await this.parse(ScratchCreate);
     // A flags directory is expanded only after hooks run. Never fall through to normal creation.
-    if (flags['create-only'] || flags.async || (flags.resume
-      ? !flags.alias || flags.pool || flags.forcenew || !/^2SR[a-zA-Z0-9]{12}([a-zA-Z0-9]{3})?$/.test(flags['job-id'] ?? '')
-      : flags['job-id'] !== undefined)) {
+    if (flags['create-only']) {
       throw new SfError(t('scratchCreateOnlyInvalid'));
     }
     // Same rule for the hooks flag: a value that only came from a flags file arrived after the hooks ran.
@@ -477,7 +456,7 @@ In agent mode:
           c.grey({ result: this.scratchOrgFromPool })
         );
         await addScratchOrgToPool(this.scratchOrgFromPool, { position: 'first' });
-      } else if (isCI && this.scratchOrgUsername && !flags.resume) {
+      } else if (isCI && this.scratchOrgUsername) {
         await execCommand(`sf org delete scratch --no-prompt --target-org ${this.scratchOrgUsername}`, this, {
           fail: false,
           output: true,
@@ -487,14 +466,6 @@ In agent mode:
       throw e;
     }
 
-    if (this.createdNewOrg) {
-      if (await this.isolatedAliasOwner(this.scratchOrgAlias) !== this.scratchOrgUsername) {
-        throw new SfError(t('scratchCreateOnlyCreated'));
-      }
-      const config = await Config.create(Config.getDefaultOptions(false));
-      config.set('target-org', this.scratchOrgAlias);
-      await config.write();
-    }
     // Show password to user
     if (this.scratchOrgPassword) {
       uxLog(
@@ -599,15 +570,12 @@ In agent mode:
     }
     uxLog("log", this, c.grey(t('projectScratchDef') + JSON.stringify(this.projectScratchDef, null, 2)));
     const projectScratchDefLocal = `./config/user/project-scratch-def-${this.scratchOrgAlias}.json`;
-    let definition = this.projectScratchDef;
-    if (!flags.resume) {
-      await fs.ensureDir(path.dirname(projectScratchDefLocal));
-      await fs.writeFile(projectScratchDefLocal, JSON.stringify(definition, null, 2));
-      WebSocketClient.sendReportFileMessage(projectScratchDefLocal, t('scratchOrgDefinition'), "report");
-    }
+    await fs.ensureDir(path.dirname(projectScratchDefLocal));
+    await fs.writeFile(projectScratchDefLocal, JSON.stringify(this.projectScratchDef, null, 2));
+    WebSocketClient.sendReportFileMessage(projectScratchDefLocal, t('scratchOrgDefinition'), "report");
 
     // Check current scratch org
-    const orgListResult = flags.resume ? null : await execSfdxJson('sf org list', this);
+    const orgListResult = await execSfdxJson('sf org list', this);
     const hubOrgUsername = flags['target-dev-hub'].getUsername();
     const matchingScratchOrgs =
       orgListResult?.result?.scratchOrgs?.filter((org: any) => {
@@ -621,8 +589,7 @@ In agent mode:
       return;
     }
     // After the reuse check: a reused scratch org was not created from a snapshot and gets the full initialization
-    if (flags.resume) this.snapshot = await this.resolveSnapshot(flags);
-    else await this.takeOrgSource(flags);
+    await this.takeOrgSource(flags);
     // The steps of this job's own config first: on a pool fill the snapshot branch is this branch, and a step that
     // cannot run must fail the job here, not first drop the snapshot. An org taken from the pool runs no new step
     if (!this.scratchOrgFromPool) {
@@ -632,8 +599,7 @@ In agent mode:
     if (this.snapshot) {
       const { scratchDef, droppedKeys } = buildSnapshotScratchDef(this.projectScratchDef, this.snapshot.name);
       uxLog("action", this, c.cyan(t('creatingScratchOrgFromSnapshot', { snapshot: c.green(this.snapshot.name), droppedKeys: droppedKeys.join(', ') || '-' })));
-      definition = scratchDef;
-      if (!flags.resume) await fs.writeFile(projectScratchDefLocal, JSON.stringify(definition, null, 2));
+      await fs.writeFile(projectScratchDefLocal, JSON.stringify(scratchDef, null, 2));
     }
     if (this.scratchOrgFromPool) {
       this.scratchOrgAlias = this.scratchOrgFromPool.scratchOrgAlias;
@@ -668,33 +634,45 @@ In agent mode:
     // definition, and a mistake found now does not cost a scratch org
     await this.checkScratchOrgDefinition();
 
+    // Fix @salesforce/cli bug: remove shape.zip if found
+    const tmpShapeFolder = path.join(os.tmpdir(), 'shape');
+    if (fs.existsSync(tmpShapeFolder) && this.pool === false) {
+      await fs.remove(tmpShapeFolder);
+      uxLog("log", this, c.grey(t('deleted') + tmpShapeFolder));
+    }
+
     // Create new scratch org
     uxLog("action", this, c.cyan(t('creatingNewScratchOrg')));
-    const hub = flags['target-dev-hub'] && this.devHubAlias === flags['target-dev-hub'].getUsername()
-      ? flags['target-dev-hub'] : await Org.create({ aliasOrUsername: this.devHubAlias });
-    if (flags.resume && hub.getUsername() !== hubOrgUsername) throw new SfError(t('scratchCreateOnlyInvalid'));
+    const waitTime = process.env.SCRATCH_ORG_WAIT || '15';
+    const createCommand =
+      'sf org create scratch --set-default ' +
+      `--definition-file ${projectScratchDefLocal} ` +
+      `--alias ${this.scratchOrgAlias} ` +
+      '--async ' +
+      `--target-dev-hub ${this.devHubAlias} ` +
+      `--duration-days ${this.scratchOrgDuration}`;
     const runCreateCommand = async () => {
-      try {
-        const created = await this.signupAndWait(hub, this.scratchOrgAlias, definition, true, flags['job-id']);
-        if (!created.username || created.authFields?.username !== created.username ||
-          created.authFields.devHubUsername !== hub.getUsername()) throw new SfError(t('scratchCreateOnlyCreated'));
-        return { status: 0, result: redactSignupResult(created), errorMessage: '' };
-      } catch (error) {
-        // Only a confirmed terminal rejection can trigger the snapshot fallback.
-        if (flags.resume || !(error instanceof ScratchSignupRejected)) throw error;
-        return { status: 1, result: null, errorMessage: error.message };
-      }
+      const options = { fail: false, output: false, debug: this.debugMode, env: getScratchSignupEnv() };
+      const submitted = await execSfdxJson(createCommand, this, options);
+      if (submitted?.status !== 0) return submitted;
+      const id = submitted.result?.scratchOrgInfo?.Id;
+      if (!/^2SR[a-zA-Z0-9]{12}([a-zA-Z0-9]{3})?$/.test(id)) throw new SfError(t('scratchCreateOnlyUncertain'));
+      const resume = `sf org resume scratch --job-id ${id}`;
+      uxLog('action', this, resume);
+      const result = await execSfdxJson(`${resume} --wait ${waitTime}`, this, options);
+      if (result?.status === 0 && result.result?.scratchOrgInfo?.Id === id && result.result.username) return result;
+      if (signupRejected(result)) return result;
+      throw new SfError(t('scratchCreateOnlyUncertain') + ' ' + resume);
     };
     let createResult = await runCreateCommand();
     // A resolved snapshot can be pruned or expire between its lookup and the signup: then create an empty scratch org
-    if ((!createResult || createResult.status !== 0 || !createResult.result) && this.snapshot?.sha && isSnapshotSignupRetryable(createResult)) {
+    if (this.snapshot?.sha && signupRejected(createResult) && isSnapshotSignupRetryable(createResult)) {
       const error = getSnapshotSignupError(createResult);
       uxLog("log", this, c.grey(String(createResult?.errorMessage ?? JSON.stringify(createResult))));
       uxLog("warning", this, c.yellow(error
         ? t('scratchSnapshotSignupRetry', { name: this.snapshot.name, error })
         : t('scratchSnapshotSignupRetryNoDetail', { name: this.snapshot.name })));
       this.snapshot = null;
-      definition = this.projectScratchDef;
       await fs.writeFile(projectScratchDefLocal, JSON.stringify(this.projectScratchDef, null, 2));
       createResult = await runCreateCommand();
     }
@@ -703,8 +681,8 @@ In agent mode:
       uxLog("error", this, this.buildScratchCreateErrorMessage(createResult));
       throw new SfError('Scratch org creation failed');
     }
+    assert(createResult.status === 0 && createResult.result, this.buildScratchCreateErrorMessage(createResult));
     this.scratchOrgInfo = createResult.result;
-    this.createdNewOrg = true;
     this.scratchOrgUsername = this.scratchOrgInfo.username;
     await setConfig('user', {
       scratchOrgAlias: this.scratchOrgAlias,
@@ -768,7 +746,7 @@ In agent mode:
       }
     }
     // Open scratch org for user (in CI and container mode, log the link instead)
-    await openOrgInBrowser(this, { username: this.scratchOrgUsername, debug: this.debugMode });
+    await openOrgInBrowser(this, { debug: this.debugMode });
     uxLog(
       "action",
       this,
@@ -876,62 +854,12 @@ In agent mode:
   }
 
   protected signup = scratchOrgCreate;
-  protected resumeSignup = scratchOrgResume;
-  protected scratchJobRoot?: string;
-  private createdNewOrg = false;
-
-  private submitSignup(hub: Org, alias: string, orgConfig: Record<string, unknown>, ordinary: boolean, minutes = 0) {
-    return withSignupEnv(() => this.signup({
-      hubOrg: hub, alias, orgConfig, setDefault: false, retry: 0,
-      durationDays: ordinary ? Number(this.scratchOrgDuration) : 1, wait: Duration.minutes(minutes),
-    }));
-  }
-
-  protected async signupAndWait(hub: Org, alias: string, orgConfig: Record<string, unknown>, ordinary: boolean, jobId?: string) {
-    const waitMinutes = scratchOrgWaitMinutes();
-    const duration = ordinary ? Number(this.scratchOrgDuration) : 1;
-    if (!Number.isInteger(duration) || duration < 1 || duration > 30) throw new SfError(t('asyncScratchDuration'));
-    const submit = (minutes: number) => this.submitSignup(hub, alias, orgConfig, ordinary, minutes);
-    // Older hub adapters without an org identity cannot safely scope a resumable job.
-    if (typeof hub.getOrgId !== 'function') {
-      if (jobId !== undefined) throw new SfError(t('scratchCreateOnlyInvalid'));
-      return submit(waitMinutes);
-    }
-    let result: Awaited<ReturnType<typeof scratchOrgCreate>> | undefined;
-    let limited = false;
-    try {
-      const outcome = await asyncScratchCreate({
-        waitMinutes, resume: jobId !== undefined, 'job-id': jobId,
-        ordinary: ordinary ? {
-          definition: orgConfig, duration, aliasOwner: () => this.isolatedAliasOwner(alias),
-          setup: [this.pool, this.snapshot, this.snapshotConfig, this.configInfo, this.projectScratchDef, isCI, process.env[SCRATCH_SNAPSHOT_DISABLED_ENV]],
-        } : undefined,
-      }, hub, alias,
-        async () => {
-          try {
-            return (await submit(0)).scratchOrgInfo?.Id ?? '';
-          } catch (error) {
-            limited = error instanceof Error && (error.name === 'LIMIT_EXCEEDED' || error.message.includes('LIMIT_EXCEEDED'));
-            throw error;
-          }
-        },
-        async (created) => { result = created; }, this.scratchJobRoot,
-        (id, wait) => withSignupEnv(() => this.resumeSignup(id, wait)));
-      if (!outcome.done) throw new SfError(`${t('asyncJobPending')} --resume --job-id ${outcome.id}`);
-    } catch (error) {
-      if (limited) throw new ScratchSignupRejected('LIMIT_EXCEEDED');
-      throw error;
-    }
-    if (!result) throw new SfError(t('asyncScratchFailed'));
-    return result;
-  }
 
   protected async isolatedAliasOwner(alias: string) {
     return (await StateAggregator.getInstance()).aliases.getUsername(alias);
   }
 
-  private async createOnly(): Promise<AnyJson> {
-    let mode: ScratchMode;
+  private async createOnly(): Promise<ScratchCreateResult> {
     let hubOrg: Org;
     let alias: string;
     let orgConfig: Record<string, unknown>;
@@ -959,7 +887,6 @@ In agent mode:
       }
       const { flags } = await this.parse(ScratchCreate);
       // A flags file cannot supply the alias: it must match the command line value.
-      mode = { async: flags.async, resume: flags.resume, 'job-id': flags['job-id'] };
       if (flags.alias !== requestedAlias) {
         throw new Error();
       }
@@ -1002,7 +929,19 @@ In agent mode:
     }
 
     let created = false;
-    const verify = async (result: Awaited<ReturnType<typeof scratchOrgCreate>>): Promise<ScratchCreateResult> => {
+    try {
+      // Same wait and same signup connected app as normal creation
+      const result = await withEnv(getScratchSignupEnv(), () =>
+        this.signup({
+          hubOrg,
+          alias,
+          orgConfig,
+          setDefault: false,
+          retry: 0,
+          durationDays: 1,
+          wait: Duration.minutes(scratchOrgWaitMinutes()),
+        })
+      );
       const signedUp = result.scratchOrgInfo?.Username ?? result.scratchOrgInfo?.SignupUsername;
       created = Boolean(signedUp && result.username === signedUp);
       if (!result.username || result.username !== signedUp || result.authFields?.username !== result.username ||
@@ -1023,24 +962,6 @@ In agent mode:
         outputString: 'Created scratch org in create-only mode, without initialization',
         ...scratchOrgIdentity(scratchOrgInfo),
       };
-    };
-    if (mode.async || mode.resume) {
-      const outcome = await asyncScratchCreate(mode, hubOrg, alias,
-        async () => (await this.submitSignup(hubOrg, alias, orgConfig, false)).scratchOrgInfo?.Id ?? '',
-        async (result) => {
-          const verified = await verify(result);
-          return {
-            scratchOrgAlias: alias,
-            scratchOrgUsername: verified.scratchOrgUsername,
-            ...scratchOrgIdentity(verified.scratchOrgInfo),
-          };
-        }, this.scratchJobRoot, (id, wait) => withSignupEnv(() => this.resumeSignup(id, wait)));
-      this.log(`${outcome.id} ${outcome.status}`);
-      if (outcome.done && 'success' in outcome && !outcome.success) process.exitCode = 1;
-      return outcome;
-    }
-    try {
-      return await verify(await this.signupAndWait(hubOrg, alias, orgConfig, false));
     } catch (error) {
       // Signup may already have succeeded. Never replay the request or delete an unverified org.
       throw createOnlyError(created ? 'scratchCreateOnlyCreated' : 'scratchCreateOnlyUncertain', error, true);

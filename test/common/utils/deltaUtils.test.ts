@@ -7,13 +7,17 @@ import * as xml2js from 'xml2js';
 
 import { extendPackageFileWithDependencies } from '../../../src/common/utils/deltaUtils.js';
 
-describe('deployUtils.extendPackageFileWithDependencies', async () => {
-  const tmpDir = await mkdtemp(path.join(os.tmpdir(), 'extendPackageFileWithDependencies'));
-  const deltaXmlFile = path.join(tmpDir, 'deltaPackage.xml');
-  const deltaDestructiveXmlFile = path.join(tmpDir, 'deltaDestructiveChanges.xml');
-  const fullXmlFile = path.join(tmpDir, 'package.xml');
+describe('deployUtils.extendPackageFileWithDependencies', () => {
+  let tmpDir: string;
+  let deltaXmlFile: string;
+  let deltaDestructiveXmlFile: string;
+  let fullXmlFile: string;
 
   before(async () => {
+    tmpDir = await mkdtemp(path.join(os.tmpdir(), 'extendPackageFileWithDependencies'));
+    deltaXmlFile = path.join(tmpDir, 'deltaPackage.xml');
+    deltaDestructiveXmlFile = path.join(tmpDir, 'deltaDestructiveChanges.xml');
+    fullXmlFile = path.join(tmpDir, 'package.xml');
     await fs.ensureDir(tmpDir);
     fs.writeFileSync(
       fullXmlFile,
@@ -68,7 +72,7 @@ describe('deployUtils.extendPackageFileWithDependencies', async () => {
   });
 
   after(async () => {
-    await fs.remove(tmpDir);
+    if (tmpDir) await fs.remove(tmpDir);
   });
 
   const expectXmlEquals = async (expectedXmlString, deltaXmlFile) => {

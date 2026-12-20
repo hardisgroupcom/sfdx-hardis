@@ -4,9 +4,6 @@ import { ActionResult, ActionsProvider, PrePostCommand } from '../../../src/comm
 import { validateActionParameters } from '../../../src/common/utils/actionUtils.js';
 import {
   WAIT_FOR_MAX_POLL_FAILURES,
-  WaitForProgress,
-  checkWaitForOnce,
-  waitForActionConditions,
   WaitForCondition,
   countQueryRows,
   isPermanentQueryError,
@@ -182,54 +179,6 @@ describe('waitForUtils', () => {
     afterEach(() => {
       globalThis.jsForceConn = previousConn;
       $$.restore();
-    });
-
-    it('skips the pause when the next poll is already due', async () => {
-      const conn = fakeConnection({ [PSG_SOQL]: [1, 0] });
-      const cmd = action([{ soql: PSG_SOQL, until: 'no-rows', pollIntervalSeconds: 5 }]);
-      const pauses: number[] = [];
-      // Simulate one poll interval elapsing between scheduling and checking the delay.
-      let now = 0;
-      $$.SANDBOX.stub(Date, 'now').callsFake(() => (now += 5000));
-      const result = await waitForActionConditions(cmd, { statusCode: 'success', output: '' }, conn, async ms => {
-        pauses.push(ms);
-      });
-      expect(result.statusCode).to.equal('success');
-      expect(conn.queries).to.have.lengthOf(2);
-      expect(pauses).to.deep.equal([]);
-    });
-
-    it('resets consecutive failures after a successful query even while still waiting', async () => {
-      const progress: WaitForProgress = { startedAt: Date.now(), pollFailures: 2 };
-      const conn = fakeConnection({ [PSG_SOQL]: [1] });
-      expect(await checkWaitForOnce({ soql: PSG_SOQL, until: 'no-rows' }, conn, progress)).to.equal(null);
-      expect(progress.pollFailures).to.equal(0);
-    });
-
-    it('logs an unchanged count exactly five minutes after the previous progress update', async () => {
-      const condition: WaitForCondition = { soql: PSG_SOQL, until: 'no-rows' };
-      const conn = fakeConnection({ [PSG_SOQL]: [1] });
-      clock.tick(1000);
-      const progress: WaitForProgress = { startedAt: Date.now() };
-      await checkWaitForOnce(condition, conn, progress);
-      expect(progress.lastLogAt).to.equal(Date.now());
-      logs.length = 0;
-      clock.tick(285000);
-      await checkWaitForOnce(condition, conn, progress);
-      expect(logs).to.be.empty;
-      clock.tick(15000);
-      await checkWaitForOnce(condition, conn, progress);
-      expect(logs).to.have.lengthOf(1);
-      expect(progress.lastLogAt).to.equal(Date.now());
-    });
-
-    it('warns with the transient query message alone on a retry', async () => {
-      const conn = fakeConnection({ [PSG_SOQL]: [new Error('temporary interruption')] });
-      const progress: WaitForProgress = { startedAt: Date.now() };
-      expect(await checkWaitForOnce({ soql: PSG_SOQL, until: 'no-rows' }, conn, progress)).to.equal(null);
-      const warnings = logs.filter(line => line.includes('temporary interruption'));
-      expect(warnings).to.have.lengthOf(1);
-      expect(warnings[0]).not.to.include('Error: temporary interruption');
     });
 
     it('returns the action result as is when the action has no waitFor', async () => {

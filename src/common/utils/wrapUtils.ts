@@ -1,3 +1,6 @@
+import { logDeployResultSummary } from './deployResultSummary.js';
+import { deployJob, quickSubmission, quickValidationId, type Reservation } from './deployJob.js';
+import { runSilentCommand } from './silentCommandUtils.js';
 import { SfCommand } from "@salesforce/sf-plugins-core";
 import c from "chalk";
 import { execCommand, uxLog } from "./index.js";
@@ -5,23 +8,31 @@ import { analyzeDeployErrorLogs } from "./deployTips.js";
 import { generateApexCoverageOutputFile } from "./deployUtils.js";
 import { t } from './i18n.js';
 
-export async function wrapSfdxCoreCommand(commandBase: string, argv: string[], commandThis: SfCommand<any>, debug = false): Promise<any> {
+export async function wrapSfdxCoreCommand(commandBase: string, argv: string[], commandThis: SfCommand<any>, debug = false, deployment?: { flags: any; reservation: Reservation }): Promise<any> {
   const endArgs = buildWrappedCommandArgs(argv);
   // Build wrapped sfdx command
   const commandsArgs = endArgs.join(" ");
   const command = commandBase + " " + commandsArgs;
   let deployRes;
   // Call wrapped sfdx command
-  uxLog("action", commandThis, c.cyan(t('executing', { command })));
+  if (!deployment) uxLog("action", commandThis, c.cyan(t('executing', { command })));
   try {
-    deployRes = await execCommand(command, commandThis, {
+    deployRes = deployment ? await submitDeployment(commandBase, deployment.flags, deployment.reservation, commandThis) : await execCommand(command, commandThis, {
       output: true,
       debug: debug,
       fail: true,
     });
     process.exitCode = 0;
+    if (deployment?.flags.async) return { outputstring: deployRes };
+    if (deployment && deployRes.result?.id) {
+      logDeployResultSummary(commandThis, deployRes, {
+        check: commandBase.endsWith(' validate') || deployment.flags['dry-run'] === true,
+        quickDeploy: commandBase.endsWith(' quick'),
+      });
+    }
     await generateApexCoverageOutputFile();
-  } catch (e) {
+  } catch (e: any) {
+    if (deployment && !e.stdout) throw e;
     await generateApexCoverageOutputFile();
     // Add deployment tips in error logs
     const { errLog } = await analyzeDeployErrorLogs((e as any).stdout + (e as any).stderr, true, { check: endArgs.includes("--checkonly"), label: 'metadata-deployment' });
@@ -40,8 +51,38 @@ export async function wrapSfdxCoreCommand(commandBase: string, argv: string[], c
   }
   if (typeof deployRes === 'object') {
     deployRes.stdout = JSON.stringify(deployRes);
+    deployRes.stderr ??= '';
   }
   return { outputstring: deployRes };
+}
+
+async function submitDeployment(command: string, flags: any, reservation: Reservation, commandThis: SfCommand<any>) {
+  const org = flags['target-org'];
+  const username = org.getUsername();
+  const operation = command.split(' ').pop()!;
+  const check = operation === 'validate' || flags['dry-run'] === true;
+  const args = ['project', 'deploy', operation, '--target-org', username, '--async', '--json'];
+  const reportArgs: string[] = [];
+  for (const [key, value] of Object.entries(flags)) {
+    if (['target-org', 'debug', 'agent', 'skipauth', 'websocket', 'async', 'wait', 'json', 'checkcoverage'].includes(key)) continue;
+    const target = ['coverage-formatters', 'junit', 'results-dir'].includes(key) ? reportArgs : args;
+    if (value === true) target.push('--' + key);
+    else if (value != null && value !== false) {
+      for (const item of [value].flat()) target.push('--' + key, key === 'api-version' ? Number(item).toFixed(1) : String(item));
+    }
+  }
+  const validation = operation === 'quick' ? quickValidationId(username, flags['job-id'], flags['use-most-recent']) : undefined;
+  return deployJob({
+    username, check, reservation, wait: flags.wait ?? 33, detached: flags.async,
+    track: operation === 'start' && !flags['metadata-dir'], reportArgs,
+    progress: message => uxLog('action', commandThis, message),
+    submit: async () => {
+      if (validation) return quickSubmission(org.getConnection().metadata, validation);
+      const response = await runSilentCommand(process.platform === 'win32' ? 'sf.cmd' : 'sf', args, { timeoutMs: 1200000 });
+      if (response.status) throw Object.assign(new Error('Deployment submission failed'), response, { code: response.status });
+      return JSON.parse(response.stdout);
+    },
+  });
 }
 
 // Arguments of the wrapped sf command: quoted values, without the flags only sfdx-hardis knows

@@ -1,5 +1,4 @@
-import { AsyncCommand } from '../../../common/utils/asyncCommand.js';
-import { Flags, requiredOrgFlagWithDeprecations } from '@salesforce/sf-plugins-core';
+import { SfCommand, Flags, requiredOrgFlagWithDeprecations } from '@salesforce/sf-plugins-core';
 import { Messages, SfError } from '@salesforce/core';
 import { AnyJson } from '@salesforce/ts-types';
 import c from 'chalk';
@@ -8,18 +7,17 @@ import {
   detectOrgInitOrgType,
   getOrgInitSteps,
   readProjectScratchDef,
+  runOrgInitSteps,
   selectOrgInitSteps,
 } from '../../../common/utils/orgInitUtils.js';
 import { prompts } from '../../../common/utils/prompts.js';
 import { t } from '../../../common/utils/i18n.js';
 import { getConfig } from '../../../config/index.js';
-import { runAsyncOrgInit, runOrgInitToCompletion } from '../../../common/utils/asyncOrgInit.js';
-import type { OrgInitRunOptions } from '../../../common/utils/orgInitUtils.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('sfdx-hardis', 'org');
 
-export default class OrgInit extends AsyncCommand {
+export default class OrgInit extends SfCommand<any> {
   public static title = 'Initialize a scratch org or a sandbox';
 
   public static description = `Runs the initialization steps of the project on an existing scratch org or sandbox.
@@ -32,8 +30,6 @@ export default class OrgInit extends AsyncCommand {
 - **Org type:** the command reads whether the org is a scratch org or a sandbox, and only runs the steps that apply to it. It refuses production orgs.
 - **Step selection:** the user picks the steps to run (all are selected), or passes their ids with \`--steps\`.
 - **Failures:** a failed step stops the run unless it allows failure. A summary table lists the outcome of every step.
-- **Default:** Hardis holds the org reservation while it runs the selected steps and waits for their conditions. An interrupted foreground run requires manual reconciliation.
-- **Resumable initialization:** \`--async\` runs at most one step and checks at most one \`waitFor\` condition. Repeat with \`--resume\` on the same checkout, target and user until \`done\` is true. Keep the local job directory and configuration unchanged. Individual actions still run synchronously. If interrupted during an action, verify its outcome manually before recovery.
 
 Configure the steps from the Org Initialization panel of the VS Code extension, or in \`orgInitSteps\` (see [sfdx-hardis configuration](${'https://sfdx-hardis.cloudity.com/schema/sfdx-hardis-json-schema-parameters.html'})). [hardis:config:org-init](${'https://sfdx-hardis.cloudity.com/hardis/config/org-init/'}) lists them with their ids.
 
@@ -63,22 +59,9 @@ In agent mode:
     '$ sf hardis:org:init',
     '$ sf hardis:org:init --target-org my-scratch@example.com --steps legacy-permission-sets,legacy-data-scratchinit',
     '$ sf hardis:org:init --agent',
-    '$ sf hardis:org:init --agent --async --target-org myOrg --json',
-    '$ sf hardis:org:init --resume --target-org myOrg --json',
   ];
 
   public static flags: any = {
-    async: Flags.boolean({
-      description: t('asyncInitSubmit'),
-      exclusive: ['resume'],
-    }),
-    resume: Flags.boolean({
-      description: t('asyncInitResume'),
-    }),
-    'job-id': Flags.string({
-      description: t('asyncInitJobId'),
-      dependsOn: ['resume'],
-    }),
     steps: Flags.string({
       description: 'Comma-separated ids of the steps to run. Default: every step that applies to the org',
     }),
@@ -121,7 +104,7 @@ In agent mode:
     let stepIds: string[] | undefined = flags.steps
       ? String(flags.steps).split(',').map((stepId) => stepId.trim()).filter(Boolean)
       : undefined;
-    if (!stepIds && !isCI && !agentMode && !flags.resume) {
+    if (!stepIds && !isCI && !agentMode) {
       const applicableSteps = selectOrgInitSteps(getOrgInitSteps(config).steps, { orgType, phase: 'all' });
       if (applicableSteps.length > 1) {
         const stepsRes = await prompts({
@@ -144,7 +127,7 @@ In agent mode:
         uxLog('action', this, c.cyan(t('orgInitSelectedSteps', { count: (stepIds || []).length })));
       }
     }
-    const options: OrgInitRunOptions = {
+    const results = await runOrgInitSteps({
       orgUsername,
       orgAlias: orgUsername,
       orgType,
@@ -153,13 +136,7 @@ In agent mode:
       projectScratchDef: orgType === 'scratch' ? readProjectScratchDef()?.content || {} : {},
       debugMode,
       config,
-    };
-    if (flags.async || flags.resume) {
-      const result = await runAsyncOrgInit(flags['target-org'].getOrgId().slice(0, 15), options, flags.resume ? { id: flags['job-id'] } : undefined);
-      uxLog('action', this, result.done ? result.status : `${result.status}: sf hardis:org:init --resume --job-id ${result.id}`);
-      return result;
-    }
-    const results = await runOrgInitToCompletion(flags['target-org'].getOrgId().slice(0, 15), options, conn);
+    });
     return {
       status: 0,
       orgUsername,

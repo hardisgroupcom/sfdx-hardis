@@ -1,35 +1,19 @@
+import { reserveOrg, type Reservation } from '../../../../common/utils/deployJob.js';
 /* jscpd:ignore-start */
-import { t } from '../../../../common/utils/i18n.js';
-import { Flags } from '@salesforce/sf-plugins-core';
+import { SfCommand, Flags } from '@salesforce/sf-plugins-core';
 import { AnyJson } from "@salesforce/ts-types";
-import { AsyncDeployCommand, deployApiVersionFlag, runAsyncDeploy } from '../../../../common/utils/asyncDeploy.js';
+import { wrapSfdxCoreCommand } from "../../../../common/utils/wrapUtils.js";
+import { emitDeploymentStartEvent, emitWrappedDeployRunEvent } from "../../../../common/utils/pluginEventUtils.js";
+import { checkDeploymentOrgCoverage, extractOrgCoverageFromLog } from '../../../../common/utils/deployUtils.js';
+import { GitProvider } from '../../../../common/gitProvider/index.js';
+import { buildCheckDeployCommitSummary } from '../../../../common/utils/gitUtils.js';
 import { setConnectionVariables } from '../../../../common/utils/orgUtils.js';
+import { executePrePostCommands } from '../../../../common/utils/prePostCommandUtils.js';
 
-export default class ProjectDeployValidate extends AsyncDeployCommand {
+export default class ProjectDeployValidate extends SfCommand<any> {
   public static description = `sfdx-hardis wrapper for **sf project deploy validate** that displays tips to solve deployment errors.
 
-Use **--json** for structured results.
-
-## Command Behavior
-
-By default, Hardis reserves a local slot for the target org, submits the job and waits for the final report. **--wait** defaults to 33 minutes and requires at least 1 minute.
-
-If the wait expires, Hardis exits with code 69 and the job ID. A timeout or Ctrl+C after submission leaves the slot reserved. Salesforce can keep working, and Hardis blocks new tracked deployments to the same org, even through another alias sharing the same local state.
-
-Use **--async** instead of **--wait 0** to return the job ID immediately after submission. You can work on another org while Salesforce runs the job. No background process waits for Salesforce.
-
-Once Hardis has saved the job ID, run the same command with **--resume** in the same directory, with the same target org and CI context. Each call checks once without resubmitting. Repeat until the job finishes.
-Only a final result triggers completion events, reports and post-deployment processing. Keep the default synchronous mode for a blocking CI gate.
-
-\`\`\`sh
-sf hardis:project:deploy:validate --target-org myOrg --manifest manifest/package.xml --async --json
-sf hardis:project:deploy:validate --target-org myOrg --resume --json
-\`\`\`
-
-With **--async** or **--resume**, read **result.deployId**, **result.deployStatus** and **result.done**. An exit code of zero with **done=false** means the request is pending.
-In foreground **--json** mode, a successful job returns its ID in **result.outputstring.result.id**. A terminal deployment failure returns **result.deployId** and diagnostic text in **result.outputstring**.
-With a saved validation ID, you can add **--job-id** to **--resume** to confirm it. If Hardis did not save the ID, compare Deployment Status in the target org with your local records manually. Do not supply an ID, remove the lock or resubmit.
-[Concurrency and recovery](https://sfdx-hardis.cloudity.com/async-jobs/)
+Note: Use **--json** argument to have better results
 
 The validation always runs Apex tests and never saves anything in the org. Salesforce intends it for production orgs: on a sandbox, which runs no test by default, use [hardis:project:deploy:start](https://sfdx-hardis.cloudity.com/hardis/project/deploy/start/) with \`--dry-run --test-level RunLocalTests\`.
 
@@ -104,18 +88,13 @@ In agent mode, all interactive prompts are skipped and default values are used.
     "hardis:deploy:validate"
   ]
   public static flags: any = {
-    "api-version": deployApiVersionFlag(),
+    "api-version": Flags.integer({
+      char: "a",
+      description: "api-version",
+    }),
     async: Flags.boolean({
-      description: t('asyncDeploySubmit'),
-      exclusive: ["wait", "resume"],
-    }),
-    resume: Flags.boolean({
-      description: t('asyncDeployResume'),
-      exclusive: ["wait", "async"],
-    }),
-    "job-id": Flags.string({
-      description: t('asyncDeployJobId'),
-      dependsOn: ["resume"],
+      description: "async",
+      exclusive: ["wait"],
     }),
     "ignore-warnings": Flags.boolean({
       char: "g",
@@ -146,7 +125,6 @@ In agent mode, all interactive prompts are skipped and default values are used.
     "target-org": Flags.requiredOrg(),
     tests: Flags.string({
       description: "tests",
-      multiple: true,
     }),
     "test-level": Flags.string({
       description: "test-level",
@@ -171,7 +149,6 @@ In agent mode, all interactive prompts are skipped and default values are used.
     }),
     "coverage-formatters": Flags.string({
       description: "coverage-formatters",
-      multiple: true,
     }),
     junit: Flags.boolean({
       description: "junit",
@@ -199,8 +176,44 @@ In agent mode, all interactive prompts are skipped and default values are used.
 
   public async run(): Promise<AnyJson> {
     const { flags } = await this.parse(ProjectDeployValidate);
+    const reservation = await reserveOrg(flags['target-org']);
+    try {
+      return await this.deploy(flags, reservation);
+    } finally {
+      reservation.release();
+    }
+  }
+
+  private async deploy(flags: any, reservation: Reservation): Promise<AnyJson> {
+    process.env.SF_TARGET_ORG = flags['target-org'].getUsername();
     await setConnectionVariables(flags['target-org']?.getConnection(), true);
-    return runAsyncDeploy(this, 'validate', flags);
+    // The plugins can prepare the local sources (ex: recompose decomposed metadata) before anything reads them
+    await emitDeploymentStartEvent(this, { checkOnly: true, targetUsername: flags['target-org']?.getUsername() || null });
+    // Compute data for PR comments & flow diffs
+    await buildCheckDeployCommitSummary();
+    // Run pre deployment commands if defined
+    await executePrePostCommands('commandsPreDeploy', { success: true, checkOnly: true });
+    const result = await wrapSfdxCoreCommand("sf project deploy validate", this.argv, this, flags.debug, { flags, reservation });
+    if (flags.async) return result;
+    // The plugins get the result as soon as Salesforce answered, before the coverage check that can throw an error
+    await emitWrappedDeployRunEvent(this, { checkOnly: true, targetUsername: flags['target-org']?.getUsername() || null });
+    // Check org coverage if requested
+    if (flags['coverage-formatters'] && result.stdout) {
+      const orgCoveragePercent = await extractOrgCoverageFromLog(result.stdout + result.stderr || '');
+      const checkOnly = true;
+      if (orgCoveragePercent) {
+        try {
+          await checkDeploymentOrgCoverage(Number(orgCoveragePercent), { check: checkOnly });
+        } catch (errCoverage) {
+          await GitProvider.managePostPullRequestComment(checkOnly);
+          throw errCoverage;
+        }
+      }
+    }
+    // Run post deployment commands if defined
+    await executePrePostCommands('commandsPostDeploy', { success: process.exitCode === 0, checkOnly: true });
+    await GitProvider.managePostPullRequestComment(true);
+    return result;
   }
 }
 /* jscpd:ignore-end */

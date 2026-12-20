@@ -2,17 +2,10 @@
 
 ## [beta] (main)
 
-- **Breaking JSON change** for `hardis:project:deploy:quick`. Read `outputstring.id` directly instead of `outputstring.result.id`. Synchronous results contain the Metadata API response without CLI formatting. Async results contain only the deployment ID and `done: false`. Completion hooks are skipped in async mode. Do not repeat `--use-most-recent`, as Quick leaves the CLI cache unchanged. Quick now emits valid JSON even when terminal colours are forced.
-
-- [Asynchronous jobs](https://sfdx-hardis.cloudity.com/async-jobs/): deployments, validations, package installs, scratch signups and org initialization still wait by default.
-  - Choose asynchronous mode to work on another org, then resume the job until it finishes.
-  - Scripts that read nested JSON from asynchronous deployment starts and validations must now read the job ID, status and completion details directly from the result.
-  - Resuming a failed deployment or validation shows which components failed and why.
-  - Start, Validate and standalone Quick actions default to the deployment org, including on Start and Validate resume. Explicit action targets still take precedence.
-  - Start, Validate and Quick now return a JSON error with `--json` when CI authentication requires a missing target username.
-  - Smart Deploy releases the org for the next deployment after a confirmed Quick Deploy failure or a readiness timeout.
-- [Org initialization steps](https://sfdx-hardis.cloudity.com/salesforce-devops-org-initialization/#wait-for-an-org-condition): `waitFor` queries can use `{{orgUsername}}` to check rows of the user that initializes the org only, such as its permission set or licence assignment, in synchronous and resumed runs. Queries without it are unchanged. Where no org initialization user exists, the condition fails without a query.
-- [hardis:project:deploy:cancel](https://sfdx-hardis.cloudity.com/hardis/project/deploy/cancel/): trusted GitLab runners can use private receipts to cancel simulations when the Salesforce CLI cache is missing.
+- Smart Deploy, Start, Validate and Quick Deploy submit once and wait for the Salesforce job. Smart restores temporary source changes before waiting so another org can submit. Existing explicit `--async` calls return the receipt without running completion actions. See [job recovery](docs/async-jobs.md).
+- Smart uses Quick Deploy only for a single deployment outside scratch initialization. Smart falls back to a normal deployment for an ineligible validation or a confirmed failed Quick Deploy. Configured retries apply only to confirmed failed deployments. Preparation stops if temporary source changes cannot be applied or restored safely.
+- Start, Validate and Quick Deploy set `SF_TARGET_ORG` for pre- and post-deployment commands to the selected org, even when the project default differs.
+- Scratch creation and package installation wait for the submitted signup or package request before continuing initialization.
 
 - The PowerPoint report dependency no longer installs image-size 1.2.1, which has two high severity advisories (it is now pinned to image-size 2.3.0, never loaded by pptxgenjs).
 - Jira unit tests now retry rejected credentials without contacting a Jira server.

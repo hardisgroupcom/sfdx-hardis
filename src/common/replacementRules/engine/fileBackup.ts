@@ -7,7 +7,6 @@ import * as crypto from 'crypto';
 import * as nodeFs from 'fs';
 import * as os from 'os';
 import * as path from 'path';
-import { commandSignal } from '../../utils/asyncCommand.js';
 import fs from '../../utils/fsUtils.js';
 import { createTempDir } from '../../utils/index.js';
 
@@ -56,18 +55,13 @@ export class ReplacementFileBackup {
     }
     this.restored = true;
     this.unregisterProcessHandlers();
-    const count = restoreEntries(this.entries);
-    deletePointer();
-    return count;
+    return restoreEntries(this.entries);
   }
 
   private registerProcessHandlers(): void {
     // Synchronous on purpose: nothing asynchronous runs in an exit handler
     this.exitHandler = () => this.restore();
     process.on('exit', this.exitHandler);
-    // AsyncCommand lets submission settle before Smart restores files and releases its lock.
-    // Keep the synchronous exit fallback for a second interrupt.
-    if (commandSignal.getStore()) return;
     this.signalHandler = (signal: NodeJS.Signals) => {
       this.restore();
       process.exit(signal === 'SIGINT' ? 130 : 143);
@@ -95,30 +89,25 @@ export function restoreLeftoverReplacementFiles(): number {
   if (!nodeFs.existsSync(pointerFile)) {
     return 0;
   }
-  let pointer: BackupPointer | null = null;
-  try {
-    pointer = JSON.parse(nodeFs.readFileSync(pointerFile, 'utf-8'));
-  } catch {
-    pointer = null;
-  }
-  const count = pointer && pointer.cwd === process.cwd() ? restoreEntries(pointer.entries || []) : 0;
-  deletePointer();
-  return count;
+  const pointer: BackupPointer = JSON.parse(nodeFs.readFileSync(pointerFile, 'utf-8'));
+  if (pointer.cwd !== process.cwd() || !Array.isArray(pointer.entries)) throw new Error('Invalid replacement backup');
+  const restored = restoreEntries(pointer.entries);
+  if (restored !== pointer.entries.length) throw new Error('Incomplete source restoration: ' + pointerFile);
+  return restored;
 }
 
 function restoreEntries(entries: BackupEntry[]): number {
-  let count = 0;
+  const remaining: BackupEntry[] = [];
   for (const entry of entries) {
     try {
-      if (nodeFs.existsSync(entry.backup)) {
-        nodeFs.copyFileSync(entry.backup, entry.file);
-        count++;
-      }
+      nodeFs.copyFileSync(entry.backup, entry.file);
     } catch {
-      // Best effort: the other files are restored anyway
+      remaining.push(entry);
     }
   }
-  return count;
+  if (remaining.length) writePointer({ cwd: process.cwd(), createdAt: new Date().toISOString(), entries: remaining });
+  else if (entries.length) deletePointer();
+  return entries.length - remaining.length;
 }
 
 function getPointerFile(): string {
@@ -127,17 +116,16 @@ function getPointerFile(): string {
 }
 
 function writePointer(pointer: BackupPointer): void {
+  const file = getPointerFile();
+  const temporary = file + '.' + crypto.randomUUID();
   try {
-    nodeFs.writeFileSync(getPointerFile(), JSON.stringify(pointer));
-  } catch {
-    // Without the pointer only the recovery of a killed run is lost
+    nodeFs.writeFileSync(temporary, JSON.stringify(pointer), { flag: 'wx', mode: 0o600, flush: true });
+    nodeFs.renameSync(temporary, file);
+  } finally {
+    nodeFs.rmSync(temporary, { force: true });
   }
 }
 
 function deletePointer(): void {
-  try {
-    nodeFs.rmSync(getPointerFile(), { force: true });
-  } catch {
-    // Nothing to do
-  }
+  nodeFs.rmSync(getPointerFile(), { force: true });
 }

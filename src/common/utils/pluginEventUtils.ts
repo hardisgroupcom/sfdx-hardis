@@ -182,8 +182,6 @@ export type SalesforceRunEventInput = {
   deploymentLabel?: string | null;
   // False when the command knows that no Apex test ran: a coverage file left by an earlier run is not sent
   coverageExpected?: boolean;
-  // A verified run owns this file. Never fall back to a shared report if it disappears.
-  coverageFile?: string;
   targetUsername?: string | null;
 };
 
@@ -349,7 +347,7 @@ export async function buildEventEnvelope<TName extends string, TData>(
 }
 
 export async function buildSalesforceRunEventData(input: SalesforceRunEventInput): Promise<SalesforceRunEventData> {
-  const coverageFilePath = input.coverageFile ?? path.join(await getReportDirectory(), COVERAGE_RESULTS_FILE_NAME);
+  const coverageFilePath = path.join(await getReportDirectory(), COVERAGE_RESULTS_FILE_NAME);
   const coverageFile = input.coverageExpected !== false && fs.existsSync(coverageFilePath) ? path.resolve(coverageFilePath) : null;
   return {
     checkOnly: input.checkOnly,
