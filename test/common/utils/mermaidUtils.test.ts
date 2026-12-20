@@ -40,7 +40,18 @@ describe('Mermaid Utils - Docker command', () => {
     });
 
     it('Should keep the image user when there is no uid (Windows)', () => {
-        const result = buildMermaidDockerCommand('C:/work/docs', 'Flow.md', 'Flow.svg', undefined, undefined);
+        // Passing undefined still invokes the host's default UID and GID lookups.
+        const getuid = Object.getOwnPropertyDescriptor(process, 'getuid');
+        const getgid = Object.getOwnPropertyDescriptor(process, 'getgid');
+        let result: string;
+        try {
+            if (getuid) Object.defineProperty(process, 'getuid', { value: undefined });
+            if (getgid) Object.defineProperty(process, 'getgid', { value: undefined });
+            result = buildMermaidDockerCommand('C:/work/docs', 'Flow.md', 'Flow.svg');
+        } finally {
+            if (getuid) Object.defineProperty(process, 'getuid', getuid);
+            if (getgid) Object.defineProperty(process, 'getgid', getgid);
+        }
         expect(result).to.equal('docker run --rm -v "C:/work/docs:/data" ghcr.io/mermaid-js/mermaid-cli/mermaid-cli -i "Flow.md" -o "Flow.svg"');
     });
 });
