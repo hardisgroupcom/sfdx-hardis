@@ -13,6 +13,13 @@ const job = process.env.CI_JOB_ID || process.env.SYSTEM_JOBID || process.env.BUI
 const suffix = job ? '-' + createHash('sha256').update(job).digest('hex') : '';
 export const RUNNING_DEPLOYMENT_SIMULATION_FILE = path.join('.cache', 'sfdx-hardis', 'running-deployment-simulation' + suffix + '.json');
 
+export const DEPLOY_JOB_ID = /^0Af[a-zA-Z0-9]{12}([a-zA-Z0-9]{3})?$/;
+
+export function matchesDeployTarget(cache: Record<string, any>, id: string, username: string, requireEntry = false) {
+  if (id.length === 15 && Object.keys(cache).some(key => key !== id && key.startsWith(id))) return false;
+  return cache[id] ? cache[id]['target-org'] === username : !requireEntry;
+}
+
 const DEPLOY_JOB_ID_POLL_INTERVAL_MS = 1000;
 
 export interface RunningDeploymentSimulation {
@@ -103,14 +110,12 @@ export async function cancelRunningDeploymentSimulation(
     const results: CancelDeploymentSimulationResult[] = [];
     for (const name of await fs.readdir(dir).catch(() => [])) {
       const id = name.slice(prefix.length);
-      if (!name.startsWith(prefix) || !/^0Af[a-zA-Z0-9]{12}([a-zA-Z0-9]{3})?$/.test(id)) continue;
+      if (!name.startsWith(prefix) || !DEPLOY_JOB_ID.test(id)) continue;
       const file = path.join(dir, name);
       try {
         const saved = readRunningDeploymentSimulation(file);
-        const cache = readSfDeployCache();
         if (saved?.jobId !== id || saved.dryRun !== true || !/^[\w@.+-]+$/.test(saved.targetUsername) ||
-          (cache[id] && cache[id]['target-org'] !== saved.targetUsername) ||
-          (id.length === 15 && Object.keys(cache).some(key => key !== id && key.startsWith(id)))) throw new Error();
+          !matchesDeployTarget(readSfDeployCache(), id, saved.targetUsername)) throw new Error();
         const report = await execFn(`sf project deploy report --job-id ${id} --target-org ${saved.targetUsername}`,
           commandThis, { fail: false, output: false });
         if (report.status !== 0 || report.result?.id !== id || report.result.checkOnly !== true) throw new Error();

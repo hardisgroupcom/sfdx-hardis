@@ -5,10 +5,11 @@ import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import type { ExecCommandRetryOptions } from './index.js';
 import type { Org } from '@salesforce/core';
-import { readSfDeployCache, getSfDeployCacheFile, RUNNING_DEPLOYMENT_SIMULATION_FILE } from './deployCancelUtils.js';
+import { DEPLOY_JOB_ID, matchesDeployTarget, readSfDeployCache, getSfDeployCacheFile, RUNNING_DEPLOYMENT_SIMULATION_FILE } from './deployCancelUtils.js';
 import { restoreLeftoverReplacementFiles } from '../replacementRules/engine/fileBackup.js';
 import { runSilentCommand } from './silentCommandUtils.js';
 
+const terminalStatuses = ['Succeeded', 'Failed', 'Canceled', 'SucceededPartial', 'FinalizingFailed'];
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 
 // Keep one owner through every split step and its post-actions. A killed process
@@ -23,9 +24,9 @@ export async function reserveOrg(org: Pick<Org, 'getOrgId' | 'getConnection'>, r
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
     // Only explicit --async has no foreground owner left to run completion hooks.
-    const id = readdirSync(path).find(file => /^0Af[a-zA-Z0-9]{12}([a-zA-Z0-9]{3})?$/.test(file));
+    const id = readdirSync(path).find(file => DEPLOY_JOB_ID.test(file));
     const report = id && await org.getConnection().metadata.checkDeployStatus(id, false);
-    if (!report || report.id !== id || report.done !== true || !['Succeeded', 'Failed', 'Canceled', 'SucceededPartial', 'FinalizingFailed'].includes(report.status)) throw new Error('Check the reserved deployment before retrying: ' + path);
+    if (!report || report.id !== id || report.done !== true || !terminalStatuses.includes(report.status)) throw new Error('Check the reserved deployment before retrying: ' + path);
     // Only the caller that removed this exact receipt may release its directory.
     unlinkSync(join(path, id!));
     rmdirSync(path);
@@ -40,7 +41,7 @@ export async function reserveOrg(org: Pick<Org, 'getOrgId' | 'getConnection'>, r
     },
     complete() { pending = false; },
     detach(id: string) { renameSync(join(path, 'job'), join(path, id)); },
-    release() {
+    [Symbol.dispose]() {
       if (!pending && !released) {
         rmSync(path, { recursive: true });
         released = true;
@@ -51,7 +52,7 @@ export async function reserveOrg(org: Pick<Org, 'getOrgId' | 'getConnection'>, r
 
 // Source files belong to the checkout, not the org. Serialize only packaging,
 // including temporary rewrites. A failed restore deliberately leaves the lock.
-export async function withDeploySources<T>(submit: () => Promise<T>, restore: () => Promise<void>, cwd = process.cwd()) {
+export async function withDeploySources<T>(submit: () => Promise<T>, restore?: () => Promise<void>, cwd = process.cwd()) {
   const dir = join(cwd, '.cache', 'sfdx-hardis');
   mkdirSync(dir, { recursive: true });
   const lock = join(dir, 'packaging');
@@ -81,7 +82,7 @@ export async function withDeploySources<T>(submit: () => Promise<T>, restore: ()
   try {
     return await submit();
   } finally {
-    await restore();
+    await restore?.();
     rmSync(lock, { recursive: true });
   }
 }
@@ -146,7 +147,7 @@ export async function deployJob(job: Deployment, run = runSilentCommand, attempt
     }
     const id = submitted.result?.id;
     if (submitted.status === 0 && !id && submitted.result?.status === 'Nothing to deploy') return submitted;
-    if (submitted.status !== 0 || typeof id !== 'string' || !/^0Af[a-zA-Z0-9]{12}([a-zA-Z0-9]{3})?$/.test(id)) {
+    if (submitted.status !== 0 || typeof id !== 'string' || !DEPLOY_JOB_ID.test(id)) {
       throw new Error('Deployment submission unconfirmed. Check Deployment Status before retrying.');
     }
     reservation.record(id);
@@ -157,7 +158,7 @@ export async function deployJob(job: Deployment, run = runSilentCommand, attempt
       }), { flag: 'wx', mode: 0o600 });
     }
     return submitted;
-  }, job.restore ?? (async () => {}));
+  }, job.restore);
   const id = receipt.result.id;
   if (!id || job.detached) {
     if (id) reservation.detach(id);
@@ -178,9 +179,7 @@ export async function deployJob(job: Deployment, run = runSilentCommand, attempt
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== 'ENOENT') throw error;
     }
-    const entry = cache[id];
-    if ((track && !entry) || (entry && entry['target-org'] !== username) ||
-      (id.length === 15 && Object.keys(cache).some(key => key !== id && key.startsWith(id)))) {
+    if (!matchesDeployTarget(cache, id, username, track)) {
       throw new Error('Cannot verify deployment target for ' + id);
     }
     const response = await run(process.platform === 'win32' ? 'sf.cmd' : 'sf',
@@ -193,7 +192,7 @@ export async function deployJob(job: Deployment, run = runSilentCommand, attempt
       throw Object.assign(new Error('Cannot confirm deployment ' + id), { code: response.status || 1 });
     }
     progress(id + ' ' + result.status);
-    if (result.done && ['Succeeded', 'Failed', 'Canceled', 'SucceededPartial', 'FinalizingFailed'].includes(result.status)) {
+    if (result.done && terminalStatuses.includes(result.status)) {
       if (job.simulation) rmSync(RUNNING_DEPLOYMENT_SIMULATION_FILE + '.' + id, { force: true });
       reservation.complete();
       if (result.status === 'Succeeded' && result.success === true && response.status === 0 && envelope.status === 0) return envelope;
@@ -226,7 +225,7 @@ function recentValidation(username: string) {
 // validation cache's org, even when a different --target-org was supplied.
 export function quickValidationId(username: string, requested?: string, latest = false) {
   const validation = latest ? recentValidation(username) : requested;
-  if (!validation || !/^0Af[a-zA-Z0-9]{12}([a-zA-Z0-9]{3})?$/.test(validation)) throw new Error('Missing validation ID');
+  if (!validation || !DEPLOY_JOB_ID.test(validation)) throw new Error('Missing validation ID');
   return validation;
 }
 

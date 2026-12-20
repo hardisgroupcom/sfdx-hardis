@@ -624,14 +624,14 @@ export async function initOrgMetadatas(
     // if CI, use sf project deploy start to make sure package.xml is consistent
     uxLog("action", this, c.cyan(t('deployingProjectSourcesToOrg', { orgAlias: c.green(orgAlias) })));
     const org = await Org.create({ aliasOrUsername: orgUsername });
-    const reservation = await reserveOrg(org);
-    try {
-      await smartDeploy(packageXmlFile, false, 'NoTestRun', debugMode, this, {
-        targetUsername: org.getUsername() || orgUsername, conn: org.getConnection(), testClasses: '', reservation, scratchInit: true,
-      });
-    } finally {
-      reservation.release();
-    }
+    using reservation = await reserveOrg(org);
+    await smartDeploy(packageXmlFile, false, 'NoTestRun', debugMode, this, {
+      targetUsername: org.getUsername() || orgUsername,
+      conn: org.getConnection(),
+      testClasses: "",
+      reservation,
+      scratchInit: true,
+    });
   } else {
     // Use push for local scratch orgs
     uxLog(

@@ -1,4 +1,4 @@
-import { reserveOrg, type Reservation } from '../../../../common/utils/deployJob.js';
+import { reserveOrg } from '../../../../common/utils/deployJob.js';
 /* jscpd:ignore-start */
 /*
 To test locally, you can call the command like that:
@@ -746,16 +746,7 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
     // Every org call of the deployment must use the selected org, not the one of the --target-org flag
     this.targetOrg = await getTargetOrg(targetUsername, flags['target-org']);
     targetUsername = this.targetOrg.getUsername() || targetUsername;
-    const reservation = await reserveOrg(this.targetOrg);
-    try {
-      return await this.deploy(flags, targetUsername, currentGitBranch, agentMode, deltaFromArgs, packageXml, reservation);
-    } finally {
-      reservation.release();
-    }
-  }
-
-  private async deploy(flags: any, targetUsername: string, currentGitBranch: string | null, agentMode: boolean,
-    deltaFromArgs: any, packageXml: any, reservation: Reservation): Promise<AnyJson> {
+    using reservation = await reserveOrg(this.targetOrg);
     // The sf commands started by the deployment without --target-org (deployment actions, sfdmu...) use the
     // default org: point it at the selected org for this process only, without touching the project config
     process.env.SF_TARGET_ORG = this.targetOrg.getUsername() || targetUsername;

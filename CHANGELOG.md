@@ -6,7 +6,6 @@
 - Smart uses Quick Deploy only for a single deployment outside scratch initialization. Smart falls back to a normal deployment for an ineligible validation or a confirmed failed Quick Deploy. Configured retries apply only to confirmed failed deployments. Preparation stops if temporary source changes cannot be applied or restored safely.
 - Start, Validate and Quick Deploy set `SF_TARGET_ORG` for pre- and post-deployment commands to the selected org, even when the project default differs.
 - Scratch creation and package installation wait for the submitted signup or package request before continuing initialization.
-
 - The PowerPoint report dependency no longer installs image-size 1.2.1, which has two high severity advisories (it is now pinned to image-size 2.3.0, never loaded by pptxgenjs).
 - Jira unit tests now retry rejected credentials without contacting a Jira server.
 - The Mermaid Docker command test now simulates Windows consistently on macOS and Linux.

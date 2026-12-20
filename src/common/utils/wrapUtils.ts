@@ -77,7 +77,7 @@ async function submitDeployment(command: string, flags: any, reservation: Reserv
     track: operation === 'start' && !flags['metadata-dir'], reportArgs,
     progress: message => uxLog('action', commandThis, message),
     submit: async () => {
-      if (validation) return quickSubmission(org.getConnection().metadata, validation);
+      if (validation) return quickSubmission(org.getConnection(flags['api-version'] == null ? undefined : Number(flags['api-version']).toFixed(1)).metadata, validation);
       const response = await runSilentCommand(process.platform === 'win32' ? 'sf.cmd' : 'sf', args, { timeoutMs: 1200000 });
       if (response.status) throw Object.assign(new Error('Deployment submission failed'), response, { code: response.status });
       return JSON.parse(response.stdout);

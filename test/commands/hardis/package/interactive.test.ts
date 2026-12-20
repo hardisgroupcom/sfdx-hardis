@@ -7,37 +7,18 @@ import { expect } from 'chai';
 import { MockTestOrgData, TestContext } from '@salesforce/core/testSetup';
 import { importOutsideCi } from '../../../helpers/importOutsideCi.js';
 
-type FsUtils = typeof import('../../../../src/common/utils/fsUtils.js');
-type InstallationKey = typeof import('../../../../src/common/utils/installationKey.js');
-type InstallCommand = typeof import('../../../../src/commands/hardis/package/install.js');
-type MetadataUtilsModule = typeof import('../../../../src/common/metadata-utils/index.js');
-type WebSocketModule = typeof import('../../../../src/common/websocketClient.js');
-type OrgUtils = typeof import('../../../../src/common/utils/orgUtils.js');
-type ConfigModule = typeof import('../../../../src/config/index.js');
-
-// CI mode is captured at import time. Exercise the interactive command with a private copy of the
-// source modules loaded outside CI mode, in this process: relaunching mocha without CI recursed
-// without end whenever a wrapper put CI back on child processes.
+// Load one isolated module graph so the command and its stubs share the same instances.
+// Relaunching Mocha with CI unset recurses when a wrapper restores CI in children.
 {
+  const { default: fs } = await importOutsideCi<typeof import('../../../../src/common/utils/fsUtils.js')>('common/utils/fsUtils.js');
+  const { withInstallationKey } = await importOutsideCi<typeof import('../../../../src/common/utils/installationKey.js')>('common/utils/installationKey.js');
+  const { default: PackageVersionInstall } = await importOutsideCi<typeof import('../../../../src/commands/hardis/package/install.js')>('commands/hardis/package/install.js');
+  const { MetadataUtils } = await importOutsideCi<typeof import('../../../../src/common/metadata-utils/index.js')>('common/metadata-utils/index.js');
+  const { WebSocketClient } = await importOutsideCi<typeof import('../../../../src/common/websocketClient.js')>('common/websocketClient.js');
+  const { managePackageConfig } = await importOutsideCi<typeof import('../../../../src/common/utils/orgUtils.js')>('common/utils/orgUtils.js');
+  const { getConfig } = await importOutsideCi<typeof import('../../../../src/config/index.js')>('config/index.js');
+
   describe('interactive package configuration', () => {
-    let fs: FsUtils['default'];
-    let withInstallationKey: InstallationKey['withInstallationKey'];
-    let PackageVersionInstall: InstallCommand['default'];
-    let MetadataUtils: MetadataUtilsModule['MetadataUtils'];
-    let WebSocketClient: WebSocketModule['WebSocketClient'];
-    let managePackageConfig: OrgUtils['managePackageConfig'];
-    let getConfig: ConfigModule['getConfig'];
-
-    before(async () => {
-      ({ default: fs } = await importOutsideCi<FsUtils>('common/utils/fsUtils.js'));
-      ({ withInstallationKey } = await importOutsideCi<InstallationKey>('common/utils/installationKey.js'));
-      ({ default: PackageVersionInstall } = await importOutsideCi<InstallCommand>('commands/hardis/package/install.js'));
-      ({ MetadataUtils } = await importOutsideCi<MetadataUtilsModule>('common/metadata-utils/index.js'));
-      ({ WebSocketClient } = await importOutsideCi<WebSocketModule>('common/websocketClient.js'));
-      ({ managePackageConfig } = await importOutsideCi<OrgUtils>('common/utils/orgUtils.js'));
-      ({ getConfig } = await importOutsideCi<ConfigModule>('config/index.js'));
-    });
-
     const $$ = new TestContext();
     const org = new MockTestOrgData();
     const installed = {

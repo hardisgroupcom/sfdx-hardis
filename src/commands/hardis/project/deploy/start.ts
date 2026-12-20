@@ -1,4 +1,4 @@
-import { reserveOrg, type Reservation } from '../../../../common/utils/deployJob.js';
+import { reserveOrg } from '../../../../common/utils/deployJob.js';
 /* jscpd:ignore-start */
 import { SfCommand, Flags } from '@salesforce/sf-plugins-core';
 import { AnyJson } from "@salesforce/ts-types";
@@ -189,16 +189,8 @@ In agent mode, all interactive prompts are skipped and default values are used.
 
   public async run(): Promise<AnyJson> {
     const { flags } = await this.parse(ProjectDeployStart);
-    const reservation = await reserveOrg(flags['target-org']);
-    try {
-      return await this.deploy(flags, reservation);
-    } finally {
-      reservation.release();
-    }
-  }
-
-  private async deploy(flags: any, reservation: Reservation): Promise<AnyJson> {
-    const checkOnly = flags['dry-run'] === true;
+    using reservation = await reserveOrg(flags['target-org']);
+    const checkOnly = flags["dry-run"] === true;
     process.env.SF_TARGET_ORG = flags['target-org'].getUsername();
     await setConnectionVariables(flags['target-org']?.getConnection(), true);
     // The plugins can prepare the local sources (ex: recompose decomposed metadata) before anything reads them

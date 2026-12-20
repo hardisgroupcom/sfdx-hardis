@@ -26,38 +26,41 @@ async function fixture(id = first) {
   };
 }
 
+async function interruptedSimulation() {
+  const job = await fixture();
+  await assert.rejects(deployJob({ ...job, simulation: true }, async () => { throw new Error('offline'); }), /offline/);
+  return job;
+}
+
 async function deploy(id: string) {
   const job = await fixture(id);
-  try {
-    return await deployJob({
-      ...job, simulation: true,
-      prepare: async () => {
-        assert.equal(readFileSync('source', 'utf8'), 'original');
-        writeFileSync('source', id);
-      },
-      submit: async () => {
-        assert.equal(readFileSync('source', 'utf8'), id);
-        return job.submit();
-      },
-      restore: async () => { writeFileSync('source', 'original'); },
-    }, async (_, args) => {
+  using reservation = job.reservation;
+  return await deployJob({
+    ...job, reservation, simulation: true,
+    prepare: async () => {
       assert.equal(readFileSync('source', 'utf8'), 'original');
-      assert.deepEqual(args.slice(2, 7), ['report', '--target-org', job.username, '--job-id', id]);
-      if (id === first) {
-        process.send!('pending');
-        await once(process, 'message');
-      }
-      return report(id);
-    });
-  } finally {
-    job.reservation.release();
-  }
+      writeFileSync('source', id);
+    },
+    submit: async () => {
+      assert.equal(readFileSync('source', 'utf8'), id);
+      return job.submit();
+    },
+    restore: async () => { writeFileSync('source', 'original'); },
+  }, async (_, args) => {
+    assert.equal(readFileSync('source', 'utf8'), 'original');
+    assert.deepEqual(args.slice(2, 7), ['report', '--target-org', job.username, '--job-id', id]);
+    if (id === first) {
+      process.send!('pending');
+      await once(process, 'message');
+    }
+    return report(id);
+  });
 }
 
 if (process.argv[2] === 'deploy-worker') {
   process.chdir(process.argv[3]);
   await deploy(first);
-  process.disconnect();
+  process.disconnect!();
 } else {
   describe('foreground Salesforce deployments', () => {
     const cwd = process.cwd();
@@ -90,8 +93,7 @@ if (process.argv[2] === 'deploy-worker') {
     });
 
     it('cancels only matching simulations for the current job', async () => {
-      const job = await fixture();
-      await assert.rejects(deployJob({ ...job, simulation: true }, async () => { throw new Error('offline'); }));
+      const job = await interruptedSimulation();
       const path = RUNNING_DEPLOYMENT_SIMULATION_FILE;
       writeFileSync(path + '.' + second, JSON.stringify({ jobId: second, dryRun: true, targetUsername: 'second' }));
       writeFileSync(path + '.other.' + first, readFileSync(path + '.' + first));
@@ -110,8 +112,7 @@ if (process.argv[2] === 'deploy-worker') {
     });
 
     it('retains a verified simulation when cancellation fails', async () => {
-      const job = await fixture();
-      await assert.rejects(deployJob({ ...job, simulation: true }, async () => { throw new Error('offline'); }));
+      await interruptedSimulation();
       const result = await cancelRunningDeploymentSimulation(null, { execSfdxJsonFn: async command =>
         command.includes('deploy cancel') ? { status: 1 } : { status: 0, result: { id: first, checkOnly: true, status: 'InProgress' } },
       });
@@ -168,12 +169,12 @@ if (process.argv[2] === 'deploy-worker') {
       const job = await fixture();
       const rejection = { code: 1, stdout: JSON.stringify({ status: 1, name: 'NothingToDeploy' }) };
       await assert.rejects(deployJob({ ...job, submit: async () => { throw rejection; } }));
-      job.reservation.release();
+      job.reservation[Symbol.dispose]();
       for (const errorCode of ['sf:INVALID_CROSS_REFERENCE_KEY', 'ECONNRESET']) {
         const retry = await fixture();
         const submit = () => quickSubmission({ deployRecentValidation: async () => { throw Object.assign(new Error(), { errorCode }); } }, first);
         await assert.rejects(deployJob({ ...retry, submit }), error => (error instanceof QuickRejected) === errorCode.startsWith('sf:'));
-        retry.reservation.release();
+        retry.reservation[Symbol.dispose]();
       }
       await assert.rejects(fixture(), /reserved/);
     });
@@ -191,10 +192,10 @@ if (process.argv[2] === 'deploy-worker') {
     it('permits retry after preparation failure and blocks an uncertain submission', async () => {
       const job = await fixture();
       await assert.rejects(deployJob({ ...job, prepare: async () => { throw new Error('prepare'); } }), /prepare/);
-      job.reservation.release();
+      job.reservation[Symbol.dispose]();
       const retry = await fixture();
       await assert.rejects(deployJob({ ...retry, submit: async () => { throw new Error('disconnect'); } }), /disconnect/);
-      retry.reservation.release();
+      retry.reservation[Symbol.dispose]();
       await assert.rejects(fixture(), /reserved/);
     });
 
@@ -202,9 +203,9 @@ if (process.argv[2] === 'deploy-worker') {
       const job = await fixture();
       const result = await deployJob({ ...job, detached: true }, async () => assert.fail('unexpected report'));
       assert.equal(result.result.done, false);
-      job.reservation.release();
+      job.reservation[Symbol.dispose]();
       await assert.rejects(fixture(), /reserved/);
-      (await reserveOrg(org(first, true), 'owners')).release();
+      (await reserveOrg(org(first, true), 'owners'))[Symbol.dispose]();
     });
 
     it('does not poll or release a dirty checkout when restoration fails', async () => {
@@ -255,8 +256,8 @@ if (process.argv[2] === 'deploy-worker') {
       });
       assert.equal(result.result.success, true);
       await assert.rejects(fixture(), /reserved/);
-      job.reservation.release();
-      (await fixture()).reservation.release();
+      job.reservation[Symbol.dispose]();
+      (await fixture()).reservation[Symbol.dispose]();
     });
   });
 }

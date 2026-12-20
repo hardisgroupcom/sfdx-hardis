@@ -102,6 +102,27 @@ describe('synchronous package install wait', () => {
   beforeEach(() => {
     bin = mkdtempSync(join(tmpdir(), 'package-wait-'));
     process.env.PATH = bin + delimiter + originalPath;
+    // Both launchers exercise the same CLI responses and check key cleanup before polling.
+    const windows = process.platform === 'win32';
+    writeFileSync(join(bin, windows ? 'sf.cmd' : 'sf'), windows
+      ? '@echo off\r\nnode "%~dp0sf.cjs" %*\r\n'
+      : '#!/bin/sh\nexec node "$0.cjs" "$@"\n', { mode: 0o700 });
+    writeFileSync(join(bin, 'sf.cjs'), `
+const { appendFileSync, existsSync, readFileSync, writeFileSync } = require('node:fs');
+const { join } = require('node:path');
+const args = process.argv.slice(2);
+if (args[1] === 'installed') {
+  console.log('{"status":0,"result":[]}');
+} else {
+  appendFileSync(join(__dirname, 'calls'), args.join(' ') + '\\n');
+  const flags = join(__dirname, 'flags');
+  const index = args.indexOf('--flags-dir');
+  if (index >= 0) writeFileSync(flags, args[index + 1]);
+  if (args[2] === 'report' && existsSync(flags) && existsSync(join(readFileSync(flags, 'utf8'), 'installation-key'))) process.exit(1);
+  if (args[3] === '${dependent}') console.log('{"status":0,"result":{"Status":"SUCCESS"}}');
+  else process.stdout.write(readFileSync(join(__dirname, args[2] === 'report' ? 'report' : 'response')));
+}
+`);
   });
 
   afterEach(() => {
@@ -122,36 +143,6 @@ describe('synchronous package install wait', () => {
         writeFileSync(join(bin, 'report'), JSON.stringify({
           status: 0, result: { Id: requestId, Status: 'SUCCESS', SubscriberPackageVersionKey: status === 'UNKNOWN' ? dependent : version },
         }));
-        if (process.platform === 'win32') {
-          writeFileSync(join(bin, 'sf.cmd'), `@echo off
-if "%2"=="installed" (echo {"status":0,"result":[]} & exit /b 0)
-echo %*>>"%~dp0calls"
-if "%3"=="report" if exist "%~dp0flags" for /f "usebackq delims=" %%i in ("%~dp0flags") do if exist "%%i\\installation-key" exit /b 1
-if "%3"=="report" (type "%~dp0report" & exit /b 0)
-if "%4"=="${dependent}" (echo {"status":0,"result":{"Status":"SUCCESS"}} & exit /b 0)
-:scan
-if "%~1"=="" goto response
-if "%~1"=="--flags-dir" echo %~2>"%~dp0flags"
-shift
-goto scan
-:response
-type "%~dp0response"
-`);
-        } else {
-          writeFileSync(join(bin, 'sf'), `#!/bin/sh
-if [ "$2" = installed ]; then echo '{"status":0,"result":[]}'; exit 0; fi
-echo "$*" >> "$(dirname "$0")/calls"
-flags="$(dirname "$0")/flags"
-if [ "$3" = report ] && [ -f "$flags" ] && [ -f "$(cat "$flags")/installation-key" ]; then exit 1; fi
-if [ "$3" = report ]; then cat "$(dirname "$0")/report"; exit 0; fi
-if [ "$4" = "${dependent}" ]; then echo '{"status":0,"result":{"Status":"SUCCESS"}}'; exit 0; fi
-while [ "$#" -gt 0 ]; do
-  if [ "$1" = --flags-dir ]; then echo "$2" > "$flags"; fi
-  shift
-done
-cat "$(dirname "$0")/response"
-`, { mode: 0o700 });
-        }
         const installed: string[] = [];
         const packages = [{ SubscriberPackageVersionId: version, installationkey }];
         if (status !== 'SUCCESS') packages.push({ SubscriberPackageVersionId: dependent, installationkey: '' });
