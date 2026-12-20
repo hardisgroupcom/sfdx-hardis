@@ -125,7 +125,7 @@ Security scanners running on every Pull Request:
 
 The same run also checks code quality with [eslint](https://megalinter.io/latest/descriptors/typescript_eslint/), copy-pasted code with [jscpd](https://megalinter.io/latest/descriptors/copypaste_jscpd/), spelling with [cspell](https://megalinter.io/latest/descriptors/spell_cspell/), JSON and YAML schema conformity with [v8r](https://megalinter.io/latest/descriptors/json_v8r/), and broken documentation links with [lychee](https://megalinter.io/latest/descriptors/spell_lychee/).
 
-All development and release workflows contain security checks using [Trivy](https://trivy.dev/latest/)
+All development and release workflows contain security checks using [Trivy](https://trivy.dev/docs/latest/guide/)
 
 - Scan npm package files
 
