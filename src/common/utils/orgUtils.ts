@@ -1,4 +1,3 @@
-import { reserveOrg } from './deployJob.js';
 import { samePackageId } from './packageId.js';
 import { MetadataUtils } from '../metadata-utils/index.js';
 import { prompts } from './prompts.js';
@@ -16,6 +15,7 @@ import { soqlQuery, soqlQueryTooling } from './apiUtils.js';
 import { open } from './openUtils.js';
 import { isSfdxProject } from './projectUtils.js';
 import { deployMetadatas, smartDeploy, forceSourcePush } from './deployUtils.js';
+import { reserveOrg } from './deployJob.js';
 import { PACKAGE_ROOT_DIR } from '../../settings.js';
 import { clearCache } from '../cache/index.js';
 import { SfCommand } from '@salesforce/sf-plugins-core';
@@ -773,6 +773,13 @@ export async function isScratchOrg(options: any) {
   } else {
     return options?.scratch === true;
   }
+}
+
+// Deployment actions without --target-org must use the reserved org without changing the project config.
+export async function reserveDeploymentTarget(org: Org, username = org.getUsername()) {
+  const reservation = await reserveOrg(org);
+  process.env.SF_TARGET_ORG = username;
+  return reservation;
 }
 
 // Set global variables with connections

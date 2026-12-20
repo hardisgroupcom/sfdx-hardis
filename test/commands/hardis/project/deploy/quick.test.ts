@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { writeFileSync } from 'node:fs';
+import { setupTmpDir } from '../../../../common/utils/actionTestHelper.js';
 import { Parser } from '@oclif/core';
 import { Global } from '@salesforce/core';
 import Quick from '../../../../../src/commands/hardis/project/deploy/quick.js';
@@ -14,20 +13,13 @@ const username = 'user@example.invalid';
 const flags = { 'job-id': Quick.flags['job-id'], 'use-most-recent': Quick.flags['use-most-recent'], 'api-version': Quick.flags['api-version'] };
 
 describe('hardis:project:deploy:quick validation selection', () => {
-  const cwd = process.cwd();
+  const { getDir } = setupTmpDir(`deploy-quick-${process.pid}`);
   const sfDir = Object.getOwnPropertyDescriptor(Global, 'SF_DIR')!;
-  let root: string;
   beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), 'deploy-quick-'));
-    process.chdir(root);
-    Object.defineProperty(Global, 'SF_DIR', { get: () => root, configurable: true });
+    Object.defineProperty(Global, 'SF_DIR', { get: getDir, configurable: true });
     writeFileSync('deploy-cache.json', JSON.stringify({ [cached]: { 'target-org': username, 'dry-run': true, timestamp: '1' } }));
   });
-  afterEach(() => {
-    Object.defineProperty(Global, 'SF_DIR', sfDir);
-    process.chdir(cwd);
-    rmSync(root, { recursive: true, force: true });
-  });
+  afterEach(() => { Object.defineProperty(Global, 'SF_DIR', sfDir); });
 
   it('requires exactly one selector while parsing, before any action', async () => {
     await assert.rejects(Parser.parse([], { flags }), /exactly one/i);

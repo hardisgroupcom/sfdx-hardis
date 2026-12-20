@@ -1,4 +1,3 @@
-import { reserveOrg } from '../../../../common/utils/deployJob.js';
 /* jscpd:ignore-start */
 import { SfCommand, Flags } from '@salesforce/sf-plugins-core';
 import { AnyJson } from "@salesforce/ts-types";
@@ -7,7 +6,7 @@ import { emitWrappedDeployRunEvent } from "../../../../common/utils/pluginEventU
 import { checkDeploymentOrgCoverage, extractOrgCoverageFromLog } from '../../../../common/utils/deployUtils.js';
 import { GitProvider } from '../../../../common/gitProvider/index.js';
 import { handlePostDeploymentNotifications } from '../../../../common/utils/gitUtils.js';
-import { setConnectionVariables } from '../../../../common/utils/orgUtils.js';
+import { reserveDeploymentTarget, setConnectionVariables } from '../../../../common/utils/orgUtils.js';
 import { executePrePostCommands } from '../../../../common/utils/prePostCommandUtils.js';
 
 export default class ProjectDeployStart extends SfCommand<any> {
@@ -134,8 +133,7 @@ In agent mode, all interactive prompts are skipped and default values are used.
 
   public async run(): Promise<AnyJson> {
     const { flags } = await this.parse(ProjectDeployStart);
-    using reservation = await reserveOrg(flags['target-org']);
-    process.env.SF_TARGET_ORG = flags['target-org'].getUsername();
+    using reservation = await reserveDeploymentTarget(flags['target-org']);
     await setConnectionVariables(flags['target-org']?.getConnection(), true);
     // Run pre deployment commands if defined
     await executePrePostCommands('commandsPreDeploy', { success: true, checkOnly: false });

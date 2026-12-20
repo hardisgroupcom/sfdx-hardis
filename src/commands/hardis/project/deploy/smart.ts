@@ -1,4 +1,3 @@
-import { reserveOrg } from '../../../../common/utils/deployJob.js';
 /* jscpd:ignore-start */
 /*
 To test locally, you can call the command like that:
@@ -32,7 +31,7 @@ import { commitContainsDeploymentKeyword } from '../../../../common/utils/deploy
 import { smartDeploy, removePackageXmlContent, createEmptyPackageXml } from '../../../../common/utils/deployUtils.js';
 import { emitDeploymentStartEvent, emitTestSelectionEvent } from '../../../../common/utils/pluginEventUtils.js';
 import { extendPackageFileWithDependencies, appendPackageModifications } from '../../../../common/utils/deltaUtils.js';
-import { isProductionOrg, promptOrgUsernameDefault, setConnectionVariables } from '../../../../common/utils/orgUtils.js';
+import { isProductionOrg, promptOrgUsernameDefault, reserveDeploymentTarget, setConnectionVariables } from '../../../../common/utils/orgUtils.js';
 import { getApexTestClasses, selectTestClassesFromPullRequests } from '../../../../common/utils/classUtils.js';
 import { listMajorOrgs, restoreListViewMine } from '../../../../common/utils/orgConfigUtils.js';
 import { GitProvider } from '../../../../common/gitProvider/index.js';
@@ -746,10 +745,7 @@ If testlevel=RunRepositoryTests, can contain a regular expression to keep only c
     // Every org call of the deployment must use the selected org, not the one of the --target-org flag
     this.targetOrg = await getTargetOrg(targetUsername, flags['target-org']);
     targetUsername = this.targetOrg.getUsername() || targetUsername;
-    using reservation = await reserveOrg(this.targetOrg);
-    // The sf commands started by the deployment without --target-org (deployment actions, sfdmu...) use the
-    // default org: point it at the selected org for this process only, without touching the project config
-    process.env.SF_TARGET_ORG = this.targetOrg.getUsername() || targetUsername;
+    using reservation = await reserveDeploymentTarget(this.targetOrg, targetUsername);
 
     await setConnectionVariables(this.targetOrg.getConnection(), true);
 

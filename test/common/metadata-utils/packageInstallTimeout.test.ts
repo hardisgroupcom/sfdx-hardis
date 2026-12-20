@@ -10,42 +10,39 @@ const version = '04t000000000001AAA';
 const dependent = '04t000000000002AAA';
 
 describe('package install reports', () => {
-  const report = (Status: string, Id = requestId) => ({
-    status: 0, stderr: '', stdout: JSON.stringify({
-      status: 0, result: { Id, Status, SubscriberPackageVersionKey: version.slice(0, 15) },
-    }),
+  const wait = waitForPackageInstall.bind(null, 'sf', requestId, version, null);
+  const result = (Status: string, Id = requestId) => ({ Id, Status, SubscriberPackageVersionKey: version.slice(0, 15) });
+  const report = (status: string, id = requestId) => ({
+    status: 0, stderr: '', stdout: JSON.stringify({ status: 0, result: result(status, id) }),
   });
+  const observe = (response: ReturnType<typeof report>, ms = 10000) => wait(Date.now() + ms, async () => response);
 
   it('classifies a newer version without returning the CLI message', async () => {
     const message = 'A newer version of this package is currently installed.';
-    const result = JSON.parse(report('ERROR').stdout).result;
     const requests = [
       { status: 1, name: 'PackageInstallError', message },
-      { status: 0, result: { ...result, Errors: { errors: [{ message }] } } },
+      { status: 0, result: { ...result('ERROR'), Errors: { errors: [{ message }] } } },
     ];
     for (const body of requests) {
-      const status = await waitForPackageInstall('sf', requestId, version, null, Date.now() + 5000,
-        async () => ({ status: body.status, stdout: JSON.stringify(body), stderr: '' }));
+      const status = await observe({ status: body.status, stdout: JSON.stringify(body), stderr: '' }, 5000);
       expect(status).to.equal('newerVersion');
     }
   });
 
   it('rejects a success payload when the process or JSON status signals failure', async () => {
     const success = report('SUCCESS');
-    for (const result of [
+    for (const response of [
       { ...success, status: 1 },
-      { ...success, stdout: JSON.stringify({ ...JSON.parse(success.stdout), status: 1 }) },
+      { ...success, stdout: JSON.stringify({ status: 1, result: result('SUCCESS') }) },
     ]) {
-      const status = await waitForPackageInstall('sf', requestId, version, null, 5000,
-        async () => result, async () => { throw new Error('unexpected poll'); }, () => 0);
+      const status = await wait(5000, async () => response, async () => { throw new Error('unexpected poll'); }, () => 0);
       expect(status).to.equal('UNKNOWN');
     }
   });
 
   it('stops polling on an unrecognised report status', async () => {
     let time = 0;
-    const status = await waitForPackageInstall('sf', requestId, version, null, 5000,
-      async () => report('UNEXPECTED'), async ms => { time += ms; }, () => time);
+    const status = await wait(5000, async () => report('UNEXPECTED'), async ms => { time += ms; }, () => time);
     expect(status).to.equal('UNKNOWN');
     expect(time).to.equal(0);
   });
@@ -53,12 +50,11 @@ describe('package install reports', () => {
   it('bounds each report and the final delay by the remaining hour', async () => {
     let time = 0;
     const limits: number[] = [];
-    const status = await waitForPackageInstall('sf', requestId, version, null, 60 * 60_000,
-      async (_sf, args, options) => {
-        expect(args).to.deep.equal(['package', 'install', 'report', '--request-id', requestId, '--json']);
-        limits.push(options!.timeoutMs!);
-        return report('UNKNOWN');
-      }, async ms => { time += ms; }, () => time);
+    const status = await wait(60 * 60_000, async (_sf, args, options) => {
+      expect(args).to.deep.equal(['package', 'install', 'report', '--request-id', requestId, '--json']);
+      limits.push(options!.timeoutMs!);
+      return report('UNKNOWN');
+    }, async ms => { time += ms; }, () => time);
     expect(status).to.equal('UNKNOWN');
     expect(time).to.equal(60 * 60_000);
     expect(limits).to.have.length(720);
@@ -69,29 +65,25 @@ describe('package install reports', () => {
   it('deducts report runtime before sleeping for the remainder of a partial interval', async () => {
     let time = 0;
     const delays: number[] = [];
-    const status = await waitForPackageInstall('sf', requestId, version, null, 4200,
-      async () => {
-        time += 700;
-        return report('IN_PROGRESS');
-      }, async ms => { delays.push(ms); time += ms; }, () => time);
+    const status = await wait(4200, async () => {
+      time += 700;
+      return report('IN_PROGRESS');
+    }, async ms => { delays.push(ms); time += ms; }, () => time);
     expect(status).to.equal('UNKNOWN');
     expect(delays).to.deep.equal([3500]);
   });
 
   it('observes pending, then success on the same request', async () => {
     const states = ['IN_PROGRESS', 'SUCCESS'];
-    const status = await waitForPackageInstall('sf', requestId, version, null, Date.now() + 10000,
-      async () => report(states.shift()!), async () => {});
+    const status = await wait(Date.now() + 10000, async () => report(states.shift()!), async () => {});
     expect(status).to.equal('SUCCESS');
     expect(states).to.deep.equal([]);
   });
 
   it('rejects success for another request and recognizes terminal failure', async () => {
-    const wait = (result: ReturnType<typeof report>) => waitForPackageInstall('sf', requestId, version, null,
-      Date.now() + 10000, async () => result);
-    expect(await wait(report('SUCCESS', '0Hf000000000002AAA'))).to.equal('UNKNOWN');
-    expect(await wait(report('ERROR'))).to.equal('ERROR');
-    expect(await wait({ status: 1, stdout: 'untrusted output', stderr: '' })).to.equal('UNKNOWN');
+    expect(await observe(report('SUCCESS', '0Hf000000000002AAA'))).to.equal('UNKNOWN');
+    expect(await observe(report('ERROR'))).to.equal('ERROR');
+    expect(await observe({ status: 1, stdout: 'untrusted output', stderr: '' })).to.equal('UNKNOWN');
   });
 });
 
@@ -131,15 +123,17 @@ if (args[1] === 'installed') {
   });
 
   for (const installationkey of ['', 'fixture-only-password']) {
-    for (const [status, id, returnedVersion = version] of [
-      ['IN_PROGRESS', requestId], ['UNKNOWN', requestId], ['SUCCESS', requestId],
-      ['IN_PROGRESS', 'invalid-id'], ['SUCCESS', requestId, dependent],
-    ]) {
+    for (const [status, id, returnedVersion, callCount, expected] of [
+      ['IN_PROGRESS', requestId, version, 3, [version, dependent]],
+      ['UNKNOWN', requestId, version, 2, []],
+      ['SUCCESS', requestId, version, 1, [version]],
+      ['IN_PROGRESS', 'invalid-id', version, 1, []],
+      ['SUCCESS', requestId, dependent, 1, []],
+    ] as const) {
       it(`handles exit zero with ${status} and ${id} for ${returnedVersion} on a ${installationkey ? 'keyed' : 'plain'} install`, async () => {
-        const response = JSON.stringify({
+        writeFileSync(join(bin, 'response'), JSON.stringify({
           status: 0, result: { Id: id, Status: status, SubscriberPackageVersionKey: returnedVersion, Password: installationkey }, warnings: [],
-        });
-        writeFileSync(join(bin, 'response'), response);
+        }));
         writeFileSync(join(bin, 'report'), JSON.stringify({
           status: 0, result: { Id: requestId, Status: 'SUCCESS', SubscriberPackageVersionKey: status === 'UNKNOWN' ? dependent : version },
         }));
@@ -158,25 +152,17 @@ if (args[1] === 'installed') {
         if (status !== 'SUCCESS' && id === requestId) {
           expect(calls[1]).to.equal(`package install report --request-id ${requestId} --target-org fixture-org --json`);
         }
-        if (status === 'IN_PROGRESS' && id === requestId) {
+        expect(calls).to.have.length(callCount);
+        expect(installed).to.deep.equal(expected);
+        if (expected.length) {
           expect(error).to.equal(undefined);
-          expect(calls).to.have.length(3);
-          expect(calls[2]).to.include(`package install --package ${dependent} `);
-          expect(installed).to.deep.equal([version, dependent]);
-          return;
-        }
-        expect(calls).to.have.length(status === 'UNKNOWN' ? 2 : 1);
-        if (status === 'SUCCESS' && returnedVersion === version) {
-          expect(error).to.equal(undefined);
-          expect(installed).to.deep.equal([version]);
+          if (expected.length === 2) expect(calls[2]).to.include(`package install --package ${dependent} `);
         } else {
-          expect(installed).to.deep.equal([]);
           expect(error.name).to.equal('PackageInstallStillRunning');
+          expect(error.data.requestId).to.equal(id === requestId ? requestId : undefined);
           if (id === requestId) {
-            expect(error.data.requestId).to.equal(requestId);
             expect(error.message).to.include(`sf package install report --request-id ${requestId} --target-org fixture-org`);
           } else {
-            expect(error.data.requestId).to.equal(undefined);
             expect(error.message).not.to.include('--request-id');
           }
           if (installationkey) expect(JSON.stringify(error) + error.message).not.to.include(installationkey);

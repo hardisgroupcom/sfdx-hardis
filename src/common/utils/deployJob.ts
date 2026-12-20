@@ -107,9 +107,10 @@ type Deployment = {
 
 // Only errors raised before deploy.start() are safe to release. CLI failures
 // after upload (including cache writes) may have no job ID.
-export function localRejection(error: any) {
+export function localRejection(error: any, expectedName?: string) {
   try {
     const body = JSON.parse(error.stdout);
+    if (expectedName && body.name !== expectedName) return false;
     if (!Number.isInteger(body.status) || body.status <= 0 || body.status !== error.code || body.result || body.id || body.jobId || body.deployId ||
       /0Af[a-zA-Z0-9]{12}/.test(error.stdout)) return false;
     return ['NothingToDeploy', 'SourceConflictError'].includes(body.name) ||
@@ -170,8 +171,8 @@ export async function deployJob(job: Deployment, run = runSilentCommand, attempt
   // update source tracking and forces dry-run off, so never resume a check.
   const deadline = Date.now() + job.wait * 60_000;
   const track = job.track && !check;
-  const args = track ? ['resume'] : ['report', '--target-org', username];
-  args.push('--job-id', id, '--json', ...(job.reportArgs ?? []));
+  const args = ['project', 'deploy', ...(track ? ['resume'] : ['report', '--target-org', username])];
+  args.push('--job-id', id, '--json', ...(job.reportArgs ?? []), '--wait', String(track ? job.wait : 1));
   while (Date.now() < deadline) {
     let cache: Record<string, any> = {};
     try {
@@ -182,8 +183,7 @@ export async function deployJob(job: Deployment, run = runSilentCommand, attempt
     if (!matchesDeployTarget(cache, id, username, track)) {
       throw new Error('Cannot verify deployment target for ' + id);
     }
-    const response = await run(process.platform === 'win32' ? 'sf.cmd' : 'sf',
-      ['project', 'deploy', ...args, '--wait', String(track ? job.wait : 1)],
+    const response = await run(process.platform === 'win32' ? 'sf.cmd' : 'sf', args,
       { timeoutMs: Math.max(1, deadline - Date.now() + 30000), maxBuffer: 100000000 });
     let envelope;
     try { envelope = JSON.parse(response.stdout); } catch { /* Handle missing reports below. */ }
@@ -195,7 +195,8 @@ export async function deployJob(job: Deployment, run = runSilentCommand, attempt
     if (result.done && terminalStatuses.includes(result.status)) {
       if (job.simulation) rmSync(RUNNING_DEPLOYMENT_SIMULATION_FILE + '.' + id, { force: true });
       reservation.complete();
-      if (result.status === 'Succeeded' && result.success === true && response.status === 0 && envelope.status === 0) return envelope;
+      const confirmed = response.status === 0 && envelope.status === 0;
+      if (confirmed && result.status === 'Succeeded' && result.success === true) return envelope;
       const retry = job.retry;
       const output = response.stdout + response.stderr;
       const failed = result.status === 'Failed' && result.success === false;
@@ -205,7 +206,7 @@ export async function deployJob(job: Deployment, run = runSilentCommand, attempt
         if (retry.retryDelay) await delay(retry.retryDelay * 1000);
         return deployJob(job, run, attempt + 1);
       }
-      const Failure = failed && response.status === 0 && envelope.status === 0 ? DeploymentFailed : Error;
+      const Failure = failed && confirmed ? DeploymentFailed : Error;
       throw Object.assign(new Failure(id + ' ' + result.status), { code: response.status || 1, stdout: response.stdout, stderr: response.stderr });
     }
     if (result.done || response.status || envelope.status) throw new Error('Cannot confirm deployment ' + id);

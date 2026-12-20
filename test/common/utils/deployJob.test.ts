@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { fork } from 'node:child_process';
 import { once } from 'node:events';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { hostname, tmpdir } from 'node:os';
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { hostname } from 'node:os';
 import { join } from 'node:path';
+import { setupTmpDir } from './actionTestHelper.js';
 import { prepareQuickActions } from '../../../src/common/utils/deployUtils.js';
 import { ReplacementFileBackup, restoreLeftoverReplacementFiles } from '../../../src/common/replacementRules/engine/fileBackup.js';
 import { deployJob, QuickRejected, quickSubmission, quickValidationId, reserveOrg, trySmartQuickDeploy } from '../../../src/common/utils/deployJob.js';
@@ -64,20 +65,12 @@ if (process.argv[2] === 'deploy-worker') {
 } else {
   describe('foreground Salesforce deployments', () => {
     const cwd = process.cwd();
-    let root: string;
-    beforeEach(() => {
-      root = mkdtempSync(join(tmpdir(), 'deploy-job-'));
-      process.chdir(root);
-      writeFileSync('source', 'original');
-    });
-    afterEach(() => {
-      process.chdir(cwd);
-      rmSync(root, { recursive: true, force: true });
-    });
+    const { getDir } = setupTmpDir(`deploy-job-${process.pid}`);
+    beforeEach(() => writeFileSync('source', 'original'));
 
     it('releases restored sources to another org during polling but rejects an alias of the first org', async function () {
       this.timeout(30000);
-      const worker = fork(new URL(import.meta.url), ['deploy-worker', root], { cwd, execArgv: ['--import=tsx/esm'] });
+      const worker = fork(new URL(import.meta.url), ['deploy-worker', getDir()], { cwd, execArgv: ['--import=tsx/esm'] });
       const exit = once(worker, 'exit');
       try {
         assert.equal((await Promise.race([once(worker, 'message'), exit]))[0], 'pending');

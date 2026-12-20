@@ -748,7 +748,7 @@ export async function smartDeploy(
           await generateApexCoverageOutputFile();
 
           // Special handling for "nothing to deploy" error with destructive changes
-          if (hasDestructiveChanges && localRejection(e) && JSON.parse(e.stdout).name === 'NothingToDeploy') {
+          if (hasDestructiveChanges && localRejection(e, 'NothingToDeploy')) {
 
             uxLog("warning", commandThis, c.yellow(c.bold(
               'Received "Nothing to Deploy" error, but destructive changes are present. ' +
@@ -1656,12 +1656,14 @@ export async function deployMetadatas(
 export async function prepareQuickActions(backup: ReplacementFileBackup, plan: { isMainPackage?: boolean }[], step: { isMainPackage?: boolean }) {
   // Only steps up to and including the main package need placeholders.
   const index = plan.indexOf(step);
-  if (index < 0 || index > plan.findIndex(item => item.isMainPackage)) return;
-  uxLog("action", this, c.cyan(t('replacingQuickactionsContentWithDummyContentThat')));
-  const files = await glob('force-app/**/quickActions/*__c.*.quickAction-meta.xml', { absolute: true, ignore: GLOB_IGNORE_PATTERNS });
-  for (const quickActionFile of files) {
-    await backup.backupFile(quickActionFile);
-    await fs.writeFile(quickActionFile, `<?xml version="1.0" encoding="UTF-8"?>
+  if (index >= 0 && index <= plan.findIndex(item => item.isMainPackage)) {
+    uxLog("action", this, c.cyan(t('replacingQuickactionsContentWithDummyContentThat')));
+    const matchQuickActions = await glob('force-app/**/quickActions/*__c.*.quickAction-meta.xml', { absolute: true, ignore: GLOB_IGNORE_PATTERNS });
+    for (const quickActionFile of matchQuickActions) {
+      await backup.backupFile(quickActionFile);
+      await fs.writeFile(
+        quickActionFile,
+        `<?xml version="1.0" encoding="UTF-8"?>
 <QuickAction xmlns="http://soap.sforce.com/2006/04/metadata">
     <height>500</height>
     <label>Deployment in progress - ${Math.random()}</label>
@@ -1669,7 +1671,10 @@ export async function prepareQuickActions(backup: ReplacementFileBackup, plan: {
     <optionsCreateFeedItem>false</optionsCreateFeedItem>
     <type>LightningComponent</type>
     <width>100</width>
-</QuickAction>`);
+</QuickAction>`
+      );
+      uxLog("log", this, c.grey(t('backupedAndReplaced') + quickActionFile));
+    }
   }
 }
 

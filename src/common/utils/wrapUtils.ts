@@ -1,11 +1,11 @@
-import { logDeployResultSummary } from './deployResultSummary.js';
-import { deployJob, quickSubmission, quickValidationId, type Reservation } from './deployJob.js';
-import { runSilentCommand } from './silentCommandUtils.js';
 import { SfCommand } from "@salesforce/sf-plugins-core";
 import c from "chalk";
 import { execCommand, uxLog } from "./index.js";
 import { analyzeDeployErrorLogs } from "./deployTips.js";
 import { generateApexCoverageOutputFile } from "./deployUtils.js";
+import { logDeployResultSummary } from './deployResultSummary.js';
+import { deployJob, quickSubmission, quickValidationId, type Reservation } from './deployJob.js';
+import { runSilentCommand } from './silentCommandUtils.js';
 import { t } from './i18n.js';
 
 export async function wrapSfdxCoreCommand(commandBase: string, argv: string[], commandThis: SfCommand<any>, debug = false, deployment?: { flags: any; reservation: Reservation }): Promise<any> {
@@ -24,15 +24,9 @@ export async function wrapSfdxCoreCommand(commandBase: string, argv: string[], c
     });
     process.exitCode = 0;
     if (deployment?.flags.async) return { outputstring: deployRes };
-    if (deployment && deployRes.result?.id) {
-      logDeployResultSummary(commandThis, deployRes, {
-        check: commandBase.endsWith(' validate') || deployment.flags['dry-run'] === true,
-        quickDeploy: commandBase.endsWith(' quick'),
-      });
-    }
     await generateApexCoverageOutputFile();
-  } catch (e: any) {
-    if (deployment && !e.stdout) throw e;
+  } catch (e) {
+    if (deployment && !(e as any).stdout) throw e;
     await generateApexCoverageOutputFile();
     // Add deployment tips in error logs
     const { errLog } = await analyzeDeployErrorLogs((e as any).stdout + (e as any).stderr, true, { check: endArgs.includes("--checkonly"), label: 'metadata-deployment' });
@@ -51,7 +45,7 @@ export async function wrapSfdxCoreCommand(commandBase: string, argv: string[], c
   }
   if (typeof deployRes === 'object') {
     deployRes.stdout = JSON.stringify(deployRes);
-    deployRes.stderr ??= '';
+    if (deployment) deployRes.stderr ??= '';
   }
   return { outputstring: deployRes };
 }
@@ -72,7 +66,7 @@ async function submitDeployment(command: string, flags: any, reservation: Reserv
     }
   }
   const validation = operation === 'quick' ? quickValidationId(username, flags['job-id'], flags['use-most-recent']) : undefined;
-  return deployJob({
+  const deployRes = await deployJob({
     username, check, reservation, wait: flags.wait ?? 33, detached: flags.async,
     track: operation === 'start' && !flags['metadata-dir'], reportArgs,
     progress: message => uxLog('action', commandThis, message),
@@ -83,6 +77,8 @@ async function submitDeployment(command: string, flags: any, reservation: Reserv
       return JSON.parse(response.stdout);
     },
   });
+  if (!flags.async && deployRes.result?.id) logDeployResultSummary(commandThis, deployRes, { check, quickDeploy: operation === 'quick' });
+  return deployRes;
 }
 
 // Arguments of the wrapped sf command: quoted values, without the flags only sfdx-hardis knows
