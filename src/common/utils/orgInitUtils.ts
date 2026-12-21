@@ -724,21 +724,18 @@ async function throwOnDefinitionErrors(steps: PrePostCommand[]): Promise<void> {
   }
 }
 
-// Index of each feature the bundled schema does not list, compared without case. A known feature
-// with a value (MaxApexCodeSize:20) matches whatever its value: the schema checks the value.
+// Index of each feature whose name the bundled schema does not list, compared without case. The name
+// is the part before ":", so a known feature keeps the schema error on its value (MaxApexCodeSize:abc,
+// Communities:5).
 function listUnknownScratchOrgDefFeatures(definition: any): number[] {
-  const knownFeatures = getScratchOrgDefHints().features.map((feature) => feature.toLowerCase());
-  if (knownFeatures.length === 0 || !Array.isArray(definition.features)) {
+  const knownNames = new Set(getScratchOrgDefHints().features.map((feature) => feature.split(':')[0].toLowerCase()));
+  if (knownNames.size === 0 || !Array.isArray(definition.features)) {
     return [];
   }
   const unknown: number[] = [];
   definition.features.forEach((feature: unknown, index: number) => {
     // Anything else than a string is a type error the schema reports
-    if (typeof feature !== 'string') {
-      return;
-    }
-    const name = feature.split(':')[0].toLowerCase();
-    if (!knownFeatures.includes(feature.toLowerCase()) && !knownFeatures.includes(`${name}:<value>`)) {
+    if (typeof feature === 'string' && !knownNames.has(feature.split(':')[0].toLowerCase())) {
       unknown.push(index);
     }
   });

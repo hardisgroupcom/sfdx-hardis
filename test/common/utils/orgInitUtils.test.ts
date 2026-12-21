@@ -528,9 +528,10 @@ describe('orgInitUtils', () => {
     });
 
     it('still blocks on a known feature with an invalid value, or a feature that is not a string', () => {
-      const validation = validateScratchOrgDef({ edition: 'Developer', features: ['MaxApexCodeSize:abc', 12] });
+      const validation = validateScratchOrgDef({ edition: 'Developer', features: ['MaxApexCodeSize:abc', 12, 'Communities:5'] });
       expect(validation.errors.some((issue) => issue.startsWith('features.0'))).to.equal(true);
       expect(validation.errors.some((issue) => issue.startsWith('features.1'))).to.equal(true);
+      expect(validation.errors.some((issue) => issue.startsWith('features.2'))).to.equal(true);
       expect(validation.warnings).to.deep.equal([]);
     });
 
