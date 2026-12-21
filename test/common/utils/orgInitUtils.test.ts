@@ -19,6 +19,7 @@ import {
   normalizeOrgInitStep,
   runOrgInitSteps,
   selectOrgInitSteps,
+  listUnknownScratchOrgDefSettings,
   validateScratchOrgDef,
 } from '../../../src/common/utils/orgInitUtils.js';
 import { setupTmpDir } from './actionTestHelper.js';
@@ -512,6 +513,32 @@ describe('orgInitUtils', () => {
       expect(validation.errors.some((issue) => issue.startsWith('settings.'))).to.equal(false);
       expect(validation.warnings.some((issue) => issue.startsWith('settings.notARealSettings'))).to.equal(true);
       expect(validation.warnings.some((issue) => issue.startsWith('features.NotARealFeature'))).to.equal(true);
+      expect(validation.errors.some((issue) => issue.startsWith('features.'))).to.equal(false);
+    });
+
+    it('only warns on features Salesforce accepts but the Salesforce CLI schema does not list', () => {
+      const validation = validateScratchOrgDef({
+        edition: 'Enterprise',
+        features: ['CampaignInfluence2', 'Pardot', 'PardotScFeaturesCampaignInfluence', 'Communities', 'CustomerCommunityPlus'],
+      });
+      expect(validation.errors).to.deep.equal([]);
+      expect(validation.warnings).to.have.length(2);
+      expect(validation.warnings[0]).to.match(/^features\.Pardot: /);
+      expect(validation.warnings[1]).to.match(/^features\.CustomerCommunityPlus: /);
+    });
+
+    it('still blocks on a known feature with an invalid value, or a feature that is not a string', () => {
+      const validation = validateScratchOrgDef({ edition: 'Developer', features: ['MaxApexCodeSize:abc', 12] });
+      expect(validation.errors.some((issue) => issue.startsWith('features.0'))).to.equal(true);
+      expect(validation.errors.some((issue) => issue.startsWith('features.1'))).to.equal(true);
+      expect(validation.warnings).to.deep.equal([]);
+    });
+
+    it('lists the settings names the Salesforce CLI schema does not know', () => {
+      expect(listUnknownScratchOrgDefSettings({ settings: { LightningExperienceSettings: {}, notARealSettings: {} } })).to.deep.equal([
+        'notARealSettings',
+      ]);
+      expect(listUnknownScratchOrgDefSettings({ features: ['Pardot'] })).to.deep.equal([]);
     });
 
     it('refuses a value that is not an object', () => {

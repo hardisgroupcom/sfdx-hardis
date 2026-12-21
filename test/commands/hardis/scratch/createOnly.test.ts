@@ -88,6 +88,17 @@ describe('hardis:scratch:create --create-only', () => {
     expect(wait.minutes).to.equal(15);
   });
 
+  it('signs up with a feature Salesforce accepts but the Salesforce CLI schema does not list', async () => {
+    const { command, calls } = probe();
+    const withPardot = { ...definition, features: ['Pardot', 'CustomerCommunityPlus'] };
+    const inputs = command.isolatedInputs;
+    command.isolatedInputs = async (file: string) => ({ ...await inputs(file), definition: withPardot });
+    const output = await command.run();
+    expect(output.status).to.equal(0);
+    expect(calls).to.have.length(1);
+    expect(calls[0].orgConfig).to.deep.equal(withPardot);
+  });
+
   it('waits SCRATCH_ORG_WAIT minutes for the signup', async () => {
     const previous = process.env.SCRATCH_ORG_WAIT;
     process.env.SCRATCH_ORG_WAIT = '30';
@@ -170,7 +181,8 @@ describe('hardis:scratch:create --create-only', () => {
   });
 
   for (const invalid of [{ aliases: { [alias]: 'existing' } }, { configuredHub: 'other' },
-    { definition: {} }, { definition: { ...definition, snapshot: 'old' } }]) {
+    { definition: {} }, { definition: { ...definition, snapshot: 'old' } },
+    { definition: { ...definition, settings: { notARealSettings: {} } } }]) {
     it('rejects ' + JSON.stringify(invalid) + ' before signup', async () => {
       const { command, calls } = probe();
       const inputs = command.isolatedInputs;

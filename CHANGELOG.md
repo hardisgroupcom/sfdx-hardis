@@ -2,6 +2,7 @@
 
 ## [beta] (main)
 
+- [hardis:scratch:create](https://sfdx-hardis.cloudity.com/hardis/scratch/create/): scratch org features that the Salesforce CLI does not list, such as `Pardot` or `CustomerCommunityPlus`, now only log a warning instead of stopping the creation, like `sf org create scratch` (#2636).
 - The PowerPoint report dependency no longer installs image-size 1.2.1, which has two high severity advisories (it is now pinned to image-size 2.3.0, never loaded by pptxgenjs).
 - Jira unit tests now retry rejected credentials without contacting a Jira server.
 - The Mermaid Docker command test now simulates Windows consistently on macOS and Linux.

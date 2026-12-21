@@ -48,7 +48,7 @@ The command has no prompt: agent mode behaves the same.
 <summary>Technical explanations</summary>
 
 - The steps come from `getOrgInitSteps()` (`src/common/utils/orgInitUtils.ts`), the same function `hardis:scratch:create`, `hardis:org:create` and `hardis:org:init` use.
-- The scratch org definition is validated with `ScratchOrgDefSchema` from `@salesforce/core`, then each `settings` entry is checked against the settings names of the Salesforce CLI JSON schema.
+- The scratch org definition is validated with `ScratchOrgDefSchema` from `@salesforce/core`, then each `settings` entry and each feature is checked against the Salesforce CLI JSON schema. A settings name or a feature the schema does not list is a warning, not an issue: Salesforce can be newer than the schema.
 - Without the org options, the command is read-only and needs no org. `--import-features-from-shape` runs `sf org create shape` and waits for the `ShapeRepresentation` record to be active.
 </details>
 
