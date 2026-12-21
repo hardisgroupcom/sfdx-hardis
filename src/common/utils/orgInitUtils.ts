@@ -577,7 +577,8 @@ function readBranchConfigValue(branch: string, key: string): any {
  * errors: what the Salesforce CLI schema refuses (wrong types, not an object): scratch:create
  * fails before asking for an org, where sfdx-core only warns.
  * warnings: settings names and features the bundled Salesforce CLI schema does not know. Salesforce
- * can be newer than the schema, so they never block.
+ * can be newer than the schema (Pardot, CustomerCommunityPlus...), so they never block, even if the
+ * schema refuses the feature.
  */
 export function validateScratchOrgDef(content: any, options: { orgShape?: string | null } = {}): { errors: string[]; warnings: string[] } {
   if (!content || typeof content !== 'object' || Array.isArray(content)) {
@@ -590,16 +591,32 @@ export function validateScratchOrgDef(content: any, options: { orgShape?: string
   if (options.orgShape && !definition.sourceOrg) {
     definition.sourceOrg = options.orgShape;
   }
+  const unknownFeatures = listUnknownScratchOrgDefFeatures(definition);
   const errors: string[] = [];
   const result = ScratchOrgDefSchema.safeParse(definition);
   if (!result.success) {
     errors.push(
       ...result.error.issues
         .filter((issue) => !(definition.sourceOrg && issue.path.join('.') === 'edition'))
+        // An unknown feature gets a warning below
+        .filter((issue) => !(issue.path.length === 2 && issue.path[0] === 'features' && unknownFeatures.includes(Number(issue.path[1]))))
         .map((issue) => `${issue.path.join('.') || '(root)'}: ${issue.message}`)
     );
   }
-  return { errors, warnings: listUnknownScratchOrgDefValues(definition) };
+  const warnings = [
+    ...listUnknownScratchOrgDefSettings(definition).map((settingsName) => `settings.${settingsName}: ${t('scratchOrgDefUnknownSettings')}`),
+    ...unknownFeatures.map((index) => `features.${definition.features[index]}: ${t('scratchOrgDefUnknownFeature')}`),
+  ];
+  return { errors, warnings };
+}
+
+/** Settings names of the definition that the bundled Salesforce CLI schema does not list, compared without case. */
+export function listUnknownScratchOrgDefSettings(definition: any): string[] {
+  const knownSettings = getScratchOrgDefHints().settingsNames.map((name) => name.toLowerCase());
+  if (knownSettings.length === 0 || !definition?.settings || typeof definition.settings !== 'object') {
+    return [];
+  }
+  return Object.keys(definition.settings).filter((settingsName) => !knownSettings.includes(settingsName.toLowerCase()));
 }
 
 /** Values the panel offers in its scratch org definition form, read from the sfdx-core schema. */
@@ -707,28 +724,22 @@ async function throwOnDefinitionErrors(steps: PrePostCommand[]): Promise<void> {
   }
 }
 
-// Settings names and features the bundled schema does not list, compared without case
-function listUnknownScratchOrgDefValues(definition: any): string[] {
-  const hints = getScratchOrgDefHints();
-  const warnings: string[] = [];
-  const knownSettings = hints.settingsNames.map((name) => name.toLowerCase());
-  if (knownSettings.length > 0 && definition.settings && typeof definition.settings === 'object') {
-    for (const settingsName of Object.keys(definition.settings)) {
-      if (!knownSettings.includes(settingsName.toLowerCase())) {
-        warnings.push(`settings.${settingsName}: ${t('scratchOrgDefUnknownSettings')}`);
-      }
-    }
+// Index of each feature whose name the bundled schema does not list, compared without case. The name
+// is the part before ":", so a known feature keeps the schema error on its value (MaxApexCodeSize:abc,
+// Communities:5).
+function listUnknownScratchOrgDefFeatures(definition: any): number[] {
+  const knownNames = new Set(getScratchOrgDefHints().features.map((feature) => feature.split(':')[0].toLowerCase()));
+  if (knownNames.size === 0 || !Array.isArray(definition.features)) {
+    return [];
   }
-  const knownFeatures = hints.features.map((feature) => feature.toLowerCase());
-  if (knownFeatures.length > 0 && Array.isArray(definition.features)) {
-    for (const feature of definition.features) {
-      const name = String(feature).split(':')[0].toLowerCase();
-      if (!knownFeatures.includes(String(feature).toLowerCase()) && !knownFeatures.includes(`${name}:<value>`)) {
-        warnings.push(`features.${feature}: ${t('scratchOrgDefUnknownFeature')}`);
-      }
+  const unknown: number[] = [];
+  definition.features.forEach((feature: unknown, index: number) => {
+    // Anything else than a string is a type error the schema reports
+    if (typeof feature === 'string' && !knownNames.has(feature.split(':')[0].toLowerCase())) {
+      unknown.push(index);
     }
-  }
-  return warnings;
+  });
+  return unknown;
 }
 
 async function runSelectedSteps(steps: PrePostCommand[], options: OrgInitRunOptions): Promise<OrgInitStepResult[]> {
