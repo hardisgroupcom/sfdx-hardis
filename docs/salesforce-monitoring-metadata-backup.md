@@ -29,6 +29,22 @@ When a component is deleted from the org, the next backup deletes its files, so 
 - The first backup that runs with this behavior deletes the files of everything deleted in the org since the monitoring started. It is not a change made in your org that day.
 - To keep the files of deleted components, set `monitoringBackupSkipDeletions: true` in the `.sfdx-hardis.yml` of the monitoring branch, or the variable `MONITORING_BACKUP_SKIP_DELETIONS=true`.
 
+### Commands after the retrieve
+
+Some metadata comes back from the org with a different order or formatting at each retrieve, and shows as updated every night. To clean the files before their changes are listed, notified and committed, declare `monitoringBackupCommandsPostRetrieve` in the `.sfdx-hardis.yml` of the monitoring branch:
+
+```yaml
+monitoringBackupCommandsPostRetrieve:
+  - id: sortRuleLibraryKeys
+    label: Sort the keys of the JSON in rule libraries
+    command: node scripts/sort-rule-library-keys.mjs
+```
+
+- The commands run one after the other, from the root of the repository, after the metadata and the installed packages are written.
+- A file set back to its committed content is not in the `BACKUP` notification.
+- A command that fails is logged as a warning: the next ones run and the backup goes on.
+- Commit the scripts the commands call in the monitoring branch.
+
 ### Ask questions with a coding agent
 
 Each backup also writes an `AGENTS.md` file at the root of the monitoring repository (and a `CLAUDE.md` that imports it, when there is none). It tells a coding agent (Claude Code, Codex, Gemini, Copilot...) how the monitoring works, what each file and folder holds, what the backup skips and which monitoring checks run on the branch.
