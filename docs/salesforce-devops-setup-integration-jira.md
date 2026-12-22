@@ -183,7 +183,7 @@ Good to know:
 
 ### With GitLab { #jira-deployments-gitlab }
 
-1. Install the [GitLab for Jira Cloud app](https://docs.gitlab.com/integration/jira/connect-app/) and link the group of your project. The Jira integration of the project settings and the Jira DVCS connector do not send deployments.
+1. Install the [GitLab for Jira Cloud app](https://docs.gitlab.com/integration/jira/connect-app/) and link the group of your project. The other Jira integrations of GitLab do not send deployments.
 2. Set the resource group of each major branch to `oldest_first`, as described in [Cancelled pipelines](salesforce-devops-setup-init-project.md#cancelled-pipelines). With an environment, GitLab can refuse to run the deployment of a merge after the one of a newer merge (**Prevent outdated deployment jobs**, in the CI/CD settings of the project), and the metadata of that merge may then never reach the org.
 3. In `.gitlab-ci.yml`, uncomment the `environment` lines of the job `deploy_to_org`, or add them if your file is older:
 
