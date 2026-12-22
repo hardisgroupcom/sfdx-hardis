@@ -40,15 +40,6 @@ reason = "image-size 1.2.1 is declared by pptxgenjs 4.0.1, which never loads it;
 id = "GHSA-g3hv-75wg-m249"
 reason = "minimatch DoS needs an attacker-supplied pattern; the only runtime copies are under @cparra/apexdocs with its own patterns, the rest is dev tooling. Fixed only in 11.x, a major or two past the ranges they declare."
 
-# https://github.com/advisories/GHSA-3g3m-2fjr-6pw4 (CVE-2026-118773)
-# glob 9.0.0 to 14.0.1: an async walk aborted through the signal option keeps reading directories in the
-# background. sfdx-hardis is on glob 15. The only affected copy left is glob 10.5.0 under linkinator
-# (@salesforce/dev-scripts), dev tooling that never aborts a walk. Remove once linkinator moves to
-# glob 14.0.2 or later. Added 2026-10-31.
-[[IgnoredVulns]]
-id = "GHSA-3g3m-2fjr-6pw4"
-reason = "glob walk not stopped on abort: the only affected copy is glob 10.5.0 under linkinator, dev tooling that never aborts a walk. sfdx-hardis itself is on glob 15."
-
 # https://github.com/advisories/GHSA-c859-jr93-m5j4 (CVE-2026-140006)
 # minimatch 7.4.0 to 11.0.7: minimatch.escape() leaves a leading "!" or "#" and some other characters
 # unescaped, so the escaped pattern matches more or less than the literal input. Fixed only in 11.0.8,
@@ -63,13 +54,13 @@ reason = "minimatch.escape() output not fully escaped: the only runtime copies a
 # https://github.com/advisories/GHSA-qxr8-q827-836c (CVE-2026-137196)
 # glob 13.0.5 to 14.0.5: ignore patterns miss the braceExpandMax limit applied to the other patterns, so
 # a crafted ignore pattern burns more CPU (DoS only). Fixed only in 14.0.6, no 13.x release has it.
-# sfdx-hardis itself is on glob 15. The 13.0.7 copy is dev tooling only: test-exclude (c8 coverage)
-# and ts-json-schema-generator (@oclif/plugin-command-snapshot), whose ignore patterns come from this
-# repository's own config. Forcing them to glob 14 is a major past what they declare, with matching
-# changes. Remove once they move to glob 14.0.6. Added 2026-12-02.
+# sfdx-hardis itself is on glob 15. The 13.0.7 copy is dev tooling only: test-exclude (c8 coverage),
+# ts-json-schema-generator (@oclif/plugin-command-snapshot) and linkinator (@salesforce/dev-scripts),
+# whose ignore patterns come from this repository's own config. Forcing them to glob 14 is a major past
+# what they declare, with matching changes. Remove once they move to glob 14.0.6. Added 2026-12-02.
 [[IgnoredVulns]]
 id = "GHSA-qxr8-q827-836c"
-reason = "glob ignore patterns without braceExpandMax (DoS): the remaining glob 13 copy is dev tooling (c8 test-exclude, ts-json-schema-generator) fed only with this repository's own patterns. Fixed only in glob 14.0.6, a major past what they declare."
+reason = "glob ignore patterns without braceExpandMax (DoS): the remaining glob 13 copy is dev tooling (c8 test-exclude, ts-json-schema-generator, linkinator) fed only with this repository's own patterns. Fixed only in glob 14.0.6, a major past what they declare."
 
 # https://github.com/advisories/GHSA-c6wh-w8c3-cv3g (CVE-2026-144291)
 # glob < 14.0.6: an absolute ignore pattern is anchored by pasting the root/cwd path into a glob string
@@ -77,8 +68,8 @@ reason = "glob ignore patterns without braceExpandMax (DoS): the remaining glob 
 # brace-expanded, the ignore rule stops matching and the excluded file is returned. Fixed only in
 # 14.0.6, with no backport to 7.x / 8.x / 10.x / 13.x.
 # sfdx-hardis itself is on glob 15. Every affected copy left is dev tooling: 7.2.3 (nyc, shelljs, rimraf),
-# 8.1.0 (mocha), 10.5.0 (linkinator) of @salesforce/dev-scripts, and 13.0.7 (c8 test-exclude,
-# ts-json-schema-generator), run only on this repository's own paths and patterns. Moving them to glob 14
+# 8.1.0 (mocha) of @salesforce/dev-scripts, and 13.0.7 (c8 test-exclude, ts-json-schema-generator,
+# linkinator), run only on this repository's own paths and patterns. Moving them to glob 14
 # means one or more majors past the ranges they declare.
 # Remove once those dependencies move to glob 14.0.6. Added 2026-12-06.
 [[IgnoredVulns]]
