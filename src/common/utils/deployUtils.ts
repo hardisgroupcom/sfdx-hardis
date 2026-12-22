@@ -1773,6 +1773,7 @@ export async function buildOrgManifest(
         fail: true,
         debug: Boolean(process.env.DEBUG),
         output: true,
+        env: buildOrgListingEnv(),
       }
     );
   } else {
@@ -1792,6 +1793,7 @@ export async function buildOrgManifest(
           cwd: path.join(tmpDirSfdxProject, 'sfdx-hardis-blank-project'),
           debug: Boolean(process.env.DEBUG),
           output: true,
+          env: buildOrgListingEnv(),
         }
       );
     } finally {
@@ -1888,6 +1890,15 @@ export async function buildOrgManifest(
   const nbRetrievedItems = await countPackageXmlItems(packageXmlFull);
   uxLog("log", this, c.cyan(t('fullOrgPackageXmlContainsItems', { nbRetrievedItems: c.bold(nbRetrievedItems) })))
   return packageXmlFull;
+}
+
+// Listing an org sends one listMetadata call per metadata type, up to 500 at once by default. A call that
+// fails under that load only drops its type from the manifest, and the CLI still succeeds
+// (https://github.com/forcedotcom/cli/issues/3152): send them by small batches unless the user chose a size.
+export const DEFAULT_LIST_METADATA_BATCH_SIZE = '20';
+
+export function buildOrgListingEnv(): { SF_LIST_METADATA_BATCH_SIZE: string } {
+  return { SF_LIST_METADATA_BATCH_SIZE: getEnvVar('SF_LIST_METADATA_BATCH_SIZE') || DEFAULT_LIST_METADATA_BATCH_SIZE };
 }
 
 /**
