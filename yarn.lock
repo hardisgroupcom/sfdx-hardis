@@ -1553,10 +1553,10 @@
     "@nodelib/fs.scandir" "2.1.5"
     fastq "^1.6.0"
 
-"@oclif/core@5.1.16":
-  version "5.1.16"
-  resolved "https://registry.yarnpkg.com/@oclif/core/-/core-5.1.16.tgz#a86e95b9b50b18289ce1a101f6b9694529b1f57b"
-  integrity sha512-BS5mPgnWXppehzrioQosGfO/HqQzRg8022O4kwlNioWP+cENkWWae/gL9HP4B4bclCpJ/YpfT+1QimDVSkqXbQ==
+"@oclif/core@5.1.17":
+  version "5.1.17"
+  resolved "https://registry.yarnpkg.com/@oclif/core/-/core-5.1.17.tgz#0adf294475ac7587d6ee26cd42215771abb731f4"
+  integrity sha512-1uljF/F9RWNe1ZM+KKTUzIGmLmfhrfMFw39ZV6OFKKGRIil9HavTlbknhyOw63lGWxdwgEnlcVJlJqF/g9CJ0Q==
   dependencies:
     ansi-escapes "^4.3.2"
     ansis "^3.17.0"
@@ -1843,10 +1843,10 @@
     cli-progress "^3.12.0"
     terminal-link "^3.0.0"
 
-"@salesforce/source-deploy-retrieve@13.15.3":
-  version "13.15.3"
-  resolved "https://registry.yarnpkg.com/@salesforce/source-deploy-retrieve/-/source-deploy-retrieve-13.15.3.tgz#a69dbfd43242cdacc38326f43dbcc6dd720b16e1"
-  integrity sha512-aDVpAEJBu2XPpBlTBIGYoSzqhtevDcCb/lrsJml0Nq2TKkQXMJyjgXyqQVGP2E+IhExZaPZwaHzCKEXOWVUKIw==
+"@salesforce/source-deploy-retrieve@13.16.1":
+  version "13.16.1"
+  resolved "https://registry.yarnpkg.com/@salesforce/source-deploy-retrieve/-/source-deploy-retrieve-13.16.1.tgz#e5df47dfdcff4391abb9cce071dc7f27244e00d0"
+  integrity sha512-KTDd/E+Bl6vwE7zTJx+QgaDjX8dOXHCPRIhLjY2ytdxCe9SKGJQZWXp5P4w4XxrGwlAo54/h5xzm4Uff5yr+pA==
   dependencies:
     "@salesforce/core" "^9.6.0"
     "@salesforce/kit" "^4.0.9"
@@ -1961,10 +1961,10 @@
   resolved "https://registry.npmjs.org/@simple-git/args-pathspec/-/args-pathspec-1.0.4.tgz"
   integrity sha512-EtMX6XjRWSastG2SdkmSQByPtJ9dx/NIjnHbpQPCYt62j4RmSx5rgLTGpw0YCjF5h191gZOmBfheOT23cRSFdw==
 
-"@simple-git/argv-parser@3.0.0":
-  version "3.0.0"
-  resolved "https://registry.npmjs.org/@simple-git/argv-parser/-/argv-parser-3.0.0.tgz"
-  integrity sha512-MhLm6/9J7PiVZghJnaJG4tOc+rTotsSINJkjbUqZA7lYmYklOXdk+d0UZ8Pm8WFcMuxafx3oSUIYYYnPY92GTQ==
+"@simple-git/argv-parser@3.1.2":
+  version "3.1.2"
+  resolved "https://registry.yarnpkg.com/@simple-git/argv-parser/-/argv-parser-3.1.2.tgz#d4279cd3eae6236e44e567caabd9c1a325b4cef4"
+  integrity sha512-rXx4oVdBE5nra0n9A50zMc0K0jVMY8Tc2H8cULUgEuRXoNoE87YalUNW7Z/38Db8iBK57IGnqyIwm6ZzXqICWg==
   dependencies:
     "@simple-git/args-pathspec" "^1.0.4"
 
@@ -2403,15 +2403,15 @@
     "@typescript-eslint/visitor-keys" "6.21.0"
     debug "^4.3.4"
 
-"@typescript-eslint/parser@^8.74.0":
-  version "8.74.0"
-  resolved "https://registry.npmjs.org/@typescript-eslint/parser/-/parser-8.74.0.tgz"
-  integrity sha512-ecr8AYdig7avVkxaHdQvxHnIJ/mOyliO4Gv/uWF8q69vBew/z3sexqBwHUZX5Vql+Ns0w4sH6gBLkICGbOvJkA==
+"@typescript-eslint/parser@^8.75.0":
+  version "8.75.0"
+  resolved "https://registry.yarnpkg.com/@typescript-eslint/parser/-/parser-8.75.0.tgz#ad7f5f23b776bdd91288f4527d38f2619155481b"
+  integrity sha512-mhMAw99nJSrdPR+UWSy7UDvBGpfMGE9hPujCEY1vmYKj4QHos5numYOkRn+5qRmHyKX5LVjBtHVNZZNU+rmHJQ==
   dependencies:
-    "@typescript-eslint/scope-manager" "8.74.0"
-    "@typescript-eslint/types" "8.74.0"
-    "@typescript-eslint/typescript-estree" "8.74.0"
-    "@typescript-eslint/visitor-keys" "8.74.0"
+    "@typescript-eslint/scope-manager" "8.75.0"
+    "@typescript-eslint/types" "8.75.0"
+    "@typescript-eslint/typescript-estree" "8.75.0"
+    "@typescript-eslint/visitor-keys" "8.75.0"
     debug "^4.4.3"
 
 "@typescript-eslint/project-service@8.74.0":
@@ -2492,12 +2492,12 @@
   resolved "https://registry.npmjs.org/@typescript-eslint/types/-/types-6.21.0.tgz"
   integrity sha512-1kFmZ1rOm5epu9NZEZm1kckCDGj5UJEf7P1kliH4LKu/RkwpsfqqGmY2OOcUs18lSlQBKLDYBOGxRVtrMN5lpg==
 
-"@typescript-eslint/types@8.74.0", "@typescript-eslint/types@^8.74.0":
+"@typescript-eslint/types@8.74.0":
   version "8.74.0"
   resolved "https://registry.npmjs.org/@typescript-eslint/types/-/types-8.74.0.tgz"
   integrity sha512-MpnMrJCVNpP1iVL8NiHkQZgQqIMBH5ewDGUPBh1pqQXwFtMFjsl1M03QcYPXmv6stCKEiF0PN7CGbU1ZbXFzEA==
 
-"@typescript-eslint/types@8.75.0", "@typescript-eslint/types@^8.75.0":
+"@typescript-eslint/types@8.75.0", "@typescript-eslint/types@^8.74.0", "@typescript-eslint/types@^8.75.0":
   version "8.75.0"
   resolved "https://registry.yarnpkg.com/@typescript-eslint/types/-/types-8.75.0.tgz#2470bb0d809db2a7dd0d769dbddc7cf97a5feb54"
   integrity sha512-bDZr54iF5Mv8+sgb4bMmR/mnEDW2MC8Ge0ZtCTWyHNOtNgYWrV4QzJsw6/pTXmpduX6TSKKExuX/ylh4rFIePg==
@@ -6049,10 +6049,10 @@ js-yaml@4.1.1, js-yaml@4.3.2, js-yaml@^4.1.0:
   dependencies:
     argparse "^2.0.1"
 
-js-yaml@5.5.0:
-  version "5.5.0"
-  resolved "https://registry.npmjs.org/js-yaml/-/js-yaml-5.5.0.tgz"
-  integrity sha512-paNr4LFIFPjeeSmwNYdrb8FafLLG/Cr2Af3GjbsHJ5CxIjH4r0c2emlmRdAtpPAieP1gRVzk6buBbVP5gBMGAg==
+js-yaml@5.5.1:
+  version "5.5.1"
+  resolved "https://registry.yarnpkg.com/js-yaml/-/js-yaml-5.5.1.tgz#41c7c07077b500d5ed5cfd6da6f0a61d47f60666"
+  integrity sha512-yGfcrUmqLe9gF2XWYmoS05HHltnn8w+OW/F7EYBUXXTnqTRjOcliEcSQ/K4joI5ioKhwkAemxHAnxMNuwT5JLg==
   dependencies:
     argparse "^3.0.3"
 
@@ -6517,10 +6517,10 @@ markdown-it@^14.1.0:
     punycode.js "^2.3.1"
     uc.micro "^2.1.0"
 
-marked@18.4.0:
-  version "18.4.0"
-  resolved "https://registry.npmjs.org/marked/-/marked-18.4.0.tgz"
-  integrity sha512-evbvoaiBPFO2lk2kSkIbrwjPMuX/HjKyefPdZbtwccsJWY91xlLF/SzB5hRsAOwStztmKC09i+IGsUcTYMt//A==
+marked@18.4.1:
+  version "18.4.1"
+  resolved "https://registry.yarnpkg.com/marked/-/marked-18.4.1.tgz#6995c1640ccf109ace4100492d8224187d9f14ea"
+  integrity sha512-t0LCLuEv9HH38OZDnLhwUQZ/bwCeg0tK8eY3ssZHKEtiYW0nS5CKWqwETSt/pP6OC46Zwa26S1m5bwbjKTJgPA==
 
 marked@^13.0.0:
   version "13.0.3"
@@ -8216,15 +8216,15 @@ signal-exit@^4.0.1, signal-exit@^4.1.0:
   resolved "https://registry.npmjs.org/signal-exit/-/signal-exit-4.1.0.tgz"
   integrity sha512-bzyZ1e88w9O1iNJbKnOlvYTrWPDl46O1bG0D3XInv+9tkPrxrN8jUUTiFlDkkmKWgn1M6CfIA13SuGqOa9Korw==
 
-simple-git@4.1.0:
-  version "4.1.0"
-  resolved "https://registry.npmjs.org/simple-git/-/simple-git-4.1.0.tgz"
-  integrity sha512-FZJESy4Vxahk4eOadmRsWF5TjhCrfpDP563j8jAMbMEi/phIHPDgzN/tDkRIZ2GyQdLKEeXMPXqA8hhWjAdQZA==
+simple-git@4.2.2:
+  version "4.2.2"
+  resolved "https://registry.yarnpkg.com/simple-git/-/simple-git-4.2.2.tgz#d4ba4d71e77d27839bf433d045278d0040659bb5"
+  integrity sha512-oivo6HdK51mV+mZD+ZiL9rWUkBMpHFg2sMdtlpYN5tFNBp8eQJVo0xQ2rZu5G7b89UuLBK1u7S0XkefMIPsG1A==
   dependencies:
     "@kwsites/file-exists" "^1.1.1"
     "@kwsites/promise-deferred" "^1.1.1"
     "@simple-git/args-pathspec" "1.0.4"
-    "@simple-git/argv-parser" "3.0.0"
+    "@simple-git/argv-parser" "3.1.2"
     debug "^4.4.0"
 
 sinon@10.0.0:

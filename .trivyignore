@@ -346,3 +346,15 @@ CVE-2026-150246
 # Go stdlib v1.27.3 compiled into the pebble binary of the Ubuntu base image (usr/bin/pebble), fixed in Go 1.27.5. encoding/json: with ReportErrorsWithLegacySemantics(true), always set by encoding/json, a malicious input makes decoding build a large number of error values, so CPU and memory use is disproportionate to the input size.
 # Same situation as the pebble entries above: the Go runtime is statically linked into a binary Canonical ships in ubuntu:latest, so nothing in this repo can upgrade it. It goes away when the base image is rebuilt with a patched Go. It needs pebble to decode untrusted JSON; pebble is Canonical's service manager, never invoked by sfdx-hardis (one-shot CI/CD CLI). Added 2026-12-17.
 CVE-2026-97050
+
+# https://avd.aquasec.com/nvd/cve-2026-127109 (GHSA-fc4x-77cm-c82f)
+# promzard, every version up to 4.0.0 (latest): the property names of the context object are written unescaped in the parameter list of a generated function, so whoever controls a property name runs code (HIGH). No fixed version published yet.
+# The copies are the ones of npm: the npm bundled with the Node.js runtime, and the npm bundled in @salesforce/cli. sfdx-hardis has no promzard in yarn.lock. npm latest (12.2.3) still ships it, so there is nothing to upgrade to.
+# npm loads it only for "npm init", through init-package-json, which passes a fixed list of property names (yes, config, filename, dirname, basename, package): no input can add one. sfdx-hardis and its images never run npm init. Remove once npm and @salesforce/cli ship a fixed promzard. Added 2026-12-22.
+CVE-2026-127109
+
+# https://avd.aquasec.com/nvd/cve-2026-93750 (GHSA-f27v-pv5m-c5g6)
+# http-cache-semantics 4.2.0: a Vary header holding a wildcard is not matched properly, so a cache shared by several clients can return the response of another client (HIGH). Fixed in 4.3.0.
+# sfdx-hardis own tree is patched: yarn.lock resolves it to 4.3.0. The copy left in both images is the one npm-shrinkwrapped in the sfdx-git-delta plugin (latest 6.45.1, only a 7.x release candidate is newer), through @salesforce/source-deploy-retrieve > got 11 > cacheable-request.
+# got only reaches it when its cache option is set. @salesforce/source-deploy-retrieve never sets it, and uses got only to read the public metadata coverage reports: no response is cached or shared. Remove once sfdx-git-delta latest ships http-cache-semantics 4.3.0 or later. Added 2026-12-22.
+CVE-2026-93750

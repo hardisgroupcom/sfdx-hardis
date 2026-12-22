@@ -874,6 +874,20 @@ export function listMetadataTypes() {
         xmlName: 'CommandAction',
       },
       {
+        directoryName: 'commSubscriptionChannelTypes',
+        inFolder: false,
+        metaFile: false,
+        suffix: 'commSubscriptionChannelType',
+        xmlName: 'CommSubscriptionChannelType',
+      },
+      {
+        directoryName: 'communicationSubscriptions',
+        inFolder: false,
+        metaFile: false,
+        suffix: 'communicationSubscription',
+        xmlName: 'CommunicationSubscription',
+      },
+      {
         directoryName: 'communities',
         inFolder: false,
         metaFile: false,
@@ -1776,6 +1790,13 @@ export function listMetadataTypes() {
         metaFile: false,
         suffix: 'enblProgramTaskSubCategory',
         xmlName: 'EnblProgramTaskSubCategory',
+      },
+      {
+        directoryName: 'engagementChannelTypes',
+        inFolder: false,
+        metaFile: false,
+        suffix: 'engagementChannelType',
+        xmlName: 'EngagementChannelType',
       },
       {
         directoryName: 'entitlementProcesses',
@@ -4138,6 +4159,13 @@ export function listMetadataTypes() {
         metaFile: true,
         suffix: 'wdash',
         xmlName: 'WaveDashboard',
+      },
+      {
+        directoryName: 'wave',
+        inFolder: false,
+        metaFile: false,
+        suffix: 'dcfxmd',
+        xmlName: 'WaveDataCloudFieldXmd',
       },
       {
         directoryName: 'wave',

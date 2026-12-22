@@ -9,7 +9,8 @@ import c from 'chalk';
 import * as path from 'path';
 import { CONSTANTS, getReportDirectory } from '../../config/index.js';
 import { listMetadataTypes } from '../metadata-utils/metadataList.js';
-import { listDeployComponentChanges, listDeployComponentFailures } from './deployResultSummary.js';
+import { findTipsOfFailure, formatTipAsText } from './deployErrorTips.js';
+import { type DeployComponentFailure, listDeployComponentChanges, listDeployComponentFailures } from './deployResultSummary.js';
 import { generateCsvFile } from './filesUtils.js';
 import { t } from './i18n.js';
 import { uxLog } from './index.js';
@@ -23,6 +24,15 @@ export interface DeploymentComponentRow {
   status: DeploymentComponentStatus;
   // package-no-overwrite.xml file protecting the component, empty when it is not protected
   noOverwriteFile: string;
+  // Why the component failed and how to solve it, empty when it did not fail
+  reason: string;
+  tip: string;
+}
+
+/** One error of a failed component. tips is empty when nothing is known to solve it */
+export interface DeploymentComponentError {
+  reason: string;
+  tips: string[];
 }
 
 export interface DeploymentComponentsReportState {
@@ -33,7 +43,7 @@ export interface DeploymentComponentsReportState {
   notOverwritten: Map<string, { type: string; name: string }>;
   // What the deploy results say about each component, by Type:Name
   changes: Map<string, { type: string; name: string; status: DeploymentComponentStatus }>;
-  failures: Map<string, { type: string; name: string }>;
+  failures: Map<string, { type: string; name: string; errors: DeploymentComponentError[] }>;
   // Deploy results that sent components but named none of them (some Quick Deploy results): the report is then partial
   resultsWithoutDetail: number;
   // Failed components known by neither name nor file: each one is still counted once
@@ -53,6 +63,9 @@ const STATUS_ORDER: DeploymentComponentStatus[] = ['Failed', 'Created', 'Updated
 const CHANGE_PRECEDENCE: DeploymentComponentStatus[] = ['Deleted', 'Created', 'Updated', 'Unchanged'];
 
 export const DEPLOYMENT_COMPONENTS_REPORT_NAME = 'deployment-components';
+
+// Excel refuses a cell of more than 32767 characters
+const MAX_CELL_LENGTH = 32000;
 
 let reportState: DeploymentComponentsReportState = buildEmptyState();
 
@@ -90,8 +103,12 @@ export async function recordNoOverwriteFiltering(
  *
  * failuresOnly is for a real deployment that failed: Salesforce rolled it back, so the components its
  * result lists as created or updated did not change the org, and only the failures are kept.
+ * errorsAndTips is what analyzeDeployErrorLogs found in the same result.
  */
-export function recordDeployResult(deployResultJson: any, options: { quickDeploy?: boolean; failuresOnly?: boolean } = {}): void {
+export function recordDeployResult(
+  deployResultJson: any,
+  options: { quickDeploy?: boolean; failuresOnly?: boolean; errorsAndTips?: any[] } = {}
+): void {
   const changes = deployResultJson && options.failuresOnly !== true ? listDeployComponentChanges(deployResultJson) : [];
   if (
     changes.length === 0 &&
@@ -111,7 +128,9 @@ export function recordDeployResult(deployResultJson: any, options: { quickDeploy
   for (const failure of deployResultJson ? listDeployComponentFailures(deployResultJson) : []) {
     const component = normalizeComponent(failure.type, failure.name, failure.filePath);
     const key = component.name ? componentKey(component.type, component.name) : `${component.type}:#${++reportState.unnamedFailures}`;
-    reportState.failures.set(key, component);
+    const recorded = reportState.failures.get(key) || { ...component, errors: [] };
+    addComponentError(recorded.errors, failure, options.errorsAndTips || []);
+    reportState.failures.set(key, recorded);
   }
 }
 
@@ -131,8 +150,20 @@ export async function finalizeDeploymentComponentsReport(check: boolean): Promis
     return result;
   }
   const reportFile = path.join(await getReportDirectory(), `${DEPLOYMENT_COMPONENTS_REPORT_NAME}.csv`);
-  const csvRows = rows.map((row) => ({ Type: row.type, Name: row.name, Status: row.status, 'No-overwrite': row.noOverwriteFile }));
-  const generated = await generateCsvFile(csvRows, reportFile, { fileTitle: 'Deployment components' });
+  const csvRows = rows.map((row) => ({
+    Type: row.type,
+    Name: row.name,
+    Status: row.status,
+    'No-overwrite': row.noOverwriteFile,
+    Reason: truncateCell(row.reason),
+    Tip: truncateCell(row.tip),
+  }));
+  // No wrapping: a reason or a tip of several lines must not make its row taller than the others
+  const generated = await generateCsvFile(csvRows, reportFile, {
+    fileTitle: 'Deployment components',
+    autoWrapLongText: false,
+    columnsCustomStyles: { Reason: { width: 60 }, Tip: { width: 60 } },
+  });
   result.reportFile = generated?.xlsxFile || generated?.csvFile || null;
   uxLog("log", this, c.grey(t('deploymentComponentsReportWritten', { count: rows.length, file: result.reportFile || reportFile })));
   return result;
@@ -142,15 +173,15 @@ export async function finalizeDeploymentComponentsReport(check: boolean): Promis
 export function buildDeploymentComponentRows(state: DeploymentComponentsReportState): DeploymentComponentRow[] {
   const rowsByKey = new Map<string, DeploymentComponentRow>();
   for (const [key, change] of state.changes) {
-    rowsByKey.set(key, { type: change.type, name: change.name, status: change.status, noOverwriteFile: '' });
+    rowsByKey.set(key, { type: change.type, name: change.name, status: change.status, noOverwriteFile: '', reason: '', tip: '' });
   }
   // A component failing in one deploy result stays failed, whatever another result said
   for (const [key, failure] of state.failures) {
-    rowsByKey.set(key, { type: failure.type, name: failure.name, status: 'Failed', noOverwriteFile: '' });
+    rowsByKey.set(key, { type: failure.type, name: failure.name, status: 'Failed', noOverwriteFile: '', ...describeErrors(failure.errors) });
   }
   for (const [key, item] of state.notOverwritten) {
     if (!rowsByKey.has(key)) {
-      rowsByKey.set(key, { type: item.type, name: item.name, status: 'Not overwritten', noOverwriteFile: '' });
+      rowsByKey.set(key, { type: item.type, name: item.name, status: 'Not overwritten', noOverwriteFile: '', reason: '', tip: '' });
     }
   }
   const rows = [...rowsByKey.values()];
@@ -273,6 +304,39 @@ function buildEmptyState(): DeploymentComponentsReportState {
 
 function componentKey(type: string, name: string): string {
   return `${type}:${name}`;
+}
+
+// Tips are looked for with the names of the deploy result, not the package.xml names of the report
+function addComponentError(errors: DeploymentComponentError[], failure: DeployComponentFailure, errorsAndTips: any[]): void {
+  const position = failure.line === null ? '' : failure.column === null ? ` (${failure.line})` : ` (${failure.line}:${failure.column})`;
+  const reason = failure.problem ? failure.problem + position : '';
+  if (!reason || errors.some((error) => error.reason === reason)) {
+    return;
+  }
+  const tips = [...new Set(findTipsOfFailure(failure, errorsAndTips).map(formatTipAsText).filter((tip) => tip !== ''))];
+  // The same error at several lines gets its AI answer once: the copy of the tip without it is dropped
+  errors.push({ reason, tips: tips.filter((tip) => !tips.some((other) => other.startsWith(`${tip}\n[AI] `))) });
+}
+
+/** Reason and Tip cells of a failed component: numbered when it has several errors, a shared tip is written once */
+function describeErrors(errors: DeploymentComponentError[]): { reason: string; tip: string } {
+  if (errors.length <= 1) {
+    return { reason: errors[0]?.reason || '', tip: (errors[0]?.tips || []).join('\n') };
+  }
+  const errorNumbersByTip = new Map<string, number[]>();
+  errors.forEach((error, index) => {
+    for (const tip of error.tips) {
+      errorNumbersByTip.set(tip, [...(errorNumbersByTip.get(tip) || []), index + 1]);
+    }
+  });
+  return {
+    reason: errors.map((error, index) => `${index + 1}. ${error.reason}`).join('\n'),
+    tip: [...errorNumbersByTip].map(([tip, errorNumbers]) => `${errorNumbers.join(', ')}. ${tip}`).join('\n'),
+  };
+}
+
+function truncateCell(text: string): string {
+  return text.length > MAX_CELL_LENGTH ? text.substring(0, MAX_CELL_LENGTH) + '...' : text;
 }
 
 /**
