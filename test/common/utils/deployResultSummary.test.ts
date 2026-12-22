@@ -481,8 +481,8 @@ describe('listDeployComponentChanges()', () => {
 
 describe('listDeployComponentFailures()', () => {
   it('reads componentFailures, also when it is a single object', () => {
-    expect(listDeployComponentFailures({ details: { componentFailures: { componentType: 'Flow', fullName: 'MyFlow', fileName: 'flows/MyFlow.flow-meta.xml' } } })).to.deep.equal([
-      { type: 'Flow', name: 'MyFlow', filePath: 'flows/MyFlow.flow-meta.xml' },
+    expect(listDeployComponentFailures({ details: { componentFailures: { componentType: 'Flow', fullName: 'MyFlow', fileName: 'flows/MyFlow.flow-meta.xml', problem: 'Invalid reference ', lineNumber: '12', columnNumber: 5 } } })).to.deep.equal([
+      { type: 'Flow', name: 'MyFlow', filePath: 'flows/MyFlow.flow-meta.xml', problem: 'Invalid reference', line: 12, column: 5 },
     ]);
   });
 
@@ -491,9 +491,16 @@ describe('listDeployComponentFailures()', () => {
       listDeployComponentFailures({
         files: [
           { type: 'ApexClass', fullName: 'A', state: 'Created', filePath: 'classes/A.cls' },
-          { type: 'CustomField', fullName: '', state: 'Failed', filePath: 'objects/Account/fields/Rate__c.field-meta.xml' },
+          { type: 'CustomField', fullName: '', state: 'Failed', filePath: 'objects/Account/fields/Rate__c.field-meta.xml', error: 'Invalid scale' },
         ],
       })
-    ).to.deep.equal([{ type: 'CustomField', name: '', filePath: 'objects/Account/fields/Rate__c.field-meta.xml' }]);
+    ).to.deep.equal([{ type: 'CustomField', name: '', filePath: 'objects/Account/fields/Rate__c.field-meta.xml', problem: 'Invalid scale', line: null, column: null }]);
+  });
+
+  it('removes the position the CLI adds at the end of the error of a files row', () => {
+    const files = [{ type: 'ApexClass', fullName: 'Foo', state: 'Failed', filePath: 'classes/Foo.cls', error: 'Missing bar (12:5)', lineNumber: 12, columnNumber: 5 }];
+    expect(listDeployComponentFailures({ files })).to.deep.equal([
+      { type: 'ApexClass', name: 'Foo', filePath: 'classes/Foo.cls', problem: 'Missing bar', line: 12, column: 5 },
+    ]);
   });
 });

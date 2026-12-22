@@ -56,6 +56,11 @@ export interface DeployComponentFailure {
   type: string;
   name: string;
   filePath: string;
+  // The error message of Salesforce, empty when the result does not give it
+  problem: string;
+  // Position of the error in the file, null when the result does not give it
+  line: number | null;
+  column: number | null;
 }
 
 /** Metadata API booleans reach us as real booleans through the CLI, but as "true"/"false" through some raw XML clients */
@@ -245,14 +250,28 @@ export function listDeployComponentFailures(deployResultJson: any): DeployCompon
   const failures: DeployComponentFailure[] = componentFailures
     // deploy:smart passes --ignore-warnings: a warning row is not a failure, even listed in componentFailures
     .filter((item: any) => !isManifestRow(item) && item?.problemType !== 'Warning' && !isTrue(item?.success))
-    .map((item: any) => ({ type: `${item?.componentType || ''}`, name: `${item?.fullName || ''}`, filePath: `${item?.fileName || ''}` }));
+    .map((item: any) => ({
+      type: `${item?.componentType || ''}`,
+      name: `${item?.fullName || ''}`,
+      filePath: `${item?.fileName || ''}`,
+      problem: `${item?.problem || ''}`.trim(),
+      line: toPosition(item?.lineNumber),
+      column: toPosition(item?.columnNumber),
+    }));
   if (failures.length > 0) {
     return failures;
   }
   const files = Array.isArray(deployResultJson?.files) ? deployResultJson.files : [];
   return files
     .filter((item: any) => item?.state === 'Failed')
-    .map((item: any) => ({ type: `${item?.type || ''}`, name: `${item?.fullName || ''}`, filePath: `${item?.filePath || ''}` }));
+    .map((item: any) => ({
+      type: `${item?.type || ''}`,
+      name: `${item?.fullName || ''}`,
+      filePath: `${item?.filePath || ''}`,
+      problem: removePositionSuffix(`${item?.error || ''}`.trim(), item),
+      line: toPosition(item?.lineNumber),
+      column: toPosition(item?.columnNumber),
+    }));
 }
 
 /** True when the user asked to keep the complete deployment JSON in the console logs */
@@ -430,6 +449,18 @@ export function summarizeDeployErrorMessage(rawErrorMessage: string): string {
     return statusCode ? `${statusCode}: ${message}` : message;
   }
   return rawErrorMessage;
+}
+
+/** A line or column number of a deploy result, sent as a number or as a string */
+function toPosition(value: any): number | null {
+  const position = Number(value);
+  return Number.isFinite(position) && position > 0 ? position : null;
+}
+
+/** The Salesforce CLI ends the error of a files[] row with its position, already given by line and column */
+function removePositionSuffix(error: string, item: any): string {
+  const suffix = ` (${item?.lineNumber}:${item?.columnNumber})`;
+  return error.endsWith(suffix) ? error.slice(0, -suffix.length).trim() : error;
 }
 
 /** Extract the deployment duration, from the Metadata API dates when available */

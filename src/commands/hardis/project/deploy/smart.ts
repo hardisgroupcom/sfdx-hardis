@@ -252,7 +252,7 @@ The Metadata line of the checks counts the components the deployment creates, up
 
 ![Validation Pull Request comment with the components per metadata type and the protected metadata](https://github.com/hardisgroupcom/sfdx-hardis/raw/main/docs/assets/images/screenshot-deployment-components-pr-comment.png)
 
-The full list is written to \`hardis-report/deployment-components.csv\` and \`hardis-report/xls/deployment-components.xlsx\`, kept as job artifacts: one row per component with its type, name, status (Failed, Created, Updated, Deleted, Not overwritten, Unchanged) and the package-no-overwrite file protecting it. When a deploy result does not list its components (some Quick Deploy results), the counts per type and the report are left out rather than shown incomplete.
+The full list is written to \`hardis-report/deployment-components.csv\` and \`hardis-report/xls/deployment-components.xlsx\`, kept as job artifacts: one row per component with its type, name, status (Failed, Created, Updated, Deleted, Not overwritten, Unchanged) and the package-no-overwrite file protecting it. A failed component also has the reason of the failure and the sfdx-hardis tip to solve it, followed by the AI answer when AI is enabled. When a deploy result does not list its components (some Quick Deploy results), the counts per type and the report are left out rather than shown incomplete.
 
 ### Packages installation
 
