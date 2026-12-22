@@ -2,6 +2,7 @@
 
 ## [beta] (main)
 
+- [hardis:org:monitor:backup](https://sfdx-hardis.cloudity.com/hardis/org/monitor/backup/): [warns](https://sfdx-hardis.cloudity.com/salesforce-monitoring-metadata-backup/#incomplete-list-of-the-org) when metadata types that the org still has are missing from its list, instead of skipping them silently (#2392).
 - [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/#deployment-components-report): the deployment components report (CSV and Excel) gives the reason and the tip of each failed component.
 - [hardis:org:monitor:backup](https://sfdx-hardis.cloudity.com/hardis/org/monitor/backup/): metadata types are less likely to be missing from the list of the org, which is now read with 20 requests at a time (`SF_LIST_METADATA_BATCH_SIZE` to change it). Deployments that list the target org use it too (#2392).
 - [hardis:scratch:create](https://sfdx-hardis.cloudity.com/hardis/scratch/create/): scratch org features that the Salesforce CLI does not list, such as `Pardot` or `CustomerCommunityPlus`, now only log a warning instead of stopping the creation, like `sf org create scratch` (#2636).

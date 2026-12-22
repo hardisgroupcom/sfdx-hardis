@@ -18,6 +18,19 @@ A file-based retrieve returns a Profile with only the permissions related to the
 - The first backup that runs with this behavior reports every Profile as updated. It is not a change in your org.
 - A Profile that can not be read fails the backup and names the Profile: add it to `manifest/package-skip-items.xml` to leave it out.
 
+### Incomplete list of the org
+
+The backup starts by listing everything that exists in the org. The Salesforce CLI can leave whole metadata types out of this list [without any error](https://github.com/forcedotcom/cli/issues/3152), and they are then not backed up that night.
+
+When a type of the previous backup is no longer in the list, the backup asks the org for the items it knew. If the org still has some of them, the `BACKUP` notification has the **warning** severity and names the missing types.
+
+- The backup does not fail, and the files of these types keep the state of their last backup.
+- The missing types are listed in `manifest/package-backup-not-listed-items.xml`. The warning comes back at each backup until they are listed again, then the file is deleted.
+- A type that your users really emptied sends no warning. Neither does a type you skip with `manifest/package-skip-items.xml` or `MONITORING_BACKUP_SKIP_METADATA_TYPES`.
+- The first backup has nothing to compare with.
+
+If the warning comes back, set the CI/CD variable `SF_LIST_METADATA_BATCH_SIZE` to a lower number, for example `10`: the Salesforce CLI then sends fewer requests at the same time, and the list takes longer to build. On GitHub, also add the variable to the `env` of the backup step in `.github/workflows/org-monitoring.yml`.
+
 ### Deleted components
 
 When a component is deleted from the org, the next backup deletes its files, so the git history shows the deletion.
