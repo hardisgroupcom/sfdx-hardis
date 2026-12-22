@@ -285,6 +285,18 @@ describe('deploymentComponentsReport', () => {
       expect(rows[0].tip).to.equal('1, 2. Missing: Fix Missing\nDocumentation: https://doc\n3. Else: Fix Else\nDocumentation: https://doc');
     });
 
+    it('writes a tip once when the same error is at several lines and only the first one has the AI answer', () => {
+      const first = failure('Foo', 'Missing A', { lineNumber: 1, columnNumber: 5 });
+      const second = failure('Foo', 'Missing A', { lineNumber: 2, columnNumber: 5 });
+      recordDeployResult(
+        { details: { componentFailures: [first, second] } },
+        { errorsAndTips: [errorAndTip(first, 'Missing', 'Declare A'), errorAndTip(second, 'Missing')] }
+      );
+      const [row] = failedRows();
+      expect(row.reason).to.equal('1. Missing A (1:5)\n2. Missing A (2:5)');
+      expect(row.tip).to.equal('1, 2. Missing: Fix Missing\nDocumentation: https://doc\n[AI] Declare A');
+    });
+
     it('finds the tips of a component the report renames', () => {
       const lwc = { componentType: '', fullName: '', fileName: 'lwc/myCmp/myCmp.js', problem: 'Invalid import', problemType: 'Error', success: false };
       recordDeployResult({ details: { componentFailures: [lwc] } }, { errorsAndTips: [errorAndTip(lwc, 'Import')] });

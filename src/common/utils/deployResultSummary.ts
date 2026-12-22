@@ -268,7 +268,7 @@ export function listDeployComponentFailures(deployResultJson: any): DeployCompon
       type: `${item?.type || ''}`,
       name: `${item?.fullName || ''}`,
       filePath: `${item?.filePath || ''}`,
-      problem: `${item?.error || ''}`.trim(),
+      problem: removePositionSuffix(`${item?.error || ''}`.trim(), item),
       line: toPosition(item?.lineNumber),
       column: toPosition(item?.columnNumber),
     }));
@@ -455,6 +455,12 @@ export function summarizeDeployErrorMessage(rawErrorMessage: string): string {
 function toPosition(value: any): number | null {
   const position = Number(value);
   return Number.isFinite(position) && position > 0 ? position : null;
+}
+
+/** The Salesforce CLI ends the error of a files[] row with its position, already given by line and column */
+function removePositionSuffix(error: string, item: any): string {
+  const suffix = ` (${item?.lineNumber}:${item?.columnNumber})`;
+  return error.endsWith(suffix) ? error.slice(0, -suffix.length).trim() : error;
 }
 
 /** Extract the deployment duration, from the Metadata API dates when available */

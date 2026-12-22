@@ -313,8 +313,9 @@ function addComponentError(errors: DeploymentComponentError[], failure: DeployCo
   if (!reason || errors.some((error) => error.reason === reason)) {
     return;
   }
-  const tips = findTipsOfFailure(failure, errorsAndTips).map(formatTipAsText).filter((tip) => tip !== '');
-  errors.push({ reason, tips: [...new Set(tips)] });
+  const tips = [...new Set(findTipsOfFailure(failure, errorsAndTips).map(formatTipAsText).filter((tip) => tip !== ''))];
+  // The same error at several lines gets its AI answer once: the copy of the tip without it is dropped
+  errors.push({ reason, tips: tips.filter((tip) => !tips.some((other) => other.startsWith(`${tip}\n[AI] `))) });
 }
 
 /** Reason and Tip cells of a failed component: numbered when it has several errors, a shared tip is written once */

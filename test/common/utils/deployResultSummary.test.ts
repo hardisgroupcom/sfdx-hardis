@@ -496,4 +496,11 @@ describe('listDeployComponentFailures()', () => {
       })
     ).to.deep.equal([{ type: 'CustomField', name: '', filePath: 'objects/Account/fields/Rate__c.field-meta.xml', problem: 'Invalid scale', line: null, column: null }]);
   });
+
+  it('removes the position the CLI adds at the end of the error of a files row', () => {
+    const files = [{ type: 'ApexClass', fullName: 'Foo', state: 'Failed', filePath: 'classes/Foo.cls', error: 'Missing bar (12:5)', lineNumber: 12, columnNumber: 5 }];
+    expect(listDeployComponentFailures({ files })).to.deep.equal([
+      { type: 'ApexClass', name: 'Foo', filePath: 'classes/Foo.cls', problem: 'Missing bar', line: 12, column: 5 },
+    ]);
+  });
 });
