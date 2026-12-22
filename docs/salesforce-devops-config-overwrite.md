@@ -84,7 +84,7 @@ The same comment opens on its verdict and a table of checks: the Metadata line c
 
 ![Validation Pull Request comment with the components per metadata type and the protected metadata](assets/images/screenshot-deployment-components-pr-comment.png)
 
-The `deployment-components.xlsx` file of the job artifacts lists every component by name. A protected item has the status **Not overwritten**, or **Created** when it did not exist in the target org yet, and the name of the `package-no-overwrite.xml` file in the **No-overwrite** column.
+The `deployment-components.xlsx` file of the job artifacts lists every component by name. A protected item has the status **Not overwritten**, or **Created** when it did not exist in the target org yet, and the name of the `package-no-overwrite.xml` file in the **No-overwrite** column. A component that failed has the error of Salesforce in the **Reason** column and how to solve it in the **Tip** column.
 
 ![deployment-components.xlsx report of a validation job](assets/images/screenshot-deployment-components-xlsx.png)
 

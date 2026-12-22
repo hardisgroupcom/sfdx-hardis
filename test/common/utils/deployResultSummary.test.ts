@@ -481,8 +481,8 @@ describe('listDeployComponentChanges()', () => {
 
 describe('listDeployComponentFailures()', () => {
   it('reads componentFailures, also when it is a single object', () => {
-    expect(listDeployComponentFailures({ details: { componentFailures: { componentType: 'Flow', fullName: 'MyFlow', fileName: 'flows/MyFlow.flow-meta.xml' } } })).to.deep.equal([
-      { type: 'Flow', name: 'MyFlow', filePath: 'flows/MyFlow.flow-meta.xml' },
+    expect(listDeployComponentFailures({ details: { componentFailures: { componentType: 'Flow', fullName: 'MyFlow', fileName: 'flows/MyFlow.flow-meta.xml', problem: 'Invalid reference ', lineNumber: '12', columnNumber: 5 } } })).to.deep.equal([
+      { type: 'Flow', name: 'MyFlow', filePath: 'flows/MyFlow.flow-meta.xml', problem: 'Invalid reference', line: 12, column: 5 },
     ]);
   });
 
@@ -491,9 +491,9 @@ describe('listDeployComponentFailures()', () => {
       listDeployComponentFailures({
         files: [
           { type: 'ApexClass', fullName: 'A', state: 'Created', filePath: 'classes/A.cls' },
-          { type: 'CustomField', fullName: '', state: 'Failed', filePath: 'objects/Account/fields/Rate__c.field-meta.xml' },
+          { type: 'CustomField', fullName: '', state: 'Failed', filePath: 'objects/Account/fields/Rate__c.field-meta.xml', error: 'Invalid scale' },
         ],
       })
-    ).to.deep.equal([{ type: 'CustomField', name: '', filePath: 'objects/Account/fields/Rate__c.field-meta.xml' }]);
+    ).to.deep.equal([{ type: 'CustomField', name: '', filePath: 'objects/Account/fields/Rate__c.field-meta.xml', problem: 'Invalid scale', line: null, column: null }]);
   });
 });

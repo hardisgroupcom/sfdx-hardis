@@ -47,6 +47,22 @@ This will activate delta deployments only between minor and major branches (majo
 
 If you want to force the delta deployment into major orgs (ex: preprod to prod), this is not recommended but you can use env variable ALWAYS_ENABLE_DELTA_DEPLOYMENT=true
 
+### Skip deployments without metadata changes
+
+In a CI job, a Pull Request that changed no metadata deploys no metadata, delta or not. The deployment actions still run, the Pull Request comment says **no metadata to deploy**, and after the merge the release version is still tagged and the notification says that no metadata was deployed.
+
+These changed files count as metadata changes: a file under the `packageDirectories` of `sfdx-project.json`, anything under `manifest/`, the `.xml` files directly under `config/`, the manifests configured with `packageXmlToDeploy`, `packageXmlToDelete`, `packageXmlToDeletePreDeploy` or `packageNoOverwritePath`, `sfdx-project.json`, `.forceignore`, `config/.sfdx-hardis.yml` and the config file of the target branch. A README, a CI file or the deployment actions file of a Pull Request do not.
+
+- The deployment check compares the Pull Request with its target branch, as a delta deployment does. The deployment after the merge compares the merge commit with its first parent: with a rebase or fast-forward merge, only the last commit is seen.
+- A merge without metadata does not deploy again what an earlier failed deployment left out: the next merge with metadata deploys it.
+- When the changed files can not be listed (no target branch, a shallow clone without the parent commit, a git error), the metadata is deployed as before.
+- Local runs, `--agent` runs and `--major-branch-check` always deploy.
+
+To deploy anyway:
+
+- For one Pull Request: add **FORCE_DEPLOY** to its title or description (or to the latest commit message), or set env variable `FORCE_DEPLOY=true` (`FORCE_DEPLOY_<target branch>=true` for one target branch)
+- For every Pull Request: define `skipDeploymentWithoutMetadataChanges: false` in `config/.sfdx-hardis.yml` (or in a branch config file), or set env variable `SKIP_DEPLOYMENT_WITHOUT_METADATA_CHANGES=false`
+
 ### Smart Deployments Tests
 
 Not all metadata updates can break test classes, use Smart Deployment Tests to skip running test classes if ALL the following conditions are met:
@@ -183,7 +199,7 @@ The Metadata line of the checks counts the components the deployment creates, up
 
 ![Validation Pull Request comment with the components per metadata type and the protected metadata](https://github.com/hardisgroupcom/sfdx-hardis/raw/main/docs/assets/images/screenshot-deployment-components-pr-comment.png)
 
-The full list is written to `hardis-report/deployment-components.csv` and `hardis-report/xls/deployment-components.xlsx`, kept as job artifacts: one row per component with its type, name, status (Failed, Created, Updated, Deleted, Not overwritten, Unchanged) and the package-no-overwrite file protecting it. When a deploy result does not list its components (some Quick Deploy results), the counts per type and the report are left out rather than shown incomplete.
+The full list is written to `hardis-report/deployment-components.csv` and `hardis-report/xls/deployment-components.xlsx`, kept as job artifacts: one row per component with its type, name, status (Failed, Created, Updated, Deleted, Not overwritten, Unchanged) and the package-no-overwrite file protecting it. A failed component also has the reason of the failure and the sfdx-hardis tip to solve it, followed by the AI answer when AI is enabled. When a deploy result does not list its components (some Quick Deploy results), the counts per type and the report are left out rather than shown incomplete.
 
 ### Packages installation
 
@@ -326,11 +342,12 @@ Notes:
 
 If some words are found **in the Pull Request description**, special behaviors will be applied.
 
-Keywords match in any case. NO_DELTA also accepts its words joined by `-`, a space or nothing (`no_delta`, `No-Delta`, `no delta` and `nodelta` all work). PURGE_FLOW_VERSIONS and DESTRUCTIVE_CHANGES_AFTER_DEPLOYMENT start destructive steps, so they keep their underscores (`purge_flow_versions` works, `purge flow versions` does not). A keyword inside a path or a branch name does not count, nor one inside an HTML comment (`<!-- -->`) or a fenced code block: a Pull Request template can list them without applying them, and the job log warns when a keyword is found only there.
+Keywords match in any case. NO_DELTA and FORCE_DEPLOY also accept their words joined by `-`, a space or nothing (`no_delta`, `No-Delta`, `no delta` and `nodelta` all work). PURGE_FLOW_VERSIONS and DESTRUCTIVE_CHANGES_AFTER_DEPLOYMENT start destructive steps, so they keep their underscores (`purge_flow_versions` works, `purge flow versions` does not). A keyword inside a path or a branch name does not count, nor one inside an HTML comment (`<!-- -->`) or a fenced code block: a Pull Request template can list them without applying them, and the job log warns when a keyword is found only there.
 
 | Word                                 | Behavior                                                                                                                                                                                                                                                                             |
 |:-------------------------------------|:-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | NO_DELTA                             | Even if delta deployments are activated, a deployment in mode **full** will be performed for this Pull Request. Also works in the latest commit message.                                                                                                                             |
+| FORCE_DEPLOY                         | The metadata is deployed even if the Pull Request changed none (see [Skip deployments without metadata changes](#skip-deployments-without-metadata-changes)). Also works in the Pull Request title and in the latest commit message.                                                 |
 | PURGE_FLOW_VERSIONS                  | After deployment, inactive and obsolete Flow Versions will be deleted (equivalent to command sf hardis:org:purge:flow)<br/>**Caution: This will also purge active Flow Interviews !**                                                                                                |
 | DESTRUCTIVE_CHANGES_AFTER_DEPLOYMENT | If a file manifest/destructiveChanges.xml is found, it will be executed in a separate step, after the deployment of the main package                                                                                                                                                 |
 | FLOW_DELETE_INTERVIEWS               | Authorizes deleting the Flow Interviews that block the deletion of a Flow listed in destructive changes. The directive must be on its own line (or in a checked Markdown checkbox).<br/>**Caution: deleting Flow Interviews is irreversible and destroys in-flight process state !** |
@@ -431,7 +448,7 @@ The default CI/CD templates hold this job, ready to be scheduled. With `enableMa
 
 ### Release versioning
 
-When the branch config of the deployed branch declares `releaseVersioning: true`, each successful deployment creates a semver tag on the deployed commit, through the API of the git provider. The highest versioned branch of the chain (usually main) gets plain versions (`v1.5.0`), the other versioned branches get release candidates (`v1.5.0-rc.3`, or the name set by `releaseVersioningTagFormat`, like `v1.5.0-pi2-it4-uat-rc3`). The Pull Request comment, the notification and the tickets show the version. On the highest versioned branch, the release notes are generated and published as a GitHub or GitLab Release. A failure there never fails the deployment. [More info](https://sfdx-hardis.cloudity.com/salesforce-ci-cd-release-versioning/)
+When the branch config of the deployed branch declares `releaseVersioning: true`, each successful deployment creates a semver tag on the deployed commit, through the API of the git provider. The highest versioned branch of the chain (usually main) gets plain versions (`v1.5.0`), the other versioned branches get release candidates (`v1.5.0-rc.3`, or the name set by `releaseVersioningTagFormat`, like `v1.5.0-pi2-it4-uat-rc3`). The Pull Request comment, the notification and the tickets show the version. On the highest versioned branch, the release notes are generated and published as a GitHub or GitLab Release; a branch whose config sets `releaseVersioningCreateRelease: true` publishes one for its release candidates too. A failure there never fails the deployment. [More info](https://sfdx-hardis.cloudity.com/salesforce-ci-cd-release-versioning/)
 
 ### Development orgs list
 

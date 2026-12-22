@@ -2,6 +2,7 @@
 import { expect } from 'chai';
 import * as os from 'os';
 import * as path from 'path';
+import { loadExcelJs } from '../../../src/common/utils/excelJsLoader.js';
 import fs from '../../../src/common/utils/fsUtils.js';
 import {
   buildComponentTypesMarkdown,
@@ -108,7 +109,7 @@ describe('deploymentComponentsReport', () => {
     recordDeployResult({ details: { componentFailures: { componentType: 'Flow', fullName: 'MyFlow' } } });
     recordDeployResult({ details: { componentSuccesses: [{ componentType: 'Flow', fullName: 'MyFlow', changed: true }] } });
     const rows = buildDeploymentComponentRows(getDeploymentComponentsReportState());
-    expect(rows).to.deep.equal([{ type: 'Flow', name: 'MyFlow', status: 'Failed', noOverwriteFile: '' }]);
+    expect(rows).to.deep.equal([{ type: 'Flow', name: 'MyFlow', status: 'Failed', noOverwriteFile: '', reason: '', tip: '' }]);
   });
 
   it('names a failed component from its file path with the metadata registry', () => {
@@ -244,5 +245,82 @@ describe('deploymentComponentsReport', () => {
     recordDeployResult(SAMPLE_RESULT);
     const state = getDeploymentComponentsReportState();
     expect(buildNoOverwriteMarkdown(buildDeploymentComponentRows(state), true, state)).to.equal('');
+  });
+
+  describe('Reason and Tip of the failed components', () => {
+    const failure = (fullName: string, problem: string, more: any = {}) => ({ componentType: 'ApexClass', fullName, problem, problemType: 'Error', success: false, ...more });
+    const errorAndTip = (error: any, label: string | null, promptResponse?: string) => ({
+      error,
+      ...(label ? { tip: { label, message: `Fix **${label}**`, messageConsole: `Fix \u001b[1m${label}\u001b[22m`, docUrl: 'https://doc' } } : {}),
+      ...(promptResponse ? { tipFromAi: { promptResponse } } : {}),
+    });
+    const failedRows = () => buildDeploymentComponentRows(getDeploymentComponentsReportState()).filter((row) => row.status === 'Failed');
+
+    it('gives the error with its position, and the tip as plain text with the AI answer', () => {
+      const foo = failure('Foo', 'Variable does not exist: bar', { lineNumber: 12, columnNumber: 5 });
+      const other = failure('Other', 'Unknown problem');
+      recordDeployResult(
+        { details: { componentSuccesses: [{ componentType: 'ApexClass', fullName: 'Ok' }], componentFailures: [foo, other] } },
+        { errorsAndTips: [errorAndTip(foo, 'Missing', 'Declare bar'), errorAndTip(other, null)] }
+      );
+      expect(failedRows().map((row) => [row.name, row.reason, row.tip])).to.deep.equal([
+        ['Foo', 'Variable does not exist: bar (12:5)', 'Missing: Fix Missing\nDocumentation: https://doc\n[AI] Declare bar'],
+        ['Other', 'Unknown problem', ''],
+      ]);
+      const okRow = buildDeploymentComponentRows(getDeploymentComponentsReportState()).find((row) => row.name === 'Ok');
+      expect([okRow?.reason, okRow?.tip]).to.deep.equal(['', '']);
+    });
+
+    it('numbers the errors of a component, and writes a shared tip once', () => {
+      const first = failure('Foo', 'Missing A');
+      const second = failure('Foo', 'Missing B');
+      const third = failure('Foo', 'Other');
+      recordDeployResult(
+        { details: { componentFailures: [first, second, third, first] } },
+        { errorsAndTips: [errorAndTip(first, 'Missing'), errorAndTip(second, 'Missing'), errorAndTip(third, 'Else')] }
+      );
+      const rows = failedRows();
+      expect(rows.length).to.equal(1);
+      expect(rows[0].reason).to.equal('1. Missing A\n2. Missing B\n3. Other');
+      expect(rows[0].tip).to.equal('1, 2. Missing: Fix Missing\nDocumentation: https://doc\n3. Else: Fix Else\nDocumentation: https://doc');
+    });
+
+    it('finds the tips of a component the report renames', () => {
+      const lwc = { componentType: '', fullName: '', fileName: 'lwc/myCmp/myCmp.js', problem: 'Invalid import', problemType: 'Error', success: false };
+      recordDeployResult({ details: { componentFailures: [lwc] } }, { errorsAndTips: [errorAndTip(lwc, 'Import')] });
+      expect(failedRows().map((row) => [row.name, row.tip.split('\n')[0]])).to.deep.equal([['myCmp', 'Import: Fix Import']]);
+    });
+
+    it('keeps each XLSX row on one line, with the line breaks and within the size Excel accepts', async () => {
+      const previousDir = process.cwd();
+      const previousNoOpen = process.env.NO_OPEN;
+      process.env.NO_OPEN = 'true';
+      process.chdir(await fs.mkdtemp(path.join(os.tmpdir(), 'deployment-components-')));
+      try {
+        recordDeployResult({ details: { componentFailures: [failure('Foo', 'Line one\nLine two'), failure('Long_'.repeat(20), 'x'.repeat(40000))] } });
+        const report = await finalizeDeploymentComponentsReport(true);
+        expect(report.reportFile).to.match(/deployment-components\.xlsx$/);
+        const ExcelJS = await loadExcelJs();
+        const workbook = new ExcelJS.Workbook();
+        await workbook.xlsx.readFile(report.reportFile as string);
+        const sheet = workbook.worksheets[0];
+        expect((sheet.getRow(1).values as any[]).slice(1)).to.deep.equal(['Type', 'Name', 'Status', 'No-overwrite', 'Reason', 'Tip']);
+        expect(sheet.getCell('E2').value).to.equal('Line one\nLine two');
+        expect(String(sheet.getCell('E3').value).length).to.be.lessThan(32767);
+        for (const rowNumber of [2, 3]) {
+          expect(sheet.getRow(rowNumber).height || 15).to.equal(15);
+          for (const column of ['B', 'E', 'F']) {
+            expect(sheet.getCell(`${column}${rowNumber}`).alignment?.wrapText || false).to.equal(false);
+          }
+        }
+      } finally {
+        process.chdir(previousDir);
+        if (previousNoOpen === undefined) {
+          delete process.env.NO_OPEN;
+        } else {
+          process.env.NO_OPEN = previousNoOpen;
+        }
+      }
+    });
   });
 });
