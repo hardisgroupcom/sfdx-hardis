@@ -6,10 +6,11 @@ import { Connection, SfError } from '@salesforce/core';
 import c from 'chalk';
 import * as path from 'path';
 import fs from './fsUtils.js';
-import { execCommand, execSfdxJson, findJsonInString, getGitRepoRoot, uxLog } from './index.js';
+import { execCommand, execSfdxJson, findJsonInString, getGitRepoRoot, stripAnsi, uxLog } from './index.js';
 import { soqlQuery, soqlQueryTooling } from './apiUtils.js';
 import { listMajorOrgs } from './orgConfigUtils.js';
 import { generateReportPath } from './filesUtils.js';
+import { findTipsOfFailure } from './deployErrorTips.js';
 import { analyzeDeployErrorLogs } from './deployTips.js';
 import { getApiVersion, getEnvVar } from '../../config/index.js';
 import { writePackageXmlFile } from './xmlUtils.js';
@@ -861,17 +862,17 @@ export function parseDeployComponentFailures(output: string): BackpromoteDeployE
 export function attachDeployTips(errors: BackpromoteDeployError[], errorsAndTips: any[]): BackpromoteDeployError[] {
   const tipOf = (entry: any) =>
     entry?.tip
-      ? { label: String(entry.tip.label || ''), message: stripAnsiText(String(entry.tip.message || entry.tip.messageConsole || '')).trim(), docUrl: entry.tip.docUrl ? String(entry.tip.docUrl) : null }
+      ? { label: String(entry.tip.label || ''), message: stripAnsi(String(entry.tip.message || entry.tip.messageConsole || '')).trim(), docUrl: entry.tip.docUrl ? String(entry.tip.docUrl) : null }
       : null;
   const aiOf = (entry: any) => (entry?.tipFromAi?.promptResponse ? String(entry.tipFromAi.promptResponse).trim() : null);
   const used = new Set<any>();
   const withTips = errors.map((error) => {
-    const entry = (errorsAndTips || []).find(
-      (candidate) => !used.has(candidate) && candidate?.error?.fullName === error.name && (candidate?.error?.componentType || '') === error.type && String(candidate?.error?.problem || '').trim() === error.problem,
-    );
-    if (!entry) {
+    const entries = findTipsOfFailure(error, errorsAndTips);
+    if (entries.length === 0) {
       return error;
     }
+    // The same error twice on a component: each one takes its own entry while there is one
+    const entry = entries.find((candidate) => !used.has(candidate)) || entries[0];
     used.add(entry);
     return { ...error, tip: tipOf(entry), aiTip: aiOf(entry) };
   });
@@ -882,18 +883,13 @@ export function attachDeployTips(errors: BackpromoteDeployError[], errorsAndTips
     if (errors.length > 0 && entry?.tip?.label === 'SfdxHardisInternalError') {
       continue;
     }
-    const problem = stripAnsiText(String(entry?.error?.message || '')).trim();
+    const problem = stripAnsi(String(entry?.error?.message || '')).trim();
     if (!problem) {
       continue;
     }
     withTips.push({ key: '', type: '', name: '', file: null, line: null, problem, tip: tipOf(entry), aiTip: aiOf(entry) });
   }
   return withTips;
-}
-
-function stripAnsiText(text: string): string {
-  // eslint-disable-next-line no-control-regex
-  return text.replace(/\u001b\[[0-9;]*m/g, '');
 }
 
 async function runDeploy(command: string, label: string, commandThis: any, debugMode: boolean): Promise<{ success: boolean; output: string; errorsAndTips: any[] }> {

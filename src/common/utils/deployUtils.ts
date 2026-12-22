@@ -1033,7 +1033,7 @@ async function handleDeployError(
   elapseEnd(`deploy ${deployment.label}`);
   await executePrePostCommands('commandsPostDeploy', { success: false, checkOnly: check });
   // A real deployment that failed was rolled back: only its failures say something about the org
-  recordDeployResult(jsonResult?.result, { failuresOnly: check !== true });
+  recordDeployResult(jsonResult?.result, { failuresOnly: check !== true, errorsAndTips: deployErrorsAndTips });
   await postDeploymentPullRequestComment(check);
   killBoringExitHandlers();
   // The wait ran out but the deployment goes on in the org, so give its job id to follow it
