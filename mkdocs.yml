@@ -463,6 +463,7 @@ nav:
           - audit apiversion: hardis/project/audit/apiversion.md
           - audit callincallout: hardis/project/audit/callincallout.md
           - audit duplicatefiles: hardis/project/audit/duplicatefiles.md
+          - audit profile-references: hardis/project/audit/profile-references.md
           - audit remotesites: hardis/project/audit/remotesites.md
           - clean agents-deployment-actions: hardis/project/clean/agents-deployment-actions.md
           - clean emptyitems: hardis/project/clean/emptyitems.md

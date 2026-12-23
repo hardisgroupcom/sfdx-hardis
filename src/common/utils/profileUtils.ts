@@ -87,3 +87,15 @@ export async function minimizeProfile(profileFile: string) {
 
   return { removed: removed, updatedDefaults: updatedDefaults, updated: updated };
 }
+
+// User permissions an org has: its API version, licenses and features decide which Permissions<Name>
+// fields the PermissionSet describe returns
+export async function listOrgUserPermissions(conn: any): Promise<Set<string>> {
+  const describe = await conn.sobject('PermissionSet').describe();
+  return new Set<string>(
+    (describe?.fields || [])
+      .map((field: any) => String(field.name || ''))
+      .filter((name: string) => name.startsWith('Permissions'))
+      .map((name: string) => name.substring('Permissions'.length))
+  );
+}

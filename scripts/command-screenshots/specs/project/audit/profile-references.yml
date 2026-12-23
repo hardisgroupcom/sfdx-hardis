@@ -1,0 +1,4 @@
+command: hardis:project:audit:profile-references
+run: sf hardis:project:audit:profile-references --profiles "Helios Crew"
+org: showcase
+caption: What the Helios Crew profile refers to that the org does not have, counted by section, with the full list in a report
