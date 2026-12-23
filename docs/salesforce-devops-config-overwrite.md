@@ -365,6 +365,10 @@ Create `manifest/package-deploy-on-change-only.xml` with the format of `package.
 
 The former name `manifest/packageDeployOnChange.xml` is still read when the new file does not exist.
 
+In [VS Code SFDX Hardis](https://marketplace.visualstudio.com/items?itemName=NicolasVuillamy.vscode-sfdx-hardis), choose **Deploy On Change Only** in the [package files menu](vscode-extension-devops-pipeline.md#edit-the-package-files) of the **DevOps Pipeline** to view the list, or to create and edit it without writing XML.
+
+![package-deploy-on-change-only.xml in the package viewer of VS Code SFDX Hardis](assets/images/vscode-guide/package-deploy-on-change-only.png)
+
 #### When the job stops
 
 - **The file lists Profiles.** Salesforce returns only a part of a Profile, so it can not be compared. Remove the `Profile` type from the file.
