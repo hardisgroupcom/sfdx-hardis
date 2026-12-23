@@ -16,7 +16,7 @@ import { t } from './i18n.js';
 import { uxLog } from './index.js';
 import { filterItemsMatchingNoOverwrite, parsePackageXmlFile } from './xmlUtils.js';
 
-export type DeploymentComponentStatus = 'Failed' | 'Created' | 'Updated' | 'Deleted' | 'Not overwritten' | 'Unchanged';
+export type DeploymentComponentStatus = 'Failed' | 'Created' | 'Updated' | 'Deleted' | 'Not overwritten' | 'Identical in org' | 'Unchanged';
 
 export interface DeploymentComponentRow {
   type: string;
@@ -41,6 +41,10 @@ export interface DeploymentComponentsReportState {
   noOverwriteContent: Record<string, string[]> | null;
   // Items of the deployment scope that package-no-overwrite.xml removed because the target org has them
   notOverwritten: Map<string, { type: string; name: string }>;
+  // package-deploy-on-change-only.xml used by the deployment (path relative to the project), null when none applies
+  deployOnChangeFile: string | null;
+  // Items it removed from the deployment because the target org has the same content
+  identicalInOrg: Map<string, { type: string; name: string }>;
   // What the deploy results say about each component, by Type:Name
   changes: Map<string, { type: string; name: string; status: DeploymentComponentStatus }>;
   failures: Map<string, { type: string; name: string; errors: DeploymentComponentError[] }>;
@@ -53,11 +57,12 @@ export interface DeploymentComponentsReportState {
 export interface DeploymentComponentsReportResult {
   componentTypesMarkdown: string;
   noOverwriteMarkdown: string;
+  deployOnChangeMarkdown: string;
   reportFile: string | null;
 }
 
 // Order of the report rows: what needs attention first, untouched components last
-const STATUS_ORDER: DeploymentComponentStatus[] = ['Failed', 'Created', 'Updated', 'Deleted', 'Not overwritten', 'Unchanged'];
+const STATUS_ORDER: DeploymentComponentStatus[] = ['Failed', 'Created', 'Updated', 'Deleted', 'Not overwritten', 'Identical in org', 'Unchanged'];
 
 // When several deploy results name the same component, the most significant status wins
 const CHANGE_PRECEDENCE: DeploymentComponentStatus[] = ['Deleted', 'Created', 'Updated', 'Unchanged'];
@@ -86,7 +91,7 @@ export async function recordNoOverwriteFiltering(
   notOverwrittenItems: { type: string; member: string }[]
 ): Promise<void> {
   if (reportState.noOverwriteContent === null) {
-    reportState.noOverwriteFile = path.relative(process.cwd(), path.resolve(noOverwriteFile)).replace(/\\/g, '/');
+    reportState.noOverwriteFile = toProjectPath(noOverwriteFile);
     reportState.noOverwriteContent = await parsePackageXmlFile(noOverwriteFile);
   }
   for (const item of notOverwrittenItems) {
@@ -96,6 +101,15 @@ export async function recordNoOverwriteFiltering(
     uxLog("warning", this, c.yellow('[NoOverwrite] ' + t('noOverwriteComponentsKept', { count: notOverwrittenItems.length, file: reportState.noOverwriteFile })));
     uxLog("log", this, c.grey(notOverwrittenItems.map((item) => `- ${item.type}: ${item.member}`).join('\n')));
   }
+}
+
+/** Record the items package-deploy-on-change-only.xml removed because they are identical in the target org */
+export async function recordDeployOnChangeFiltering(deployOnChangeFile: string, identicalItems: { type: string; member: string }[]): Promise<void> {
+  reportState.deployOnChangeFile = toProjectPath(deployOnChangeFile);
+  for (const item of identicalItems) {
+    reportState.identicalInOrg.set(componentKey(item.type, item.member), { type: item.type, name: item.member });
+  }
+  uxLog("log", this, c.grey('[DeployOnChange] ' + t('deployOnChangeIdenticalItems', { count: identicalItems.length }) + identicalItems.map((item) => `\n- ${item.type}: ${item.member}`).join('')));
 }
 
 /**
@@ -143,6 +157,7 @@ export async function finalizeDeploymentComponentsReport(check: boolean): Promis
   const result: DeploymentComponentsReportResult = {
     componentTypesMarkdown: reportState.resultsWithoutDetail > 0 ? '' : buildComponentTypesMarkdown(rows, check),
     noOverwriteMarkdown: buildNoOverwriteMarkdown(rows, check, reportState),
+    deployOnChangeMarkdown: buildDeployOnChangeMarkdown(rows, check, reportState),
     reportFile: null,
   };
   // A result naming no component (some Quick Deploy results) makes the list partial: no file that would read as complete
@@ -182,6 +197,11 @@ export function buildDeploymentComponentRows(state: DeploymentComponentsReportSt
   for (const [key, item] of state.notOverwritten) {
     if (!rowsByKey.has(key)) {
       rowsByKey.set(key, { type: item.type, name: item.name, status: 'Not overwritten', noOverwriteFile: '', reason: '', tip: '' });
+    }
+  }
+  for (const [key, item] of state.identicalInOrg) {
+    if (!rowsByKey.has(key)) {
+      rowsByKey.set(key, { type: item.type, name: item.name, status: 'Identical in org', noOverwriteFile: '', reason: '', tip: '' });
     }
   }
   const rows = [...rowsByKey.values()];
@@ -290,16 +310,46 @@ export function buildNoOverwriteMarkdown(
   return lines.join('\n');
 }
 
+/** Folded section: the package-deploy-on-change-only.xml items left out because the org has the same content */
+export function buildDeployOnChangeMarkdown(
+  rows: DeploymentComponentRow[],
+  check: boolean,
+  state: Pick<DeploymentComponentsReportState, 'deployOnChangeFile'>
+): string {
+  const identicalRows = rows.filter((row) => row.status === 'Identical in org');
+  if (!state.deployOnChangeFile || identicalRows.length === 0) {
+    return '';
+  }
+  const one = identicalRows.length === 1;
+  const docLink = `([view doc](${CONSTANTS.DOC_URL_ROOT}/salesforce-devops-config-overwrite/#package-deploy-on-change-onlyxml))`;
+  return [
+    '<details>',
+    `<summary>🟰 Already identical in the target org (${identicalRows.length})</summary>`,
+    '',
+    `**${countOf(identicalRows.length, 'component')} ${check ? 'will not be' : one ? 'was not' : 'were not'} deployed**, because ${one ? 'it is' : 'they are'} listed in \`${state.deployOnChangeFile}\` ${docLink} and the target org already has the same content.`,
+    '',
+    ...buildCountsPerTypeTable(identicalRows, [{ status: 'Identical in org', title: '🟰 Identical in org' }]),
+    '',
+    '</details>',
+  ].join('\n');
+}
+
 function buildEmptyState(): DeploymentComponentsReportState {
   return {
     noOverwriteFile: null,
     noOverwriteContent: null,
     notOverwritten: new Map(),
+    deployOnChangeFile: null,
+    identicalInOrg: new Map(),
     changes: new Map(),
     failures: new Map(),
     resultsWithoutDetail: 0,
     unnamedFailures: 0,
   };
+}
+
+function toProjectPath(file: string): string {
+  return path.relative(process.cwd(), path.resolve(file)).replace(/\\/g, '/');
 }
 
 function componentKey(type: string, name: string): string {

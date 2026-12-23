@@ -12,8 +12,6 @@ import {
   execSfdxJson,
   findJsonInString,
   getCurrentGitBranch,
-  git,
-  gitHasLocalUpdates,
   isCI,
   killBoringExitHandlers,
   removeTempDir,
@@ -28,18 +26,19 @@ import { deployCodeCoverageToMarkdown } from '../gitProvider/utils/utilsMarkdown
 import { MetadataUtils } from '../metadata-utils/index.js';
 import { importData } from './dataUtils.js';
 import { analyzeDeployErrorLogs } from './deployTips.js';
-import { callSfdxGitDelta, getPullRequestData, setPullRequestData } from './gitUtils.js';
+import { getPullRequestData, setPullRequestData } from './gitUtils.js';
 import { createBlankSfdxProject, GLOB_IGNORE_PATTERNS, isSfdxProject } from './projectUtils.js';
 import { prompts } from './prompts.js';
 import { arrangeFilesBefore, restoreArrangedFiles } from './workaroundUtils.js';
 import { countPackageXmlItems, isPackageXmlEmpty, listDuplicateFolderMetadataApiNames, listPackageXmlItemsMatchingNoOverwrite, parsePackageXmlFile, parseXmlFile, removePackageXmlFilesContent, writeXmlFile } from './xmlUtils.js';
-import { ResetMode } from 'simple-git';
 import { isProductionOrg } from './orgUtils.js';
 import { PullRequestData } from '../gitProvider/index.js';
 import { WebSocketClient } from '../websocketClient.js';
 import { executePrePostCommands, resetActionOutputsRegistry } from './prePostCommandUtils.js';
 import { resetExecutedDeploymentActions } from './deploymentActionsRegistry.js';
 import { finalizeDeploymentComponentsReport, recordDeployResult, recordNoOverwriteFiltering, resetDeploymentComponentsReport } from './deploymentComponentsReport.js';
+import { removeItemsIdenticalInOrg, resolveDeployOnChangeFile } from './deployOnChangeUtils.js';
+import { NO_OVERWRITE_FILE, resolveOverwriteFile } from './overwriteFilesUtils.js';
 import { t } from './i18n.js';
 import { assertDeploymentWaitForValid, waitForDeploymentConditions } from './waitForUtils.js';
 import { autoFixDeployErrors } from './deployErrorAutoFix.js';
@@ -200,7 +199,7 @@ export async function forceSourcePull(scratchOrgAlias: string, debug = false) {
  * True when a deployment run that sent nothing to the org must still be reported as a success.
  *
  * Every planned deployment can be skipped inside the deployment loop because its package.xml ended
- * up empty: filtered by package-no-overwrite.xml / packageDeployOnChange.xml, emptied by a
+ * up empty: filtered by package-no-overwrite.xml / package-deploy-on-change-only.xml, emptied by a
  * remove-packagexml-items pre-deploy action, or left with standalone parent items only. Nothing
  * then records a deployment result, and the Pull Request comment carries no status at all: no
  * result title, no banner (a "tovalidate" comment has none) and no code coverage section.
@@ -464,6 +463,9 @@ export async function smartDeploy(
     return await completeWithoutMetadataDeployment(check, options, deployStartTime, { reason: options.skipMetadataDeployment.reason });
   }
 
+  // Refuses a wrong package-deploy-on-change-only.xml before the org is contacted
+  const deployOnChangeFile = await runDeployOnChangeStep(check, () => resolveDeployOnChangeFile(commandThis));
+
   // Check package.xml emptiness
   const packageXmlIsEmpty = !fs.existsSync(packageXmlFile) || await isPackageXmlEmpty(packageXmlFile);
 
@@ -534,6 +536,22 @@ export async function smartDeploy(
   const replacementSession = options.replacementRules === false
     ? null
     : await startDeploymentReplacementRules(splitDeployments, commandThis, options);
+  // Compare the items of package-deploy-on-change-only.xml with the org, now that the files hold what would be
+  // deployed to it, and before the quick actions are replaced with dummy content
+  if (deployOnChangeFile) {
+    try {
+      const packageXmlFiles: string[] = splitDeployments.filter((deployment) => deployment.packageXmlFile).map((deployment) => deployment.packageXmlFile);
+      const itemsRemoved = await runDeployOnChangeStep(check, () =>
+        removeItemsIdenticalInOrg({ deployOnChangeFile, packageXmlFiles, targetUsername: options.targetUsername, commandThis, debugMode })
+      );
+      for (const packageXml of itemsRemoved ? packageXmlFiles : []) {
+        await logFinalPackageXml(packageXml);
+      }
+    } catch (e) {
+      replacementSession?.restore();
+      throw e;
+    }
+  }
   // Replace quick actions with dummy content in case we have dependencies between Flows & QuickActions.
   // Done after the replacement rules: restoreQuickActions puts back the files the rules changed, then
   // the restore of the rules puts back the files of git, in the reverse order of the changes.
@@ -562,7 +580,7 @@ export async function smartDeploy(
             `Skipped ${c.bold(
               deployment.label
             )} deployment because package.xml is empty or contains only standalone parent items.\n${c.grey(
-              c.italic('This may be related to filtering using package-no-overwrite.xml or packageDeployOnChange.xml')
+              c.italic('This may be related to filtering using package-no-overwrite.xml or package-deploy-on-change-only.xml')
             )}`
           )
         );
@@ -935,7 +953,7 @@ export async function smartDeploy(
     uxLog("action", this, c.cyan(t('allDeploymentsSkippedEmptyPackageXml')));
     setNoMetadataDeploymentSuccess(
       check,
-      "No metadata to deploy: every item of the deployment package was filtered out before the deployment (package-no-overwrite.xml, packageDeployOnChange.xml or a remove-packagexml-items action), so nothing was sent to the target org."
+      "No metadata to deploy: every item of the deployment package was filtered out before the deployment (package-no-overwrite.xml, package-deploy-on-change-only.xml or a remove-packagexml-items action), so nothing was sent to the target org."
     );
   }
   // Work the deployment started in the org (decision table activation...) must be over before the
@@ -952,6 +970,22 @@ export async function smartDeploy(
   deploymentMetrics.quickDeploy = quickDeploy;
   deploymentMetrics.durationSeconds = Math.round((Date.now() - deployStartTime) / 1000);
   return { messages, quickDeploy, deployXmlCount, deploymentMetrics };
+}
+
+/** Run a step of package-deploy-on-change-only.xml: when it stops the job, the Pull Request comment says why */
+async function runDeployOnChangeStep<T>(check: boolean, step: () => Promise<T>): Promise<T> {
+  try {
+    return await step();
+  } catch (e: any) {
+    setPullRequestData({
+      messageKey: getPullRequestData().messageKey ?? 'deployment',
+      title: '❌ Error: metadata cannot be compared with the target org',
+      status: 'invalid',
+      blockingIssueMarkdownBody: `#### ❌ Metadata deployed only on change\n\n${e.message}`,
+    });
+    await GitProvider.managePostPullRequestComment(check);
+    throw e;
+  }
 }
 
 /**
@@ -1233,7 +1267,6 @@ async function buildDeploymentPackageXmls(
   }
   const noOverwriteSourceFile = await resolvePackageNoOverwriteFile();
   const deployOncePackageXml = await buildDeployOncePackageXml(debugMode, { ...options, packageXmlFiles: packageXmlFilesToProtect, packageNoOverwrite: noOverwriteSourceFile });
-  const deployOnChangePackageXml = await buildDeployOnChangePackageXml(debugMode, options);
   // Copy main package.xml so it can be dynamically updated before deployment
   const tmpDir = await createTempDir();
   const mainPackageXmlCopyFileName = path.join(tmpDir, 'calculated-package.xml');
@@ -1259,7 +1292,7 @@ async function buildDeploymentPackageXmls(
     } else {
       for (const deploymentItem of config.deploymentPlan.packages) {
         if (deploymentItem.packageXmlFile) {
-          // Copy deployment in temp packageXml file so it can be updated using package-no-overwrite and packageDeployOnChange
+          // Copy deployment in temp packageXml file so it can be updated using package-no-overwrite and package-deploy-on-change-only
           deploymentItem.packageXmlFile = path.resolve(deploymentItem.packageXmlFile);
           const splitPackageXmlCopyFileName = path.join(tmpDir, path.basename(deploymentItem.packageXmlFile));
           await fs.copy(deploymentItem.packageXmlFile, splitPackageXmlCopyFileName);
@@ -1272,7 +1305,6 @@ async function buildDeploymentPackageXmls(
           await applyPackageXmlFiltering(
             deploymentItem.packageXmlFile,
             deployOncePackageXml,
-            deployOnChangePackageXml,
             debugMode,
             noOverwriteSourceFile
           );
@@ -1283,7 +1315,6 @@ async function buildDeploymentPackageXmls(
     await applyPackageXmlFiltering(
       mainPackageXmlCopyFileName,
       deployOncePackageXml,
-      deployOnChangePackageXml,
       debugMode,
       noOverwriteSourceFile
     );
@@ -1295,12 +1326,11 @@ async function buildDeploymentPackageXmls(
     });
     return deploymentItemsSorted;
   }
-  // Return initial package.xml file minus deployOnce and deployOnChange items
+  // Return initial package.xml file minus deployOnce items
   else {
     await applyPackageXmlFiltering(
       mainPackageXmlCopyFileName,
       deployOncePackageXml,
-      deployOnChangePackageXml,
       debugMode,
       noOverwriteSourceFile
     );
@@ -1335,8 +1365,9 @@ async function warnOnDuplicateFolderMetadataApiNames(packageXmlFile: string, com
   uxLog("warning", commandThis, c.yellow(t('duplicateFolderMetadataApiNamesHint')));
 }
 
-// Apply packageXml filtering using deployOncePackageXml and deployOnChangePackageXml
-async function applyPackageXmlFiltering(packageXml, deployOncePackageXml, deployOnChangePackageXml, debugMode, noOverwriteSourceFile: string | null = null) {
+// Apply packageXml filtering using deployOncePackageXml. The items of package-deploy-on-change-only.xml are
+// filtered later, once the replacement rules changed the files: see removeItemsIdenticalInOrg
+async function applyPackageXmlFiltering(packageXml, deployOncePackageXml, debugMode, noOverwriteSourceFile: string | null = null) {
   // Items package-no-overwrite.xml protects, listed before the filtering so the report can tell which ones it removed
   const noOverwriteMatchingItems = noOverwriteSourceFile ? await listPackageXmlItemsMatchingNoOverwrite(packageXml, noOverwriteSourceFile) : [];
   // Main packageXml: Remove package-no-overwrite.xml items that are already present in target org
@@ -1347,30 +1378,26 @@ async function applyPackageXmlFiltering(packageXml, deployOncePackageXml, deploy
       context: 'no-overwrite-remove',
     });
   }
-  // Recorded before the packageDeployOnChange.xml filtering, so what it removes is never reported as protected
   if (noOverwriteSourceFile && noOverwriteMatchingItems.length > 0) {
     const remainingContent = await parsePackageXmlFile(packageXml);
     const notOverwrittenItems = noOverwriteMatchingItems.filter((item) => !(remainingContent[item.type] || []).includes(item.member));
     await recordNoOverwriteFiltering(noOverwriteSourceFile, notOverwrittenItems);
   }
-  //Main packageXml: Remove packageDeployOnChange.xml items that are not different in target org
-  if (deployOnChangePackageXml) {
-    await removePackageXmlContent(packageXml, deployOnChangePackageXml, false, {
-      debugMode: debugMode,
-      keepEmptyTypes: true,
-    });
+  if (deployOncePackageXml) {
+    await logFinalPackageXml(packageXml);
   }
-  // Display the REALLY final package: the delta package shown earlier is displayed before this
-  // filtering, so protected items can still have been removed from it since.
-  if (deployOncePackageXml || deployOnChangePackageXml) {
-    const finalNbItems = await countPackageXmlItems(packageXml);
-    if (finalNbItems <= 100) {
-      const finalContent = await fs.readFile(packageXml, 'utf8');
-      uxLog("action", this, c.cyan(t('finalPackageXmlToDeploy', { count: finalNbItems, content: c.green(finalContent) })));
-    } else {
-      // A full deployment package can hold thousands of items: do not flood the log
-      uxLog("log", this, c.grey(t('finalPackageXmlToDeployLarge', { count: finalNbItems, file: packageXml })));
-    }
+}
+
+// Display the REALLY final package: the delta package shown earlier is displayed before the filtering,
+// so protected or identical items can still have been removed from it since.
+async function logFinalPackageXml(packageXml: string): Promise<void> {
+  const finalNbItems = await countPackageXmlItems(packageXml);
+  if (finalNbItems <= 100) {
+    const finalContent = await fs.readFile(packageXml, 'utf8');
+    uxLog("action", this, c.cyan(t('finalPackageXmlToDeploy', { count: finalNbItems, content: c.green(finalContent) })));
+  } else {
+    // A full deployment package can hold thousands of items: do not flood the log
+    uxLog("log", this, c.grey(t('finalPackageXmlToDeployLarge', { count: finalNbItems, file: packageXml })));
   }
 }
 
@@ -1426,80 +1453,6 @@ async function buildDeployOncePackageXml(debugMode = false, options: any = {}) {
     }
   }
   return null;
-}
-
-// packageDeployOnChange.xml items are deployed only if they have changed in target org
-export async function buildDeployOnChangePackageXml(debugMode: boolean, options: any = {}) {
-  if (process.env.SKIP_PACKAGE_DEPLOY_ON_CHANGE === 'true') {
-    uxLog(
-      "warning",
-      this,
-      c.yellow(
-        "Skipped packageDeployOnChange.xml management because of env variable SKIP_PACKAGE_DEPLOY_ON_CHANGE='true'"
-      )
-    );
-    return null;
-  }
-  // Check if packageDeployOnChange.xml is defined
-  const packageDeployOnChangePath = './manifest/packageDeployOnChange.xml';
-  if (!fs.existsSync(packageDeployOnChangePath)) {
-    return null;
-  }
-
-  // Retrieve sfdx sources in local git repo
-  await execCommand(
-    `sf project retrieve start --manifest "${packageDeployOnChangePath}"` +
-    (options.targetUsername ? ` --target-org ${options.targetUsername}` : ''),
-    this,
-    {
-      fail: true,
-      output: true,
-      debug: debugMode,
-    }
-  );
-
-  // Do not call delta if no updated file has been retrieved
-  const hasGitLocalUpdates = await gitHasLocalUpdates();
-  if (hasGitLocalUpdates === false) {
-    uxLog("log", this, c.grey(t('noDiffRetrievedFromPackagedeployonchangeXml')));
-    return null;
-  }
-
-  // "Temporarily" commit updates so sfdx-git-delta can build diff package.xml
-  await git().addConfig('user.email', 'bot@hardis.com', false, 'global');
-  await git().addConfig('user.name', 'Hardis', false, 'global');
-  await git().add('--all');
-  await git().commit('chore(sfdx-hardis): temp commit for delta computation', ['--no-verify']);
-
-  // Generate package.xml git delta
-  const tmpDir = await createTempDir();
-  const gitDeltaCommandRes = await callSfdxGitDelta('HEAD~1', 'HEAD', tmpDir, { debug: debugMode });
-
-  // Now that the diff is computed, we can dump the temporary commit
-  await git().reset(ResetMode.HARD, ['HEAD~1']);
-
-  // Check git delta is ok
-  const diffPackageXml = path.join(tmpDir, 'package', 'package.xml');
-  if (gitDeltaCommandRes?.status !== 0 || !fs.existsSync(diffPackageXml)) {
-    throw new SfError('Error while running sfdx-git-delta:\n' + JSON.stringify(gitDeltaCommandRes));
-  }
-
-  // Remove from original packageDeployOnChange the items that has not been updated
-  const packageXmlDeployOnChangeToUse = path.join(tmpDir, 'packageDeployOnChange.xml');
-  await fs.copy(packageDeployOnChangePath, packageXmlDeployOnChangeToUse);
-  await removePackageXmlContent(packageXmlDeployOnChangeToUse, diffPackageXml, false, {
-    debugMode: debugMode,
-    keepEmptyTypes: false,
-  });
-  uxLog(
-    "log",
-    this,
-    c.grey(
-      `packageDeployOnChange.xml filtered to keep only metadatas that have changed: ${packageXmlDeployOnChangeToUse}`
-    )
-  );
-  // Return result
-  return packageXmlDeployOnChangeToUse;
 }
 
 // Remove content of a package.xml file from another package.xml file
@@ -2230,6 +2183,7 @@ async function publishDeploymentComponentsReport(check: boolean): Promise<void> 
     setPullRequestData({
       deploymentComponentTypesMarkdownBody: report.componentTypesMarkdown,
       noOverwriteMarkdownBody: report.noOverwriteMarkdown,
+      deployOnChangeMarkdownBody: report.deployOnChangeMarkdown,
     });
   } catch (e: any) {
     // The report must never fail a deployment
@@ -2237,24 +2191,10 @@ async function publishDeploymentComponentsReport(check: boolean): Promise<void> 
   }
 }
 
-// The package-no-overwrite.xml file of the deployment (or its legacy name packageDeployOnce.xml), possibly
-// overridden for a branch with packageNoOverwritePath / PACKAGE_NO_OVERWRITE_PATH. Null when there is none
-// or when SKIP_PACKAGE_DEPLOY_ONCE=true.
+// The package-no-overwrite.xml file of the deployment. Null when there is none or when SKIP_PACKAGE_DEPLOY_ONCE=true
 async function resolvePackageNoOverwriteFile(): Promise<string | null> {
   if (process.env.SKIP_PACKAGE_DEPLOY_ONCE === 'true') {
     return null;
   }
-  let packageNoOverwrite = path.resolve('./manifest/package-no-overwrite.xml');
-  if (!fs.existsSync(packageNoOverwrite)) {
-    packageNoOverwrite = path.resolve('./manifest/packageDeployOnce.xml');
-  }
-  const config = await getConfig("branch");
-  if (process.env?.PACKAGE_NO_OVERWRITE_PATH || config?.packageNoOverwritePath) {
-    packageNoOverwrite = process.env.PACKAGE_NO_OVERWRITE_PATH || config?.packageNoOverwritePath;
-    if (!fs.existsSync(packageNoOverwrite)) {
-      throw new SfError(`packageNoOverwritePath property or PACKAGE_NO_OVERWRITE_PATH leads not existing file ${packageNoOverwrite}`);
-    }
-    uxLog("log", this, c.grey(t('usingCustomPackageNoOverwriteFileDefined', { packageNoOverwrite })));
-  }
-  return fs.existsSync(packageNoOverwrite) ? packageNoOverwrite : null;
+  return await resolveOverwriteFile(NO_OVERWRITE_FILE, this);
 }

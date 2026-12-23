@@ -2,7 +2,9 @@
 
 ## [beta] (main)
 
-- [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/#deployment-components-report): the deployment components report (CSV and Excel) gives the reason and the tip of each failed component.
+- [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/):
+  - Items listed in [package-deploy-on-change-only.xml](https://sfdx-hardis.cloudity.com/salesforce-devops-config-overwrite/#package-deploy-on-change-onlyxml) are deployed only when they differ from the target org (`packageDeployOnChange.xml` is still read, but Profiles are now refused in it).
+  - The deployment components report (CSV and Excel) gives the reason and the tip of each failed component.
 - [hardis:org:monitor:backup](https://sfdx-hardis.cloudity.com/hardis/org/monitor/backup/): metadata types are less likely to be missing from the list of the org, which is now read with 20 requests at a time (`SF_LIST_METADATA_BATCH_SIZE` to change it). Deployments that list the target org use it too (#2392).
 - [hardis:scratch:create](https://sfdx-hardis.cloudity.com/hardis/scratch/create/): scratch org features that the Salesforce CLI does not list, such as `Pardot` or `CustomerCommunityPlus`, now only log a warning instead of stopping the creation, like `sf org create scratch` (#2636).
 - Communication subscription, engagement channel type and CRM Analytics Data Cloud field metadata types are now recognized.

@@ -124,10 +124,12 @@ export async function buildMetadataPathRules(configInfo: any, targetBranch: stri
     configInfo?.packageXmlToDelete,
     configInfo?.packageXmlToDeletePreDeploy,
     configInfo?.packageNoOverwritePath,
+    configInfo?.packageDeployOnChangeOnlyPath,
     process.env.PACKAGE_XML_TO_DEPLOY,
     process.env.PACKAGE_XML_TO_DELETE,
     process.env.PACKAGE_XML_TO_DELETE_PRE_DEPLOY,
     process.env.PACKAGE_NO_OVERWRITE_PATH,
+    process.env.PACKAGE_DEPLOY_ON_CHANGE_ONLY_PATH,
   ].filter((file): file is string => typeof file === 'string' && file.trim() !== '');
   return {
     directories: packageDirectories.length > 0 ? [...packageDirectories, 'manifest'] : [],

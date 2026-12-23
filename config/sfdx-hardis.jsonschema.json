@@ -3995,6 +3995,17 @@
       "title": "Org Authentication Mode",
       "type": "string"
     },
+    "packageDeployOnChangeOnlyPath": {
+      "$id": "#/properties/packageDeployOnChangeOnlyPath",
+      "default": "",
+      "description": "By default, manifest/package-deploy-on-change-only.xml is used: its items are deployed only when their content differs from the target org. You could decide to use a different file for specific major branches.\nIn that case, set the path to a custom file in a branch-scoped sfdx-hardis configuration file. Profiles are not allowed in this file.",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-config-overwrite/#package-deploy-on-change-onlyxml",
+      "examples": [
+        "manifest/package-deploy-on-change-only-main.xml"
+      ],
+      "title": "Branch-scoped custom Package-Deploy-On-Change-Only path",
+      "type": "string"
+    },
     "packageNoOverwritePath": {
       "$id": "#/properties/packageNoOverwritePath",
       "default": "",

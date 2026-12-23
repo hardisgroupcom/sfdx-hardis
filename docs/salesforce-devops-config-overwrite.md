@@ -16,6 +16,12 @@ description: With sfdx-hardis, learn how to use package-no-overwrite.xml to prot
   - [Reports and Dashboards: the folder is ignored when matching](#reports-and-dashboards-the-folder-is-ignored-when-matching)
   - [Configuration options](#configuration-options)
   - [Example](#example)
+- [package-deploy-on-change-only.xml](#package-deploy-on-change-onlyxml)
+  - [What is compared](#what-is-compared)
+  - [Set it up](#set-it-up)
+  - [When the job stops](#when-the-job-stops)
+  - [Options](#options)
+  - [Limits](#limits)
 
 ---
 
@@ -26,6 +32,15 @@ On most Salesforce projects, **certain metadata types are intentionally maintain
 **Overwrite management** lets you declare which metadata items should be **deployed only the first time** (when they don't yet exist in the target org) and **left untouched on subsequent deployments**, even if they are tracked in your `package.xml`.
 
 This is controlled by the file `manifest/package-no-overwrite.xml`.
+
+A second file, `manifest/package-deploy-on-change-only.xml`, answers another need: the repository stays the reference, but an item is **not sent again when the org already has the same content**.
+
+| You want to...                                                                      | File                                |
+|:------------------------------------------------------------------------------------|:------------------------------------|
+| Create the item once, then let the org own it                                       | `package-no-overwrite.xml`          |
+| Keep deploying the item from the repository, but only when its content is different | `package-deploy-on-change-only.xml` |
+
+An item listed in both files follows `package-no-overwrite.xml`.
 
 ---
 
@@ -280,6 +295,81 @@ This allows you to define stricter protections for production while keeping a mo
   <version>53.0</version>
 </Package>
 ```
+
+---
+
+### package-deploy-on-change-only.xml
+
+An item listed in `manifest/package-deploy-on-change-only.xml` is deployed only when its content differs from the target org. Use it for metadata that is slow or disruptive to deploy again for nothing:
+
+- `SharingRules`: a deployment can start a sharing recalculation.
+- `UserAccessPolicy`: every deployment puts an active policy back to the **Design** status, so it stops granting access until it is [activated again](salesforce-devops-work-on-user-story-deployment-actions-user-access-policy.md).
+
+During each validation and each deployment, sfdx-hardis:
+
+1. Takes the items of the deployment package that the file lists. When there is none, the org is not contacted.
+2. Retrieves them from the target org into a temporary folder. Your repository files are not touched.
+3. Compares them with your sources, after the [replacement rules](salesforce-devops-config-replacement-rules.md) changed them for the target org.
+4. Removes the identical ones from the deployment package. The different ones and the ones the org does not have yet are deployed.
+
+The Pull Request comment counts them in a folded **Already identical in the target org** section, and the `deployment-components.xlsx` report gives them the status **Identical in org**.
+
+#### What is compared
+
+| Difference between the repository and the org                           | Result                  |
+|:------------------------------------------------------------------------|:------------------------|
+| Indentation, line endings, order of different XML tags                  | Identical, not deployed |
+| XML header, `apiVersion` lower in the repository than in the org        | Identical, not deployed |
+| `apiVersion` higher in the repository than in the org                   | Different, deployed     |
+| A tag the org returns as empty (`xsi:nil`)                              | Identical, not deployed |
+| The `status` of a `UserAccessPolicy`, reset by any deployment           | Identical, not deployed |
+| A field, a list view... that only the org has on a listed object        | Identical, not deployed |
+| Any other XML value, or the order of repeated tags (picklist values...) | Different, deployed     |
+| A tag that only one side has, even when it holds a default value        | Different, deployed     |
+| The code, or a file that only one side has in a bundle                  | Different, deployed     |
+
+A custom label is compared alone, not with the whole labels file.
+
+#### Set it up
+
+Create `manifest/package-deploy-on-change-only.xml` with the format of `package.xml`, and commit it. The [wildcards](#wildcard-support) are the ones of `package-no-overwrite.xml`.
+
+```xml
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+  <types>
+    <members>*</members>
+    <name>SharingRules</name>
+  </types>
+  <types>
+    <members>*</members>
+    <name>UserAccessPolicy</name>
+  </types>
+  <version>62.0</version>
+</Package>
+```
+
+> The former name `manifest/packageDeployOnChange.xml` is still read when the new file does not exist.
+
+#### When the job stops
+
+- **The file lists Profiles.** Salesforce returns only a part of a Profile, so it can not be compared. Remove the `Profile` type from the file.
+- **An item can not be compared**, because the retrieve failed or returned nothing for it. The job names the items and stops, rather than guess whether a change would be lost. Run the job again, or remove these items from the file.
+
+The Pull Request comment gives the reason in both cases.
+
+#### Options
+
+| Configuration                                         | Description                                                           |
+|:------------------------------------------------------|:----------------------------------------------------------------------|
+| `packageDeployOnChangeOnlyPath` in `.sfdx-hardis.yml` | Use another file, usually in the configuration file of a major branch |
+| `PACKAGE_DEPLOY_ON_CHANGE_ONLY_PATH` env variable     | Use another file at pipeline level, wins over the property            |
+| `SKIP_PACKAGE_DEPLOY_ON_CHANGE=true` env variable     | Ignore the file for a specific run                                    |
+
+#### Limits
+
+- A type written with `*` in the `package.xml` to deploy is deployed whole: its items are not named, so they can not be removed one by one.
+- A Quick Deploy releases what the validation job compared. A change made in the org between the validation and the merge is not seen.
 
 <!-- training-links:start -->
 
