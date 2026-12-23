@@ -19,7 +19,7 @@ The command only reports: it never changes the Profiles nor the org.
 Each reference found has a status:
 
 - `missing`: neither the org nor your local sources have the component. Remove the entry from the Profile, or install the package or enable the feature that brings the component.
-- `missing-in-local-sources`: the org does not have the component, but your project does. The deployment works if the component is deployed before the Profile or with it. Check it when you deploy only a part of the project (delta deployment).
+- `only-in-local-sources`: the org does not have the component, but your project does. The deployment works if the component is deployed before the Profile or with it. Check it when you deploy only a part of the project (delta deployment).
 - `not-verified`: the org could not tell. The logs give the reason.
 
 These sections of a Profile are checked: `agentAccesses`, `applicationVisibilities`, `categoryGroupVisibilities`, `classAccesses`, `customMetadataTypeAccesses`, `customPermissions`, `customSettingAccesses`, `externalDataSourceAccesses`, `fieldPermissions`, `flowAccesses`, `layoutAssignments`, `loginFlows`, `objectPermissions`, `pageAccesses`, `recordTypeVisibilities`, `servicePresenceStatusAccesses`, `tabVisibilities` and `userPermissions`.
@@ -54,6 +54,14 @@ In agent mode:
 - **No cache:** The org is read again at each run.
 </details>
 
+
+## Screenshots
+
+![What the Helios Crew profile refers to that the org does not have, counted by section, with the full list in a report](../../../assets/images/commands/project/audit/profile-references.webp)
+
+_What the Helios Crew profile refers to that the org does not have, counted by section, with the full list in a report_
+
+- **(1)** The report of the run: the button opens it in Excel, the arrow lists its other files
 
 ## Reports
 

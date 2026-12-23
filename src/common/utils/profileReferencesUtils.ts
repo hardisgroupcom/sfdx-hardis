@@ -35,9 +35,9 @@ export interface ProfileReference {
 }
 
 // missing: neither in the org nor in the local sources
-// missing-in-local-sources: not in the org, but the project has it: fine if it is deployed with the Profile
+// only-in-local-sources: not in the org, but the project has it: fine if it is deployed with the Profile
 // not-verified: the org could not tell
-export type ProfileReferenceStatus = 'missing' | 'missing-in-local-sources' | 'not-verified';
+export type ProfileReferenceStatus = 'missing' | 'only-in-local-sources' | 'not-verified';
 
 export interface ProfileReferenceIssue {
   profile: string;
@@ -50,7 +50,7 @@ export interface ProfileSectionSummary {
   section: string;
   total: number;
   missing: number;
-  missingInLocalSources: number;
+  onlyInLocalSources: number;
   notVerified: number;
 }
 
@@ -224,7 +224,7 @@ export function findProfileReferenceIssues(
       continue;
     }
     const isLocal = localKeys.has(normalizeName(`${type}:${item}`));
-    const status = presence === 'unknown' ? 'not-verified' : isLocal ? 'missing-in-local-sources' : 'missing';
+    const status = presence === 'unknown' ? 'not-verified' : isLocal ? 'only-in-local-sources' : 'missing';
     issues.push({ profile, section, item, status });
   }
   return issues;
@@ -239,7 +239,7 @@ export function summarizeProfileReferences(references: ProfileReference[], issue
       section: label,
       total: references.filter((reference) => reference.section === label).length,
       missing: countStatus('missing'),
-      missingInLocalSources: countStatus('missing-in-local-sources'),
+      onlyInLocalSources: countStatus('only-in-local-sources'),
       notVerified: countStatus('not-verified'),
     };
   }).filter((summary) => summary.total > 0);

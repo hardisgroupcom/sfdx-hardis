@@ -45,7 +45,7 @@ The command only reports: it never changes the Profiles nor the org.
 Each reference found has a status:
 
 - \`missing\`: neither the org nor your local sources have the component. Remove the entry from the Profile, or install the package or enable the feature that brings the component.
-- \`missing-in-local-sources\`: the org does not have the component, but your project does. The deployment works if the component is deployed before the Profile or with it. Check it when you deploy only a part of the project (delta deployment).
+- \`only-in-local-sources\`: the org does not have the component, but your project does. The deployment works if the component is deployed before the Profile or with it. Check it when you deploy only a part of the project (delta deployment).
 - \`not-verified\`: the org could not tell. The logs give the reason.
 
 These sections of a Profile are checked: \`agentAccesses\`, \`applicationVisibilities\`, \`categoryGroupVisibilities\`, \`classAccesses\`, \`customMetadataTypeAccesses\`, \`customPermissions\`, \`customSettingAccesses\`, \`externalDataSourceAccesses\`, \`fieldPermissions\`, \`flowAccesses\`, \`layoutAssignments\`, \`loginFlows\`, \`objectPermissions\`, \`pageAccesses\`, \`recordTypeVisibilities\`, \`servicePresenceStatusAccesses\`, \`tabVisibilities\` and \`userPermissions\`.
@@ -134,7 +134,7 @@ In agent mode:
     const summary = summarizeProfileReferences(references, issues);
     const countStatus = (status: string) => issues.filter((issue) => issue.status === status).length;
     const missing = countStatus('missing');
-    const missingInLocalSources = countStatus('missing-in-local-sources');
+    const onlyInLocalSources = countStatus('only-in-local-sources');
     const notVerified = countStatus('not-verified');
 
     let reportFiles: any = {};
@@ -145,8 +145,8 @@ In agent mode:
 
     uxLog('action', this, c.cyan(t('profileReferencesSummary')));
     uxLogTable(this, summary);
-    if (missingInLocalSources > 0) {
-      uxLog('log', this, c.grey(t('profileReferencesInLocalSources', { count: missingInLocalSources })));
+    if (onlyInLocalSources > 0) {
+      uxLog('log', this, c.grey(t('profileReferencesInLocalSources', { count: onlyInLocalSources })));
     }
     if (notVerified > 0) {
       uxLog('warning', this, c.yellow(t('profileReferencesNotVerified', { count: notVerified })));
@@ -163,7 +163,7 @@ In agent mode:
       outputString: message,
       profiles: profileFiles.map((file) => getProfileName(file)),
       missing,
-      missingInLocalSources,
+      onlyInLocalSources,
       notVerified,
       summary,
       issues,

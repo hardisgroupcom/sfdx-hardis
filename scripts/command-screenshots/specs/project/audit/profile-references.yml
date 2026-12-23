@@ -1,4 +1,6 @@
 command: hardis:project:audit:profile-references
 run: sf hardis:project:audit:profile-references --profiles "Helios Crew"
 org: showcase
+# The Profile as it comes from an org with Salesforce CPQ, which the showcase org does not have
+before: node scripts/shots/seed-profile-references.mjs && git add -A && git commit -qm "HEL-42 Helios Crew profile retrieved from an org with Salesforce CPQ"
 caption: What the Helios Crew profile refers to that the org does not have, counted by section, with the full list in a report

@@ -143,7 +143,7 @@ describe('profileReferencesUtils', () => {
       );
       expect(statuses).to.deep.equal({
         ns__Managed: 'missing',
-        InProject: 'missing-in-local-sources',
+        InProject: 'only-in-local-sources',
         NoSuchPermission: 'missing',
         Gone__c: 'missing',
       });
@@ -260,7 +260,7 @@ describe('profileReferencesUtils', () => {
         ['apexclass:c']
       );
       expect(summarizeProfileReferences(refs, issues)).to.deep.equal([
-        { section: 'classAccesses', total: 3, missing: 1, missingInLocalSources: 1, notVerified: 0 },
+        { section: 'classAccesses', total: 3, missing: 1, onlyInLocalSources: 1, notVerified: 0 },
       ]);
     });
   });
