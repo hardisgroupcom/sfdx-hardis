@@ -9,7 +9,7 @@
  * A keyword inside a path or a branch name (fix/no-delta-detection, flows/Purge_Flow_Versions.flow-meta.xml)
  * does not count, neither does one inside an HTML comment or a fenced code block.
  */
-export type DeploymentKeyword = 'noDelta' | 'noSmart' | 'purgeFlowVersions' | 'destructiveChangesAfterDeployment' | 'skipExternalTests';
+export type DeploymentKeyword = 'noDelta' | 'noSmart' | 'forceDeploy' | 'purgeFlowVersions' | 'destructiveChangesAfterDeployment' | 'skipExternalTests';
 
 export const DEPLOYMENT_KEYWORD_LABELS: Record<DeploymentKeyword, string> = {
   noDelta: 'NO_DELTA',

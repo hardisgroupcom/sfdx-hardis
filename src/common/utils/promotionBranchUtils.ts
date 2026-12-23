@@ -72,7 +72,7 @@ export type InheritedCustomBehavior = {
 
 // Behaviors a promotion Pull Request inherits from its stories. The test run skips are not
 // inherited: a story skipping its gates must not skip the gates of the whole promotion.
-type InheritableCustomBehavior = 'noDeltaDeployment' | 'purgeFlowVersions' | 'destructiveChangesAfterDeployment' | 'flowDeleteInterviews';
+type InheritableCustomBehavior = 'noDeltaDeployment' | 'forceDeployment' | 'purgeFlowVersions' | 'destructiveChangesAfterDeployment' | 'flowDeleteInterviews';
 
 const CUSTOM_BEHAVIOR_KEYWORDS: Record<InheritableCustomBehavior, string> = {
   noDeltaDeployment: 'NO_DELTA',
