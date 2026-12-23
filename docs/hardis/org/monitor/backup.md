@@ -58,6 +58,20 @@ A retrieve never deletes a local file. After the retrieve, the backup deletes th
 
 To keep the files of deleted components, use config property `monitoringBackupSkipDeletions: true` or environment variable `MONITORING_BACKUP_SKIP_DELETIONS=true`.
 
+## Commands run after the retrieve
+
+To change the retrieved files before they are committed (sort the keys of a JSON that the org returns in another order each time, format them...), list your commands in the config property `monitoringBackupCommandsPostRetrieve`:
+
+```yaml
+monitoringBackupCommandsPostRetrieve:
+  - id: sortRuleLibraryKeys
+    label: Sort the keys of the JSON in rule libraries
+    command: node scripts/sort-rule-library-keys.mjs
+```
+
+- They run one after the other, from the root of the repository, once the metadata and the installed packages are written and before the changes are listed. A file they set back to its committed content is not reported in the notification.
+- A command that fails is logged as a warning: the next ones run and the backup goes on.
+
 ## Too many files to retrieve
 
 The org refuses a retrieve of more than 10000 files (`LIMIT_EXCEEDED: Too many files in retrieve call`). When it happens, the backup does not fail at once:

@@ -26,6 +26,7 @@ import { prompts } from '../../../../common/utils/prompts.js';
 import { writeMonitoringAgentsMd } from '../../../../common/monitoring/monitoringAgentsMd.js';
 import { getMonitoringFetchDepthLinksMarkdown } from '../../../../common/monitoring/monitoringTemplateLinks.js';
 import { ensureMonitoringMegaLinterConfig, MEGALINTER_CONFIG_FILE } from '../../../../common/monitoring/monitoringMegaLinterConfig.js';
+import { runBackupPostRetrieveCommands } from '../../../../common/monitoring/monitoringBackupCommands.js';
 import { updateMonitoringGitlabCi } from '../../../../common/monitoring/monitoringGitlabCi.js';
 import { collectProfileNames, readBackupProfiles } from '../../../../common/monitoring/monitoringBackupProfiles.js';
 import {
@@ -126,6 +127,20 @@ A retrieve never deletes a local file. After the retrieve, the backup deletes th
 - Nothing is deleted when the run does not retrieve everything (\`--start-chunk\`, \`FULL_ORG_MANIFEST_PATH\`).
 
 To keep the files of deleted components, use config property \`monitoringBackupSkipDeletions: true\` or environment variable \`MONITORING_BACKUP_SKIP_DELETIONS=true\`.
+
+## Commands run after the retrieve
+
+To change the retrieved files before they are committed (sort the keys of a JSON that the org returns in another order each time, format them...), list your commands in the config property \`monitoringBackupCommandsPostRetrieve\`:
+
+\`\`\`yaml
+monitoringBackupCommandsPostRetrieve:
+  - id: sortRuleLibraryKeys
+    label: Sort the keys of the JSON in rule libraries
+    command: node scripts/sort-rule-library-keys.mjs
+\`\`\`
+
+- They run one after the other, from the root of the repository, once the metadata and the installed packages are written and before the changes are listed. A file they set back to its committed content is not reported in the notification.
+- A command that fails is logged as a warning: the next ones run and the backup goes on.
 
 ## Too many files to retrieve
 
@@ -469,6 +484,9 @@ In agent mode:
         }
 
       }
+
+      // The project can change the retrieved files before their changes are listed and notified
+      await runBackupPostRetrieveCommands(await getConfig('branch'), this);
 
       this.diffFiles = await MetadataUtils.listChangedFiles();
       retrieved = true;
