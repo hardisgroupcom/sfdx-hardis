@@ -18,6 +18,18 @@ import {
   loadDeploymentActionsState,
 } from "./deploymentActionsStateUtils.js";
 import { readActions } from "./actionUtils.js";
+import { getDeclaredExternalTestProviders } from "../externalTestProvider/index.js";
+import { refreshStartedExternalTestResults } from "../externalTestProvider/utils/externalTestRefresh.js";
+import {
+  describeExternalTestStateEntry,
+  externalTestStateIcon,
+  getExternalTestStateEntries,
+  latestExternalTestEntriesInOrg,
+  loadExternalTestState,
+  type ExternalTestStateEntry,
+} from "../externalTestProvider/utils/externalTestStateUtils.js";
+import { externalTestCaseIcon, formatExternalTestDuration } from "../externalTestProvider/utils/externalTestFormat.js";
+import { escapePrCommentCell, escapePrCommentInline } from "../gitProvider/utils/prCommentMarkdown.js";
 import { isDeploymentActionsDisabled } from "./prePostCommandUtils.js";
 import {
   buildPromotionIndex,
@@ -59,6 +71,8 @@ export interface ReleaseNotesScope {
   mode: "prepare" | "post";
   fromDate?: string;
   toDate?: string;
+  // Prepare mode: the open Pull Request that will deploy the release to the target branch
+  pullRequestId?: number;
 }
 
 export interface MetadataChangeMap {
@@ -100,6 +114,8 @@ export interface ReleaseNotesData {
   tickets: Ticket[];
   metadataChanges: MetadataChangeMap;
   deploymentActions: DeploymentActionStateEntry[];
+  // Latest stored result of each external test on the target org; null when the project declares no test tool
+  externalTests?: ExternalTestStateEntry[] | null;
   contributors: ContributorInfo[];
   aiSummary?: string;
   /** ticket ID -> list of PR idStr that reference it */
@@ -163,7 +179,8 @@ export async function buildReleaseNotes(
 
   // 2. Collect pull requests
   uxLog("action", commandRef, c.cyan(t("releaseNotesCollectingPrs")));
-  const pullRequests = await collectPullRequests(scope, commandRef, { includePromotions: flags["include-promotions"] === true });
+  const leftOutVehicles: CommonPullRequestInfo[] = [];
+  const pullRequests = await collectPullRequests(scope, commandRef, { includePromotions: flags["include-promotions"] === true, leftOutVehicles });
   uxLog("action", commandRef, c.cyan(t("releaseNotesPrsCollected", { count: String(pullRequests.length) })));
   // Note: PR table with ticket cross-references is displayed after ticket collection
 
@@ -230,7 +247,18 @@ export async function buildReleaseNotes(
     })), ["Action", "When", "Status", "PR"]);
   }
 
-  // 6. Collect contributors
+  // 6. Collect the results of the external tests on the target org
+  const externalTests = await collectExternalTestResults(pullRequests, leftOutVehicles, scope, commandRef);
+  if (externalTests && externalTests.length > 0) {
+    uxLogTable(commandRef, externalTests.map((entry) => ({
+      "External test": entry.label,
+      When: entry.when,
+      Status: entry.status,
+      Result: describeExternalTestStateEntry(entry),
+    })), ["External test", "When", "Status", "Result"]);
+  }
+
+  // 7. Collect contributors
   const contributors = collectContributors(pullRequests);
   if (contributors.length > 0) {
     uxLogTable(commandRef, contributors.map((contributor) => ({
@@ -246,6 +274,7 @@ export async function buildReleaseNotes(
     tickets,
     metadataChanges,
     deploymentActions,
+    externalTests,
     contributors,
     ticketToPrs,
     prToTickets,
@@ -317,6 +346,7 @@ export async function buildReleaseNotes(
       metadataAdded: metadataChanges.addedCount,
       metadataDeleted: metadataChanges.deletedCount,
       deploymentActions: deploymentActions.length,
+      externalTests: externalTests?.length ?? 0,
     },
     outputFile: mdOutputFile,
     pdfFile: pdfFile || null,
@@ -414,9 +444,11 @@ export async function resolveReleaseScope(
     }
     // Look for open PR or compute hypothetical delta
     const gitProvider = await GitProvider.getInstance();
+    let pullRequestId: number | undefined;
     if (gitProvider && sourceBranch) {
       const openPr = await gitProvider.findOpenPullRequest(sourceBranch, targetBranch);
       if (openPr) {
+        pullRequestId = Number(openPr.id) || undefined;
         uxLog("action", commandRef, c.cyan(t("releaseNotesOpenPrFound", { id: String(openPr.id), branch: targetBranch })));
       } else {
         uxLog("action", commandRef, c.cyan(t("releaseNotesNoOpenPrFound", { branch: targetBranch })));
@@ -426,12 +458,12 @@ export async function resolveReleaseScope(
     if (sourceBranch) {
       try {
         const delta = await getGitDeltaScope(sourceBranch, targetBranch);
-        return { fromCommit: delta.fromCommit, toCommit: delta.toCommit?.hash || "HEAD", targetBranch, sourceBranch, mode };
+        return { fromCommit: delta.fromCommit, toCommit: delta.toCommit?.hash || "HEAD", targetBranch, sourceBranch, mode, pullRequestId };
       } catch (e: any) {
         uxLog("warning", commandRef, c.yellow(t("releaseNotesCouldNotComputeDelta", { message: e.message })));
       }
     }
-    return { fromCommit: "", toCommit: "HEAD", targetBranch, sourceBranch: sourceBranch || undefined, mode };
+    return { fromCommit: "", toCommit: "HEAD", targetBranch, sourceBranch: sourceBranch || undefined, mode, pullRequestId };
   }
 
   // Post mode: list merge commits on target branch and prompt user to select
@@ -777,7 +809,9 @@ export function pullRequestsLookup(scope: ReleaseNotesScope): "dates" | "branche
 export async function collectPullRequests(
   scope: ReleaseNotesScope,
   commandRef: any,
-  options: { includePromotions?: boolean } = {},
+  // leftOutVehicles receives the merges between major branches and the promotions left out of the
+  // notes: the results of the project and branch external tests are kept on them
+  options: { includePromotions?: boolean; leftOutVehicles?: CommonPullRequestInfo[] } = {},
 ): Promise<CommonPullRequestInfo[]> {
   const gitProvider = await GitProvider.getInstance();
   if (!gitProvider) {
@@ -880,14 +914,20 @@ export async function collectPullRequests(
     if (releaseCommitPrIds.has(pr.idStr) || options.includePromotions === true) {
       return true;
     }
-    return !(majorBranchNames.has(pr.sourceBranch) && majorBranchNames.has(pr.targetBranch));
+    const isVehicle = majorBranchNames.has(pr.sourceBranch) && majorBranchNames.has(pr.targetBranch);
+    if (isVehicle) {
+      options.leftOutVehicles?.push(pr);
+    }
+    return !isVehicle;
   });
 
   // Promotion branches: a promotion Pull Request of the release carries stories whose
   // cherry-picked commits never match by SHA, list the stories it declares as well
   const promotionConfig = getPromotionBranchConfig(await getConfig("branch"));
   pullRequests = await expandPromotionPullRequests(pullRequests, promotionConfig, (id) => gitProvider.getPullRequestById(id));
+  const expanded = pullRequests;
   pullRequests = dropResolvedPromotionPullRequests(pullRequests, promotionConfig, options);
+  options.leftOutVehicles?.push(...expanded.filter((pr) => !pullRequests.includes(pr)));
 
   // The window of a branch runs since its last direct merge into the next one, which a project
   // using promotion branches may never do again: a story a merged promotion already carried to the
@@ -1436,6 +1476,43 @@ function sortDeploymentActions(entries: DeploymentActionStateEntry[]): Deploymen
   });
 }
 
+/**
+ * The latest result of each external test and phase on the target org, read from the External
+ * tests comments of the Pull Requests of the release and of the merges and promotions that carried
+ * them (the project and branch external tests are recorded on those). The runs a deployment only
+ * started are read again from their tools first, when the tools are connected. Null when the
+ * project declares no test tool: the notes then have no External tests section.
+ */
+export async function collectExternalTestResults(
+  pullRequests: CommonPullRequestInfo[],
+  leftOutVehicles: CommonPullRequestInfo[],
+  scope: ReleaseNotesScope,
+  commandRef: any,
+): Promise<ExternalTestStateEntry[] | null> {
+  if (getDeclaredExternalTestProviders(await getConfig("project")).length === 0) {
+    return null;
+  }
+  uxLog("action", commandRef, c.cyan(t("releaseNotesCollectingExternalTests")));
+  const sources = [...pullRequests, ...leftOutVehicles];
+  if (scope.pullRequestId && !sources.some((pr) => pr.idNumber === scope.pullRequestId)) {
+    const gitProvider = await GitProvider.getInstance();
+    const openPr = gitProvider ? await gitProvider.getPullRequestById(scope.pullRequestId).catch(() => null) : null;
+    if (openPr) {
+      sources.push(openPr);
+    }
+  }
+  const withNumber = sources.filter((pr, index) => pr.idNumber > 0 && sources.findIndex((other) => other.idNumber === pr.idNumber) === index);
+  try {
+    await refreshStartedExternalTestResults(withNumber, { orgBranch: scope.targetBranch });
+    await loadExternalTestState(withNumber.map((pr) => pr.idNumber));
+  } catch (e) {
+    uxLog("warning", commandRef, c.yellow(t("releaseNotesExternalTestsLoadFailed", { message: (e as Error).message })));
+    return [];
+  }
+  const entries = withNumber.flatMap((pr) => getExternalTestStateEntries(pr.idNumber));
+  return latestExternalTestEntriesInOrg(entries, scope.targetBranch);
+}
+
 export function collectContributors(pullRequests: CommonPullRequestInfo[]): ContributorInfo[] {
   const authorMap = new Map<string, number>();
   for (const pr of pullRequests) {
@@ -1682,6 +1759,11 @@ export async function buildReleaseNotesMarkdown(data: ReleaseNotesData, releaseD
     lines.push("");
   }
 
+  // External tests: omitted when the project declares no test tool
+  if (data.externalTests) {
+    lines.push(...buildExternalTestsMarkdown(data.externalTests));
+  }
+
   // Cloudity banner
   lines.push("---");
   lines.push("");
@@ -1700,6 +1782,51 @@ export async function buildReleaseNotesMarkdown(data: ReleaseNotesData, releaseD
   lines.push("");
 
   return lines.join("\n");
+}
+
+/**
+ * The External tests section: one row per external test and phase on the target org, then, folded
+ * under each one, the tests its latest run ran with their results.
+ */
+function buildExternalTestsMarkdown(entries: ExternalTestStateEntry[]): string[] {
+  const lines = [`## ${t("releaseNotesExternalTestsSection")}`, ""];
+  if (entries.length === 0) {
+    return [...lines, `*${t("releaseNotesNoExternalTestResults")}*`, ""];
+  }
+  lines.push(`| ${t("releaseNotesExternalTest")} | ${t("releaseNotesWhen")} | ${t("releaseNotesTool")} | ${t("releaseNotesStatus")} | ${t("releaseNotesTests")} | ${t("releaseNotesRun")} |`);
+  lines.push("|---|---|---|---|---|---|");
+  for (const entry of entries) {
+    const link = entry.runs.find((run) => run.url)?.url || entry.jobUrl;
+    const counts = t("releaseNotesTestsCounts", { passed: entry.passed, failed: entry.failed + entry.missing });
+    const date = formatReleaseNotesDate(entry.date);
+    lines.push(`| ${escapePrCommentCell(entry.label)} | ${entry.when} | ${escapePrCommentCell(entry.providerLabel)} | ${externalTestStateIcon(entry.status)} ${entry.status} | ${counts} | ${link ? `[${date}](${link})` : date} |`);
+  }
+  lines.push("");
+  for (const entry of entries.filter((candidate) => candidate.tests.length > 0)) {
+    lines.push(`<details><summary>${escapePrCommentInline(entry.label)} (${entry.when}): ${t("releaseNotesExternalTestsRunTests")}</summary>`);
+    lines.push("");
+    lines.push(`| | ${t("releaseNotesTest")} | ${t("releaseNotesSuiteOrTicket")} | ${t("releaseNotesDuration")} | ${t("releaseNotesFinishedAt")} |`);
+    lines.push("|---|---|---|---|---|");
+    for (const test of entry.tests) {
+      const name = test.url ? `[${escapePrCommentCell(test.name)}](${test.url})` : escapePrCommentCell(test.name);
+      lines.push(`| ${externalTestCaseIcon(test.status)} | ${name} | ${escapePrCommentCell(test.suite || test.ticket || "")} | ${formatExternalTestDuration(test.durationSeconds)} | ${formatReleaseNotesDate(test.finishedAt, true)} |`);
+    }
+    if (entry.testsLeftOut) {
+      lines.push("", `*${t("releaseNotesExternalTestsLeftOut", { count: entry.testsLeftOut })}*`);
+    }
+    lines.push("", "</details>", "");
+  }
+  return lines;
+}
+
+// "2026-12-01", or "2026-12-01 17:41 UTC" with the time; a date a tool wrote its own way is read first
+function formatReleaseNotesDate(value: string | undefined, withTime = false): string {
+  const time = Date.parse(value || "");
+  if (Number.isNaN(time)) {
+    return value || "";
+  }
+  const iso = new Date(time).toISOString();
+  return withTime ? `${iso.slice(0, 10)} ${iso.slice(11, 16)} UTC` : iso.slice(0, 10);
 }
 
 function getStatusIcon(status: string): string {
@@ -1846,6 +1973,46 @@ export async function buildReleaseNotesXlsx(
       const actionsCsv = path.join(tmpDir, "Deployment Actions.csv");
       await fs.writeFile(actionsCsv, Papa.unparse(actionRows), "utf8");
       csvFiles.push(actionsCsv);
+    }
+
+    // Tabs 5 and 6: External tests, then every test they ran
+    if (data.externalTests && data.externalTests.length > 0) {
+      const testRows = data.externalTests.map((entry) => ({
+        "External Test ID": entry.id,
+        Label: entry.label,
+        When: entry.when,
+        Tool: entry.providerLabel,
+        Environment: entry.environment,
+        Status: entry.status,
+        Passed: entry.passed,
+        Failed: entry.failed,
+        "Never Ran": entry.missing,
+        Date: entry.date,
+        "Run URL": entry.runs.find((run) => run.url)?.url || entry.jobUrl || "",
+        "PR Number": entry.prNumber > 0 ? `#${entry.prNumber}` : "",
+      }));
+      const externalTestsCsv = path.join(tmpDir, "External Tests.csv");
+      await fs.writeFile(externalTestsCsv, Papa.unparse(testRows), "utf8");
+      csvFiles.push(externalTestsCsv);
+      const resultRows = data.externalTests.flatMap((entry) =>
+        entry.tests.map((test) => ({
+          "External Test": entry.label,
+          When: entry.when,
+          Tool: entry.providerLabel,
+          Test: test.name,
+          "Suite or Ticket": test.suite || test.ticket || "",
+          Status: test.status,
+          Duration: formatExternalTestDuration(test.durationSeconds),
+          "Finished At": formatReleaseNotesDate(test.finishedAt, true),
+          Message: test.message || "",
+          "Run URL": test.url || "",
+        }))
+      );
+      if (resultRows.length > 0) {
+        const resultsCsv = path.join(tmpDir, "External Test Results.csv");
+        await fs.writeFile(resultsCsv, Papa.unparse(resultRows), "utf8");
+        csvFiles.push(resultsCsv);
+      }
     }
 
     if (csvFiles.length === 0) {

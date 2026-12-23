@@ -2,8 +2,11 @@ import type { PrePostCommand } from '../../actionsProvider/actionsProvider.js';
 import { buildManualActionCheckboxMarker } from '../../utils/deploymentActionsStateUtils.js';
 import { getTicketCollectionIssues } from '../../ticketProvider/ticketProviderRoot.js';
 import { formatShortDate } from './utilsPrCommentDates.js';
+import { escapePrCommentCell as escapeCell, escapePrCommentInline as escapeInline } from './prCommentMarkdown.js';
 import { TICK_HINT_FOR_A_STEP, TICK_THEN_VALIDATE_AGAIN } from './utilsPrCommentWording.js';
 import type { PrCommentActionsRun, PullRequestData } from '../index.js';
+import type { ExternalTestGateResult } from '../../externalTestProvider/utils/externalTestTypes.js';
+import { describeExternalTestOutcome, externalTestStatusIcon, flattenExternalTestResults } from '../../externalTestProvider/utils/externalTestFormat.js';
 import { PrCommentSection, SHORTENED_CODE_BLOCK_LINES, SHORTENED_LIST_ENTRIES, truncateCodeBlocks, truncateList } from './utilsPrCommentSizeGuard.js';
 
 /**
@@ -202,6 +205,7 @@ function buildReleaseVersionLine(prData: Partial<PullRequestData>): string {
 function isWaitingForManualSteps(prData: Partial<PullRequestData>, commands: PhasedCommand[]): boolean {
   return (prData.errorCount || 0) === 0 && (prData.failedTestsCount || 0) === 0 && !commands.some((c) => isBlockingFailure(c.cmd))
     && prData.coverage?.status !== 'invalid' && !prData.blockingIssueMarkdownBody
+    && blockingExternalTests(prData).length === 0
     && commands.some((c) => c.phase === 'pre-deploy' && c.cmd.result?.statusCode === 'manual');
 }
 
@@ -257,6 +261,12 @@ function describeFailure(prData: Partial<PullRequestData>, failedActions: Phased
   if (prData.coverage?.status === 'invalid') {
     return `code coverage ${prData.coverage.value}% is under the ${prData.coverage.target}% target`;
   }
+  const blockedBy = blockingExternalTests(prData);
+  if (blockedBy.length > 0) {
+    return blockedBy.length === 1
+      ? `the external test "${blockedBy[0].label}" did not pass`
+      : `${blockedBy.length} external tests did not pass`;
+  }
   if (failedActions.length > 0) {
     const phase = failedActions[0].phase === 'pre-deploy' ? 'pre-deployment' : 'post-deployment';
     return failedActions.length === 1 ? `a ${phase} action failed` : `${failedActions.length} deployment actions failed`;
@@ -275,6 +285,10 @@ function buildCheckTable(prData: Partial<PullRequestData>, commands: PhasedComma
   const actions = describeActions(commands, options);
   if (actions) {
     rows.push(['Deployment actions', actions]);
+  }
+  const externalTests = describeExternalTests(prData);
+  if (externalTests) {
+    rows.push(['External tests', externalTests]);
   }
   if (options.checkOnly && options.quickDeployReusable === true) {
     rows.push(['Quick Deploy', '✅ The merge job can reuse this validation: Apex tests will not run again']);
@@ -531,6 +545,17 @@ function buildDetailSections(prData: Partial<PullRequestData>, commands: PhasedC
       dropLabel: 'the list of the deployment actions',
     });
   }
+  const externalTestsDetails = buildExternalTestsDetails(prData, Number.MAX_SAFE_INTEGER);
+  if (externalTestsDetails) {
+    // Kept when a gate blocks: it says which tests to fix
+    sections.push({
+      id: 'test-runs',
+      keep: blockingExternalTests(prData).length > 0,
+      markdown: externalTestsDetails,
+      shortMarkdown: buildExternalTestsDetails(prData, SHORTENED_LIST_ENTRIES),
+      dropLabel: 'the external tests',
+    });
+  }
   if (prData.deploymentComponentTypesMarkdownBody) {
     sections.push({ id: 'components', markdown: prData.deploymentComponentTypesMarkdownBody, dropLabel: 'the components per type' });
   }
@@ -559,6 +584,55 @@ function buildDetailSections(prData: Partial<PullRequestData>, commands: PhasedC
     sections.push({ id: 'scope', markdown: folded('ℹ️ Where the deployment actions and test classes come from', prData.deploymentScopeMarkdownBody), dropLabel: 'the scope explanation' });
   }
   return sections;
+}
+
+function blockingExternalTests(prData: Partial<PullRequestData>): ExternalTestGateResult[] {
+  return (prData.externalTests || []).filter((result) => result.blocking);
+}
+
+// "✅ 2 passed, 🚀 1 started, ❌ 1 failed (blocking)": the external tests of the job in one cell
+function describeExternalTests(prData: Partial<PullRequestData>): string {
+  const results = (prData.externalTests || []).filter((result) => result.status !== 'skipped');
+  if (results.length === 0) {
+    return '';
+  }
+  const parts: string[] = [];
+  const add = (icon: string, count: number, words: string) => {
+    if (count > 0) {
+      parts.push(`${icon} ${count} ${words}`);
+    }
+  };
+  add('✅', results.filter((result) => result.status === 'passed').length, 'passed');
+  add('🚀', results.filter((result) => result.status === 'triggered').length, 'started');
+  add('❌', results.filter((result) => result.blocking).length, 'blocking');
+  add('⚠️', results.filter((result) => !result.blocking && !['passed', 'triggered'].includes(result.status)).length, 'not passed (not blocking)');
+  return parts.join(', ');
+}
+
+// Every external test of the job in one folded table, the tests that did not pass listed under it
+function buildExternalTestsDetails(prData: Partial<PullRequestData>, maxRows: number): string {
+  const results = prData.externalTests || [];
+  if (results.length === 0) {
+    return '';
+  }
+  const rows = results.map((result) => {
+    const phase = result.when === 'pre-deploy' ? 'Before' : 'After';
+    const link = result.runs.find((run) => run.url)?.url;
+    const label = link ? `[${escapeCell(result.label)}](${link})` : escapeCell(result.label);
+    return `| ${externalTestStatusIcon(result)} | ${label} | ${phase} | ${escapeCell(result.providerLabel)} | \`${escapeCell(result.environment)}\` | ${escapeCell(describeExternalTestOutcome(result))} |`;
+  });
+  const failedTests = results.flatMap((result) =>
+    flattenExternalTestResults(result.tests)
+      .filter((test) => test.status !== 'passed' && test.status !== 'skipped')
+      .map((test) => {
+        const name = test.run?.url ? `[${escapeInline(test.name)}](${test.run.url})` : escapeInline(test.name);
+        return `- ${escapeInline(result.label)}: ${name}${test.ticket ? ` (${escapeInline(test.ticket)})` : ''}: ${test.status === 'missing' ? 'never ran' : test.status}`;
+      })
+  );
+  const table = ['| | External test | When | Tool | Environment | Result |', '|---|---------------|------|------|-------------|--------|', ...truncateList(rows, maxRows)].join('\n');
+  const tests = failedTests.length > 0 ? `\n\n**Tests that did not pass**\n\n${truncateList(failedTests, maxRows).join('\n')}` : '';
+  const open = results.some((result) => result.blocking);
+  return `<details${open ? ' open' : ''}>\n<summary>🔍 External tests (${results.length})</summary>\n\n${table}${tests}\n\n</details>`;
 }
 
 // Every action of the run in one folded table, the output of each one folded under it
@@ -729,12 +803,4 @@ function lastLines(text: string, maxLines: number): string {
 function stripLeadingIcons(text: string): string {
   // "❌ Error: Draft deployment actions file found" reads "Draft deployment actions file found"
   return text.split('\n')[0].replace(/^[\s\p{Extended_Pictographic}\u{FE0F}\u{200D}]+/u, '').replace(/^Error:\s*/i, '').trim();
-}
-
-function escapeInline(text: string): string {
-  return (text || '').replace(/\r?\n/g, ' ').replace(/</g, '&lt;');
-}
-
-function escapeCell(text: string): string {
-  return escapeInline(text).replace(/\|/g, '\\|');
 }

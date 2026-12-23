@@ -41,15 +41,23 @@ export interface ProviderTokenInfo {
 
 /** Whether one git or ticketing provider accepts the credentials sfdx-hardis has for it */
 export interface ProviderConnectionStatus {
-  type: 'git' | 'ticketing';
-  /** Key of the provider (github, jira...), null when none could be determined */
+  type: 'git' | 'ticketing' | 'external-tests';
+  /** Key of the provider (github, jira...), null when none could be determined. External test tools: the id of the tool */
   provider: string | null;
+  /** External test tools: the kind of tool (testzeus, generic...), when its id is another name (aer) */
+  providerType?: string;
   label: string | null;
   connected: boolean;
   /** 'env', the name of the CLI the token was read from, or null when there is no token */
   tokenSource: string | null;
   /** What to do when the provider is not connected, null otherwise */
   detail: string | null;
+  /** External test tools: the ways to sign in, by the variables each one reads (names only), so VS Code can ask for them */
+  credentialMethods?: Array<{ id: string; label: string; credentials: Array<{ variable: string; label: string; secret?: boolean }> }>;
+  /** External test tools: the page where those secrets are obtained, null when there is none */
+  credentialsUrl?: string | null;
+  /** External test tools: the fields of the editor of an external test, for each phase */
+  gateFields?: { preDeploy: unknown[] | null; postDeploy: unknown[] | null };
 }
 
 // The executables are found once per process

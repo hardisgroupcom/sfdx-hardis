@@ -1,0 +1,13 @@
+command: hardis:project:external-test:run
+run: sf hardis:project:external-test:run --pr 118
+mode: replay
+org: none
+caption: The quote regression suite runs on the integration org, and the command waits for its result
+answers:
+  - q: "Which external test"
+    choice: "^Quote regression suite"
+    shot: true
+    caption: Pick the external test to run now
+pills:
+  - text: 1 passed
+    legend: The result TestZeus returned

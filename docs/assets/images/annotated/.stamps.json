@@ -230,5 +230,17 @@
   "vscode-guide/orgs-manager-groups.png": {
     "spec": "74c7543317f400ce",
     "out": "3a17089d9a465be7"
+  },
+  "vscode-guide/pipeline-settings-ref-global-external-tests.png": {
+    "spec": "6d747079fd4b0e41",
+    "out": "0145de5cd57a65dd"
+  },
+  "vscode-guide/pipeline-settings-ref-global-external-tests-2.png": {
+    "spec": "54cb5027b641c67f",
+    "out": "3dee992c0f472ef9"
+  },
+  "vscode-guide/pipeline-settings-ref-branch-external-tests.png": {
+    "spec": "be97e7161f8e33f6",
+    "out": "ea482cfa5920f073"
   }
 }

@@ -17,6 +17,7 @@ Collects data from multiple sources and generates a comprehensive release notes 
 - **Ticket Provider** (JIRA, Azure Boards, ServiceNow, Aha!): ticket details, status, assignees
 - **sfdx-git-delta**: metadata changes (created, updated, deleted)
 - **Deployment Actions**: manual tasks and automated actions from PR comments
+- **[External tests](https://sfdx-hardis.cloudity.com/salesforce-devops-external-tests/)**: the latest result of each external test on the target org, with every test its run ran (when the project declares test tools)
 - **AI Provider** (optional): generates a structured summary of the release
 
 Supports two modes:
@@ -51,6 +52,8 @@ Per-item Pull Request and commit attribution is computed with `git log --name-on
 Deployment actions are loaded from PR comments (via the `<!-- sfdx-hardis deployment-actions-state -->` marker) or from `scripts/actions/.sfdx-hardis.{PR_ID}.yml` files.
 
 Inter-major-branch PRs (e.g., integration to preprod) are excluded since they represent promotions, not user stories.
+
+External test results are read from the External tests comments (`<!-- sfdx-hardis external-tests-state -->` marker) of the PRs of the release, of the merges and promotions that carried them, and of the open PR in prepare mode. The runs a deployment only started are read again from their test tools first, when the tools are connected, and their final results are written back to the comments. The XLSX gets an **External Tests** tab and an **External Test Results** tab (one row per test). A project without external test results shows "No results recorded".
 </details>
 
 ### Agent Mode
