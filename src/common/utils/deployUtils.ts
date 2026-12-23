@@ -1730,6 +1730,12 @@ async function restoreQuickActions() {
   }
 }
 
+// Types that buildOrgManifest always removes from the manifest of an org
+export const ORG_MANIFEST_IGNORED_TYPES = [
+  'CustomLabels',
+  'WorkflowFlowAutomation' // Added as a workaround for https://github.com/forcedotcom/cli/issues/3324
+];
+
 // Build target org package.xml manifest
 export async function buildOrgManifest(
   targetOrgUsernameAlias,
@@ -1872,16 +1878,12 @@ export async function buildOrgManifest(
     }
 
     // Delete stuff we don't want
-    const filteredTypes = [
-      'CustomLabels',
-      'WorkflowFlowAutomation' // Added as a workaround for https://github.com/forcedotcom/cli/issues/3324
-    ];
-    const typesToRemove = parsedPackageXml.Package.types.filter(type => filteredTypes.includes(type.name[0]));
+    const typesToRemove = parsedPackageXml.Package.types.filter(type => ORG_MANIFEST_IGNORED_TYPES.includes(type.name[0]));
 
     if (typesToRemove.length > 0) {
       uxLog("log", this, c.grey(t('forceFilteringOutMetadataTypesFromOrg', { typesToRemove: typesToRemove.map(type => type.name[0]).join(', ') })));
       parsedPackageXml.Package.types = parsedPackageXml.Package.types.filter(
-        (type) => !filteredTypes.includes(type.name[0])
+        (type) => !ORG_MANIFEST_IGNORED_TYPES.includes(type.name[0])
       );
     }
     await writeXmlFile(packageXmlFull, parsedPackageXml);

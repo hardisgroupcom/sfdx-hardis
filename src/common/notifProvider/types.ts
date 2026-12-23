@@ -249,7 +249,8 @@ export const notificationTypesDefault: Record<NotifMessageType, NotificationType
     icon: "utility:archive",
     colorClass: "backup",
     // error: the backup failed (sent by hardis:org:monitor:backup before it exits with the error)
-    // warning: the org refused to retrieve that many files, some types were left out of the backup
+    // warning: the org refused to retrieve that many files, some types were left out of the backup,
+    // or the list of the org misses types that it still has
     emittedSeverities: ["error", "warning", "info", "log"],
     defaults: { messaging: "info", email: "off", api: "log" },
   },
