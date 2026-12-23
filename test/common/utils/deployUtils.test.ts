@@ -4,7 +4,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { simpleGit } from 'simple-git';
 import fs from '../../../src/common/utils/fsUtils.js';
-import { buildDeploymentSuccessPrData, DeploymentMetrics, getClientTimeoutDeployId, isDeployCheckCoverageOnlyFailure, recordDeployIdAndStatus, shouldReportNoMetadataDeploymentSuccess, smartDeploy } from '../../../src/common/utils/deployUtils.js';
+import { buildDeploymentSuccessPrData, buildOrgListingEnv, DEFAULT_LIST_METADATA_BATCH_SIZE, DeploymentMetrics, getClientTimeoutDeployId, isDeployCheckCoverageOnlyFailure, recordDeployIdAndStatus, shouldReportNoMetadataDeploymentSuccess, smartDeploy } from '../../../src/common/utils/deployUtils.js';
 import { getPullRequestData } from '../../../src/common/utils/gitUtils.js';
 
 describe('Deploy Utils - No metadata deployed success', () => {
@@ -258,5 +258,39 @@ describe('Deploy Utils - Job id of the deployment', () => {
     });
     expect(result.deploymentMetrics.deployId).to.equal(null);
     expect(result.deploymentMetrics.deployStatus).to.equal(null);
+  });
+});
+
+describe('Deploy Utils - Org listing batch size', () => {
+  let previousValue: string | undefined;
+
+  beforeEach(() => {
+    previousValue = process.env.SF_LIST_METADATA_BATCH_SIZE;
+    delete process.env.SF_LIST_METADATA_BATCH_SIZE;
+  });
+
+  afterEach(() => {
+    if (previousValue === undefined) {
+      delete process.env.SF_LIST_METADATA_BATCH_SIZE;
+    } else {
+      process.env.SF_LIST_METADATA_BATCH_SIZE = previousValue;
+    }
+  });
+
+  it('lists the org by small batches by default', () => {
+    expect(buildOrgListingEnv()).to.deep.equal({ SF_LIST_METADATA_BATCH_SIZE: DEFAULT_LIST_METADATA_BATCH_SIZE });
+  });
+
+  it('keeps the size chosen by the user, 0 (no batch) included', () => {
+    for (const size of ['50', '0']) {
+      process.env.SF_LIST_METADATA_BATCH_SIZE = size;
+      expect(buildOrgListingEnv()).to.deep.equal({ SF_LIST_METADATA_BATCH_SIZE: size });
+    }
+  });
+
+  // Azure Pipelines passes the expression itself when the variable is not defined
+  it('uses the default when Azure passes an undefined variable', () => {
+    process.env.SF_LIST_METADATA_BATCH_SIZE = '$(SF_LIST_METADATA_BATCH_SIZE)';
+    expect(buildOrgListingEnv()).to.deep.equal({ SF_LIST_METADATA_BATCH_SIZE: DEFAULT_LIST_METADATA_BATCH_SIZE });
   });
 });

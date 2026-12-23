@@ -68,7 +68,8 @@ The backup retrieves the org into `force-app/`, then deletes the files of the co
    A pair only in `after.xml` is Added, a pair only in `before.xml` is Removed. If the commit has no parent, or the manifest does not exist in the parent, it is the first backup: write `Initial backup of the org.` in its section instead of listing everything.
 5. **Updated**: list the files the commit modified under `force-app/` (`git show --name-status --format= <sha> -- force-app`), turn them into components (see below), and drop the ones already reported as Added in the same commit. Ignore the `D` status there.
 6. **Installed packages**: the manifest also lists the items of managed and unlocked packages. Do not list members whose namespace prefix (`xyz__`) belongs to an installed package: report the package itself as **InstalledPackage** instead. A new file in `installedPackages/` is an Added package, a version change in a file is an Updated package, written with its old and new version numbers: `My Package (1.2 -> 1.3)`. A package is Removed when all the members of its namespace disappear from the manifest (its file in `installedPackages/` is not deleted either).
-7. Skip commits with nothing Added, Removed or Updated.
+7. When every member of a metadata type is Removed in one commit and Added back in a next one, the list of the org was incomplete that night: the Salesforce CLI can leave a type out without an error. Do not report these as changes.
+8. Skip commits with nothing Added, Removed or Updated.
 
 ### Turn files into components
 

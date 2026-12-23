@@ -192,6 +192,12 @@ monitoringCommands:
 
 ## Troubleshooting
 
+### Metadata types missing from a backup
+
+The backup starts by listing everything that exists in the org (`manifest/package-all-org-items.xml`), with one request per metadata type. When too many requests are sent at once, some of them can fail: the Salesforce CLI then leaves their types out of the list and [reports no error](https://github.com/forcedotcom/cli/issues/3152), so the backup does not retrieve them that night.
+
+To avoid it, sfdx-hardis sends 20 requests at a time instead of the 500 of the Salesforce CLI. If types are still missing from one backup to the next, lower this number with the CI/CD variable `SF_LIST_METADATA_BATCH_SIZE`, for example `SF_LIST_METADATA_BATCH_SIZE=10`: the list takes longer to build. On GitHub, also add the variable to the `env` of the backup step in `.github/workflows/org-monitoring.yml`.
+
 ### Too many files to retrieve
 
 Salesforce refuses to retrieve more than 10000 files at once (`LIMIT_EXCEEDED: Too many files in retrieve call, limit is: 10000`). A file is not a metadata item: an Apex class is 2 files, a Lightning Web Component several, while a field lives inside the file of its object. An org with many reports, email templates or documents reaches the limit first.
