@@ -16,7 +16,7 @@
     "@salesforce/kit": "4.0.12",
     "@salesforce/sf-plugins-core": "13.0.14",
     "@salesforce/source-deploy-retrieve": "13.16.1",
-    "@slack/web-api": "8.6.0",
+    "@slack/web-api": "8.7.0",
     "@supercharge/promise-pool": "3.2.0",
     "@xmldom/xmldom": "0.9.12",
     "adm-zip": "0.6.1",
