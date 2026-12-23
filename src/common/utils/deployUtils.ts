@@ -542,7 +542,7 @@ export async function smartDeploy(
     try {
       const packageXmlFiles: string[] = splitDeployments.filter((deployment) => deployment.packageXmlFile).map((deployment) => deployment.packageXmlFile);
       const itemsRemoved = await runDeployOnChangeStep(check, () =>
-        removeItemsIdenticalInOrg({ deployOnChangeFile, packageXmlFiles, targetUsername: options.targetUsername, commandThis, debugMode })
+        removeItemsIdenticalInOrg({ deployOnChangeFile, packageXmlFiles, preDestructiveChanges: options.preDestructiveChanges, targetUsername: options.targetUsername, commandThis, debugMode })
       );
       for (const packageXml of itemsRemoved ? packageXmlFiles : []) {
         await logFinalPackageXml(packageXml);

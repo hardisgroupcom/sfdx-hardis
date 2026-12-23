@@ -1,11 +1,12 @@
 // Retrieve items of an org away from the project sources, and compare them with the repository.
 import type { SourceComponent } from '@salesforce/source-deploy-retrieve';
+import { XMLParser } from 'fast-xml-parser';
 import * as path from 'path';
 import { isDeepStrictEqual } from 'util';
 import { getApiVersion, getEnvVar } from '../../config/index.js';
 import { isBinaryMetadataFile, sameFileContent, toMetadataKey } from './backpromoteRules.js';
 import fs from './fsUtils.js';
-import { execSfdxJson } from './index.js';
+import { execSfdxJson, findJsonInString } from './index.js';
 import { writePackageXmlFile } from './xmlUtils.js';
 
 /** The CLI calls of a retrieve, replaced by fakes in the unit tests */
@@ -21,6 +22,9 @@ interface ItemXml {
   apiVersion: number;
 }
 
+/** Parsed XML by file: thousands of labels can share one file */
+type ParsedFiles = Map<string, any>;
+
 /**
  * Tags of an item that a deployment can not change, so a difference on them is no reason to deploy.
  * UserAccessPolicy: every deployment puts the status back to Design, whatever the file says.
@@ -28,6 +32,21 @@ interface ItemXml {
 const TAGS_NOT_DEPLOYED: Record<string, string[]> = {
   UserAccessPolicy: ['status'],
 };
+
+/**
+ * Values keep their spaces (a Flow can hold a separator made of one space) and comments are dropped. The
+ * parser of source-deploy-retrieve does the opposite: a changed space would be seen as identical, and a
+ * comment as a difference with the org for ever.
+ */
+const ITEM_XML_PARSER = new XMLParser({
+  ignoreAttributes: false,
+  parseTagValue: false,
+  parseAttributeValue: false,
+  trimValues: false,
+  ignoreDeclaration: true,
+  ignorePiTags: true,
+  processEntities: { maxTotalExpansions: Infinity } as any,
+});
 
 /** What the comparison says of one item. noSource: the repository has no file for it */
 export type OrgComparisonStatus = 'same' | 'different' | 'missingInOrg' | 'noSource' | 'failed';
@@ -97,6 +116,22 @@ export async function runRetrieve(command: string, cwd: string, commandThis: any
   return execSfdxJson(command, commandThis, { fail: false, output: false, cwd });
 }
 
+/** What the CLI and Salesforce answered when a retrieve went wrong, without the items the org does not have */
+export function describeRetrieveProblems(retrieved: any): string {
+  // execSfdxJson gives the JSON of a failed command as a text, in errorMessage
+  const failure = retrieved?.errorMessage ? findJsonInString(String(retrieved.errorMessage)) : null;
+  const problems = [
+    retrieved?.message,
+    failure?.message,
+    retrieved?.result?.errorMessage,
+    ...listRetrieveMessages(retrieved).filter((message) => !message.includes('cannot be found')),
+  ].filter((problem) => typeof problem === 'string' && problem !== '');
+  if (problems.length === 0 && retrieved?.errorMessage) {
+    problems.push(String(retrieved.errorMessage).trim().substring(0, 2000));
+  }
+  return [...new Set(problems)].join('\n');
+}
+
 /** Source components of the items a package.xml lists, found in the given folders */
 export async function loadManifestComponents(manifestPath: string, sourcePaths: string[]): Promise<SourceComponent[]> {
   const { ComponentSet } = await import('@salesforce/source-deploy-retrieve');
@@ -118,6 +153,7 @@ export async function compareItemsWithRetrieve(options: {
   const repositoryByKey = groupByKey(options.repositoryComponents);
   const orgByKey = groupByKey(options.orgComponents);
   const notFound = listItemsNotFoundInOrg(options.retrieved);
+  const parsedFiles: ParsedFiles = new Map();
   const statuses = new Map<string, OrgComparisonStatus>();
   for (const [type, members] of Object.entries(options.packageContent)) {
     for (const member of members) {
@@ -128,9 +164,12 @@ export async function compareItemsWithRetrieve(options: {
       if (!repositoryItem) {
         statuses.set(key, 'noSource');
       } else if (orgItem) {
-        statuses.set(key, (await isSameItem(repositoryItem, orgItem)) ? 'same' : 'different');
+        statuses.set(key, (await isSameItem(repositoryItem, orgItem, parsedFiles)) ? 'same' : 'different');
       } else {
-        statuses.set(key, notFound.has(lookupKey) ? 'missingInOrg' : 'failed');
+        // The whole parent came back from the org without this child: the org does not have it
+        const parent = repositoryItem[0].parent;
+        const parentInOrg = parent !== undefined && orgByKey.has(normalizeKey(parent.type.name, parent.fullName));
+        statuses.set(key, notFound.has(lookupKey) || parentInOrg ? 'missingInOrg' : 'failed');
       }
     }
   }
@@ -140,8 +179,7 @@ export async function compareItemsWithRetrieve(options: {
 /** Items Salesforce answered it does not have: nothing else proves that an item is absent from the org */
 function listItemsNotFoundInOrg(retrieved: any): Set<string> {
   const files = [retrieved?.result?.files || []].flat();
-  const messages = [retrieved?.result?.messages || []].flat();
-  const texts = [...files.map((file: any) => file?.error), ...messages.map((message: any) => message?.problem ?? message), retrieved?.message];
+  const texts = [...files.map((file: any) => file?.error), ...listRetrieveMessages(retrieved), retrieved?.message];
   const notFound = new Set<string>();
   for (const text of texts) {
     if (typeof text !== 'string') {
@@ -154,9 +192,18 @@ function listItemsNotFoundInOrg(retrieved: any): Set<string> {
   return notFound;
 }
 
+/** Problems Salesforce attached to the result of a retrieve */
+function listRetrieveMessages(retrieved: any): string[] {
+  return [retrieved?.result?.messages || []]
+    .flat()
+    .map((message: any) => message?.problem ?? message)
+    .filter((message: any) => typeof message === 'string');
+}
+
+/** The children are added too: a manifest listing a parent and its child gives the component of the parent only */
 function groupByKey(components: SourceComponent[]): Map<string, SourceComponent[]> {
   const byKey = new Map<string, SourceComponent[]>();
-  for (const component of components) {
+  for (const component of components.flatMap((item) => [item, ...item.getChildren()])) {
     const key = normalizeKey(component.type.name, component.fullName);
     byKey.set(key, [...(byKey.get(key) || []), component]);
   }
@@ -172,10 +219,10 @@ function normalizeKey(type: string, name: string): string {
   }
 }
 
-async function isSameItem(repositoryComponents: SourceComponent[], orgComponents: SourceComponent[]): Promise<boolean> {
-  const repository = await readItem(repositoryComponents);
-  const org = await readItem(orgComponents);
-  // A child item (field, list view...) that only the org has is not removed by a deployment: no difference
+async function isSameItem(repositoryComponents: SourceComponent[], orgComponents: SourceComponent[], parsedFiles: ParsedFiles): Promise<boolean> {
+  const repository = await readItem(repositoryComponents, parsedFiles);
+  const org = await readItem(orgComponents, parsedFiles);
+  // A child item (field, list view, sharing rule...) that only the org has is not removed by a deployment: no difference
   for (const [name, xml] of repository.xml) {
     const orgXml = org.xml.get(name);
     if (!orgXml || !isDeepStrictEqual(xml.content, orgXml.content)) {
@@ -200,16 +247,17 @@ async function isSameItem(repositoryComponents: SourceComponent[], orgComponents
 }
 
 /** XML of an item and of its child items once parsed, and its other files by relative path */
-async function readItem(components: SourceComponent[]): Promise<{ xml: Map<string, ItemXml>; contents: Map<string, string> }> {
+async function readItem(components: SourceComponent[], parsedFiles: ParsedFiles): Promise<{ xml: Map<string, ItemXml>; contents: Map<string, string> }> {
   const xml = new Map<string, ItemXml>();
   const contents = new Map<string, string>();
   for (const component of components) {
-    // For an item written in the file of its parent (a custom label...), only its own part is returned
-    const items = [component, ...component.getChildren().filter((child) => child.xml !== component.xml)];
+    const children = component.getChildren();
+    // Children written in the file of their parent (sharing rules, labels...) are compared one by one, not with it
+    const childTags = new Set(children.filter((child) => child.xml === component.xml).map((child) => child.type.xmlElementName));
     const xmlFiles = new Set<string>();
-    for (const item of items) {
+    for (const item of [component, ...children]) {
       if (item.xml?.endsWith('.xml')) {
-        xml.set(normalizeKey(item.type.name, item.fullName), readItemXml(await item.parseXml()));
+        xml.set(normalizeKey(item.type.name, item.fullName), readItemXml(await parseItemXml(item, item.xml, parsedFiles), item === component ? childTags : undefined));
         xmlFiles.add(item.xml);
       }
     }
@@ -223,17 +271,25 @@ async function readItem(components: SourceComponent[]): Promise<{ xml: Map<strin
   return { xml, contents };
 }
 
+/** Parsed XML of an item: its own file, or its part of the file of its parent (a custom label...) */
+async function parseItemXml(item: SourceComponent, xmlFile: string, parsedFiles: ParsedFiles): Promise<any> {
+  const parsedXml = parsedFiles.get(xmlFile) ?? ITEM_XML_PARSER.parse(await fs.readFile(xmlFile, 'utf8'));
+  parsedFiles.set(xmlFile, parsedXml);
+  return item.parent && !(item.type.name in parsedXml) ? item.parseFromParentXml(parsedXml) : parsedXml;
+}
+
 /** XML of an item without its header and its namespaces, and with its API version apart (0 when it has none) */
-function readItemXml(parsedXml: any): ItemXml {
+function readItemXml(parsedXml: any, childTags: Set<string | undefined> = new Set()): ItemXml {
   const content: Record<string, unknown> = {};
   let apiVersion = 0;
   for (const [tag, item] of Object.entries<any>(parsedXml || {})) {
-    if (tag === '?xml') {
+    // Indentation of the file
+    if (tag === '#text') {
       continue;
     }
     if (item && typeof item === 'object' && !Array.isArray(item)) {
       apiVersion = Number(item.apiVersion) || apiVersion;
-      content[tag] = Object.fromEntries(Object.entries(item).filter(([key]) => key !== 'apiVersion' && !key.startsWith('@_') && !TAGS_NOT_DEPLOYED[tag]?.includes(key)));
+      content[tag] = Object.fromEntries(Object.entries(item).filter(([key]) => key !== 'apiVersion' && key !== '#text' && !childTags.has(key) && !key.startsWith('@_') && !TAGS_NOT_DEPLOYED[tag]?.includes(key)));
     } else {
       content[tag] = item;
     }
@@ -250,7 +306,11 @@ function normalizeXmlValue(value: any): unknown {
     return value.map(normalizeXmlValue);
   }
   if (value && typeof value === 'object') {
-    const entries = Object.entries<any>(value).filter(([, entry]) => String(entry?.['@_xsi:nil']) !== 'true');
+    const hasChildTags = Object.keys(value).some((key) => key !== '#text' && !key.startsWith('@_'));
+    const entries = Object.entries<any>(value).filter(
+      // The text beside child tags is the indentation of the file
+      ([key, entry]) => String(entry?.['@_xsi:nil']) !== 'true' && !(key === '#text' && hasChildTags && String(entry).trim() === '')
+    );
     return Object.fromEntries(entries.map(([key, entry]) => [key, normalizeXmlValue(entry)]));
   }
   return value;

@@ -318,12 +318,12 @@ The Pull Request comment counts them in a folded **Already identical in the targ
 
 | Difference between the repository and the org                           | Result                  |
 |:------------------------------------------------------------------------|:------------------------|
-| Indentation, line endings, order of different XML tags                  | Identical, not deployed |
+| Indentation, line endings, XML comments, order of different XML tags    | Identical, not deployed |
 | XML header, `apiVersion` lower in the repository than in the org        | Identical, not deployed |
 | `apiVersion` higher in the repository than in the org                   | Different, deployed     |
 | A tag the org returns as empty (`xsi:nil`)                              | Identical, not deployed |
 | The `status` of a `UserAccessPolicy`, reset by any deployment           | Identical, not deployed |
-| A field, a list view... that only the org has on a listed object        | Identical, not deployed |
+| A field, a sharing rule, a label... that only the org has               | Identical, not deployed |
 | Any other XML value, or the order of repeated tags (picklist values...) | Different, deployed     |
 | A tag that only one side has, even when it holds a default value        | Different, deployed     |
 | The code, or a file that only one side has in a bundle                  | Different, deployed     |
@@ -339,6 +339,18 @@ Create `manifest/package-deploy-on-change-only.xml` with the format of `package.
 <Package xmlns="http://soap.sforce.com/2006/04/metadata">
   <types>
     <members>*</members>
+    <name>SharingCriteriaRule</name>
+  </types>
+  <types>
+    <members>*</members>
+    <name>SharingGuestRule</name>
+  </types>
+  <types>
+    <members>*</members>
+    <name>SharingOwnerRule</name>
+  </types>
+  <types>
+    <members>*</members>
     <name>SharingRules</name>
   </types>
   <types>
@@ -349,7 +361,9 @@ Create `manifest/package-deploy-on-change-only.xml` with the format of `package.
 </Package>
 ```
 
-> The former name `manifest/packageDeployOnChange.xml` is still read when the new file does not exist.
+> List the child types too. A `package.xml` usually names each rule (`SharingOwnerRule`, `SharingCriteriaRule`...) besides `SharingRules`, and an item that the file does not list is always deployed.
+
+The former name `manifest/packageDeployOnChange.xml` is still read when the new file does not exist.
 
 #### When the job stops
 
@@ -368,6 +382,7 @@ The Pull Request comment gives the reason in both cases.
 
 #### Limits
 
+- An item listed in `preDestructiveChanges.xml` is always deployed: the deployment deletes it first, so it has to be created again.
 - A type written with `*` in the `package.xml` to deploy is deployed whole: its items are not named, so they can not be removed one by one.
 - A Quick Deploy releases what the validation job compared. A change made in the org between the validation and the merge is not seen.
 

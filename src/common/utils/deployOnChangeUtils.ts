@@ -8,7 +8,7 @@ import { recordDeployOnChangeFiltering } from './deploymentComponentsReport.js';
 import fs from './fsUtils.js';
 import { t } from './i18n.js';
 import { createTempDir, uxLog } from './index.js';
-import { type BlankProjectRetrieveRunners, compareItemsWithRetrieve, loadManifestComponents, retrieveIntoBlankProject } from './orgCompareUtils.js';
+import { type BlankProjectRetrieveRunners, compareItemsWithRetrieve, describeRetrieveProblems, loadManifestComponents, retrieveIntoBlankProject } from './orgCompareUtils.js';
 import { DEPLOY_ON_CHANGE_ONLY_FILE, resolveOverwriteFile } from './overwriteFilesUtils.js';
 import { getSfdxProjectPackageDirectories } from './projectUtils.js';
 import { listPackageXmlItemsMatchingNoOverwrite, parsePackageXmlFile, parseXmlFile, removePackageXmlFilesContent, writePackageXmlFile } from './xmlUtils.js';
@@ -41,6 +41,8 @@ export async function resolveDeployOnChangeFile(commandThis: any): Promise<strin
 export async function removeItemsIdenticalInOrg(options: {
   deployOnChangeFile: string;
   packageXmlFiles: string[];
+  /** Its items are deleted before the deployment: identical or not, they must be deployed again */
+  preDestructiveChanges?: string;
   targetUsername: string;
   commandThis: any;
   debugMode?: boolean;
@@ -48,7 +50,7 @@ export async function removeItemsIdenticalInOrg(options: {
 }): Promise<boolean> {
   const { deployOnChangeFile, commandThis } = options;
   const fileName = path.basename(deployOnChangeFile);
-  const { packageContent, apiVersion } = await collectItemsToCompare(options.packageXmlFiles, deployOnChangeFile);
+  const { packageContent, apiVersion } = await collectItemsToCompare(options.packageXmlFiles, deployOnChangeFile, options.preDestructiveChanges);
   const count = Object.values(packageContent).flat().length;
   if (count === 0) {
     uxLog('log', commandThis, c.grey('[DeployOnChange] ' + t('deployOnChangeNoItemInPackage', { file: fileName })));
@@ -72,8 +74,8 @@ export async function removeItemsIdenticalInOrg(options: {
   const statuses = await compareItemsWithRetrieve({ packageContent, repositoryComponents, orgComponents, retrieved });
   const failedItems = [...statuses].filter(([, status]) => status === 'failed').map(([key]) => key);
   if (failedItems.length > 0) {
-    const details = retrieved?.status !== 0 && retrieved?.message ? `\n${retrieved.message}` : '';
-    throw new SfError(t('deployOnChangeCompareFailed', { file: fileName, items: failedItems.join(', ') }) + details);
+    const details = describeRetrieveProblems(retrieved);
+    throw new SfError(t('deployOnChangeCompareFailed', { file: fileName, items: failedItems.join(', ') }) + (details ? `\n${details}` : ''));
   }
   const identicalItems = Object.entries(packageContent).flatMap(([type, members]) =>
     members.filter((member) => statuses.get(toMetadataKey(type, member)) === 'same').map((member) => ({ type, member }))
@@ -98,13 +100,19 @@ export async function removeItemsIdenticalInOrg(options: {
 /** Items of the deployment packages that the file lists. A "*" of a deployment package names no item: it stays */
 async function collectItemsToCompare(
   packageXmlFiles: string[],
-  deployOnChangeFile: string
+  deployOnChangeFile: string,
+  preDestructiveChanges?: string
 ): Promise<{ packageContent: Record<string, string[]>; apiVersion: string | undefined }> {
   const items: { type: string; member: string }[] = [];
   let apiVersion: string | undefined;
+  const deletedItems: string[] = preDestructiveChanges && fs.existsSync(preDestructiveChanges)
+    ? Object.values<string[]>(await parsePackageXmlFile(preDestructiveChanges)).flat()
+    : [];
+  // The children of a deleted object are deleted with it
+  const isDeletedBefore = (member: string) => deletedItems.some((deleted) => member === deleted || member.startsWith(`${deleted}.`));
   for (const packageXmlFile of packageXmlFiles.filter((file) => fs.existsSync(file))) {
     apiVersion = apiVersion || (await parseXmlFile(packageXmlFile))?.Package?.version?.[0];
-    items.push(...(await listPackageXmlItemsMatchingNoOverwrite(packageXmlFile, deployOnChangeFile)).filter((item) => !item.member.includes('*')));
+    items.push(...(await listPackageXmlItemsMatchingNoOverwrite(packageXmlFile, deployOnChangeFile)).filter((item) => !item.member.includes('*') && !isDeletedBefore(item.member)));
   }
   return { packageContent: groupMembersByType(items), apiVersion };
 }

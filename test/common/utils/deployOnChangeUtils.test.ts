@@ -1,4 +1,5 @@
 import { expect } from 'chai';
+import { execFileSync } from 'child_process';
 import * as os from 'os';
 import * as path from 'path';
 import {
@@ -83,6 +84,7 @@ describe('package-deploy-on-change-only.xml', () => {
     org: Files;
     deployed: Record<string, string[]>;
     listed?: Record<string, string[]>;
+    deletedBefore?: Record<string, string[]>;
     result?: any;
   }): Promise<{ left: Record<string, string[]>; removed: boolean; commands: string[] }> {
     await writeFiles(path.join(projectDir, 'force-app/main/default'), options.repository);
@@ -91,9 +93,13 @@ describe('package-deploy-on-change-only.xml', () => {
       'manifest/package-deploy-on-change-only.xml': packageXml(options.listed || options.deployed),
     });
     const commands: string[] = [];
+    if (options.deletedBefore) {
+      await writeFiles(projectDir, { 'manifest/preDestructiveChanges.xml': packageXml(options.deletedBefore) });
+    }
     const removed = await removeItemsIdenticalInOrg({
       deployOnChangeFile: path.resolve('manifest/package-deploy-on-change-only.xml'),
       packageXmlFiles: [path.resolve('manifest/package.xml')],
+      preDestructiveChanges: options.deletedBefore ? 'manifest/preDestructiveChanges.xml' : undefined,
       targetUsername: 'user@example.com',
       commandThis: null,
       runners: {
@@ -116,6 +122,11 @@ describe('package-deploy-on-change-only.xml', () => {
 
   describe('resolveDeployOnChangeFile()', () => {
     const listed = packageXml({ ApexClass: ['A'] });
+
+    // The branch configuration is read, so the project must be a git repository
+    beforeEach(() => {
+      execFileSync('git', ['init', '--quiet'], { cwd: projectDir });
+    });
 
     it('returns null when the project has no such file', async () => {
       expect(await resolveDeployOnChangeFile(null)).to.equal(null);
@@ -211,6 +222,22 @@ describe('package-deploy-on-change-only.xml', () => {
       expect((await run({ repository: { [file]: policy('Sales team', 'Design') }, org, deployed })).left).to.deep.equal(deployed);
     });
 
+    it('sees a value where only a space changed, and ignores the XML comments', async () => {
+      const file = 'flows/Join.flow-meta.xml';
+      const flow = (separator: string, comment = '') =>
+        `${XML}${comment}<Flow ${NS}>\n    ${comment}<constants>\n        <name>Separator</name>\n        <value>\n            <stringValue>${separator}</stringValue>\n        </value>\n    </constants>\n    <label>Join</label>\n</Flow>\n`;
+      const deployed = { Flow: ['Join'] };
+      expect((await run({ repository: { [file]: flow(' ') }, org: { [file]: flow('') }, deployed })).left).to.deep.equal(deployed);
+      expect((await run({ repository: { [file]: flow(' ', '<!-- note -->') }, org: { [file]: flow(' ') }, deployed })).left).to.deep.equal({});
+    });
+
+    it('ignores the indentation of a file that holds only an API version', async () => {
+      const bundle = (meta: string): Files => ({ 'lwc/card/card.js': 'export default 1;\n', 'lwc/card/card.js-meta.xml': meta });
+      const compactMeta = `${XML}<LightningComponentBundle ${NS}><apiVersion>62.0</apiVersion></LightningComponentBundle>`;
+      const result = await run({ repository: bundle(LWC_META), org: bundle(compactMeta), deployed: { LightningComponentBundle: ['card'] } });
+      expect(result.left).to.deep.equal({});
+    });
+
     it('compares a custom label alone, not the whole labels file', async () => {
       const result = await run({
         repository: { 'labels/CustomLabels.labels-meta.xml': labels({ One: '1', Two: '2', Three: '3' }) },
@@ -231,8 +258,26 @@ describe('package-deploy-on-change-only.xml', () => {
         'objects/Car__c/Car__c.object-meta.xml': object,
         'objects/Car__c/fields/Color__c.field-meta.xml': field('Color__c', label),
       });
-      expect((await run({ repository: repository('Colour'), org, deployed: { CustomObject: ['Car__c'] } })).left).to.deep.equal({ CustomObject: ['Car__c'] });
+      expect((await run({ repository: repository('Paint'), org, deployed: { CustomObject: ['Car__c'] } })).left).to.deep.equal({ CustomObject: ['Car__c'] });
       expect((await run({ repository: repository('Color'), org, deployed: { CustomObject: ['Car__c'] } })).left).to.deep.equal({});
+    });
+
+    it('compares a parent and its children when the package lists both', async () => {
+      const file = 'sharingRules/Account.sharingRules-meta.xml';
+      const rules = (values: Record<string, string>) =>
+        `${XML}<SharingRules ${NS}>\n${Object.entries(values).map(([name, label]) => `    <sharingOwnerRules>\n        <fullName>${name}</fullName>\n        <label>${label}</label>\n    </sharingOwnerRules>\n`).join('')}</SharingRules>\n`;
+      const deployed = { SharingOwnerRule: ['Account.R1', 'Account.R2'], SharingRules: ['Account'] };
+      const repository = { [file]: rules({ R1: 'One', R2: 'Two' }) };
+      // A rule that only the org has is not removed by a deployment
+      expect((await run({ repository, org: { [file]: rules({ Org: 'Org', R2: 'Two', R1: 'One' }) }, deployed })).left).to.deep.equal({});
+      expect((await run({ repository, org: { [file]: rules({ R1: 'One', R2: 'Old' }) }, deployed })).left).to.deep.equal({ SharingOwnerRule: ['Account.R2'], SharingRules: ['Account'] });
+      expect((await run({ repository, org: { [file]: rules({ R1: 'One' }) }, deployed })).left).to.deep.equal({ SharingOwnerRule: ['Account.R2'], SharingRules: ['Account'] });
+    });
+
+    it('keeps the identical items that preDestructiveChanges.xml deletes before the deployment', async () => {
+      const files = { ...apexClass('Recreated', 'class Recreated {}\n'), ...apexClass('Same', 'class Same {}\n') };
+      const result = await run({ repository: files, org: files, deployed: { ApexClass: ['Recreated', 'Same'] }, deletedBefore: { ApexClass: ['Recreated'] } });
+      expect(result.left).to.deep.equal({ ApexClass: ['Recreated'] });
     });
 
     it('sees a file only one side of a bundle has, except the local tests', async () => {
@@ -269,6 +314,14 @@ describe('package-deploy-on-change-only.xml', () => {
       expect(error).to.be.instanceOf(Error);
       expect(error.message).to.contain('ApexClass:Lost').and.to.contain('INVALID_SESSION_ID').and.not.to.contain('ApexClass:Same');
       expect(await parsePackageXmlFile('manifest/package.xml')).to.deep.equal({ ApexClass: ['Same', 'Lost'] });
+    });
+
+    it('gives the reason of a retrieve that failed, as execSfdxJson and Salesforce return it', async () => {
+      const failWith = async (result: any) => (await run({ repository: apexClass('Lost', 'class Lost {}\n'), org: {}, deployed: { ApexClass: ['Lost'] }, result }).catch((e) => e)).message;
+      const errorMessage = `[sfdx-hardis][ERROR] Error processing command\n${JSON.stringify({ status: 1, name: 'X', message: 'Session expired' })}\n`;
+      expect(await failWith({ status: 1, errorMessage })).to.contain('ApexClass:Lost').and.to.contain('\nSession expired');
+      expect(await failWith({ status: 1, errorMessage: 'spawn error' })).to.contain('spawn error');
+      expect(await failWith({ status: 0, result: { files: [], messages: [{ problem: 'No access to ApexClass' }] } })).to.contain('No access to ApexClass');
     });
 
     it('reports the identical items in the components report and in the Pull Request comment', async () => {
