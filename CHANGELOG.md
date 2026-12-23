@@ -14,6 +14,7 @@
 - The PowerPoint report dependency no longer installs image-size 1.2.1, which has two high severity advisories (it is now pinned to image-size 2.3.0, never loaded by pptxgenjs).
 - Jira unit tests now retry rejected credentials without contacting a Jira server.
 - The Mermaid Docker command test now simulates Windows consistently on macOS and Linux.
+- The Codex and HTTP unit tests now restore `PATH` and the proxy variables on Windows, instead of removing them for the test files that run after them.
 
 ## [8.30.0] 2026-12-18
 
