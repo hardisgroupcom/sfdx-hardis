@@ -1826,10 +1826,10 @@
     cli-progress "^3.12.0"
     terminal-link "^3.0.0"
 
-"@salesforce/source-deploy-retrieve@13.16.1":
-  version "13.16.1"
-  resolved "https://registry.yarnpkg.com/@salesforce/source-deploy-retrieve/-/source-deploy-retrieve-13.16.1.tgz#e5df47dfdcff4391abb9cce071dc7f27244e00d0"
-  integrity sha512-KTDd/E+Bl6vwE7zTJx+QgaDjX8dOXHCPRIhLjY2ytdxCe9SKGJQZWXp5P4w4XxrGwlAo54/h5xzm4Uff5yr+pA==
+"@salesforce/source-deploy-retrieve@13.16.3":
+  version "13.16.3"
+  resolved "https://registry.yarnpkg.com/@salesforce/source-deploy-retrieve/-/source-deploy-retrieve-13.16.3.tgz#a4ae1491b980c6a792b702e987ff44fb3386a9c9"
+  integrity sha512-JdhOrjIYwn5/VZfJdUyKZfqEfUAeYvLJC9qDmPN3LU/1/uJBTqMj+RWmVGy+fdU8ZdFyy4oHYTmramImxlnwdw==
   dependencies:
     "@salesforce/core" "^9.6.0"
     "@salesforce/kit" "^4.0.9"
