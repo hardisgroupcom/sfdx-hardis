@@ -14,6 +14,7 @@ import {
   type CodexCommand,
 } from '../../../src/common/aiProvider/codexCli.js';
 import { CodexProvider } from '../../../src/common/aiProvider/codexProvider.js';
+import { restoreProcessEnv } from '../utils/envTestHelper.js';
 
 const FAKE_CODEX = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'fixtures', 'codex', 'fake-codex.mjs');
 const FAKE_COMMAND: CodexCommand = { command: process.execPath, prefixArgs: [FAKE_CODEX] };
@@ -165,12 +166,13 @@ describe('Codex CLI', () => {
 
 describe('CodexProvider with the Codex CLI', () => {
   const MANAGED_ENV_VARS = ['USE_CODEX_DIRECT', 'CODEX_API_KEY', 'CODEX_CLI_PATH', 'CODEX_MODEL', 'CODEX_BASE_URL', 'CODEX_DEFAULT_HEADERS', 'PATH', 'Path'];
-  const savedEnv: Record<string, string | undefined> = {};
+  let savedEnv: NodeJS.ProcessEnv;
   let emptyDir: string;
 
   beforeEach(() => {
+    // Snapshot before the first delete: PATH and Path are the same variable on Windows
+    savedEnv = { ...process.env };
     for (const envVar of MANAGED_ENV_VARS) {
-      savedEnv[envVar] = process.env[envVar];
       delete process.env[envVar];
     }
     emptyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'codex-empty-path-'));
@@ -180,13 +182,7 @@ describe('CodexProvider with the Codex CLI', () => {
   });
 
   afterEach(() => {
-    for (const envVar of MANAGED_ENV_VARS) {
-      if (savedEnv[envVar] === undefined) {
-        delete process.env[envVar];
-      } else {
-        process.env[envVar] = savedEnv[envVar];
-      }
-    }
+    restoreProcessEnv(savedEnv);
     fs.rmSync(emptyDir, { recursive: true, force: true });
   });
 

@@ -3,6 +3,7 @@ import { expect } from 'chai';
 import * as http from 'http';
 import { AddressInfo } from 'net';
 import { createHttpClient, httpGet, httpPost, HttpError, setFetchForTests } from '../../../src/common/utils/httpUtils.js';
+import { restoreProcessEnv } from './envTestHelper.js';
 
 describe('httpUtils', () => {
   let server: http.Server;
@@ -119,7 +120,7 @@ describe('httpUtils', () => {
     let proxyServer: http.Server;
     let proxyPort: number;
     let proxiedUrls: string[] = [];
-    const savedProxyEnv: Record<string, string | undefined> = {};
+    let savedEnv: NodeJS.ProcessEnv;
 
     before(async () => {
       // Minimal forward proxy: absolute-form requests are answered directly
@@ -138,20 +139,15 @@ describe('httpUtils', () => {
 
     beforeEach(() => {
       proxiedUrls = [];
+      // Snapshot before the first delete: HTTP_PROXY and http_proxy are the same variable on Windows
+      savedEnv = { ...process.env };
       for (const envVar of ['HTTP_PROXY', 'HTTPS_PROXY', 'NO_PROXY', 'http_proxy', 'https_proxy', 'no_proxy']) {
-        savedProxyEnv[envVar] = process.env[envVar];
         delete process.env[envVar];
       }
     });
 
     afterEach(() => {
-      for (const [envVar, value] of Object.entries(savedProxyEnv)) {
-        if (value === undefined) {
-          delete process.env[envVar];
-        } else {
-          process.env[envVar] = value;
-        }
-      }
+      restoreProcessEnv(savedEnv);
       // Drop the cached proxy agent so other tests never route through the test proxy
       setFetchForTests(null);
     });
