@@ -139,7 +139,7 @@ describe('profileReferencesUtils', () => {
         <objectPermissions><object>Invoice__c</object></objectPermissions>
         <objectPermissions><object>Gone__c</object></objectPermissions>`,
         { records: { ApexClass: [{ Name: 'Billing' }] }, objects: ['Invoice__c'], userPermissions: ['ApiEnabled'] },
-        ['apexclass:inproject']
+        ['ApexClass:InProject'.toLowerCase()]
       );
       expect(statuses).to.deep.equal({
         ns__Managed: 'missing',
@@ -257,7 +257,7 @@ describe('profileReferencesUtils', () => {
         <classAccesses><apexClass>B</apexClass></classAccesses>
         <classAccesses><apexClass>C</apexClass></classAccesses>`,
         { records: { ApexClass: [{ Name: 'A' }] } },
-        ['apexclass:c']
+        ['ApexClass:C'.toLowerCase()]
       );
       expect(summarizeProfileReferences(refs, issues)).to.deep.equal([
         { section: 'classAccesses', total: 3, missing: 1, onlyInLocalSources: 1, notVerified: 0 },
@@ -283,8 +283,8 @@ describe('profileReferencesUtils', () => {
         await fs.writeFile(path.join(projectDir, file), content, 'utf8');
       }
       const keys = await readLocalComponentKeys(projectDir);
-      expect(keys).to.include.keys('apexclass:billing', 'customfield:account.tier__c', 'recordtype:account.partner', 'layout:account-sales (emea)');
-      expect(keys.has('apexclass:notinpackage')).to.equal(false);
+      expect(keys).to.include.keys('ApexClass:Billing'.toLowerCase(), 'customfield:account.tier__c', 'RecordType:Account.Partner'.toLowerCase(), 'layout:account-sales (emea)');
+      expect(keys.has('ApexClass:NotInPackage'.toLowerCase())).to.equal(false);
     } finally {
       await fs.remove(projectDir);
     }

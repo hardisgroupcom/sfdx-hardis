@@ -2560,7 +2560,11 @@
           ]
         }
       ],
-      "reports": {}
+      "reports": {
+        "profile-references": {
+          "image": "assets/images/commands/project/audit/profile-references-report-profile-references.webp"
+        }
+      }
     },
     "hardis:project:audit:remotesites": {
       "shots": [

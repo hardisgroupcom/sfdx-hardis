@@ -209,14 +209,14 @@ function Test-Grey {
 }
 
 <#
-Where the grid starts and ends, read in the column of the row numbers (x = 20):
+Where the grid starts and ends, read in the column of the row numbers (x = 20, or x = 16 when the
+screen is at 100%: the triangle that selects the whole sheet covers x = 20 there):
 - the row numbers are grey cells (240) separated by lines (231), one row about 24 px high;
 - the band of column letters, above, is a grey cell closed by a darker line (198).
 The crop keeps from the top border of that band to the last line between two row numbers.
 #>
 function Get-GridCrop {
-    param([System.Drawing.Bitmap] $Bitmap)
-    $x = 20
+    param([System.Drawing.Bitmap] $Bitmap, [int] $x = 20)
     $headerBottom = -1
     for ($y = 120; $y -lt $Bitmap.Height - 1; $y++) {
         if ((Test-Grey $Bitmap.GetPixel($x, $y) 198 6) -and (Test-Grey $Bitmap.GetPixel($x, $y - 5) 240)) {
@@ -231,10 +231,10 @@ function Get-GridCrop {
     $y = $headerBottom - 1
     while ($y -gt 0 -and (Test-Grey $Bitmap.GetPixel($x, $y) 240)) { $y-- }
     $bandTop = $y
-    # Down to the last line between two row numbers
+    # Down to the last line between two row numbers: it follows a cell, the bar of the sheet tabs does not
     $lastSeparator = -1
     for ($y = $headerBottom + 1; $y -lt $Bitmap.Height; $y++) {
-        if (Test-Grey $Bitmap.GetPixel($x, $y) 231 3) {
+        if ((Test-Grey $Bitmap.GetPixel($x, $y) 231 3) -and (Test-Grey $Bitmap.GetPixel($x, $y - 1) 240)) {
             $lastSeparator = $y
         }
         elseif (-not (Test-Grey $Bitmap.GetPixel($x, $y) 240 45) -and ($y - [Math]::Max($lastSeparator, $headerBottom)) -gt 30) {
@@ -304,7 +304,8 @@ try {
         }
         else {
             try {
-                $crop = Get-GridCrop -Bitmap $bitmap
+                try { $crop = Get-GridCrop -Bitmap $bitmap }
+                catch { $crop = Get-GridCrop -Bitmap $bitmap -x 16 }
             }
             catch {
                 $lastError = $_.Exception.Message

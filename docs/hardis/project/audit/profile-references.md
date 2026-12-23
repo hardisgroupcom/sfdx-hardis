@@ -73,6 +73,8 @@ One row per component a Profile refers to that the org does not have, with its P
 
 Files: `profile-references-*.csv`, `xls/profile-references-*.xlsx`
 
+![Profile references report in Excel](../../../assets/images/commands/project/audit/profile-references-report-profile-references.webp)
+
 ## Parameters
 
 | Name              |  Type   | Description                                                                                                                                             | Default | Required | Options |
