@@ -12,6 +12,7 @@ import { getCurrentGitBranch, uxLog } from '../../utils/index.js';
 import { t } from '../../utils/i18n.js';
 import { listMajorOrgs } from '../../utils/orgConfigUtils.js';
 import { buildActionTargetBranchCandidates, evaluateActionBranchFilter, normalizeBranchName } from '../../utils/actionUtils.js';
+import { loadManifestComponents } from '../../utils/orgCompareUtils.js';
 import { getSfdxProjectPackageDirectories, PACKAGE_DIRECTORY_GLOB_IGNORE_PATTERNS } from '../../utils/projectUtils.js';
 import { registerSecretValue } from '../../utils/secretMaskingUtils.js';
 import { getSecretsProvider } from '../../secretsProvider/index.js';
@@ -599,12 +600,10 @@ async function listCandidateFiles(packageXmlFiles: string[] | undefined, command
   const packageDirectories = await getSfdxProjectPackageDirectories();
   if (packageXmlFiles && packageXmlFiles.length > 0) {
     try {
-      const { ComponentSet } = await import('@salesforce/source-deploy-retrieve');
       const files = new Set<string>();
-      const resolveSourcePaths = packageDirectories.map((directory) => directory.fullPath).filter((directory) => fs.existsSync(directory));
+      const sourcePaths = packageDirectories.map((directory) => directory.fullPath);
       for (const packageXmlFile of packageXmlFiles.filter((file) => fs.existsSync(file))) {
-        const componentSet = await ComponentSet.fromManifest({ manifestPath: packageXmlFile, resolveSourcePaths, forceAddWildcards: true });
-        for (const component of componentSet.getSourceComponents().toArray()) {
+        for (const component of await loadManifestComponents(packageXmlFile, sourcePaths)) {
           collectComponentFiles(component, files);
         }
       }

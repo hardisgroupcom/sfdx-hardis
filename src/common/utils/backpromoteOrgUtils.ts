@@ -14,6 +14,7 @@ import { findTipsOfFailure } from './deployErrorTips.js';
 import { analyzeDeployErrorLogs } from './deployTips.js';
 import { getApiVersion, getEnvVar } from '../../config/index.js';
 import { writePackageXmlFile } from './xmlUtils.js';
+import { type BlankProjectRetrieveRunners, createRetrieveProject, retrieveIntoBlankProject, runRetrieve } from './orgCompareUtils.js';
 import { WebSocketClient } from '../websocketClient.js';
 import { t } from './i18n.js';
 import {
@@ -32,6 +33,9 @@ import {
 } from './backpromoteRules.js';
 import { fileAtRef } from './backpromoteGitUtils.js';
 import { BackpromotePlanComparison, backpromoteCacheRoot } from './backpromotePlanUtils.js';
+
+// Moved to orgCompareUtils.ts, still imported from here
+export { createRetrieveProject };
 
 // ---- Target org ----
 
@@ -262,54 +266,11 @@ export interface BackpromoteSourceMemberRow {
 }
 
 /** The org and CLI calls of the retrieve, replaced by fakes in the unit tests */
-export interface BackpromoteRetrieveRunners {
+export interface BackpromoteRetrieveRunners extends BlankProjectRetrieveRunners {
   /** SourceMember rows of the given names of a type (Tooling API, source-tracked orgs) */
   readSourceMembers: (type: string, names: string[]) => Promise<BackpromoteSourceMemberRow[]>;
   /** lastModifiedDate by fullName of a type (Metadata API), null when the type cannot be listed */
   listMetadataDates: (type: string) => Promise<Record<string, string> | null>;
-  /** JSON result of `sf project retrieve start`, run with cwd set to the blank project */
-  retrieve: (command: string, cwd: string, commandThis: any) => Promise<any>;
-  /** Creates <runDir>/sfdx-hardis-blank-project and returns its path */
-  createBlankProject: (runDir: string) => Promise<string>;
-}
-
-/** The .forceignore of the standard `sf project generate` template */
-const RETRIEVE_PROJECT_FORCEIGNORE = `# List files or directories below to ignore them when running force:source:push, force:source:pull, and force:source:status
-# More information: https://developer.salesforce.com/docs/atlas.en-us.sfdx_dev.meta/sfdx_dev/sfdx_dev_exclude_source.htm
-#
-
-package.xml
-
-# LWC configuration files
-**/jsconfig.json
-**/.eslintrc.json
-
-# LWC Jest
-**/__tests__/**
-
-node_modules/
-`;
-
-/**
- * Creates <runDir>/sfdx-hardis-blank-project with the two files `sf project retrieve start` reads:
- * the sfdx-project.json and the .forceignore of the standard template. Written directly rather than
- * with `sf project generate`, which starts a Salesforce CLI process of its own (10 seconds or more on
- * Windows) on every retrieve that the cache cannot serve. The source API version is the one of the
- * retrieve manifest.
- */
-export async function createRetrieveProject(runDir: string, apiVersion: string = getApiVersion()): Promise<string> {
-  const projectDir = path.join(runDir, 'sfdx-hardis-blank-project');
-  await fs.ensureDir(path.join(projectDir, 'force-app'));
-  const project = {
-    packageDirectories: [{ path: 'force-app', default: true }],
-    name: 'sfdx-hardis-blank-project',
-    namespace: '',
-    sfdcLoginUrl: 'https://login.salesforce.com',
-    sourceApiVersion: apiVersion,
-  };
-  await fs.writeFile(path.join(projectDir, 'sfdx-project.json'), JSON.stringify(project, null, 2) + '\n', 'utf8');
-  await fs.writeFile(path.join(projectDir, '.forceignore'), RETRIEVE_PROJECT_FORCEIGNORE, 'utf8');
-  return projectDir;
 }
 
 function soqlString(value: string): string {
@@ -344,7 +305,7 @@ function connectionRetrieveRunners(conn: Connection | undefined): BackpromoteRet
       }
       return dates;
     },
-    retrieve: (command, cwd, commandThis) => execSfdxJson(command, commandThis, { fail: false, output: false, cwd }),
+    retrieve: runRetrieve,
     createBlankProject: (runDir) => createRetrieveProject(runDir),
   };
 }
@@ -677,11 +638,13 @@ export async function retrieveItemsForComparison(options: {
       }
     }
     if (!lookup || lookup.stale.length > 0) {
-      await runners.createBlankProject(runDir);
-      const manifest = path.join(runDir, 'retrieve-package.xml');
-      await writePackageXmlFile(manifest, metadataKeysToPackageContent(wanted));
-      const retrieveCommand = `sf project retrieve start --manifest "${manifest}" -o ${options.username} --wait ${getEnvVar('SFDX_RETRIEVE_WAIT_MINUTES') || '60'} --json`;
-      const retrieved = await runners.retrieve(retrieveCommand, blankProject, options.commandThis);
+      const { retrieved } = await retrieveIntoBlankProject({
+        runDir,
+        packageContent: metadataKeysToPackageContent(wanted),
+        username: options.username,
+        commandThis: options.commandThis,
+        runners,
+      });
       const retrievedFiles = (await listFilesRecursively(orgDir)).filter((file) => path.basename(file) !== 'package.xml');
       if (retrieved?.status !== 0 && retrievedFiles.length === 0) {
         throw new SfError(t('backpromoteRetrieveFailed', { message: retrieved?.message || retrieved?.name || JSON.stringify(retrieved || {}).substring(0, 500) }));

@@ -537,6 +537,9 @@ function buildDetailSections(prData: Partial<PullRequestData>, commands: PhasedC
   if (prData.noOverwriteMarkdownBody) {
     sections.push({ id: 'no-overwrite', markdown: prData.noOverwriteMarkdownBody, dropLabel: 'the protected components' });
   }
+  if (prData.deployOnChangeMarkdownBody) {
+    sections.push({ id: 'deploy-on-change', markdown: prData.deployOnChangeMarkdownBody, dropLabel: 'the components identical in the target org' });
+  }
   if (prData.replacementRulesMarkdownBody) {
     // Kept when it holds warnings (a missing secret means the value from git was deployed)
     const hasWarnings = prData.replacementRulesMarkdownBody.startsWith('<details open>');

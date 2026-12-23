@@ -152,9 +152,12 @@ If necessary,you can define the following files:
 - `manifest/package-no-overwrite.xml`: Every element defined in this file will be deployed only if it is not existing yet in the target org (can be useful with ListView for example, if the client wants to update them directly in production org). The target org content is listed only when an item of the deployment package matches one of its members.
   - Supports `<members>*</members>` (all members of a type), exact names, and glob-style patterns such as `<members>*__dlm</members>` or `<members>Prod_*</members>`.
   - Can be overridden for a branch using .sfdx-hardis.yml property **packageNoOverwritePath** or environment variable PACKAGE_NO_OVERWRITE_PATH (for example, define: `packageNoOverwritePath: manifest/package-no-overwrite-main.xml` in config file `config/.sfdx-hardis.main.yml`)
-- `manifest/packageXmlOnChange.xml`: Every element defined in this file will not be deployed if it already has a similar definition in target org (can be useful for SharingRules for example)
+- `manifest/package-deploy-on-change-only.xml`: Every element defined in this file is deployed only when its content differs from the target org (can be useful for SharingRules, which can be recalculated at each deployment, or for UserAccessPolicy, whose status is reset to Design at each deployment).
+  - Profiles are not allowed in this file, and an element that can not be compared with the target org stops the job.
+  - Can be overridden for a branch using .sfdx-hardis.yml property **packageDeployOnChangeOnlyPath** or environment variable PACKAGE_DEPLOY_ON_CHANGE_ONLY_PATH
+  - Ignored when environment variable SKIP_PACKAGE_DEPLOY_ON_CHANGE is `true`
 
-When components of the deployment package are protected by `package-no-overwrite.xml`, the Pull Request comment has a folded **Protected by package-no-overwrite.xml** section counting the components already in the target org that are not overwritten, and the ones created this once, with a table per metadata type.
+When components of the deployment package are protected by `package-no-overwrite.xml`, the Pull Request comment has a folded **Protected by package-no-overwrite.xml** section counting the components already in the target org that are not overwritten, and the ones created this once, with a table per metadata type. The components left out by `package-deploy-on-change-only.xml` have their own folded section.
 
 See [Overwrite management documentation](https://sfdx-hardis.cloudity.com/salesforce-devops-config-overwrite/)
 
@@ -199,7 +202,7 @@ The Metadata line of the checks counts the components the deployment creates, up
 
 ![Validation Pull Request comment with the components per metadata type and the protected metadata](https://github.com/hardisgroupcom/sfdx-hardis/raw/main/docs/assets/images/screenshot-deployment-components-pr-comment.png)
 
-The full list is written to `hardis-report/deployment-components.csv` and `hardis-report/xls/deployment-components.xlsx`, kept as job artifacts: one row per component with its type, name, status (Failed, Created, Updated, Deleted, Not overwritten, Unchanged) and the package-no-overwrite file protecting it. A failed component also has the reason of the failure and the sfdx-hardis tip to solve it, followed by the AI answer when AI is enabled. When a deploy result does not list its components (some Quick Deploy results), the counts per type and the report are left out rather than shown incomplete.
+The full list is written to `hardis-report/deployment-components.csv` and `hardis-report/xls/deployment-components.xlsx`, kept as job artifacts: one row per component with its type, name, status (Failed, Created, Updated, Deleted, Not overwritten, Identical in org, Unchanged) and the package-no-overwrite file protecting it. A failed component also has the reason of the failure and the sfdx-hardis tip to solve it, followed by the AI answer when AI is enabled. When a deploy result does not list its components (some Quick Deploy results), the counts per type and the report are left out rather than shown incomplete.
 
 ### Packages installation
 

@@ -194,8 +194,8 @@ export async function countPackageXmlItems(packageXmlFile: string): Promise<numb
   return counter;
 }
 
-export async function writePackageXmlFile(packageXmlFile: string, packageXmlObject: any) {
-  let packageXmlContent: any = { Package: { types: [], version: [getApiVersion()] } };
+export async function writePackageXmlFile(packageXmlFile: string, packageXmlObject: any, apiVersion: string = getApiVersion()) {
+  let packageXmlContent: any = { Package: { types: [], version: [apiVersion] } };
   if (fs.existsSync(packageXmlFile)) {
     packageXmlContent = await parseXmlFile(packageXmlFile);
   }

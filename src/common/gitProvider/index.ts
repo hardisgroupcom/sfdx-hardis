@@ -1422,6 +1422,8 @@ export declare type PullRequestData = {
   deploymentComponentTypesMarkdownBody?: string;
   // package-no-overwrite.xml components kept in the org or created this once
   noOverwriteMarkdownBody?: string;
+  // package-deploy-on-change-only.xml components left out because the org has the same content
+  deployOnChangeMarkdownBody?: string;
   // Replacement rules applied to the metadata before the deployment, with their warnings
   replacementRulesMarkdownBody?: string;
   codeCoverageMarkdownBody?: string;

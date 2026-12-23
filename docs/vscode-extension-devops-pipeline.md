@@ -126,7 +126,8 @@ The second menu opens the package files of the project in a visual editor:
 
 - **(1)** `manifest/package.xml`, what the pipeline deploys.
 - **(2)** `manifest/package-no-overwrite.xml`, metadata that is created once and never overwritten afterwards.
-- **(3)** `manifest/destructiveChanges.xml`, metadata to delete in the target orgs.
+- **(3)** `manifest/package-deploy-on-change-only.xml`, metadata that is deployed only when it differs from the target org.
+- **(4)** `manifest/destructiveChanges.xml`, metadata to delete in the target orgs.
 
 See [Configure overwrite management](salesforce-devops-config-overwrite.md) for when to use each one.
 

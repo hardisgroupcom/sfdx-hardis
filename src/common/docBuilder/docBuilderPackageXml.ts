@@ -145,6 +145,14 @@ export class DocBuilderPackageXML {
         description: "Contains all metadatas that will never be overwritten during deployment if they are already existing in the target org"
       },
       {
+        path: "manifest/package-deploy-on-change-only.xml",
+        description: "Contains the metadatas that are deployed only when their content differs from the target org"
+      },
+      {
+        path: "manifest/packageDeployOnChange.xml",
+        description: "Contains the metadatas that are deployed only when their content differs from the target org"
+      },
+      {
         path: "manifest/destructiveChanges.xml",
         description: "Contains all metadatas that will be deleted during deployment, in case they are existing in the target org"
       },
