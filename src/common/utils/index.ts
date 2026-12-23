@@ -1536,7 +1536,7 @@ export async function filterPackageXml(
   };
 }
 
-function shouldRetainMember(destructiveMembers: string[], member: string) {
+export function shouldRetainMember(destructiveMembers: string[], member: string) {
   if (destructiveMembers.length === 1 && destructiveMembers[0] === '*') {
     // Whole type will be filtered later in the code
     return true;

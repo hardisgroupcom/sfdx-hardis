@@ -58,6 +58,20 @@ A retrieve never deletes a local file. After the retrieve, the backup deletes th
 
 To keep the files of deleted components, use config property `monitoringBackupSkipDeletions: true` or environment variable `MONITORING_BACKUP_SKIP_DELETIONS=true`.
 
+## Commands run after the retrieve
+
+To change the retrieved files before they are committed (sort the keys of a JSON that the org returns in another order each time, format them...), list your commands in the config property `monitoringBackupCommandsPostRetrieve`:
+
+```yaml
+monitoringBackupCommandsPostRetrieve:
+  - id: sortRuleLibraryKeys
+    label: Sort the keys of the JSON in rule libraries
+    command: node scripts/sort-rule-library-keys.mjs
+```
+
+- They run one after the other, from the root of the repository, once the metadata and the installed packages are written and before the changes are listed. A file they set back to its committed content is not reported in the notification.
+- A command that fails is logged as a warning: the next ones run and the backup goes on.
+
 ## Too many files to retrieve
 
 The org refuses a retrieve of more than 10000 files (`LIMIT_EXCEEDED: Too many files in retrieve call`). When it happens, the backup does not fail at once:
@@ -71,6 +85,16 @@ The items left out are written in `manifest/package-backup-truncated-items.xml`,
 It is a workaround: the warning comes back at each backup until the filters are fixed. Add what you do not need to `manifest/package-skip-items.xml` or to `MONITORING_BACKUP_SKIP_METADATA_TYPES`, as explained in the [documentation](https://sfdx-hardis.cloudity.com/salesforce-monitoring-config-home/#too-many-files-to-retrieve).
 
 This only applies to the default mode: the full mode already splits the retrieve in chunks.
+
+## Incomplete list of the org
+
+The Salesforce CLI can leave whole metadata types out of the list of the org without any error, so the backup does not retrieve them. The backup compares its list with the one of the previous backup. When a type has disappeared, it asks the org for the items it knew:
+
+- The org still has some of them: the list is incomplete. The `BACKUP` notification has the `warning` severity with the missing types, which are also written in `manifest/package-backup-not-listed-items.xml`. The backup does not fail, and the files of these types keep the state of their last backup. The warning comes back until the type is listed again.
+- The org has none of them: the type was emptied, there is no warning.
+- The org can not be asked about the type: the job log says it, and there is no notification.
+
+The types and items skipped by the backup are not checked. The first backup has nothing to compare with, and neither has a backup that uses `FULL_ORG_MANIFEST_PATH`.
 
 ## Full mode
 
@@ -87,7 +111,7 @@ _With those both options, it's like if you are not using --full, but with chunke
 
 ## In CI/CD
 
-This command is part of [sfdx-hardis Monitoring](https://sfdx-hardis.cloudity.com/salesforce-monitoring-metadata-backup/) and can output Grafana, Slack and MsTeams Notifications. When some types were left out because the org refused to retrieve that many files, the `BACKUP` notification has the `warning` severity. When the backup fails, it sends a `BACKUP` notification with the `error` severity and the error message, then exits with that error.
+This command is part of [sfdx-hardis Monitoring](https://sfdx-hardis.cloudity.com/salesforce-monitoring-metadata-backup/) and can output Grafana, Slack and MsTeams Notifications. When some types were left out because the org refused to retrieve that many files, or because they were missing from the list of the org, the `BACKUP` notification has the `warning` severity. When the backup fails, it sends a `BACKUP` notification with the `error` severity and the error message, then exits with that error.
 
 ## Coding agents
 

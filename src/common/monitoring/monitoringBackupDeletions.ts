@@ -283,7 +283,7 @@ export async function confirmDeletedComponents(found: FileOfDeletedComponent[], 
 }
 
 // name -> the org returns it. null when the org could not answer.
-async function readComponents(type: string, names: string[], readMetadata: ReadMetadata): Promise<Map<string, boolean> | null> {
+export async function readComponents(type: string, names: string[], readMetadata: ReadMetadata): Promise<Map<string, boolean> | null> {
   // A name is read as the file holds it and decoded: the API takes one or the other
   const asked = [...new Set(names.flatMap((name) => [name, decodeName(name)]))];
   const returned = new Set<string>();
@@ -321,7 +321,7 @@ function componentKey(type: string, fullName: string): string {
   return `${type}:${decodeName(fullName)}`;
 }
 
-function decodeName(fullName: string): string {
+export function decodeName(fullName: string): string {
   const name = String(fullName).trim();
   try {
     return decodeURIComponent(name);
