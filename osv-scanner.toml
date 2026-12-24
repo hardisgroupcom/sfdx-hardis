@@ -32,24 +32,23 @@ reason = "image-size 1.2.1 is declared by pptxgenjs 4.0.1, which never loads it;
 # https://github.com/advisories/GHSA-g3hv-75wg-m249 (CVE-2026-118764)
 # minimatch < 11.0.1: a crafted glob pattern matched with optimizationLevel >= 2 makes the preprocessing
 # grow and burn CPU and memory. Availability only, fixed in 11.0.1 with no backport to 9.x / 10.x.
-# sfdx-hardis, @oclif/core and @salesforce/source-deploy-retrieve 13 are on minimatch 11. The remaining
-# runtime copies come from @cparra/apexdocs (10.2.6, and 9.0.9 through its source-deploy-retrieve 12),
-# fed with patterns from apexdocs' own code; the others are dev tooling (typescript-eslint, typedoc, c8,
-# linkinator, ts-json-schema-generator). Remove once they move to minimatch 11. Added 2026-10-31.
+# Every runtime dependency is on minimatch 11 since @cparra/apexdocs 3.24.3. The remaining copies are dev
+# tooling fed with patterns from this repository: typescript-eslint (9.0.3), typedoc (9.0.9), c8 test-exclude
+# and the glob 13 of linkinator and ts-json-schema-generator (10.2.6).
+# Remove once they move to minimatch 11. Added 2026-10-31.
 [[IgnoredVulns]]
 id = "GHSA-g3hv-75wg-m249"
-reason = "minimatch DoS needs an attacker-supplied pattern; the only runtime copies are under @cparra/apexdocs with its own patterns, the rest is dev tooling. Fixed only in 11.x, a major or two past the ranges they declare."
+reason = "minimatch DoS needs an attacker-supplied pattern; the copies left are dev tooling fed with this repository's own patterns. Fixed only in 11.x, a major or two past the ranges they declare."
 
 # https://github.com/advisories/GHSA-c859-jr93-m5j4 (CVE-2026-140006)
 # minimatch 7.4.0 to 11.0.7: minimatch.escape() leaves a leading "!" or "#" and some other characters
 # unescaped, so the escaped pattern matches more or less than the literal input. Fixed only in 11.0.8,
-# with no backport to 9.x / 10.x. The runtime copies left are under @cparra/apexdocs (10.2.6, and 9.0.9
-# through its source-deploy-retrieve 12), which only call minimatch() with patterns from their own code,
-# never minimatch.escape(). The other copies are dev tooling (typescript-eslint, typedoc, c8 test-exclude,
-# linkinator, ts-json-schema-generator). Remove once they move to minimatch 11.0.8. Added 2026-12-02.
+# with no backport to 9.x / 10.x. Every runtime dependency is on minimatch 11 since @cparra/apexdocs 3.24.3.
+# The copies left are dev tooling (typescript-eslint, typedoc, c8 test-exclude, linkinator,
+# ts-json-schema-generator). Remove once they move to minimatch 11.0.8. Added 2026-12-02.
 [[IgnoredVulns]]
 id = "GHSA-c859-jr93-m5j4"
-reason = "minimatch.escape() output not fully escaped: the only runtime copies are under @cparra/apexdocs, which never calls escape(); the rest is dev tooling. Fixed only in 11.0.8, a major or two past the ranges they declare."
+reason = "minimatch.escape() output not fully escaped: the copies left are dev tooling fed with this repository's own patterns. Fixed only in 11.0.8, a major or two past the ranges they declare."
 
 # https://github.com/advisories/GHSA-qxr8-q827-836c (CVE-2026-137196)
 # glob 13.0.5 to 14.0.5: ignore patterns miss the braceExpandMax limit applied to the other patterns, so
