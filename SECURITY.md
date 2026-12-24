@@ -101,7 +101,7 @@ Both open the same editor: pick the global level, decide whether local runs foll
 
 ## AI and privacy
 
-When you configure an [AI provider](https://sfdx-hardis.cloudity.com/salesforce-ai-setup/), prompts are sent only to that provider: metadata XML for documentation, deployment errors for the deployment assistant, and monitoring notifications for the AI executive summary. The monitoring notifications are pre-anonymized at the API channel level (see [Data anonymization](#data-anonymization) above), so no readable end-user identity reaches the LLM when anonymization is active. If you follow best practices and do not hardcode credentials in metadata, sending metadata XML to an LLM carries no serious risk, but be aware that you are doing it.
+When you configure an [AI provider](https://sfdx-hardis.cloudity.com/salesforce-ai-setup/), prompts are sent only to that provider: metadata XML for documentation, deployment errors for the deployment assistant, and monitoring notifications for the AI executive summary and the PowerPoint report. The monitoring notifications are pre-anonymized at the API channel level (see [Data anonymization](#data-anonymization) above), so no readable end-user identity reaches the LLM when anonymization is active. If you follow best practices and do not hardcode credentials in metadata, sending metadata XML to an LLM carries no serious risk, but be aware that you are doing it.
 
 ## Supported Versions
 

@@ -560,14 +560,14 @@
     },
     "codingAgentGenerateReports": {
       "$id": "#/properties/codingAgentGenerateReports",
-      "description": "Set to true to enable coding-agent PPTX report generation in hardis:org:monitor:all. Equivalent to SFDX_HARDIS_CODING_AGENT_GENERATE_REPORTS env var.",
-      "title": "Enable coding agent monitoring reports",
+      "description": "Set to true to generate a PowerPoint report on the weekly runs of hardis:org:monitor:all. No coding agent is used: the configured AI provider, if any, writes the executive summary and the recommendations. Equivalent to SFDX_HARDIS_CODING_AGENT_GENERATE_REPORTS env var.",
+      "title": "Enable weekly PowerPoint monitoring report",
       "type": "boolean",
       "default": false
     },
     "codingAgent": {
       "$id": "#/properties/codingAgent",
-      "description": "Coding agent CLI to use for features that invoke coding agents (auto-fix, monitoring reports, etc.). Must be set to enable coding agent features. Locally, agents authenticate via their own login (e.g. claude login); in CI, provide the matching API key env var. Equivalent to SFDX_HARDIS_CODING_AGENT env var.",
+      "description": "Coding agent CLI to use for features that invoke coding agents (auto-fix of deployment errors). Must be set to enable coding agent features. Locally, agents authenticate via their own login (e.g. claude login); in CI, provide the matching API key env var. Equivalent to SFDX_HARDIS_CODING_AGENT env var.",
       "title": "Coding agent",
       "type": "string",
       "enum": [
