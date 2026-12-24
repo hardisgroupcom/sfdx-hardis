@@ -99,12 +99,6 @@ CVE-2026-18446
 # Nothing in sfdx-hardis builds a network trust boundary on ip-address: it is only reached when a user configures an explicit proxy, so there is no allowlist to defeat. Added 2026-08-04.
 CVE-2026-69192
 
-# https://github.com/advisories/GHSA-5p4m-2wfm-xmqj (title also references CVE-2026-59870)
-# js-yaml: resolveYamlOmap() checks key uniqueness of an !!omap sequence with a linear scan inside the per-element loop, so resolution is O(n2) and a modestly sized document blocks the event loop (DoS, HIGH). Fixed in 4.3.1 and 3.15.1.
-# sfdx-hardis own tree is already on 4.3.1 in yarn.lock. The 4.1.1 left in the Docker images comes from @cparra/apexdocs, which hard-pins "js-yaml": "4.1.1" (still the case in its latest release 3.24.2, so no upgrade is available upstream). Our yarn resolutions force 4.3.1 on that copy for the repo build, but the images install the plugin through `sf plugins install`, which runs npm, and npm ignores the resolutions of a package installed as a dependency.
-# DoS only, and apexdocs parses YAML that the release manager owns (its own config file and the project sources), never untrusted remote input. Remove once @cparra/apexdocs bumps its js-yaml pin. Added 2026-08-07.
-GHSA-5p4m-2wfm-xmqj
-
 # https://avd.aquasec.com/nvd/cve-2025-71329 (GHSA-5p2g-fcmc-qvqq) + cve-2025-71330 (GHSA-w3rx-r6r6-pgpr)
 # image-size: the JXL/HEIF box parser and the ICNS entry parser never advance the read offset when a size field is 0, so a crafted image spins the event loop forever (DoS, HIGH).
 # No patched release exists: every version up to and including 2.0.2 is affected and 2.0.2 is the current latest on npm, so trivy reports no fixed version and there is nothing to upgrade to. image-size 1.2.1 reaches us only through pptxgenjs 4.0.1, whose latest release still requires image-size "^1.2.1".
@@ -141,13 +135,6 @@ CVE-2026-76172
 # Not a direct dependency of sfdx-hardis: it reaches us through @salesforce/core -> @jsforce/jsforce-node, which declares "csv-parse": "^5.5.2". jsforce-node uses it in lib/csv.js to parse Bulk API CSV results, so the CSV that goes through the vulnerable parser is the one returned by the user's own Salesforce org, not untrusted third-party input.
 # Fixing it here would mean overriding a dependency two majors past its declared range (5.x -> 7.x), whose parser options and record/info semantics changed, with no test coverage of that path. The real fix belongs upstream: remove this entry once @jsforce/jsforce-node moves to csv-parse 7.x. Added 2026-09-09.
 CVE-2026-85063
-
-# https://avd.aquasec.com/nvd/cve-2026-84375 (GHSA-2883-xcg3-v3hh)
-# js-yaml: the maxTotalMergeKeys cap counts the keys actually merged, so merge sources that resolve to nothing never increment it and a document built from many empty merge references keeps the resolver working while staying under the limit (CPU exhaustion, DoS, HIGH). Fixed in 4.3.2 and 3.15.2.
-# sfdx-hardis own tree is already on the fixed versions: yarn.lock resolves js-yaml to 4.3.2 and 3.15.2. The single 4.1.1 copy left in both images sits under @cparra/apexdocs/node_modules/js-yaml. apexdocs hard-pins "js-yaml": "4.1.1" and still does in its latest release 3.24.2, so there is no version to upgrade to. Our yarn resolutions force 4.3.2 on that copy for the repo build, but the images install the plugin through `sf plugins install`, which runs npm, and npm ignores the resolutions of a package installed as a dependency.
-# Same assessment as the GHSA-5p4m-2wfm-xmqj entry above: DoS only, and apexdocs parses YAML the release manager owns (its own config file and the project sources), never untrusted remote input. Remove once @cparra/apexdocs bumps its js-yaml pin. Added 2026-09-09.
-CVE-2026-84375
-GHSA-2883-xcg3-v3hh
 
 # https://avd.aquasec.com/nvd/cve-2026-102990 (GHSA-c475-qrg2-pj4r)
 # basic-ftp: parsing a crafted Unix directory listing burns CPU without bound (DoS, HIGH). Only fixed in 6.2.1, there is no 5.x backport.
@@ -247,7 +234,7 @@ CVE-2026-140009
 # minimatch, two findings from the same batch:
 #   CVE-2026-140006 minimatch 7.4.0 to 11.0.7: minimatch.escape() leaves a leading "!" or "#" and some other characters unescaped, so the escaped pattern matches more or less than the literal input (MEDIUM). Fixed only in 11.0.8, no backport to 9.x / 10.x.
 #   CVE-2026-140008 minimatch 11.0.0 to 11.0.6: compiling a pattern made of thousands of wildcard path parts takes quadratic time (DoS, HIGH). Fixed in 11.0.7.
-# CVE-2026-140006 is reported on yarn.lock (minimatch 9.0.9 from @salesforce/source-deploy-retrieve, 10.2.6 from @cparra/apexdocs and @oclif/core) and on the same copies in the images. These dependencies only call minimatch() with patterns from their own code and the project's own config, never minimatch.escape(): the only callers of escape() on these majors are glob 10 and 13, which are dev tooling (glob 14, used at runtime, is on the fixed minimatch 11.0.9). Moving them to minimatch 11 means one or two majors past the ranges they declare.
+# CVE-2026-140006 is reported on the copies the images get from the npm-shrinkwrapped @salesforce/cli and its plugins. The runtime copies of sfdx-hardis are all on minimatch 11 since @cparra/apexdocs 3.24.3; the 9.x and 10.x left in yarn.lock are dev tooling. These dependencies only call minimatch() with patterns from their own code and the project's own config, never minimatch.escape(): the only callers of escape() on these majors are glob 10 and 13, which are dev tooling (glob 14, used at runtime, is on the fixed minimatch 11.0.9). Moving them to minimatch 11 means one or two majors past the ranges they declare.
 # CVE-2026-140008 only hits the 11.0.5 copy of @oclif/core inside the npm-shrinkwrapped @salesforce/cli, which matches plugin names against patterns of its own config, never a pattern from an attacker. Remove once the dependencies move to minimatch 11.0.8 and @salesforce/cli ships it. Added 2026-12-02.
 CVE-2026-140006
 CVE-2026-140008
