@@ -2552,9 +2552,9 @@
             {
               "n": 1,
               "x": 10.2,
-              "y": 90,
+              "y": 90.2,
               "w": 17.6,
-              "h": 5.1,
+              "h": 5,
               "legend": "The report of the run: the button opens it in Excel, the arrow lists its other files"
             }
           ]
