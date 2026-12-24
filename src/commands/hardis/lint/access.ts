@@ -22,6 +22,7 @@ import { parseXmlString } from '../../../common/utils/xmlUtils.js';
 // Config
 import { CONSTANTS, getConfig } from '../../../config/index.js';
 import { getBranchMarkdown, getNotificationButtons, getSeverityIcon } from '../../../common/utils/notifUtils.js';
+import { ACTIVITY_OBJECTS } from '../../../common/utils/profileUtils.js';
 import { GLOB_IGNORE_PATTERNS } from '../../../common/utils/projectUtils.js';
 import { setConnectionVariables } from '../../../common/utils/orgUtils.js';
 import { t } from '../../../common/utils/i18n.js';
@@ -371,8 +372,7 @@ In agent mode, the interactive prompt to automatically add missing accesses to P
     // Activity is the parent object of Task and Event: check also rights to avoid false positives
     if (el.startsWith('Activity.')) {
       const field = el.split('.')[1];
-      otherElementsToCheck.push('Task.' + field);
-      otherElementsToCheck.push('Event.' + field);
+      otherElementsToCheck.push(...ACTIVITY_OBJECTS.map((object) => `${object}.${field}`));
     }
 
     return otherElementsToCheck;

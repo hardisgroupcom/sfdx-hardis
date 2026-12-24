@@ -8,6 +8,7 @@ import c from 'chalk';
 import { Org } from '@salesforce/core';
 import { uxLog } from '../utils/index.js';
 import { t } from '../utils/i18n.js';
+import { listOrgUserPermissions } from '../utils/profileUtils.js';
 import { BuiltInRemovalRule } from './builtInRemovalRule.js';
 import { ReplacementRulePrepareOptions } from './replacementRuleRoot.js';
 import { formatApiVersion } from './utils/apiVersionUtils.js';
@@ -72,13 +73,7 @@ export class UnknownUserPermissionsBuiltInRule extends BuiltInRemovalRule {
         conn = (await Org.create({ aliasOrUsername: options.targetUsername })).getConnection();
       }
       if (conn) {
-        const describe = await conn.sobject('PermissionSet').describe();
-        const names = new Set<string>(
-          (describe?.fields || [])
-            .map((field: any) => String(field.name || ''))
-            .filter((name: string) => name.startsWith('Permissions'))
-            .map((name: string) => name.substring('Permissions'.length))
-        );
+        const names = await listOrgUserPermissions(conn);
         if (names.size > 0) {
           return { mode: 'org', names };
         }

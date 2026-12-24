@@ -2,6 +2,7 @@
 
 ## [beta] (main)
 
+- New [hardis:project:audit:profile-references](https://sfdx-hardis.cloudity.com/hardis/project/audit/profile-references/): lists what your Profiles refer to that an org does not have, so you know what to remove before deploying them.
 - [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/):
   - Items listed in [package-deploy-on-change-only.xml](https://sfdx-hardis.cloudity.com/salesforce-devops-config-overwrite/#package-deploy-on-change-onlyxml) are deployed only when they differ from the target org (`packageDeployOnChange.xml` is still read, but Profiles are now refused in it).
   - The deployment components report (CSV and Excel) gives the reason and the tip of each failed component.
