@@ -44,8 +44,8 @@ The command only reports: it never changes the Profiles nor the org.
 
 Each reference found has a status:
 
-- \`missing\`: neither the org nor your local sources have the component. Remove the entry from the Profile, or install the package or enable the feature that brings the component.
-- \`only-in-local-sources\`: the org does not have the component, but your project does. The deployment works if the component is deployed before the Profile or with it. Check it when you deploy only a part of the project (delta deployment).
+- \`missing\`: the org does not have the component, and your project can not deploy it: the local sources do not have it, or it is a standard or managed component. Remove the entry from the Profile, or install the package or enable the feature that brings the component.
+- \`only-in-local-sources\`: the org does not have the component, but your project does. The deployment works if the component is deployed before the Profile or with it. Check it when you deploy only a part of the project (delta deployment). An Agentforce agent must be published in the org before the Profile is deployed.
 - \`not-verified\`: the org could not tell. The logs give the reason.
 
 These sections of a Profile are checked: \`agentAccesses\`, \`applicationVisibilities\`, \`categoryGroupVisibilities\`, \`classAccesses\`, \`customMetadataTypeAccesses\`, \`customPermissions\`, \`customSettingAccesses\`, \`externalDataSourceAccesses\`, \`fieldPermissions\`, \`flowAccesses\`, \`layoutAssignments\`, \`loginFlows\`, \`objectPermissions\`, \`pageAccesses\`, \`recordTypeVisibilities\`, \`servicePresenceStatusAccesses\`, \`tabVisibilities\` and \`userPermissions\`.
@@ -74,9 +74,9 @@ In agent mode:
 - **Objects:** \`EntityDefinition\` is queried with the Tooling API, for objects, custom metadata types and custom settings.
 - **Fields:** They are queried in \`FieldDefinition\` for each object, completed by a describe of the object when some are not found.
 - **User permissions:** They are read from the \`Permissions<Name>\` fields of the \`PermissionSet\` describe.
-- **Other components:** They are read with SOQL for Apex classes, Visualforce pages and custom permissions, and with the Metadata API list for the others, completed by queries on \`RecordType\` and \`Layout\` for managed packages.
+- **Other components:** They are read with SOQL for Apex classes, Visualforce pages and custom permissions, and with the Metadata API list for the others, completed by queries on \`RecordType\` and \`Layout\` for managed packages. Agents are listed as \`Bot\` and as \`AiAgentDefinition\` (API 68.0).
 - **Admin Profile of the org:** What these reads do not find is searched in the System Administrator Profile of the org, read with the Metadata API. A Profile has names that no query returns, like \`Case.ClosedOnCreate\`.
-- **Local sources:** The components of the package directories are resolved with the Salesforce metadata registry.
+- **Local sources:** The components of the package directories are resolved with the Salesforce metadata registry. Standard and managed components do not count, because deploying their files does not add them in an org.
 - **No cache:** The org is read again at each run.
 </details>
 `;

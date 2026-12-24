@@ -99,3 +99,16 @@ export async function listOrgUserPermissions(conn: any): Promise<Set<string>> {
       .map((name: string) => name.substring('Permissions'.length))
   );
 }
+
+// Profiles and Permission Sets name a field of Activity on these objects, the sources name it on Activity
+export const ACTIVITY_OBJECTS = ['Task', 'Event'];
+
+// Name in the sources of a field as a Profile names it: Task.X__c is Activity.X__c, and the custom fields
+// of person accounts (Account.X__pc) are the ones of Contact
+export function getSourceFieldName(field: string): string {
+  const [object, name = ''] = field.split('.');
+  if (ACTIVITY_OBJECTS.includes(object) && name.endsWith('__c')) {
+    return `Activity.${name}`;
+  }
+  return object === 'Account' && name.endsWith('__pc') ? `Contact.${name.replace(/__pc$/, '__c')}` : field;
+}

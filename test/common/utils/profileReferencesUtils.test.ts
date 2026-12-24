@@ -24,6 +24,8 @@ interface FakeOrg {
   // Records by queried object: ApexClass, Layout, RecordType...
   records?: Record<string, any[]>;
   failEntityDefinition?: boolean;
+  // Queried object whose query fails
+  failQuery?: string;
   // Admin Profile of the org, as the Metadata API reads it. null: it can not be read
   adminProfile?: any;
 }
@@ -31,6 +33,11 @@ interface FakeOrg {
 function fakeConnection(org: FakeOrg): { conn: any; queries: string[] } {
   const queries: string[] = [];
   const recordsOf = (soql: string) => ({ done: true, records: org.records?.[soql.match(/FROM (\w+)/)?.[1] || ''] || [] });
+  const failWhenAsked = (soql: string) => {
+    if (org.failQuery && soql.includes(`FROM ${org.failQuery}`)) {
+      throw new Error('UNKNOWN_EXCEPTION');
+    }
+  };
   const conn = {
     instanceUrl: 'https://example.my.salesforce.com',
     getApiVersion: () => '65.0',
@@ -54,6 +61,7 @@ function fakeConnection(org: FakeOrg): { conn: any; queries: string[] } {
     },
     query: async (soql: string) => {
       queries.push(soql);
+      failWhenAsked(soql);
       return recordsOf(soql);
     },
     request: async ({ url }: { url: string }) => {
@@ -71,6 +79,7 @@ function fakeConnection(org: FakeOrg): { conn: any; queries: string[] } {
         const object = soql.match(/'([^']+)'/)?.[1] || '';
         return { done: true, records: (org.fields?.[object] || []).map((QualifiedApiName) => ({ QualifiedApiName })) };
       }
+      failWhenAsked(soql);
       return recordsOf(soql);
     },
     describe: async (object: string) => {
@@ -251,6 +260,85 @@ describe('profileReferencesUtils', () => {
       expect(queries).to.not.include('read Profile');
     });
 
+    it('does not count on the local files of standard and managed components', async () => {
+      const { statuses } = await compare(
+        `<objectPermissions><object>Quote</object></objectPermissions>
+        <objectPermissions><object>SBQQ__Quote__c</object></objectPermissions>
+        <objectPermissions><object>Invoice__c</object></objectPermissions>
+        ${['Account.SBQQ__Tax__c', 'Account.AccountSource', 'Account.Tier__c', 'Quote.Tier__c', 'SBQQ__Quote__c.Tier__c', 'Invoice__c.OwnerId', 'Sales__dlm.Tier__c'].map(field).join('')}
+        <layoutAssignments><layout>Quote-Our Layout</layout></layoutAssignments>
+        <layoutAssignments><layout>Account-Our Layout</layout></layoutAssignments>
+        <layoutAssignments><layout>CaseClose-Our Layout</layout></layoutAssignments>
+        <recordTypeVisibilities><recordType>Quote.Renewal</recordType></recordTypeVisibilities>
+        <recordTypeVisibilities><recordType>PersonAccount.Patient</recordType></recordTypeVisibilities>`,
+        {
+          objects: ['Account'],
+          fields: { Account: ['Name'] },
+          listed: { Layout: ['Account-Account Layout', 'CaseClose-Close Case Layout'], RecordType: [] },
+        },
+        [
+          ...['Quote', 'SBQQ__Quote__c', 'Invoice__c'].map((name) => `CustomObject:${name}`),
+          ...['Account.SBQQ__Tax__c', 'Account.AccountSource', 'Account.Tier__c', 'Quote.Tier__c', 'SBQQ__Quote__c.Tier__c', 'Invoice__c.OwnerId', 'Sales__dlm.Tier__c'].map(
+            (name) => `CustomField:${name}`
+          ),
+          ...['Quote-Our Layout', 'Account-Our Layout', 'CaseClose-Our Layout'].map((name) => `Layout:${name}`),
+          ...['Quote.Renewal', 'PersonAccount.Patient'].map((name) => `RecordType:${name}`),
+        ].map((key) => key.toLowerCase())
+      );
+      expect(statuses).to.deep.equal({
+        Quote: 'missing',
+        SBQQ__Quote__c: 'missing',
+        Invoice__c: 'only-in-local-sources',
+        'Account.SBQQ__Tax__c': 'missing',
+        'Account.AccountSource': 'missing',
+        'Account.Tier__c': 'only-in-local-sources',
+        'Quote.Tier__c': 'missing',
+        'SBQQ__Quote__c.Tier__c': 'missing',
+        'Invoice__c.OwnerId': 'only-in-local-sources',
+        'Sales__dlm.Tier__c': 'only-in-local-sources',
+        'Quote-Our Layout': 'missing',
+        'Account-Our Layout': 'only-in-local-sources',
+        'CaseClose-Our Layout': 'only-in-local-sources',
+        'Quote.Renewal': 'missing',
+        'PersonAccount.Patient': 'only-in-local-sources',
+      });
+    });
+
+    it('finds in the local sources the fields of activities and of person accounts', async () => {
+      const { statuses } = await compare(
+        ['Task.Outcome__c', 'Event.Outcome__c', 'Task.Gone__c', 'Account.Hobby__pc'].map(field).join(''),
+        { objects: ['Task', 'Event', 'Account'], fields: { Task: ['Subject'], Event: ['Subject'], Account: ['Name'] } },
+        ['customfield:activity.outcome__c', 'customfield:contact.hobby__c']
+      );
+      expect(statuses).to.deep.equal({
+        'Task.Outcome__c': 'only-in-local-sources',
+        'Event.Outcome__c': 'only-in-local-sources',
+        'Task.Gone__c': 'missing',
+        'Account.Hobby__pc': 'only-in-local-sources',
+      });
+    });
+
+    it('finds the agents of API 68.0 in the org and in the local sources', async () => {
+      const agents = ['Classic_Bot', 'Org_Agent', 'New_Agent', 'Gone_Agent'];
+      const body = agents.map((name) => `<agentAccesses><agentName>${name}</agentName><enabled>true</enabled></agentAccesses>`).join('');
+      const localKeys = ['aiauthoringbundle:new_agent'];
+      const recent = await compare(body, { listed: { Bot: ['Classic_Bot'], AiAgentDefinition: ['Org_Agent'] } }, localKeys);
+      expect(recent.statuses).to.deep.equal({ New_Agent: 'only-in-local-sources', Gone_Agent: 'missing' });
+      // Below API 68.0, the org only knows the Bot type
+      const older = await compare(body, { listed: { Bot: ['Classic_Bot', 'Org_Agent'] } }, localKeys);
+      expect(older.statuses).to.deep.equal(recent.statuses);
+    });
+
+    it('keeps the listed names when the query that completes them fails', async () => {
+      const { statuses } = await compare(
+        `<layoutAssignments><layout>Account-Account Layout</layout></layoutAssignments>
+        <layoutAssignments><layout>Account-Other Layout</layout></layoutAssignments>
+        <recordTypeVisibilities><recordType>Account.Partner</recordType></recordTypeVisibilities>`,
+        { listed: { Layout: ['Account-Account Layout'], RecordType: ['Account.Partner'] }, failQuery: 'Layout' }
+      );
+      expect(statuses).to.deep.equal({ 'Account-Other Layout': 'not-verified' });
+    });
+
     it('counts the references of each section', async () => {
       const { refs, issues } = await compare(
         `<classAccesses><apexClass>A</apexClass></classAccesses>
@@ -274,6 +362,9 @@ describe('profileReferencesUtils', () => {
       'src-a/main/default/objects/Account/fields/Tier__c.field-meta.xml': '<CustomField/>',
       'src-a/main/default/objects/Account/recordTypes/Partner.recordType-meta.xml': '<RecordType/>',
       'src-a/main/default/layouts/Account-Sales %28EMEA%29.layout-meta.xml': '<Layout/>',
+      'src-a/main/default/aiAuthoringBundles/Helios_Agent/Helios_Agent.agent': 'system:',
+      'src-a/main/default/aiAuthoringBundles/Helios_Agent/Helios_Agent.bundle-meta.xml': '<AiAuthoringBundle/>',
+      'src-a/main/default/aiAgents/Crew_Agent.aiAgentDefinition-meta.xml': '<AiAgentDefinition/>',
       'other/classes/NotInPackage.cls': 'public class NotInPackage {}',
       'other/classes/NotInPackage.cls-meta.xml': '<ApexClass/>',
     };
@@ -283,7 +374,7 @@ describe('profileReferencesUtils', () => {
         await fs.writeFile(path.join(projectDir, file), content, 'utf8');
       }
       const keys = await readLocalComponentKeys(projectDir);
-      expect(keys).to.include.keys('ApexClass:Billing'.toLowerCase(), 'customfield:account.tier__c', 'RecordType:Account.Partner'.toLowerCase(), 'layout:account-sales (emea)');
+      expect(keys).to.include.keys('ApexClass:Billing'.toLowerCase(), 'customfield:account.tier__c', 'RecordType:Account.Partner'.toLowerCase(), 'layout:account-sales (emea)', 'aiauthoringbundle:helios_agent', 'aiagentdefinition:crew_agent');
       expect(keys.has('ApexClass:NotInPackage'.toLowerCase())).to.equal(false);
     } finally {
       await fs.remove(projectDir);

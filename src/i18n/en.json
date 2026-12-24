@@ -3519,7 +3519,7 @@
   "profileNotFoundInPredefinedStandardProfiles": "Profile not found in predefined standard profiles, querying ApiName (FullName)...",
   "profileProcessedAndUnwantedAttributesMuted": "Profile {{selectedProfile}} processed and unwanted attributes muted.",
   "profileReferencesInLocalSources": "{{count}} reference(s) missing in the org exist in the local sources: deploy them before the Profile or with it",
-  "profileReferencesMissing": "{{count}} Profile reference(s) exist neither in the org nor in the local sources: remove them from the Profile, or add what they need in the org",
+  "profileReferencesMissing": "{{count}} Profile reference(s) are not in the org and the local sources can not add them: remove them from the Profile, or add what they need in the org",
   "profileReferencesNoneMissing": "No Profile reference to remove was found",
   "profileReferencesNotVerified": "{{count}} reference(s) could not be verified in the org",
   "profileReferencesReportTitle": "Profile references missing in the org",

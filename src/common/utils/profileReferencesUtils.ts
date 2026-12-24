@@ -3,13 +3,14 @@ import { Connection } from '@salesforce/core';
 import c from 'chalk';
 import { glob } from 'glob';
 import * as path from 'path';
+import { AGENT_AUTHORING_BUNDLE_TYPE, AGENT_DEFINITION_TYPE } from './agentUtils.js';
 import { soqlQuery, soqlQueryTooling } from './apiUtils.js';
 import { resolveFilesToMetadataKeys } from './backpromoteGitUtils.js';
 import { t } from './i18n.js';
 import { uxLog } from './index.js';
-import { soqlString } from './metadataDepsUtils.js';
+import { isStandardObjectName, parseCustomObjectName, soqlString } from './metadataDepsUtils.js';
 import { listMetadataComponents } from './metadataListingUtils.js';
-import { listOrgUserPermissions } from './profileUtils.js';
+import { getSourceFieldName, listOrgUserPermissions } from './profileUtils.js';
 import { getSfdxProjectPackageDirectories, PACKAGE_DIRECTORY_GLOB_IGNORE_PATTERNS } from './projectUtils.js';
 import { parseXmlFile } from './xmlUtils.js';
 
@@ -34,8 +35,8 @@ export interface ProfileReference {
   type: ReferenceType;
 }
 
-// missing: neither in the org nor in the local sources
-// only-in-local-sources: not in the org, but the project has it: fine if it is deployed with the Profile
+// missing: not in the org, and the project can not deploy it
+// only-in-local-sources: not in the org, but the project can deploy it: fine if it is deployed with the Profile
 // not-verified: the org could not tell
 export type ProfileReferenceStatus = 'missing' | 'only-in-local-sources' | 'not-verified';
 
@@ -134,11 +135,14 @@ const NAMES_QUERIES: Record<ReferenceType, NamesQuery> = {
 // Types whose query returns every component: listing them too would only take longer
 const QUERY_ONLY_TYPES: ReferenceType[] = ['ApexClass', 'ApexPage', 'CustomPermission'];
 
+// From API 68.0 an Agentforce agent is not a Bot any more, and the project holds its authoring bundle
+const AGENT_TYPES: ReferenceType[] = ['Bot', AGENT_DEFINITION_TYPE, AGENT_AUTHORING_BUNDLE_TYPE];
+
 // The API only returns the standard tabs the running user can see: they can not be checked
 const STANDARD_TAB_PREFIX = 'standard-';
 // Files of the local sources that can hold a component a Profile refers to
 const LOCAL_SOURCES_PATTERN =
-  '**/*.{app,bot,cls,customPermission,dataSource,datacategorygroup,field,flow,layout,object,page,recordType,servicePresenceStatus,tab}-meta.xml';
+  '**/*.{aiAgentDefinition,app,bot,bundle,cls,customPermission,dataSource,datacategorygroup,field,flow,layout,object,page,recordType,servicePresenceStatus,tab}-meta.xml';
 const LOCAL_CONTENT_PATTERN = '**/*.{cls,page}';
 // System Administrator, in every org
 const ADMIN_PROFILE = 'Admin';
@@ -176,7 +180,9 @@ export function extractProfileReferences(profile: string, profileXml: any): Prof
 // missing what was deployed since. A type that can not be read only makes its references not verified.
 export async function readOrgReferences(conn: Connection, references: ProfileReference[], commandThis: any): Promise<OrgReferences> {
   const fields = itemsOfType(references, 'CustomField');
-  const objectNames = [...new Set([...itemsOfType(references, 'CustomObject'), ...fields.map(objectOfField)])];
+  const objectNames = [
+    ...new Set([...itemsOfType(references, 'CustomObject'), ...fields.map(objectOfField), ...itemsOfType(references, 'RecordType').map(objectOfRecordType)]),
+  ];
   const otherTypes = [...new Set(references.map((reference) => reference.type))].filter(
     (type) => type !== 'CustomField' && type !== 'CustomObject'
   );
@@ -223,8 +229,7 @@ export function findProfileReferenceIssues(
     if (presence === 'present') {
       continue;
     }
-    const isLocal = localKeys.has(normalizeName(`${type}:${item}`));
-    const status = presence === 'unknown' ? 'not-verified' : isLocal ? 'only-in-local-sources' : 'missing';
+    const status = presence === 'unknown' ? 'not-verified' : isDeployableFromSources(type, item, org, localKeys) ? 'only-in-local-sources' : 'missing';
     issues.push({ profile, section, item, status });
   }
   return issues;
@@ -253,6 +258,12 @@ function objectOfField(field: string): string {
   return field.split('.')[0];
 }
 
+// The record types of person accounts are named after an object that does not exist
+function objectOfRecordType(recordType: string): string {
+  const object = objectOfField(recordType);
+  return object === 'PersonAccount' ? 'Account' : object;
+}
+
 async function readOrgObjects(conn: Connection, objectNames: string[], commandThis: any): Promise<OrgNames> {
   const result: OrgNames = { names: new Set(), complete: true };
   for (let i = 0; i < objectNames.length; i += OBJECTS_PER_QUERY) {
@@ -270,27 +281,47 @@ async function readOrgObjects(conn: Connection, objectNames: string[], commandTh
 
 async function readOrgNames(conn: Connection, type: ReferenceType, commandThis: any): Promise<OrgNames> {
   const names = new Set<string>();
-  try {
-    if (type === 'UserPermission') {
-      addNames(names, [...(await listOrgUserPermissions(conn))]);
-      // An org always has user permissions: none means that the describe did not give them
-      return { names, complete: names.size > 0 };
+  let complete = true;
+  // When a source fails, the names given by the others still count
+  for (const result of await Promise.allSettled(readNameSources(conn, type))) {
+    if (result.status === 'fulfilled') {
+      addNames(names, result.value);
+    } else {
+      complete = false;
+      warnNotReadable(type, result.reason, commandThis);
     }
-    const query = NAMES_QUERIES[type];
-    const [listed, queried] = await Promise.all([
-      QUERY_ONLY_TYPES.includes(type) ? [] : listMetadataComponents(conn, type, undefined, { refresh: true }).then((listing) => listing.value),
-      query ? (query.tooling ? soqlQueryTooling(query.soql, conn) : soqlQuery(query.soql, conn)) : { records: [] },
-    ]);
-    if (listed === null) {
-      throw new Error(t('metadataTypeNotListableByOrg'));
-    }
-    addNames(names, listed.map((component) => component.fullName));
-    addNames(names, queried.records.map((record: any) => query.toName(record)));
-    return { names, complete: true };
-  } catch (e: any) {
-    warnNotReadable(type, e, commandThis);
-    return { names, complete: false };
   }
+  // An org always has user permissions: none means that the describe did not give them
+  return { names, complete: complete && (type !== 'UserPermission' || names.size > 0) };
+}
+
+// The reads that give together the names an org has for a type
+function readNameSources(conn: Connection, type: ReferenceType): Promise<string[]>[] {
+  if (type === 'UserPermission') {
+    return [listOrgUserPermissions(conn).then((permissions) => [...permissions])];
+  }
+  const sources: Promise<string[]>[] = [];
+  if (!QUERY_ONLY_TYPES.includes(type)) {
+    sources.push(listNames(conn, type));
+  }
+  if (type === 'Bot') {
+    // Below API 68.0 this type does not exist, and the agents are in the Bot list
+    sources.push(listNames(conn, AGENT_DEFINITION_TYPE, true));
+  }
+  const query = NAMES_QUERIES[type];
+  if (query) {
+    const records = query.tooling ? soqlQueryTooling(query.soql, conn) : soqlQuery(query.soql, conn);
+    sources.push(records.then((res) => res.records.map((record: any) => query.toName(record))));
+  }
+  return sources;
+}
+
+async function listNames(conn: Connection, type: ReferenceType, optional = false): Promise<string[]> {
+  const listed = (await listMetadataComponents(conn, type, undefined, { refresh: true })).value;
+  if (listed === null && !optional) {
+    throw new Error(t('metadataTypeNotListableByOrg'));
+  }
+  return (listed || []).map((component) => component.fullName);
 }
 
 // The fields are read object by object: listing the CustomField metadata of a large org takes longer
@@ -358,6 +389,39 @@ async function readAdminProfileKeys(conn: Connection, commandThis: any): Promise
     warnNotReadable(`Profile ${ADMIN_PROFILE}`, e, commandThis);
     return null;
   }
+}
+
+// Whether deploying the local sources can add the component in the org. Projects also hold retrieved files of
+// standard and managed components: only the feature or the package they come from can add these.
+function isDeployableFromSources(type: ReferenceType, item: string, org: OrgReferences, localKeys: Set<string>): boolean {
+  const sourceItem = type === 'CustomField' ? getSourceFieldName(item) : item;
+  const sourceTypes = type === 'Bot' ? AGENT_TYPES : [type];
+  if (!sourceTypes.some((sourceType) => localKeys.has(normalizeName(`${sourceType}:${sourceItem}`)))) {
+    return false;
+  }
+  const separator = type === 'Layout' ? '-' : type === 'CustomField' || type === 'RecordType' ? '.' : null;
+  const name = separator ? sourceItem.slice(sourceItem.indexOf(separator) + 1) : sourceItem;
+  if (isManagedName(name) || (type === 'CustomObject' && isStandardObjectName(name))) {
+    return false;
+  }
+  const object = separator ? item.split(separator)[0] : null;
+  if (!object || !(isStandardObjectName(object) || isManagedName(object))) {
+    return true;
+  }
+  return !isStandardName(type, name) && !isObjectAbsent(type, item, object, org);
+}
+
+function isManagedName(name: string): boolean {
+  return parseCustomObjectName(name).namespace !== undefined;
+}
+
+function isObjectAbsent(type: ReferenceType, item: string, object: string, org: OrgReferences): boolean {
+  if (type === 'Layout') {
+    // Some layouts are not named after an object (CaseClose-, Global-): the other layouts of the org tell
+    const layouts = org.byType.get(type);
+    return layouts?.complete === true && ![...layouts.names].some((name) => name.startsWith(`${normalizeName(object)}-`));
+  }
+  return getPresence('CustomObject', type === 'RecordType' ? objectOfRecordType(item) : object, org) === 'absent';
 }
 
 function getPresence(type: ReferenceType, item: string, org: OrgReferences): 'present' | 'absent' | 'unknown' {

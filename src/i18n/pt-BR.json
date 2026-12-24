@@ -3436,7 +3436,7 @@
   "prNotFoundForCurrentBranch": "Não foi possível encontrar um pull request para a branch atual",
   "profileFileNotFoundInProject": "Perfil {{profile}} não encontrado no projeto",
   "profileReferencesInLocalSources": "{{count}} referência(s) ausente(s) na org existem nas fontes locais: implante-as antes do perfil ou junto com ele",
-  "profileReferencesMissing": "{{count}} referência(s) de perfis não existem nem na org nem nas fontes locais: remova-as do perfil ou adicione à org o que elas precisam",
+  "profileReferencesMissing": "{{count}} referência(s) de perfis não existem na org e as fontes locais não podem adicioná-las: remova-as do perfil ou adicione à org o que elas precisam",
   "profileReferencesNoneMissing": "Nenhuma referência de perfil a remover foi encontrada",
   "profileReferencesNotVerified": "Não foi possível verificar {{count}} referência(s) na org",
   "profileReferencesReportTitle": "Referências de perfis ausentes na org",

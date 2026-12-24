@@ -3513,7 +3513,7 @@
   "profileNotFoundInPredefinedStandardProfiles": "定義済みの標準プロファイルに見つかりません。ApiName（FullName）を照会しています...",
   "profileProcessedAndUnwantedAttributesMuted": "プロファイル {{selectedProfile}} を処理し、不要な属性を無効化しました。",
   "profileReferencesInLocalSources": "org に存在しない {{count}} 件の参照はローカルソースに存在します: プロファイルより前、または同時にデプロイしてください",
-  "profileReferencesMissing": "{{count}} 件のプロファイル参照は org にもローカルソースにも存在しません: プロファイルから削除するか、必要なものを org に追加してください",
+  "profileReferencesMissing": "{{count}} 件のプロファイル参照は org に存在せず、ローカルソースからも追加できません: プロファイルから削除するか、必要なものを org に追加してください",
   "profileReferencesNoneMissing": "削除が必要なプロファイル参照は見つかりませんでした",
   "profileReferencesNotVerified": "{{count}} 件の参照を org で確認できませんでした",
   "profileReferencesReportTitle": "org に存在しないプロファイル参照",

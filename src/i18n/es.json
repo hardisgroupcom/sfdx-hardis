@@ -3515,7 +3515,7 @@
   "profileNotFoundInPredefinedStandardProfiles": "Profile no encontrado en los perfiles estándar predefinidos; consultando ApiName (FullName)...",
   "profileProcessedAndUnwantedAttributesMuted": "Profile {{selectedProfile}} procesado y atributos no deseados desactivados.",
   "profileReferencesInLocalSources": "{{count}} referencia(s) que faltan en la org existen en las fuentes locales: despliéguelas antes del Profile o con él",
-  "profileReferencesMissing": "{{count}} referencia(s) de Profiles no existen ni en la org ni en las fuentes locales: elimínelas del Profile o añada a la org lo que necesitan",
+  "profileReferencesMissing": "{{count}} referencia(s) de Profiles no existen en la org y las fuentes locales no pueden añadirlas: elimínelas del Profile o añada a la org lo que necesitan",
   "profileReferencesNoneMissing": "No se ha encontrado ninguna referencia de Profile que eliminar",
   "profileReferencesNotVerified": "No se han podido verificar {{count}} referencia(s) en la org",
   "profileReferencesReportTitle": "Referencias de Profiles que faltan en la org",

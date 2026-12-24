@@ -3515,7 +3515,7 @@
   "profileNotFoundInPredefinedStandardProfiles": "Profiel niet gevonden in voorgedefinieerde standaardprofielen, ApiName (FullName) wordt opgevraagd...",
   "profileProcessedAndUnwantedAttributesMuted": "Profiel {{selectedProfile}} verwerkt en ongewenste attributen uitgeschakeld.",
   "profileReferencesInLocalSources": "{{count}} verwijzing(en) die ontbreken in de org bestaan in de lokale bronnen: implementeer ze vóór of samen met het Profile",
-  "profileReferencesMissing": "{{count}} Profile-verwijzing(en) bestaan niet in de org en ook niet in de lokale bronnen: verwijder ze uit het Profile, of voeg aan de org toe wat ze nodig hebben",
+  "profileReferencesMissing": "{{count}} Profile-verwijzing(en) bestaan niet in de org en kunnen niet vanuit de lokale bronnen worden toegevoegd: verwijder ze uit het Profile, of voeg aan de org toe wat ze nodig hebben",
   "profileReferencesNoneMissing": "Geen Profile-verwijzing gevonden om te verwijderen",
   "profileReferencesNotVerified": "{{count}} verwijzing(en) konden niet worden gecontroleerd in de org",
   "profileReferencesReportTitle": "Profile-verwijzingen die ontbreken in de org",

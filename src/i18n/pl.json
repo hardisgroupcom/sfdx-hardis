@@ -3515,7 +3515,7 @@
   "profileNotFoundInPredefinedStandardProfiles": "Profile nie znaleziono w predefiniowanych standardowych Profile, pobieranie ApiName (FullName)...",
   "profileProcessedAndUnwantedAttributesMuted": "Profile {{selectedProfile}} przetworzone, niechciane atrybuty wyciszone.",
   "profileReferencesInLocalSources": "Odwołania, których brakuje w org, a które istnieją w lokalnych źródłach: {{count}}. Należy je wdrożyć przed Profile lub razem z nim",
-  "profileReferencesMissing": "Odwołania Profiles, które nie istnieją ani w org, ani w lokalnych źródłach: {{count}}. Należy usunąć je z Profile lub dodać do org to, czego wymagają",
+  "profileReferencesMissing": "Odwołania Profiles, które nie istnieją w org i których nie można dodać z lokalnych źródeł: {{count}}. Należy usunąć je z Profile lub dodać do org to, czego wymagają",
   "profileReferencesNoneMissing": "Nie znaleziono odwołań Profile do usunięcia",
   "profileReferencesNotVerified": "Odwołania, których nie udało się zweryfikować w org: {{count}}",
   "profileReferencesReportTitle": "Odwołania Profiles, których brakuje w org",

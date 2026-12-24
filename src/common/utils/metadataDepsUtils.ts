@@ -32,7 +32,7 @@ const STANDARD_ENTITY_TYPE = 'StandardEntity';
 const MAX_ID_PREFIX_LENGTH = 80;
 // Parallel queries of a split, smaller after a throttling
 const SPLIT_QUERY_BATCH_SIZES = [10, 5, 2, 1] as const;
-const CUSTOM_OBJECT_SUFFIX_RE = /__(c|mdt|e|b|x|kav|share|history|feed)$/i;
+const CUSTOM_OBJECT_SUFFIX_RE = /__(c|mdt|e|b|x|kav|dlm|dll|share|history|feed)$/i;
 const DEPENDENCY_FIELDS =
   'MetadataComponentId, MetadataComponentName, MetadataComponentType, ' +
   'RefMetadataComponentId, RefMetadataComponentName, RefMetadataComponentType';
