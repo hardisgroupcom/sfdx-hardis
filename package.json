@@ -64,7 +64,7 @@
     "@salesforce/dev-config": "4.3.3",
     "@salesforce/dev-scripts": "10.2.12",
     "@salesforce/ts-types": "3.2.4",
-    "@slack/types": "3.3.1",
+    "@slack/types": "3.4.0",
     "@types/adm-zip": "0.6.0",
     "@types/columnify": "1.5.4",
     "@types/papaparse": "5.5.2",
