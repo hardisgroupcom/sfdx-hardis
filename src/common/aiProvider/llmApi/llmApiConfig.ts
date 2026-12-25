@@ -3,7 +3,7 @@ import { getConfig, getEnvVar } from "../../../config/index.js";
 import { uxLog } from "../../utils/index.js";
 import { t } from "../../utils/i18n.js";
 import { HEADER_PARSE_I18N_KEYS, parseDefaultHeaders, resolveBooleanFlag } from "../utils/providerConfigUtils.js";
-import { LlmClientConfig, LlmProviderType } from "./llmClientBase.js";
+import { LlmClientConfig } from "./llmClientBase.js";
 
 /**
  * Settings of the LLM API provider.
@@ -117,37 +117,21 @@ export async function resolveOpenAiShortcutSettings(): Promise<LlmApiSettings | 
   };
 }
 
-/** The configured LLM provider type (AI_LLM_PROVIDER or its former name), from env or the given config */
-export function readLlmProviderSetting(config: Record<string, any> | null | undefined): LlmProviderType | null {
-  const provider = readStringSetting("provider", config || {});
-  return provider ? (provider.toLowerCase() as LlmProviderType) : null;
-}
-
-/** The LLM API key (AI_LLM_API_KEY or its former name) and the name of the variable that holds it */
-export function readLlmApiKeySetting(): { value: string; name: string } | null {
-  return readEnvSetting("apiKey");
-}
-
-/** A setting read from the environment only (AI_LLM_* first, then LANGCHAIN_LLM_*) */
-export function readLlmEnvSetting(key: "baseUrl" | "defaultHeaders"): string | null {
-  return readEnvSetting(key)?.value ?? null;
-}
-
 /** Test seam: report the deprecated names again */
 export function resetDeprecatedNameWarningsForTests(): void {
   warnedDeprecatedNames.clear();
 }
 
-function readEnvSetting(key: LlmSettingKey): { value: string; name: string } | null {
+function readEnvSetting(key: LlmSettingKey): string | null {
   const names = LLM_SETTING_NAMES[key];
   const value = getEnvVar(names.env);
   if (value) {
-    return { value, name: names.env };
+    return value;
   }
   const legacyValue = getEnvVar(names.legacyEnv);
   if (legacyValue) {
     warnDeprecatedName(names.legacyEnv, names.env);
-    return { value: legacyValue, name: names.legacyEnv };
+    return legacyValue;
   }
   return null;
 }
@@ -155,7 +139,7 @@ function readEnvSetting(key: LlmSettingKey): { value: string; name: string } | n
 function readSetting(key: LlmSettingKey, rootConfig: Record<string, any>): any {
   const fromEnv = readEnvSetting(key);
   if (fromEnv) {
-    return fromEnv.value;
+    return fromEnv;
   }
   const names = LLM_SETTING_NAMES[key];
   if (!names.config) {

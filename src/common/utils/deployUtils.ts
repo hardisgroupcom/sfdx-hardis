@@ -41,7 +41,6 @@ import { removeItemsIdenticalInOrg, resolveDeployOnChangeFile } from './deployOn
 import { NO_OVERWRITE_FILE, resolveOverwriteFile } from './overwriteFilesUtils.js';
 import { t } from './i18n.js';
 import { assertDeploymentWaitForValid, waitForDeploymentConditions } from './waitForUtils.js';
-import { autoFixDeployErrors } from './deployErrorAutoFix.js';
 import { startDeployJobIdWatcher } from './deployCancelUtils.js';
 import { isJenkins } from '../gitProvider/utils/jenkinsUtils.js';
 import { emitSalesforceRunEvent, getDeployRunEventName } from './pluginEventUtils.js';
@@ -1047,7 +1046,7 @@ async function handleDeployError(
   // Keep the complete deployment result available as a CI artifact, as it is not displayed in the console anymore
   const deployResultReportFile = await writeDeployResultReportFile(jsonResult, deployment.label);
   // Handle Effective error
-  const { errLog, errorsAndTips: deployErrorsAndTips, failedTests: deployFailedTests } = await analyzeDeployErrorLogs(output, true, { check: check, label: deployment.label, deployResultReportFile: deployResultReportFile });
+  const { errLog, errorsAndTips: deployErrorsAndTips } = await analyzeDeployErrorLogs(output, true, { check: check, label: deployment.label, deployResultReportFile: deployResultReportFile });
   uxLog("error", commandThis, c.red(c.bold(t('sadlyThereHasBeenDeploymentError'))));
   if (process.env?.SFDX_HARDIS_DEPLOY_ERR_COLORS === 'false') {
     uxLog("other", this, '\n' + errLog);
@@ -1055,15 +1054,6 @@ async function handleDeployError(
     uxLog("error", this, c.red('\n' + errLog));
   }
   await displayDeploymentLink(output, options);
-  // Try auto-fix with coding agent if enabled
-  const autoFixResult = await autoFixDeployErrors(
-    deployErrorsAndTips || [],
-    deployFailedTests || [],
-    { targetUsername: options.targetUsername, check },
-  );
-  if (autoFixResult?.pullRequestUrl) {
-    setPullRequestData({ autoFixPullRequestUrl: autoFixResult.pullRequestUrl });
-  }
   elapseEnd(`deploy ${deployment.label}`);
   await executePrePostCommands('commandsPostDeploy', { success: false, checkOnly: check });
   // A real deployment that failed was rolled back: only its failures say something about the org

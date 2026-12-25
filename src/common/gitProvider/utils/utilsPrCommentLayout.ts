@@ -420,9 +420,6 @@ function buildNeedsYouSections(prData: Partial<PullRequestData>, commands: Phase
   if (prData.blockingIssueMarkdownBody) {
     sections.push({ id: 'blocking-issue', keep: true, markdown: prData.blockingIssueMarkdownBody });
   }
-  if (prData.autoFixPullRequestUrl) {
-    sections.push({ id: 'auto-fix', keep: true, markdown: `🤖 **A coding agent created a fix Pull Request:** [View fix Pull Request](${prData.autoFixPullRequestUrl})` });
-  }
   // Failed actions, with the end of their output
   const failed = commands.filter((c) => isBlockingFailure(c.cmd));
   if (failed.length > 0) {

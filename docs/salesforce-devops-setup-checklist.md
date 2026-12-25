@@ -24,7 +24,6 @@ Sections that depend on a platform are grouped by platform: find your platform, 
   - [Notification channels](#notification-channels)
   - [Ticketing integration](#ticketing-integration)
   - [AI integration](#ai-integration)
-  - [Coding agents auto-fix](#coding-agents-auto-fix)
 - [The first Pull Request](#the-first-pull-request)
 - [After the first Pull Request](#after-the-first-pull-request)
   - [Integrations verification](#integrations-verification)
@@ -100,7 +99,7 @@ _See [Configure CI authentication](salesforce-devops-setup-auth.md)_
 
 #### Git provider and CI server
 
-Find your platform below and tick only its items. Only what **you** have to do is listed: whatever the default sfdx-hardis workflow files already contain (job permissions, token passing, variable mapping for the default branch names, coding agent snippets, `auto-fix/` branch skipping) is not repeated here.
+Find your platform below and tick only its items. Only what **you** have to do is listed: whatever the default sfdx-hardis workflow files already contain (job permissions, token passing, variable mapping for the default branch names) is not repeated here.
 
 - **GitHub / GitHub Actions** _(see [variables](salesforce-devops-setup-auth-github.md), [integration](salesforce-devops-setup-integration-github.md))_
   - [ ] Folder `.github/workflows` is kept, the workflow files of the other providers are deleted.
@@ -223,23 +222,6 @@ _Optional, but it makes deployment errors much faster to solve. See [Setup AI in
 - Whatever the provider:
   - [ ] API keys are stored as **masked secrets**, never committed in `.sfdx-hardis.yml`.
   - [ ] The security implications have been reviewed with the client, and the cost settings are understood (`AI_MAXIMUM_CALL_NUMBER`, `MAX_DEPLOYMENT_TIPS_AI_CALLS`).
-
-#### Coding agents auto-fix
-
-_Optional. Only if you want the pipeline to fix deployment errors and push fix branches. See [Coding Agent Auto-Fix](salesforce-deployment-agent-autofix.md)_
-
-The default workflow files already contain the `git remote set-url` snippet and the `auto-fix/` branch skipping, so only the following is up to you.
-
-- [ ] The workflow uses a **`-with-agents`** sfdx-hardis Docker image variant (ex: `ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu-with-agents:latest`), or, if your pipeline installs the CLI with npm instead of using the Docker image, the install line of the coding agent CLI you want is added to the workflow file.
-- [ ] Auto-fix is enabled: `codingAgentAutoFix: true` in `.sfdx-hardis.yml`.
-- [ ] The agent is chosen: `codingAgent` in `.sfdx-hardis.yml` (`claude`, `codex-cli`, `gemini-cli`, `copilot-cli`).
-- [ ] The API key of the chosen agent is set as a masked secret (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY` / `CODEX_API_KEY`, `GEMINI_API_KEY`, `COPILOT_GITHUB_TOKEN`), unless it reuses `AI_LLM_API_KEY`.
-- [ ] The token that lets the pipeline push branches and open Pull Requests is available:
-  - [ ] **GitHub**: `CI_SFDX_HARDIS_GITHUB_PUSH_TOKEN`, either `secrets.GITHUB_TOKEN` with `contents: write` and `pull-requests: write`, or a fine-grained PAT with `Contents` and `Pull requests` read and write.
-  - [ ] **GitLab**: `CI_SFDX_HARDIS_GITLAB_TOKEN` with scopes **api** and **write_repository**.
-  - [ ] **Azure DevOps**: **Allow scripts to access OAuth token** enabled in the pipeline settings, or a PAT mapped to `CI_SFDX_HARDIS_AZURE_TOKEN`.
-  - [ ] **Bitbucket**: `CI_SFDX_HARDIS_BITBUCKET_TOKEN`.
-- [ ] Branch protection rules allow the bot to push `auto-fix/*` branches and open Pull Requests.
 
 ---
 

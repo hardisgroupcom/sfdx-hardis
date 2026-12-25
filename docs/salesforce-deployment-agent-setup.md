@@ -17,8 +17,6 @@ You can also receive [Slack](salesforce-devops-setup-integration-slack.md), [Mic
 
 If you configure [Jira](salesforce-devops-setup-integration-jira.md) or [Generic Ticketing](salesforce-devops-setup-integration-generic-ticketing.md) integrations, ticket numbers will be extracted and displayed in the Pull Request comment.
 
-If you want to **automatically fix deployment errors using coding agents** (Claude, Codex, Gemini, Copilot), see [Coding Agent Auto-Fix setup](salesforce-deployment-agent-autofix.md).
-
 ## Using sfdx-hardis CI/CD
 
 If you are using [sfdx-hardis CI/CD](https://sfdx-hardis.cloudity.com/salesforce-devops-home/), you are already all set.

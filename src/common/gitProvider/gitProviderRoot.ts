@@ -352,13 +352,6 @@ export abstract class GitProviderRoot {
     return false;
   }
 
-  public logAutoFixRemediation(step: "push" | "pr-create"): void {
-    const stepLabel = step === "push" ? "git push" : "pull request creation";
-    uxLog("log", this, `\n[sfdx-hardis] Auto-fix ${stepLabel} remediation guide`);
-    uxLog("log", this, "1) Update workflow: ensure the CI identity can push branches and create PR/MR.");
-    uxLog("log", this, "2) Set provider token variable: GitHub=GITHUB_TOKEN, GitLab=CI_SFDX_HARDIS_GITLAB_TOKEN, Azure=SYSTEM_ACCESSTOKEN/CI_SFDX_HARDIS_AZURE_TOKEN, Bitbucket=CI_SFDX_HARDIS_BITBUCKET_TOKEN.");
-    uxLog("log", this, "3) How to get value: create a CI service token/PAT with repository write + pull request/merge request permissions, then store it as a masked secret variable.");
-  }
   // The line that declares the checkout safe for git, with the workspace variable of this provider's
   // CI jobs, so it can be pasted in the workflow as it is
   public getSafeDirectoryCommand(): string {

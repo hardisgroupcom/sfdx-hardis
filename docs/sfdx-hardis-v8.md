@@ -519,7 +519,6 @@ Two related fixes: **Reports and Dashboards** are no longer overwritten when the
 The default **GitHub Actions**, **Azure Pipelines** and **Bitbucket Pipelines** workflows now run in the sfdx-hardis Docker image, like GitLab always did.
 
 - Jobs no longer install Node.js, the Salesforce CLI and its plugins at every run: they **start faster** and can no longer be broken by a bad release of a dependency.
-- To let the pipeline **auto-fix deployment errors with coding agents**, switch to the `ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu-with-agents:latest` image.
 - Images are published to **GitHub Container Registry** (`ghcr.io/hardisgroupcom/sfdx-hardis`), the recommended default, and mirrored on Docker Hub.
 - **Existing pipelines keep working**: the templates apply when you initialize a new project or monitoring repository.
 

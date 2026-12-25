@@ -780,7 +780,7 @@ export abstract class GitProvider {
     const attempts = Math.max(1, (options.retries ?? 0) + 1);
     const retryDelayMs = options.retryDelayMs ?? 5000;
     for (let attempt = 1; attempt <= attempts; attempt++) {
-      // Check if a PR already exists for this source→target branch (e.g. from a previous auto-fix run)
+      // Check if a PR already exists for this source→target branch
       const existing = await gitProvider.findOpenPullRequest(request.sourceBranch, request.targetBranch);
       if (existing) {
         uxLog("log", this, c.grey(`[Git Provider] Found existing open PR for ${request.sourceBranch} → ${request.targetBranch}, updating description.`));
@@ -981,16 +981,6 @@ export abstract class GitProvider {
       uxLog("warning", this, c.yellow('[Git Provider] ' + t('gitProviderClosePullRequestFailed', { number: pullRequestNumber, message: (e as Error).message })));
       return false;
     }
-  }
-
-  static async logAutoFixRemediation(step: "push" | "pr-create"): Promise<void> {
-    const gitProvider = await GitProvider.getInstance();
-    if (gitProvider) {
-      gitProvider.logAutoFixRemediation(step);
-      return;
-    }
-    uxLog("log", this, "[sfdx-hardis] Unable to find a Git provider instance for auto-fix remediation guidance.");
-    return;
   }
 
   /**
@@ -1441,8 +1431,6 @@ export declare type PullRequestData = {
   usedQuickDeploy?: boolean;
   // Test level of the validation job, to know if it is reusable by Quick Deploy
   checkTestLevel?: string;
-  // Fix Pull Request created by a coding agent after a failed deployment
-  autoFixPullRequestUrl?: string;
   // Facts read by the layout of the validation and deployment comments (utilsPrCommentLayout.ts)
   deploymentMetrics?: PrCommentDeploymentMetrics;
   coverage?: { value: number; target: number; status: string };

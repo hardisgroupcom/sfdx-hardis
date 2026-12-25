@@ -1437,30 +1437,6 @@
         }
       ]
     },
-    "vscode-guide/pipeline-settings-ref-global-agent.png": {
-      "pills": [
-        {
-          "n": 1,
-          "x": 11.7,
-          "y": 31
-        },
-        {
-          "n": 2,
-          "x": 11.7,
-          "y": 43.7
-        },
-        {
-          "n": 3,
-          "x": 11.7,
-          "y": 61
-        },
-        {
-          "n": 4,
-          "x": 11.7,
-          "y": 71.4
-        }
-      ]
-    },
     "vscode-guide/pipeline-settings-ref-global-dev-hub.png": {
       "pills": [
         {
@@ -1663,30 +1639,6 @@
           "n": 2,
           "x": 11.7,
           "y": 39.1
-        }
-      ]
-    },
-    "vscode-guide/pipeline-settings-ref-branch-agent.png": {
-      "pills": [
-        {
-          "n": 1,
-          "x": 11.7,
-          "y": 31
-        },
-        {
-          "n": 2,
-          "x": 11.7,
-          "y": 43.7
-        },
-        {
-          "n": 3,
-          "x": 11.7,
-          "y": 61
-        },
-        {
-          "n": 4,
-          "x": 11.7,
-          "y": 71.4
         }
       ]
     },

@@ -35,7 +35,7 @@ This list was initially generated with GitHub Copilot, so if you spot an inconsi
   - [MegaLinter LLM Advisor](#megalinter-llm-advisor)
   - [Agentforce (Salesforce) integration](#agentforce-salesforce-integration)
   - [LLM API (OpenAI, Anthropic, Gemini, Ollama)](#llm-api-openai-anthropic-gemini-ollama)
-  - [Coding Agent Auto-Fix](#coding-agent-auto-fix)
+  - [PowerPoint monitoring report](#powerpoint-monitoring-report)
   - [Codex (direct) variables](#codex-direct-variables)
   - [OpenAI (direct) variables](#openai-direct-variables)
   - [Email Notifications](#email-notifications)
@@ -259,22 +259,13 @@ You can also define non-secret defaults (provider, model, temperature, etc.) in 
 
 The former `LANGCHAIN_LLM_*` environment variables and `langchainLlm*` config keys still work, with a warning: see [Renamed settings](salesforce-ai-setup.md#renamed-settings).
 
-### Coding Agent Auto-Fix
+### PowerPoint monitoring report
 
-These variables control the **coding agent auto-fix** feature, which uses AI coding agent CLIs (Claude, Codex, Gemini, Copilot) to automatically fix deployment errors and create Pull Requests. See [Coding Agent Auto-Fix documentation](salesforce-deployment-agent-autofix.md) for full setup instructions.
+| Variable Name                                 | Description                                                                            | Default | Possible Values     | Usage Location                                                                                                                             |
+|-----------------------------------------------|----------------------------------------------------------------------------------------|---------|---------------------|--------------------------------------------------------------------------------------------------------------------------------------------|
+| **SFDX_HARDIS_CODING_AGENT_GENERATE_REPORTS** | Generate a weekly PowerPoint report in `hardis:org:monitor:all` (no coding agent used) | `false` | `'true'`, `'false'` | [`src/commands/hardis/org/monitor/all.ts`](https://github.com/hardisgroupcom/sfdx-hardis/blob/main/src/commands/hardis/org/monitor/all.ts) |
 
-| Variable Name                                 | Description                                                                             | Default       | Possible Values                                    | Usage Location                                                                                                                                         |
-|-----------------------------------------------|-----------------------------------------------------------------------------------------|---------------|----------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **SFDX_HARDIS_CODING_AGENT_AUTO_FIX**         | Enable automatic fix of deployment errors using a coding agent CLI                      | `false`       | `'true'`, `'false'`                                | [`src/common/aiProvider/codingAgentProvider.ts`](https://github.com/hardisgroupcom/sfdx-hardis/blob/main/src/common/aiProvider/codingAgentProvider.ts) |
-| **SFDX_HARDIS_CODING_AGENT_GENERATE_REPORTS** | Generate a weekly PowerPoint report in `hardis:org:monitor:all` (no coding agent used)  | `false`       | `'true'`, `'false'`                                | [`src/commands/hardis/org/monitor/all.ts`](https://github.com/hardisgroupcom/sfdx-hardis/blob/main/src/commands/hardis/org/monitor/all.ts)             |
-| **SFDX_HARDIS_CODING_AGENT**                  | **Required.** Coding agent CLI to use                                                   |               | `claude`, `codex-cli`, `gemini-cli`, `copilot-cli` | [`src/common/aiProvider/codingAgentProvider.ts`](https://github.com/hardisgroupcom/sfdx-hardis/blob/main/src/common/aiProvider/codingAgentProvider.ts) |
-| **SFDX_HARDIS_CODING_AGENT_MODEL**            | Override the model used by the coding agent CLI (e.g. `sonnet`, `o3`, `gemini-2.5-pro`) | Agent default | Model identifier supported by the chosen agent CLI | [`src/common/aiProvider/codingAgentProvider.ts`](https://github.com/hardisgroupcom/sfdx-hardis/blob/main/src/common/aiProvider/codingAgentProvider.ts) |
-| **SFDX_HARDIS_CODING_AGENT_MAX_TURNS**        | Maximum number of agentic turns / iterations the coding agent CLI is allowed to perform | Agent default | Positive integer (e.g., `10`, `30`, `50`)          | [`src/common/aiProvider/codingAgentProvider.ts`](https://github.com/hardisgroupcom/sfdx-hardis/blob/main/src/common/aiProvider/codingAgentProvider.ts) |
-| **DEBUG_CODING_AGENT**                        | Show full coding agent output in logs (useful for debugging)                            | `false`       | `'true'`, `'false'`                                | [`src/common/aiProvider/codingAgentProvider.ts`](https://github.com/hardisgroupcom/sfdx-hardis/blob/main/src/common/aiProvider/codingAgentProvider.ts) |
-
-All non-secret options can also be set in `.sfdx-hardis.yml` using camelCase keys: `codingAgentAutoFix`, `codingAgentGenerateReports`, `codingAgent`, `codingAgentModel`, `codingAgentMaxTurns`.
-
-> **Local mode:** when running outside CI/CD (locally), sfdx-hardis auto-detects installed coding agent CLIs **without requiring API key environment variables**. Agents use their own login (`claude login`, `gh auth login`, etc.).
+It can also be set in `.sfdx-hardis.yml` with `codingAgentGenerateReports`.
 
 ### Codex (direct) variables
 

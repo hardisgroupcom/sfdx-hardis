@@ -50,7 +50,6 @@ stages:
 # Jobs are run on sfdx-hardis docker image, that includes Salesforce CLI and all required plugins & dependencies.
 # You can use latest, beta or a version number (ex: v7.23.0), and pin a version if you need reproducible runs.
 # Images are also mirrored on Docker Hub, if your infrastructure can only pull from docker.io: hardisgroupcom/sfdx-hardis:latest
-# To use coding agents for auto-fix of deployment errors, use image ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu-with-agents:latest (some agents may crash on the alpine-based images)
 # An ubuntu-based variant is also available: ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:latest (bigger, but includes Chrome for mermaid diagrams generation)
 image: ghcr.io/hardisgroupcom/sfdx-hardis:latest
 
@@ -125,21 +124,6 @@ check_deploy_to_target_branch_org:
     SFDX_DISABLE_FLOW_DIFF: false # Set to true to disable Flow doc during CI/CD setup
   script:
     - "[ -z \"$CI_MERGE_REQUEST_TARGET_BRANCH_NAME\" ] && exit 0;" # Skip this job if it is launched from web UI and we are not in merge request context
-    - |
-      if [ "${CI_COMMIT_REF_NAME#auto-fix/}" != "$CI_COMMIT_REF_NAME" ]; then
-        echo "[sfdx-hardis] Skipping sf hardis commands on auto-fix branch $CI_COMMIT_REF_NAME"
-        exit 0
-      fi
-    # Uncomment the lines below to allow coding agents to push auto-fix branches and create Merge Requests
-    # (also requires the sfdx-hardis-ubuntu-with-agents image, an AI API key,
-    # and a CI_SFDX_HARDIS_GITLAB_TOKEN CI/CD variable with api + write_repository scopes)
-    # - |
-    #   if [ -n "${CI_SFDX_HARDIS_GITLAB_TOKEN:-}" ]; then
-    #     git config user.email "sfdx-hardis-bot@cloudity.com"
-    #     git config user.name "sfdx-hardis Bot"
-    #     git remote set-url origin "https://oauth2:${CI_SFDX_HARDIS_GITLAB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
-    #     echo "[sfdx-hardis] GitLab push/MR auth enabled for coding agents"
-    #   fi
     - sf hardis:auth:login
     - sf hardis:project:deploy:smart --check
     # To revoke, when the job ends, the Salesforce session opened by hardis:auth:login, replace the line above
@@ -179,11 +163,6 @@ create_scratch_org:
   # never get the same one. Remove this line if you do not use a scratch org pool.
   resource_group: scratch_org_pool
   script:
-    - |
-      if [ "${CI_COMMIT_REF_NAME#auto-fix/}" != "$CI_COMMIT_REF_NAME" ]; then
-        echo "[sfdx-hardis] Skipping sf hardis commands on auto-fix branch $CI_COMMIT_REF_NAME"
-        exit 0
-      fi
     # With a scratch org pool stored in the git provider, define the masked CI/CD variables
     # CI_SFDX_HARDIS_GITLAB_TOKEN and SFDX_HARDIS_POOL_ENCRYPTION_KEY
     - sf hardis:auth:login --devhub
@@ -208,11 +187,6 @@ refresh_scratch_org_pool:
       - $SCRATCH_ORG_POOL == "true"
   interruptible: true
   script:
-    - |
-      if [ "${CI_COMMIT_REF_NAME#auto-fix/}" != "$CI_COMMIT_REF_NAME" ]; then
-        echo "[sfdx-hardis] Skipping sf hardis commands on auto-fix branch $CI_COMMIT_REF_NAME"
-        exit 0
-      fi
     - sf hardis:auth:login --devhub
     - sf hardis:scratch:pool:refresh
   artifacts:
@@ -239,11 +213,6 @@ refresh_scratch_org_snapshot:
   interruptible: false
   resource_group: scratch_org_snapshot_$CI_COMMIT_REF_NAME
   script:
-    - |
-      if [ "${CI_COMMIT_REF_NAME#auto-fix/}" != "$CI_COMMIT_REF_NAME" ]; then
-        echo "[sfdx-hardis] Skipping sf hardis commands on auto-fix branch $CI_COMMIT_REF_NAME"
-        exit 0
-      fi
     - sf hardis:scratch:snapshot:refresh
   artifacts:
     when: always
@@ -273,11 +242,6 @@ test_apex:
     - job: create_scratch_org
       artifacts: true
   script:
-    - |
-      if [ "${CI_COMMIT_REF_NAME#auto-fix/}" != "$CI_COMMIT_REF_NAME" ]; then
-        echo "[sfdx-hardis] Skipping sf hardis commands on auto-fix branch $CI_COMMIT_REF_NAME"
-        exit 0
-      fi
     - sf hardis:auth:login --scratchorg || true
     - sf hardis:org:test:apex
   artifacts:
@@ -321,11 +285,6 @@ clean:
     - job: create_scratch_org
     - job: test_apex
   script:
-    - |
-      if [ "${CI_COMMIT_REF_NAME#auto-fix/}" != "$CI_COMMIT_REF_NAME" ]; then
-        echo "[sfdx-hardis] Skipping sf hardis commands on auto-fix branch $CI_COMMIT_REF_NAME"
-        exit 0
-      fi
     - sf hardis:auth:login --devhub
     - sf hardis:auth:login --scratchorg || true
     - sf org delete scratch --no-prompt || true
@@ -354,21 +313,6 @@ check_deploy_to_current_branch_org:
   # Share the branch org group with its merge request checks and deployment.
   resource_group: deploy-$CI_COMMIT_REF_NAME
   script:
-    - |
-      if [ "${CI_COMMIT_REF_NAME#auto-fix/}" != "$CI_COMMIT_REF_NAME" ]; then
-        echo "[sfdx-hardis] Skipping sf hardis commands on auto-fix branch $CI_COMMIT_REF_NAME"
-        exit 0
-      fi
-    # Uncomment the lines below to allow coding agents to push auto-fix branches and create Merge Requests
-    # (also requires the sfdx-hardis-ubuntu-with-agents image, an AI API key,
-    # and a CI_SFDX_HARDIS_GITLAB_TOKEN CI/CD variable with api + write_repository scopes)
-    # - |
-    #   if [ -n "${CI_SFDX_HARDIS_GITLAB_TOKEN:-}" ]; then
-    #     git config user.email "sfdx-hardis-bot@cloudity.com"
-    #     git config user.name "sfdx-hardis Bot"
-    #     git remote set-url origin "https://oauth2:${CI_SFDX_HARDIS_GITLAB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
-    #     echo "[sfdx-hardis] GitLab push/MR auth enabled for coding agents"
-    #   fi
     - sf hardis:auth:login
     - sf hardis:project:deploy:smart --check --major-branch-check
     # To revoke, when the job ends, the Salesforce session opened by hardis:auth:login, replace the line above
@@ -412,21 +356,6 @@ deploy_to_org:
   # https://sfdx-hardis.cloudity.com/salesforce-devops-setup-init-project/#cancelled-pipelines
   resource_group: deploy-$CI_COMMIT_REF_NAME
   script:
-    - |
-      if [ "${CI_COMMIT_REF_NAME#auto-fix/}" != "$CI_COMMIT_REF_NAME" ]; then
-        echo "[sfdx-hardis] Skipping sf hardis commands on auto-fix branch $CI_COMMIT_REF_NAME"
-        exit 0
-      fi
-    # Uncomment the lines below to allow coding agents to push auto-fix branches and create Merge Requests
-    # (also requires the sfdx-hardis-ubuntu-with-agents image, an AI API key,
-    # and a CI_SFDX_HARDIS_GITLAB_TOKEN CI/CD variable with api + write_repository scopes)
-    # - |
-    #   if [ -n "${CI_SFDX_HARDIS_GITLAB_TOKEN:-}" ]; then
-    #     git config user.email "sfdx-hardis-bot@cloudity.com"
-    #     git config user.name "sfdx-hardis Bot"
-    #     git remote set-url origin "https://oauth2:${CI_SFDX_HARDIS_GITLAB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
-    #     echo "[sfdx-hardis] GitLab push/MR auth enabled for coding agents"
-    #   fi
     # With release versioning (releaseVersioning: true in a branch config), sfdx-hardis creates the version
     # tags and the GitLab Releases with CI_SFDX_HARDIS_GITLAB_TOKEN: it needs the api scope, and the
     # Maintainer role when v* tags are protected. https://sfdx-hardis.cloudity.com/salesforce-ci-cd-release-versioning/

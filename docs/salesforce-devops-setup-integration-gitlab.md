@@ -82,36 +82,6 @@ The following variables are **automatically derived** from Jenkins built-in vari
 - `CI_MERGE_REQUEST_IID`: from `CHANGE_ID` (Jenkins Multibranch Pipeline)
 - `CI_PROJECT_URL`: built from `CI_SERVER_URL` and `CI_PROJECT_PATH`
 
-## Instructions for using Coding Agents
-
-When using auto-fix with coding agents, the pipeline must be able to push a fix branch and create/update Merge Requests.
-
-This works for both:
-
-- GitLab.com
-- GitLab self-managed / on-premise instances
-
-Add this in your workflow before running `sf hardis:*` commands:
-
-```yaml
-before_script:
-  - |
-      if [ -n "${CI_SFDX_HARDIS_GITLAB_TOKEN:-}" ]; then
-        git config user.email "sfdx-hardis-bot@cloudity.com"
-        git config user.name "sfdx-hardis Bot"
-        git remote set-url origin "https://oauth2:${CI_SFDX_HARDIS_GITLAB_TOKEN}@${CI_SERVER_HOST}/${CI_PROJECT_PATH}.git"
-        echo "[sfdx-hardis] GitLab push/MR auth enabled for coding agents"
-      else
-        echo "[sfdx-hardis] Skipping coding-agent GitLab auth setup: CI_SFDX_HARDIS_GITLAB_TOKEN is not set"
-      fi
-```
-
-Required secret/variable:
-
-- `CI_SFDX_HARDIS_GITLAB_TOKEN`:
-  - Go to **Project -> Settings -> Access Tokens**.
-  - Create a Project Access Token with role **Developer** (or higher), scopes **api** and **write_repository**.
-  - Store it as a **masked** CI/CD variable named `CI_SFDX_HARDIS_GITLAB_TOKEN`.
 ## Coding agents on a workstation
 
 A coding agent that runs sfdx-hardis commands with `--agent` on a developer machine does not need a GitLab token in a `.env` file.

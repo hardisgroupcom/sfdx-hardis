@@ -117,7 +117,7 @@ RUN npm install --no-cache yarn -g && \
 RUN --mount=type=bind,source=ref/docker/install-jit-plugins.sh,target=/tmp/install-jit-plugins.sh \
     sh /tmp/install-jit-plugins.sh
 
-# Optionally install coding agent CLIs for auto-fix feature
+# Optionally install coding agent CLIs: Codex for the Codex AI provider, the others for the jobs of the users
 # Note: some agents may crash on Alpine/musl at runtime. If so, use the Ubuntu-based image instead.
 # Use --build-arg INSTALL_AGENTS=true to include agent CLIs (sfdx-hardis-with-agents images)
 ARG INSTALL_AGENTS=false
