@@ -155,7 +155,7 @@ export async function writeXmlFileFormatted(xmlFile: string, xmlString: string) 
 export async function parsePackageXmlFile(packageXmlFile: string) {
   const targetOrgPackage = await parseXmlFile(packageXmlFile);
   const targetOrgContent: any = {};
-  for (const type of targetOrgPackage?.Package?.types || []) {
+  for (const type of mergeRepeatedPackageTypes(targetOrgPackage?.Package?.types || [])) {
     const mdType = type.name[0];
     const members = type.members || [];
     targetOrgContent[mdType] = members;
@@ -332,7 +332,7 @@ export async function removePackageXmlFilesContent(
   let packageXmlMetadatasTypeLs: any;
   // get metadata types in parse result
   try {
-    packageXmlMetadatasTypeLs = parsedPackageXml.Package.types || [];
+    packageXmlMetadatasTypeLs = mergeRepeatedPackageTypes(parsedPackageXml.Package.types || []);
   } catch {
     throw new SfError('Unable to parse package Xml file ' + packageXmlFile);
   }
@@ -349,7 +349,7 @@ export async function removePackageXmlFilesContent(
     }
     // get metadata types in parse result
     try {
-      packageXmlRemoveMetadatasTypeLs = parsedPackageXmlRemove.Package.types || [];
+      packageXmlRemoveMetadatasTypeLs = mergeRepeatedPackageTypes(parsedPackageXmlRemove.Package.types || []);
     } catch {
       throw new SfError('Unable to parse package Xml file ' + removePackageXmlFile);
     }
@@ -636,4 +636,22 @@ export async function applyReplacementDefinition(
       uxLog("log", this, c.grey(`- updated ${replacementDefinition.label}: ${sourceFile}`));
     }
   }
+}
+
+// A package.xml can list the same metadata type in several <types> blocks, and the Salesforce CLI
+// reads all of them: merge their members in the first block. Types listed once are returned untouched.
+function mergeRepeatedPackageTypes(types: any[]): any[] {
+  const mergedTypes: any[] = [];
+  const typesByName = new Map<string, any>();
+  for (const type of types) {
+    const typeName = type.name?.[0];
+    const firstType = typesByName.get(typeName);
+    if (typeName && firstType) {
+      firstType.members = Array.from(new Set([...(firstType.members || []), ...(type.members || [])]));
+      continue;
+    }
+    typesByName.set(typeName, type);
+    mergedTypes.push(type);
+  }
+  return mergedTypes;
 }
