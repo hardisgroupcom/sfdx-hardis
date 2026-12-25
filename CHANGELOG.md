@@ -14,6 +14,7 @@
 - [hardis:org:monitor:all](https://sfdx-hardis.cloudity.com/hardis/org/monitor/all/): the weekly PowerPoint report is now attached to the summary email. It no longer runs a coding agent, and uses the configured AI provider only to write the executive summary and the recommendations.
 - [hardis:scratch:create](https://sfdx-hardis.cloudity.com/hardis/scratch/create/): scratch org features that the Salesforce CLI does not list, such as `Pardot` or `CustomerCommunityPlus`, now only log a warning instead of stopping the creation, like `sf org create scratch` (#2636).
 - [Jira](https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-jira/#jira-deployments): optional setting in the GitHub and GitLab CI/CD templates to show deployments in the Deployments view of Jira Cloud (#2574).
+- A `package.xml` that lists the same metadata type in several `<types>` blocks is now read entirely: only one of the blocks was used, so the items of the other ones were ignored, or lost when filtering the file.
 - Communication subscription, engagement channel type and CRM Analytics Data Cloud field metadata types are now recognized.
 - The PowerPoint report dependency no longer installs image-size 1.2.1, which has two high severity advisories (it is now pinned to image-size 2.3.0, never loaded by pptxgenjs).
 - The Apex documentation dependency (apexdocs 3.24.3) no longer installs js-yaml 4.1.1 and old copies of minimatch, which have known advisories.
