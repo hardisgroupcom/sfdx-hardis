@@ -221,6 +221,64 @@ describe('package.xml helpers', () => {
     });
   });
 
+  describe('package.xml with several blocks for the same metadata type', () => {
+    const buildPackageXml = (types: { name: string; members: string[] }[]) =>
+      `<?xml version="1.0" encoding="UTF-8"?>
+<Package xmlns="http://soap.sforce.com/2006/04/metadata">
+${types
+        .map((type) => `    <types>\n${type.members.map((member) => `        <members>${member}</members>\n`).join('')}        <name>${type.name}</name>\n    </types>`)
+        .join('\n')}
+    <version>66.0</version>
+</Package>
+`;
+    let tmpDir: string;
+    let packageXml: string;
+    let filterXml: string;
+    let outputXmlFile: string;
+
+    beforeEach(async () => {
+      tmpDir = await makeTmpDir();
+      packageXml = path.join(tmpDir, 'package.xml');
+      filterXml = path.join(tmpDir, 'filter.xml');
+      outputXmlFile = path.join(tmpDir, 'output.xml');
+      await fs.writeFile(packageXml, buildPackageXml([
+        { name: 'ApexClass', members: ['ClassA', 'ClassB'] },
+        { name: 'CustomTab', members: ['TabA'] },
+        { name: 'ApexClass', members: ['ClassB', 'ClassC'] },
+      ]));
+    });
+
+    afterEach(async () => {
+      await fs.remove(tmpDir);
+    });
+
+    it('parsePackageXmlFile returns the members of all the blocks', async () => {
+      expect(await parsePackageXmlFile(packageXml)).to.deep.equal({
+        ApexClass: ['ClassA', 'ClassB', 'ClassC'],
+        CustomTab: ['TabA'],
+      });
+      expect(await countPackageXmlItems(packageXml)).to.equal(4);
+    });
+
+    it('removePackageXmlFilesContent keeps the members of all the blocks that are not removed', async () => {
+      await fs.writeFile(filterXml, buildPackageXml([{ name: 'ApexClass', members: ['ClassA'] }]));
+      await removePackageXmlFilesContent(packageXml, filterXml, { outputXmlFile });
+      expect(await parsePackageXmlFile(outputXmlFile)).to.deep.equal({
+        ApexClass: ['ClassB', 'ClassC'],
+        CustomTab: ['TabA'],
+      });
+    });
+
+    it('removePackageXmlFilesContent uses all the blocks of the filter file with removedOnly', async () => {
+      await fs.writeFile(filterXml, buildPackageXml([
+        { name: 'ApexClass', members: ['ClassA'] },
+        { name: 'ApexClass', members: ['ClassC'] },
+      ]));
+      await removePackageXmlFilesContent(packageXml, filterXml, { outputXmlFile, removedOnly: true });
+      expect(await parsePackageXmlFile(outputXmlFile)).to.deep.equal({ ApexClass: ['ClassA', 'ClassC'] });
+    });
+  });
+
   it('countPackageXmlItems counts all members', async () => {
     expect(await countPackageXmlItems(path.join(fixturesDir, 'package-sample.xml'))).to.equal(4);
   });
