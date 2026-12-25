@@ -2004,10 +2004,10 @@
   dependencies:
     "@types/node" ">=20"
 
-"@slack/types@3.3.1":
-  version "3.3.1"
-  resolved "https://registry.npmjs.org/@slack/types/-/types-3.3.1.tgz"
-  integrity sha512-F4JJd1SY5Nro1O6O4izMrBv0/IOpr+a8GGewr23tnP8zO1t9mWFLBjpNPv6nxuxhhw4JVRM9CPltBnLkZj7Ucw==
+"@slack/types@3.4.0":
+  version "3.4.0"
+  resolved "https://registry.yarnpkg.com/@slack/types/-/types-3.4.0.tgz#894687083259023db41b6e4e5ee59f5a9d53d331"
+  integrity sha512-DAsNSfq7lroDZtzouHvRdr+X+j92bDAXdaHPlF+aw/+JVZdWeoGUntSXnvIbc3xZwTj9yjMvmrV5bbeRdZWmHg==
 
 "@slack/types@^3.4.0":
   version "3.6.0"
