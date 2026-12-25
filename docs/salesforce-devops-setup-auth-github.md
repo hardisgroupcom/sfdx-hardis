@@ -35,11 +35,6 @@ Impacted YAML files, if present in your repository:
 - `.github/workflows/process-deploy.yml`
 - `.github/workflows/org-monitoring.yml`
 
-## Auto-fix branches
-
-Default CI templates skip steps that run `sf hardis` commands when the current branch starts with `auto-fix/`.
-This prevents recursive or redundant deploy/check executions on auto-generated fix branches.
-
 <!-- training-links:start -->
 
 ## Learn by doing

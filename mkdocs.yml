@@ -280,7 +280,6 @@ nav:
       - Deployment Agent:
           - Overview: salesforce-deployment-agent-home.md
           - Agent deployment Hints: salesforce-deployment-agent-hints.md
-          - Coding Agent Auto-Fix (Beta): salesforce-deployment-agent-autofix.md
           - Flow Visual Git Diff: salesforce-deployment-agent-flow-visual-git-diff.md
           - Setup Deployment Agent: salesforce-deployment-agent-setup.md
           - Deployment errors list: salesforce-deployment-agent-error-list.md
@@ -311,7 +310,6 @@ nav:
               - Monitoring PPTX Report: prompt-templates/PROMPT_MONITORING_PPTX_REPORT.md
               - Monitoring Summary: prompt-templates/PROMPT_MONITORING_SUMMARY.md
               - Solve Deployment Error: prompt-templates/PROMPT_SOLVE_DEPLOYMENT_ERROR.md
-              - Coding Agent Fix Deployment Errors: prompt-templates/PROMPT_CODING_AGENT_FIX_DEPLOYMENT_ERRORS.md
           - Prompt Variables:
               - Additional Instructions: prompt-templates/VARIABLE_ADDITIONAL_INSTRUCTIONS.md
               - Formatting Requirements: prompt-templates/VARIABLE_FORMATTING_REQUIREMENTS.md

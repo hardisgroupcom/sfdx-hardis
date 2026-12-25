@@ -41,8 +41,6 @@ variables:
     value: "1"
   - name: BRANCH_NAME
     value: $[replace(variables['System.PullRequest.TargetBranch'], 'refs/heads/', '')]
-  - name: CURRENT_BRANCH_NAME
-    value: $[replace(variables['System.PullRequest.SourceBranch'], 'refs/heads/', '')]
 
 jobs:
   # Simulate SFDX deployment
@@ -53,7 +51,6 @@ jobs:
     # Job runs in sfdx-hardis docker image, that includes Salesforce CLI and all required plugins & dependencies.
     # You can use latest, beta or a version number (ex: v7.23.0), and pin a version if you need reproducible runs.
     # Images are also mirrored on Docker Hub, if your infrastructure can only pull from docker.io: hardisgroupcom/sfdx-hardis-ubuntu:latest
-    # To use coding agents for auto-fix of deployment errors, use image ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu-with-agents:latest
     container: ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:latest
     steps:
       # Checkout repo
@@ -64,18 +61,6 @@ jobs:
 
       # Login & check deployment to PR target branch related org (configuration: https://hardisgroupcom.github.io/sfdx-hardis/salesforce-devops-setup-auth/ )
       - script: |
-          if [ "${CURRENT_BRANCH_NAME#auto-fix/}" != "${CURRENT_BRANCH_NAME}" ]; then
-            echo "[sfdx-hardis] Skipping sf hardis commands on auto-fix branch ${CURRENT_BRANCH_NAME}"
-            exit 0
-          fi
-          # Uncomment the lines below to allow coding agents to push auto-fix branches and create Pull Requests
-          # (also requires the sfdx-hardis-ubuntu-with-agents image, an AI API key in the variables below,
-          # and "Contribute" + "Create branch" permissions for the Build Service user on the repository)
-          # if [ -n "${SYSTEM_ACCESSTOKEN:-}" ]; then
-          #   git config user.email "sfdx-hardis-bot@cloudity.com"
-          #   git config user.name "sfdx-hardis Bot"
-          #   echo "[sfdx-hardis] Azure push/PR auth enabled for coding agents via SYSTEM_ACCESSTOKEN"
-          # fi
           sf hardis:auth:login
           sf hardis:project:deploy:smart --check
         env:
@@ -99,12 +84,6 @@ jobs:
           AHA_API_KEY: $(AHA_API_KEY)
           JIRA_TICKET_REGEX: $(JIRA_TICKET_REGEX)
           OPENAI_API_KEY: $(OPENAI_API_KEY)
-          # Uncomment to provide API keys for coding agent auto-fix of deployment errors
-          # ANTHROPIC_API_KEY: $(ANTHROPIC_API_KEY)
-          # GEMINI_API_KEY: $(GEMINI_API_KEY)
-          # Uncomment to customize coding agent behavior
-          # SFDX_HARDIS_CODING_AGENT_MODEL: "sonnet" # Override the model used by the agent
-          # SFDX_HARDIS_CODING_AGENT_MAX_TURNS: "30" # Limit the number of agentic turns
           SFDX_AUTH_URL_TECHNICAL_ORG: $(SFDX_AUTH_URL_TECHNICAL_ORG)
           SYSTEM_ACCESSTOKEN: $(System.AccessToken)
           CI_SFDX_HARDIS_AZURE_TOKEN: $(System.AccessToken)
@@ -160,10 +139,6 @@ jobs:
 
       - script: |
           set -e
-          if [ "${CURRENT_BRANCH_NAME#auto-fix/}" != "${CURRENT_BRANCH_NAME}" ]; then
-            echo "[sfdx-hardis] Skipping sf hardis commands on auto-fix branch ${CURRENT_BRANCH_NAME}"
-            exit 0
-          fi
           sf hardis:auth:login --devhub
           sf hardis:scratch:create
           sleep 120 # A scratch org that was just created can be not ready yet

@@ -194,7 +194,6 @@ Each link is the Markdown source of a page: `docs/<page>.md` is published at `ht
 
 - [Deployment Agent](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-deployment-agent-home.md): Learn how sfdx-hardis Deployment Agent can help you
 - [Agent deployment Hints](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-deployment-agent-hints.md): With sfdx-hardis, Salesforce DevOps AI integration hints for Deployment Agent
-- [Coding Agent Auto-Fix (Beta)](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-deployment-agent-autofix.md): With sfdx-hardis, automatically fix deployment errors using AI coding agents
 - [Flow Visual Git Diff](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-deployment-agent-flow-visual-git-diff.md): With sfdx-hardis, visual Flow diffs in deployment comments
 - [Setup Deployment Agent](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-deployment-agent-setup.md): With sfdx-hardis, learn how to set up Salesforce Deployment Agent
 - [Sfdx-hardis deployment assistant list of errors](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/salesforce-deployment-agent-error-list.md): List of errors that are handled by sfdx-hardis deployment assistant
@@ -226,7 +225,6 @@ Each link is the Markdown source of a page: `docs/<page>.md` is published at `ht
 - [PROMPT_MONITORING_PPTX_REPORT](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/prompt-templates/PROMPT_MONITORING_PPTX_REPORT.md): Prompt template for PROMPT_MONITORING_PPTX_REPORT
 - [PROMPT_MONITORING_SUMMARY](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/prompt-templates/PROMPT_MONITORING_SUMMARY.md): Prompt template for PROMPT_MONITORING_SUMMARY
 - [PROMPT_SOLVE_DEPLOYMENT_ERROR](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/prompt-templates/PROMPT_SOLVE_DEPLOYMENT_ERROR.md): Prompt template for PROMPT_SOLVE_DEPLOYMENT_ERROR
-- [PROMPT_CODING_AGENT_FIX_DEPLOYMENT_ERRORS](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/prompt-templates/PROMPT_CODING_AGENT_FIX_DEPLOYMENT_ERRORS.md): Prompt template for PROMPT_CODING_AGENT_FIX_DEPLOYMENT_ERRORS
 - [VARIABLE_ADDITIONAL_INSTRUCTIONS](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/prompt-templates/VARIABLE_ADDITIONAL_INSTRUCTIONS.md): Prompt variable for VARIABLE_ADDITIONAL_INSTRUCTIONS
 - [VARIABLE_FORMATTING_REQUIREMENTS](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/prompt-templates/VARIABLE_FORMATTING_REQUIREMENTS.md): Prompt variable for VARIABLE_FORMATTING_REQUIREMENTS
 - [VARIABLE_OUTPUT_FORMAT_MARKDOWN_DOC](https://raw.githubusercontent.com/hardisgroupcom/sfdx-hardis/main/docs/prompt-templates/VARIABLE_OUTPUT_FORMAT_MARKDOWN_DOC.md): Prompt variable for VARIABLE_OUTPUT_FORMAT_MARKDOWN_DOC

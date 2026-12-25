@@ -9,7 +9,6 @@
 # Steps run in sfdx-hardis docker image, that includes Salesforce CLI and all required plugins & dependencies.
 # You can use latest, beta or a version number (ex: v7.23.0), and pin a version if you need reproducible runs.
 # Images are also mirrored on Docker Hub, if your infrastructure can only pull from docker.io: hardisgroupcom/sfdx-hardis-ubuntu:latest
-# To use coding agents for auto-fix of deployment errors, use image ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu-with-agents:latest
 image: ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:latest
 definitions:
   services:
@@ -60,26 +59,8 @@ pipelines:
                 - export CI_COMMIT_REF_NAME=$BRANCH_NAME
                 - export ORG_ALIAS=$BRANCH_NAME
                 - export CONFIG_BRANCH=$BRANCH_NAME
-                - export
-                  CURRENT_BRANCH_NAME=${BITBUCKET_BRANCH:-$BITBUCKET_PR_SOURCE_BRANCH}
                 - export FORCE_COLOR=1
                 - export SFDX_DISABLE_FLOW_DIFF=false # Set to true to disable Flow doc during CI/CD setup
-                - |
-                  if [ "${CURRENT_BRANCH_NAME#auto-fix/}" != "$CURRENT_BRANCH_NAME" ]; then
-                    echo "[sfdx-hardis] Skipping sf hardis commands on auto-fix branch $CURRENT_BRANCH_NAME"
-                    exit 0
-                  fi
-                # Uncomment the lines below to allow coding agents to push auto-fix branches and create Pull Requests
-                # (also requires the sfdx-hardis-ubuntu-with-agents image, an AI API key,
-                # and a CI_SFDX_HARDIS_BITBUCKET_TOKEN repository variable with repository:write + pullrequest:write scopes)
-                # - |
-                #   if [ -n "${CI_SFDX_HARDIS_BITBUCKET_TOKEN:-}" ]; then
-                #     git config user.email "sfdx-hardis-bot@cloudity.com"
-                #     git config user.name "sfdx-hardis Bot"
-                #     ORIGIN_PATH=$(git remote get-url origin | sed -E 's#^https?://##; s#^git@([^:]+):#\1/#; s#^ssh://git@([^/]+)/#\1/#; s#\.git$##')
-                #     git remote set-url origin "https://x-token-auth:${CI_SFDX_HARDIS_BITBUCKET_TOKEN}@${ORIGIN_PATH}.git"
-                #     echo "[sfdx-hardis] Bitbucket push/PR auth enabled for coding agents"
-                #   fi
                 - sf hardis:auth:login
                 - sf hardis:project:deploy:smart --check
               # Uncomment the after-script below to revoke, when the step ends, the Salesforce session opened by hardis:auth:login.
@@ -113,14 +94,7 @@ pipelines:
                     echo "[sfdx-hardis] Nothing to check on the scratch org pool dashboard Pull Request"
                     exit 0
                   fi
-                - export
-                  CURRENT_BRANCH_NAME=${BITBUCKET_BRANCH:-$BITBUCKET_PR_SOURCE_BRANCH}
                 - export FORCE_COLOR=1
-                - |
-                  if [ "${CURRENT_BRANCH_NAME#auto-fix/}" != "$CURRENT_BRANCH_NAME" ]; then
-                    echo "[sfdx-hardis] Skipping sf hardis commands on auto-fix branch $CURRENT_BRANCH_NAME"
-                    exit 0
-                  fi
                 - sf hardis:auth:login --devhub
                 - sf hardis:scratch:create
                 - sleep 120 # A scratch org that was just created can be not ready yet
@@ -211,24 +185,7 @@ pipelines:
             - export CI_COMMIT_REF_NAME=$BRANCH_NAME
             - export CONFIG_BRANCH=$BRANCH_NAME
             - export ORG_ALIAS=$BRANCH_NAME
-            - export CURRENT_BRANCH_NAME=$BRANCH_NAME
             - export FORCE_COLOR=1
-            - |
-              if [ "${CURRENT_BRANCH_NAME#auto-fix/}" != "$CURRENT_BRANCH_NAME" ]; then
-                echo "[sfdx-hardis] Skipping sf hardis commands on auto-fix branch $CURRENT_BRANCH_NAME"
-                exit 0
-              fi
-            # Uncomment the lines below to allow coding agents to push auto-fix branches and create Pull Requests
-            # (also requires the sfdx-hardis-ubuntu-with-agents image, an AI API key,
-            # and a CI_SFDX_HARDIS_BITBUCKET_TOKEN repository variable with repository:write + pullrequest:write scopes)
-            # - |
-            #   if [ -n "${CI_SFDX_HARDIS_BITBUCKET_TOKEN:-}" ]; then
-            #     git config user.email "sfdx-hardis-bot@cloudity.com"
-            #     git config user.name "sfdx-hardis Bot"
-            #     ORIGIN_PATH=$(git remote get-url origin | sed -E 's#^https?://##; s#^git@([^:]+):#\1/#; s#^ssh://git@([^/]+)/#\1/#; s#\.git$##')
-            #     git remote set-url origin "https://x-token-auth:${CI_SFDX_HARDIS_BITBUCKET_TOKEN}@${ORIGIN_PATH}.git"
-            #     echo "[sfdx-hardis] Bitbucket push/PR auth enabled for coding agents"
-            #   fi
             # With release versioning (releaseVersioning: true in a branch config), sfdx-hardis creates the
             # version tags with CI_SFDX_HARDIS_BITBUCKET_TOKEN: it needs the repository:write scope.
             # https://sfdx-hardis.cloudity.com/salesforce-ci-cd-release-versioning/

@@ -19,8 +19,3 @@ description: With sfdx-hardis, learn how to configure CI/CD variables for CI Ser
 ![](assets/images/screenshot-add-variable-gitlab.png)
 
 More info: [GitLab documentation](https://docs.gitlab.com/ee/ci/variables/#for-a-project){target=blank}
-
-## Auto-fix branches
-
-Default CI templates skip steps that run `sf hardis` commands when the current branch starts with `auto-fix/`.
-This prevents recursive or redundant deploy/check executions on auto-generated fix branches.

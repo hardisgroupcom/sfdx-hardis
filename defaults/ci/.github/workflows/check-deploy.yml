@@ -43,15 +43,12 @@ jobs:
     # Job runs in sfdx-hardis docker image, that includes Salesforce CLI and all required plugins & dependencies.
     # You can use latest, beta or a version number (ex: v7.23.0), and pin a version if you need reproducible runs.
     # Images are also mirrored on Docker Hub, if your infrastructure can only pull from docker.io: hardisgroupcom/sfdx-hardis-ubuntu:latest
-    # To use coding agents for auto-fix of deployment errors, use image ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu-with-agents:latest
     container: ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:latest
     name: Simulate Deployment to Major Org
     permissions:
       pull-requests: write # Allows sfdx-hardis to post deployment status comments on the Pull Request
       issues: write
       contents: read
-      # To allow coding agents to push auto-fix branches and create Pull Requests,
-      # replace "contents: read" above by "contents: write"
     steps:
       # Checkout repo
       - name: Checkout code
@@ -62,8 +59,6 @@ jobs:
           fetch-depth: 0 # Fetch all branches
       # Login & check deploy with test classes & code coverage
       - name: Login & Simulate deployment
-        if: ${{ !startsWith(github.head_ref, 'auto-fix/') &&
-          !startsWith(github.ref_name, 'auto-fix/') }}
         env:
           SFDX_CLIENT_ID_INTEGRATION: ${{ secrets.SFDX_CLIENT_ID_INTEGRATION}}
           SFDX_CLIENT_KEY_INTEGRATION: ${{ secrets.SFDX_CLIENT_KEY_INTEGRATION}}
@@ -83,9 +78,6 @@ jobs:
           ORG_ALIAS: ${{ github.event.pull_request.base.ref }} # Defines the target branch of the PR
           CONFIG_BRANCH: ${{ github.event.pull_request.base.ref }} # Defines the target branch of the PR
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Uncomment to allow coding agents to push auto-fix branches and create Pull Requests
-          # (also requires "contents: write" in the permissions above, the sfdx-hardis-ubuntu-with-agents image, and an AI API key below)
-          # CI_SFDX_HARDIS_GITHUB_PUSH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           SLACK_TOKEN: ${{ secrets.SLACK_TOKEN }}
           SLACK_CHANNEL_ID: ${{ secrets.SLACK_CHANNEL_ID }}
           SLACK_CHANNEL_ID_INTEGRATION: ${{ secrets.SLACK_CHANNEL_ID_INTEGRATION }}
@@ -98,26 +90,10 @@ jobs:
           AHA_API_KEY: ${{ secrets.AHA_API_KEY }}
           JIRA_TICKET_REGEX: ${{ secrets.JIRA_TICKET_REGEX }}
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-          # Uncomment to provide API keys for coding agent auto-fix of deployment errors
-          # ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-          # GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          # Uncomment to customize coding agent behavior
-          # SFDX_HARDIS_CODING_AGENT_MODEL: "sonnet" # Override the model used by the agent
-          # SFDX_HARDIS_CODING_AGENT_MAX_TURNS: "30" # Limit the number of agentic turns
           FORCE_COLOR: "1"
           SFDX_DISABLE_FLOW_DIFF: false # Set to true to disable Flow doc during CI/CD
         run: |
           echo "Simulate SFDX deployment using Hardis against \"$CONFIG_BRANCH\""
-          # Optional: allow coding agents to git push and create PRs (safe no-op if token is missing)
-          if [ -n "${CI_SFDX_HARDIS_GITHUB_PUSH_TOKEN:-}" ]; then
-            git config user.email "sfdx-hardis-bot@cloudity.com"
-            git config user.name "sfdx-hardis Bot"
-            GITHUB_HOST=$(echo "${GITHUB_SERVER_URL:-https://github.com}" | sed -E 's#^https?://##')
-            git remote set-url origin "https://x-access-token:${CI_SFDX_HARDIS_GITHUB_PUSH_TOKEN}@${GITHUB_HOST}/${GITHUB_REPOSITORY}.git"
-            echo "[sfdx-hardis] GitHub push/PR auth enabled for coding agents"
-          else
-            echo "[sfdx-hardis] Skipping coding-agent GitHub auth setup: CI_SFDX_HARDIS_GITHUB_PUSH_TOKEN is not set"
-          fi
           # The job runs in a container, where git runs as another user than the owner of the checkout:
           # without this, git refuses the repository ("detected dubious ownership") and sfdx-hardis cannot
           # read which Pull Requests are deployed, so their deployment actions are not run
@@ -155,7 +131,7 @@ jobs:
   # (Settings -> Secrets and variables -> Actions -> Variables)
   # More info at https://sfdx-hardis.cloudity.com/hardis/scratch/pool/create/
   scratch_org_tests:
-    if: ${{ vars.USE_SCRATCH_ORGS == 'true' && !startsWith(github.head_ref, 'auto-fix/') }}
+    if: ${{ vars.USE_SCRATCH_ORGS == 'true' }}
     runs-on: ubuntu-latest
     # Job timeout, in minutes: keep it above SFDX_TEST_WAIT_MINUTES (120 by default)
     timeout-minutes: ${{ fromJSON(vars.CI_JOB_TIMEOUT_MINUTES || '150') }}

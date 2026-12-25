@@ -818,7 +818,6 @@
   "codexRequestingPrompt": "Solicitando prompt a {{modelName}}{{template}} (defina DEBUG_PROMPTS=true para ver detalhes)",
   "codexRequestingPromptDebug": "Solicitando o seguinte prompt a {{modelName}}{{template}}:\n{{promptText}}",
   "codexUnsupportedReasoningEffort": "Nível de raciocínio \"{{rawValue}}\" não suportado. Usando \"{{defaultEffort}}\" como padrão.",
-  "codingAgentDetectedLocally": "Agente de codificação {{agent}} detectado localmente (nenhuma chave de API necessária no modo local).",
   "colDeploymentUsername": "Nome de usuário de deploy",
   "colDescriptionDocLink": "Descrição e link da documentação",
   "colGitBranch": "Branch Git",

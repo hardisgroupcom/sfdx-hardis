@@ -155,10 +155,6 @@
     "spec": "0c21d23a11071b75",
     "out": "fe70a7eb78fcb09f"
   },
-  "vscode-guide/pipeline-settings-ref-global-agent.png": {
-    "spec": "b42161b0e2a49ba9",
-    "out": "740de60eddb37e00"
-  },
   "vscode-guide/pipeline-settings-ref-global-dev-hub.png": {
     "spec": "3ef973802790f5d9",
     "out": "fa0e9fe082ebe16b"
@@ -190,10 +186,6 @@
   "vscode-guide/pipeline-settings-ref-branch-pre-post-deploy-commands.png": {
     "spec": "2aeaea72aa04800a",
     "out": "1402fe4fd07447a1"
-  },
-  "vscode-guide/pipeline-settings-ref-branch-agent.png": {
-    "spec": "855bf5c1422bfc60",
-    "out": "d68c2864d2b12614"
   },
   "vscode-guide/pipeline-settings-ref-branch-danger-zone.png": {
     "spec": "4c05b86df57a7a51",

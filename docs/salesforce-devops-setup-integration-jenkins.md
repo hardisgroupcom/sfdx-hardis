@@ -11,7 +11,6 @@ description: Set up a Jenkins Multibranch Pipeline to automate Salesforce deploy
 - [Add credentials in Jenkins](#add-credentials-in-jenkins)
 - [Create the Multibranch Pipeline](#create-the-multibranch-pipeline)
 - [Update the Jenkinsfile](#update-the-jenkinsfile)
-- [Auto-fix branches](#auto-fix-branches)
 
 ## Pre-requisites
 
@@ -54,15 +53,15 @@ Repeat for every required `SFDX_CLIENT_ID_<BRANCH>` / `SFDX_CLIENT_KEY_<BRANCH>`
 
 The pipeline also accepts the following optional credentials. Create them if you use the corresponding feature. Missing optional credentials are silently ignored and will NOT crash the pipeline (requires Credentials Binding Plugin >= 1.24).
 
-| Credential ID                                                                                                                                        | Feature                                                                                                                                                                                               |
-|------------------------------------------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `SLACK_TOKEN` + `SLACK_CHANNEL_ID`                                                                                                                   | Slack notifications                                                                                                                                                                                   |
-| `NOTIF_EMAIL_ADDRESS`                                                                                                                                | Email notifications                                                                                                                                                                                   |
-| `JIRA_HOST` + `JIRA_EMAIL` + `JIRA_TOKEN` / `JIRA_PAT`                                                                                               | Jira integration                                                                                                                                                                                      |
-| `AHA_HOST` + `AHA_API_KEY`                                                                                                                           | Aha! integration                                                                                                                                                                                      |
-| `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` / `GEMINI_API_KEY`                                                                                            | AI auto-fix of deployment errors                                                                                                                                                                      |
-| one of: `GITHUB_TOKEN`, `CI_SFDX_HARDIS_GITHUB_TOKEN`, `CI_SFDX_HARDIS_GITLAB_TOKEN`, `CI_SFDX_HARDIS_BITBUCKET_TOKEN`, `CI_SFDX_HARDIS_AZURE_TOKEN` | Git provider integration: post deployment comments on Pull Requests and allow the coding agent to push fix branches and open Pull Requests. See [Git provider integration](#git-provider-integration) |
-| `SFDX_AUTH_URL_TECHNICAL_ORG`                                                                                                                        | Technical org authentication (DevHub or scratch org workflows)                                                                                                                                        |
+| Credential ID                                                                                                                                        | Feature                                                                                                                        |
+|------------------------------------------------------------------------------------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------|
+| `SLACK_TOKEN` + `SLACK_CHANNEL_ID`                                                                                                                   | Slack notifications                                                                                                            |
+| `NOTIF_EMAIL_ADDRESS`                                                                                                                                | Email notifications                                                                                                            |
+| `JIRA_HOST` + `JIRA_EMAIL` + `JIRA_TOKEN` / `JIRA_PAT`                                                                                               | Jira integration                                                                                                               |
+| `AHA_HOST` + `AHA_API_KEY`                                                                                                                           | Aha! integration                                                                                                               |
+| `OPENAI_API_KEY`                                                                                                                                     | AI provider                                                                                                                    |
+| one of: `GITHUB_TOKEN`, `CI_SFDX_HARDIS_GITHUB_TOKEN`, `CI_SFDX_HARDIS_GITLAB_TOKEN`, `CI_SFDX_HARDIS_BITBUCKET_TOKEN`, `CI_SFDX_HARDIS_AZURE_TOKEN` | Git provider integration: post deployment comments on Pull Requests. See [Git provider integration](#git-provider-integration) |
+| `SFDX_AUTH_URL_TECHNICAL_ORG`                                                                                                                        | Technical org authentication (DevHub or scratch org workflows)                                                                 |
 
 ## Create the Multibranch Pipeline
 
@@ -185,9 +184,3 @@ Jenkins variables used for auto-detection:
 | `JOB_NAME`       | Job/workflow name                                  |
 | `CHANGE_ID`      | Pull Request number (Multibranch Pipeline)         |
 | `CHANGE_BRANCH`  | Source branch of a Pull Request build              |
-
-## Auto-fix branches
-
-The pipeline skips `sf hardis` commands when the current branch name starts with `auto-fix/`.
-This prevents recursive or redundant runs on branches that the coding agent automatically creates.
-MegaLinter still runs on auto-fix branches so code quality is always checked.

@@ -14,10 +14,7 @@ import { GoogleGenAiClient } from '../../../src/common/aiProvider/llmApi/clients
 import { OllamaClient } from '../../../src/common/aiProvider/llmApi/clients/ollamaClient.js';
 import { LlmApiError } from '../../../src/common/aiProvider/llmApi/llmClientBase.js';
 import { createLlmClient } from '../../../src/common/aiProvider/llmApi/llmClientFactory.js';
-import { getCodingAgentInfo } from '../../../src/common/aiProvider/llmApi/codingAgentInfo.js';
 import {
-  readLlmApiKeySetting,
-  readLlmProviderSetting,
   resetDeprecatedNameWarningsForTests,
   resolveExplicitLlmSettings,
   resolveOpenAiShortcutSettings,
@@ -201,13 +198,6 @@ describe('LLM API clients', () => {
     expect(createLlmClient('openai', { modelName: 'm', baseUrl: 'https://gw', defaultHeaders: { A: 'b' } }).getLabel()).to.equal('OpenAI');
     expect(createLlmClient('ollama', { modelName: 'm' }).getLabel()).to.equal('Ollama');
   });
-
-  it('keeps the coding agent CLI of each provider', () => {
-    expect(getCodingAgentInfo('anthropic')?.command).to.equal('claude');
-    expect(getCodingAgentInfo('google-genai')?.command).to.equal('gemini');
-    expect(getCodingAgentInfo('openai')?.command).to.equal('codex');
-    expect(getCodingAgentInfo('ollama')).to.be.null;
-  });
 });
 
 describe('LLM API settings', () => {
@@ -276,9 +266,8 @@ describe('LLM API settings', () => {
     process.env.AI_LLM_MODEL = 'gpt-new';
     const settings = await resolveExplicitLlmSettings();
     expect(settings).to.deep.include({ provider: 'openai', modelName: 'gpt-new', apiKey: 'old-key' });
-    expect(readLlmApiKeySetting()).to.deep.equal({ value: 'old-key', name: 'LANGCHAIN_LLM_MODEL_API_KEY' });
     process.env.AI_LLM_API_KEY = 'new-key';
-    expect(readLlmApiKeySetting()).to.deep.equal({ value: 'new-key', name: 'AI_LLM_API_KEY' });
+    expect((await resolveExplicitLlmSettings())?.apiKey).to.equal('new-key');
   });
 
   it('reads aiLlm* config keys, then the former langchainLlm* ones, environment variables winning', async () => {
@@ -291,7 +280,7 @@ describe('LLM API settings', () => {
     process.env.LANGCHAIN_LLM_MODEL = 'gemini-env';
     settings = await resolveExplicitLlmSettings();
     expect(settings?.modelName).to.equal('gemini-env');
-    expect(readLlmProviderSetting(await getConfig('user'))).to.equal('google-genai');
+    expect(settings?.provider).to.equal('google-genai');
   });
 
   it('can be disabled with USE_AI_LLM or the former useLangchainLlm key', async () => {

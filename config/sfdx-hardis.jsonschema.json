@@ -551,50 +551,12 @@
       "type": "string",
       "default": "/services/data/v{{API_VERSION}}/einstein/prompt-templates/{{PROMPT_TEMPLATE}}/generations"
     },
-    "codingAgentAutoFix": {
-      "$id": "#/properties/codingAgentAutoFix",
-      "description": "Set to true to enable automatic fixing of deployment errors using a coding agent CLI (beta). Equivalent to SFDX_HARDIS_CODING_AGENT_AUTO_FIX env var.",
-      "title": "Enable coding agent auto-fix (beta)",
-      "type": "boolean",
-      "default": false
-    },
     "codingAgentGenerateReports": {
       "$id": "#/properties/codingAgentGenerateReports",
       "description": "Set to true to generate a PowerPoint report on the weekly runs of hardis:org:monitor:all. No coding agent is used: the configured AI provider, if any, writes the executive summary and the recommendations. Equivalent to SFDX_HARDIS_CODING_AGENT_GENERATE_REPORTS env var.",
       "title": "Enable weekly PowerPoint monitoring report",
       "type": "boolean",
       "default": false
-    },
-    "codingAgent": {
-      "$id": "#/properties/codingAgent",
-      "description": "Coding agent CLI to use for features that invoke coding agents (auto-fix of deployment errors). Must be set to enable coding agent features. Locally, agents authenticate via their own login (e.g. claude login); in CI, provide the matching API key env var. Equivalent to SFDX_HARDIS_CODING_AGENT env var.",
-      "title": "Coding agent",
-      "type": "string",
-      "enum": [
-        "claude",
-        "codex-cli",
-        "gemini-cli",
-        "copilot-cli"
-      ],
-      "enumNames": [
-        "Claude (Anthropic)",
-        "Codex (OpenAI)",
-        "Gemini CLI (Google)",
-        "Copilot CLI (GitHub)"
-      ]
-    },
-    "codingAgentModel": {
-      "$id": "#/properties/codingAgentModel",
-      "description": "Override the model used by the coding agent CLI (e.g. sonnet, o3, gemini-2.5-pro). Equivalent to SFDX_HARDIS_CODING_AGENT_MODEL env var.",
-      "title": "Coding agent model",
-      "type": "string"
-    },
-    "codingAgentMaxTurns": {
-      "$id": "#/properties/codingAgentMaxTurns",
-      "description": "Maximum number of agentic turns / iterations the coding agent CLI is allowed to perform. Equivalent to SFDX_HARDIS_CODING_AGENT_MAX_TURNS env var.",
-      "title": "Coding agent max turns",
-      "type": "integer",
-      "minimum": 1
     },
     "flowDeleteInterviews": {
       "$id": "#/properties/flowDeleteInterviews",
