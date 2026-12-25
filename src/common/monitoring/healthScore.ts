@@ -42,7 +42,7 @@ function clamp(value: number, min = 0, max = 100): number {
 }
 
 // Metric values are either plain numbers or objects like { value, min, max, percent }
-function metricNumber(metrics: any, key: string): number | null {
+export function getMetricNumber(metrics: any, key: string): number | null {
   if (metrics == null || typeof metrics !== 'object' || !(key in metrics)) {
     return null;
   }
@@ -76,8 +76,8 @@ function computeReliabilityScore(notifications: any[], details: string[]): numbe
   if (apexNotifs.length === 0 && flowNotifs.length === 0) {
     return undefined;
   }
-  const apexErrors = metricNumber(apexNotifs[0]?.metrics, 'ApexErrors') ?? 0;
-  const flowErrors = metricNumber(flowNotifs[0]?.metrics, 'FlowErrors') ?? 0;
+  const apexErrors = getMetricNumber(apexNotifs[0]?.metrics, 'ApexErrors') ?? 0;
+  const flowErrors = getMetricNumber(flowNotifs[0]?.metrics, 'FlowErrors') ?? 0;
   const score = scoreFromErrorCount(apexErrors + flowErrors);
   details.push(t('healthScoreDetailReliability', { apexErrors: apexErrors, flowErrors: flowErrors }));
   return score;
@@ -110,7 +110,7 @@ function computeSecurityScore(notifications: any[], details: string[]): number |
   const auditTrailNotifs = findNotifs(notifications, 'AUDIT_TRAIL');
   // Legacy API calls come from WHAT_WILL_BREAK since it replaced LEGACY_API in the monitoring
   const legacyApiNotifs = [...findNotifs(notifications, 'WHAT_WILL_BREAK'), ...findNotifs(notifications, 'LEGACY_API')].filter(
-    (notif) => metricNumber(notif?.metrics, 'LegacyApiCalls') != null
+    (notif) => getMetricNumber(notif?.metrics, 'LegacyApiCalls') != null
   );
   if (
     healthCheckNotifs.length === 0 &&
@@ -121,23 +121,23 @@ function computeSecurityScore(notifications: any[], details: string[]): number |
     return undefined;
   }
   // Salesforce Security Health Check score is the base when available
-  const healthCheckScore = metricNumber(healthCheckNotifs[0]?.metrics, 'Score');
+  const healthCheckScore = getMetricNumber(healthCheckNotifs[0]?.metrics, 'Score');
   let score = healthCheckScore ?? 100;
   const parts: string[] = [];
   if (healthCheckScore != null) {
     parts.push(t('healthScoreDetailPartHealthCheck', { score: healthCheckScore }));
   }
-  const unsecuredApps = metricNumber(unsecuredAppsNotifs[0]?.metrics, 'UnsecuredConnectedApps');
+  const unsecuredApps = getMetricNumber(unsecuredAppsNotifs[0]?.metrics, 'UnsecuredConnectedApps');
   if (unsecuredApps != null && unsecuredApps > 0) {
     score -= Math.min(20, unsecuredApps * 5);
     parts.push(t('healthScoreDetailPartUnsecuredApps', { nb: unsecuredApps }));
   }
-  const suspectUpdates = metricNumber(auditTrailNotifs[0]?.metrics, 'SuspectMetadataUpdates');
+  const suspectUpdates = getMetricNumber(auditTrailNotifs[0]?.metrics, 'SuspectMetadataUpdates');
   if (suspectUpdates != null && suspectUpdates > 0) {
     score -= Math.min(20, suspectUpdates * 2);
     parts.push(t('healthScoreDetailPartSuspectActions', { nb: suspectUpdates }));
   }
-  const legacyApiCalls = metricNumber(legacyApiNotifs[0]?.metrics, 'LegacyApiCalls');
+  const legacyApiCalls = getMetricNumber(legacyApiNotifs[0]?.metrics, 'LegacyApiCalls');
   if (legacyApiCalls != null && legacyApiCalls > 0) {
     score -= 10;
     parts.push(t('healthScoreDetailPartLegacyApi', { nb: legacyApiCalls }));
@@ -154,8 +154,8 @@ function computeTestsScore(notifications: any[], details: string[]): number | un
     return undefined;
   }
   const metrics = apexTestsNotifs[0]?.metrics || {};
-  const coverage = metricNumber(metrics, 'ApexTestsCodeCoverage');
-  const failingClasses = metricNumber(metrics, 'ApexTestsFailingClasses') ?? 0;
+  const coverage = getMetricNumber(metrics, 'ApexTestsCodeCoverage');
+  const failingClasses = getMetricNumber(metrics, 'ApexTestsFailingClasses') ?? 0;
   let score = 100;
   const parts: string[] = [];
   if (coverage != null) {
@@ -198,7 +198,7 @@ function computeDebtScore(notifications: any[], details: string[]): number | und
       continue;
     }
     found = true;
-    const count = metricNumber(notifs[0]?.metrics, rule.metricKey) ?? 0;
+    const count = getMetricNumber(notifs[0]?.metrics, rule.metricKey) ?? 0;
     if (count > 0) {
       totalPenalty += Math.min(rule.cap, count * rule.factor);
       parts.push(`${count} ${t(rule.labelKey)}`);

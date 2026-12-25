@@ -1056,8 +1056,8 @@
                 d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
             />
         </svg>
-    <a href="#codingAgentGenerateReports" onclick="anchorLink('codingAgentGenerateReports')">codingAgentGenerateReports</a></div><h4>Enable coding agent monitoring reports</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: false</span><br/>
-<span class="description"><p>Set to true to enable coding-agent PPTX report generation in hardis:org:monitor:all. Equivalent to SFDX<em>HARDIS</em>CODING<em>AGENT</em>GENERATE_REPORTS env var.</p>
+    <a href="#codingAgentGenerateReports" onclick="anchorLink('codingAgentGenerateReports')">codingAgentGenerateReports</a></div><h4>Enable weekly PowerPoint monitoring report</h4><span class="badge badge-dark value-type">Type: boolean</span> <span class="badge badge-success default-value">Default: false</span><br/>
+<span class="description"><p>Set to true to generate a PowerPoint report on the weekly runs of hardis:org:monitor:all. No coding agent is used: the configured AI provider, if any, writes the executive summary and the recommendations. Equivalent to SFDX<em>HARDIS</em>CODING<em>AGENT</em>GENERATE_REPORTS env var.</p>
 </span>
         
 
@@ -1091,7 +1091,7 @@
             />
         </svg>
     <a href="#codingAgent" onclick="anchorLink('codingAgent')">codingAgent</a></div><h4>Coding agent</h4><span class="badge badge-dark value-type">Type: enum (of string)</span><br/>
-<span class="description"><p>Coding agent CLI to use for features that invoke coding agents (auto-fix, monitoring reports, etc.). Must be set to enable coding agent features. Locally, agents authenticate via their own login (e.g. claude login); in CI, provide the matching API key env var. Equivalent to SFDX<em>HARDIS</em>CODING_AGENT env var.</p>
+<span class="description"><p>Coding agent CLI to use for features that invoke coding agents (auto-fix of deployment errors). Must be set to enable coding agent features. Locally, agents authenticate via their own login (e.g. claude login); in CI, provide the matching API key env var. Equivalent to SFDX<em>HARDIS</em>CODING_AGENT env var.</p>
 </span><div class="enum-value" id="codingAgent_enum">
             <h4>Must be one of:</h4>
             <ul class="list-group"><li class="list-group-item enum-item">"claude"</li><li class="list-group-item enum-item">"codex-cli"</li><li class="list-group-item enum-item">"gemini-cli"</li><li class="list-group-item enum-item">"copilot-cli"</li></ul>
