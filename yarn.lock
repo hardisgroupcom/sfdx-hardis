@@ -1704,10 +1704,10 @@
     strip-ansi "6.0.1"
     ts-retry-promise "^0.8.1"
 
-"@salesforce/core@9.6.6", "@salesforce/core@^9.1.10", "@salesforce/core@^9.6.0":
-  version "9.6.6"
-  resolved "https://registry.yarnpkg.com/@salesforce/core/-/core-9.6.6.tgz#9e5f81f1289af9ac061b131f8583aceaa30b3072"
-  integrity sha512-sK9cyoiWzAujCZN95EbUmTvNW05cZW6HeOJA+BNUx5J5ilnD8e9AM/LeTiApepcg0PmL7KAzMfHMYGgijsnBYQ==
+"@salesforce/core@9.7.0", "@salesforce/core@^9.1.10", "@salesforce/core@^9.6.0":
+  version "9.7.0"
+  resolved "https://registry.yarnpkg.com/@salesforce/core/-/core-9.7.0.tgz#d8b5fd707733d45d19bc4f4768119906c043479b"
+  integrity sha512-Vk3FzmVnWAX74Nh9F03voGeks/lQlI1SZjlYcgKALeVIo0GO2KYNzLgf3Iz4Y0LK69HiSMDYRxH8Zk+rCvG7jQ==
   dependencies:
     "@jsforce/jsforce-node" "^3.12.0"
     "@salesforce/kit" "^4.0.0"
