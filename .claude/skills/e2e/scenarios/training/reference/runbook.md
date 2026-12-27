@@ -306,7 +306,8 @@ Traps that cost earlier runs time:
   workflows*). No beta override, no trap D1.
 - **The beta on the workstation is `echo y | sf plugins install sfdx-hardis@beta`** (2026-10-07):
   without the `y` the install waits on "isn't signed by Salesforce" and leaves the old version. It
-  follows the `beta` tag; give the user back the release with `sf plugins install sfdx-hardis`.
+  follows the `beta` tag, which stays on the last beta a maintainer approved on npm: ask the user to
+  approve the new one first. Give the user back the release with `sf plugins install sfdx-hardis`.
 - **A deleted fork and a beta override, together** (2026-10-07): `gh repo fork`, click the Actions
   banner over CDP, `reset-fork.sh`, then the `E2E ONLY` image commit on `main` and the three
   `training/start-level-*`, and only then `init`. `init` cuts `integration` from the fork's
@@ -971,7 +972,9 @@ in the course), never yet against real orgs in this shape. What a walk has to re
   2026-09-24 it was built two minutes before the registry served the beta it was meant to install,
   and ran the previous one; the symptom was the four-file marker comment on a job that said `beta`.
   Compare the image push time (Docker Hub tags API, `tag_last_pushed`) with `npm view sfdx-hardis
-  time` for the beta version, and re-run the image job of `deploy.yml` if the image is older.
+  time` for the beta version, and re-run the image job of `deploy.yml` if the image is older. (Betas
+  are now staged on npm and the beta images are built from the package of the run: read the version in
+  the image, see the beta section of the promotion-branches runbook.)
   **Since 2026-10-12 none of this is needed**: the released 8.17.0 names the two files of the lab
   and nothing else, and the whole lab passes on the released image.
 - The GitHub screens of this lab are captured by `capture-web.mjs` as

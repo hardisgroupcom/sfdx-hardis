@@ -22,7 +22,7 @@
 #   SFDX_HARDIS_BRANCH  branch the CI jobs build (default: current branch, must be pushed), or - with
 #   SFDX_HARDIS_IMAGE   the image the CI jobs run in, ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:beta
 #                       for a beta: the jobs run the release the image holds (then the branch defaults to -)
-#   SFDX_HARDIS_VERSION with SFDX_HARDIS_IMAGE, the version the jobs must print (npm view sfdx-hardis@beta version)
+#   SFDX_HARDIS_VERSION with SFDX_HARDIS_IMAGE, the version the jobs must print (the one the image holds, see README.md)
 #   AG_CLI              the sfdx-hardis the run calls on this computer (default: node bin/dev.js of
 #                       this working copy; "sf" for the plugin installed with sf plugins install)
 #   AG_REPO             owner/name to create (default <gh login>/sfdx-hardis-ag-e2e-<n+1>)
@@ -75,7 +75,7 @@ save() {
   printf 'export %s=%q\n' "$1" "$2" >>"$LOGS/run.env"
   export "$1=$2"
 }
-step() { case " $STEPS " in *" $1 "*) return 0 ;; *) return 1 ;; esac }
+step() { case " $STEPS " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 # sf can print a warning before its JSON: parse from the first brace
 json_field() { node -e "const t=require('fs').readFileSync(0,'utf8');try{const j=JSON.parse(t.slice(t.indexOf('{')));const v=($1);process.stdout.write(v===undefined||v===null?'':String(v))}catch(e){}"; }
 # A query the sf CLI answers with nothing (busy machine, network) is tried again before it counts
@@ -83,7 +83,7 @@ soql() {
   local org="$1" out
   for _ in 1 2 3; do
     out=$(sf data query -o "$org" --json -q "$2" 2>/dev/null)
-    if printf '%s' "$out" | grep -q '"status": 0'; then
+    if grep -q '"status": 0' <<<"$out"; then
       printf '%s' "$out"
       return 0
     fi
@@ -146,7 +146,7 @@ write_scratch_def() {
 # alias, label: the org, created as a scratch org when it is not connected; fails below API 68.0
 ensure_org() {
   local alias="$1" label="$2" boot="$LOGS/bootstrap-$2"
-  if ! sf org display -o "$alias" --json 2>/dev/null | grep -q '"connectedStatus": "Connected"\|"status": "Active"'; then
+  if ! grep -q '"connectedStatus": "Connected"\|"status": "Active"' <<<"$(sf org display -o "$alias" --json 2>/dev/null)"; then
     sf org logout -o "$alias" --no-prompt >/dev/null 2>&1
     rm -rf "$boot" && mkdir -p "$boot/config" "$boot/force-app"
     printf '{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"68.0"}\n' >"$boot/sfdx-project.json"

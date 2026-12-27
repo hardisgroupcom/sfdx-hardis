@@ -905,12 +905,18 @@ and skip the link step: W0 then asserts the version the job prints.
 
 ```bash
 export SFDX_HARDIS_BRANCH=- SFDX_HARDIS_IMAGE=ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:beta
-export SFDX_HARDIS_VERSION=8.14.1-beta202610062235.0   # npm view sfdx-hardis@beta version
+export SFDX_HARDIS_VERSION=8.14.1-beta202610062235.0   # the version the image holds, see below
 ```
 
-Read the version the image really holds before trusting it: its config blob carries
-`ARG SFDX_HARDIS_VERSION=...` in its history, and an image built before npm served the beta holds
-the previous one.
+Read the version in the image, not with `npm view sfdx-hardis@beta version`: every version is staged
+on npm, so the `beta` tag stays on the last beta a maintainer approved, while the beta images are
+built from the package of the run and can hold a newer one.
+
+```bash
+docker buildx imagetools inspect "$SFDX_HARDIS_IMAGE" \
+  --format '{{range .Image.History}}{{println .CreatedBy}}{{end}}' \
+  | grep -oE "SFDX_HARDIS_VERSION=[^ ]+" | sort -u
+```
 
 `scripts/ci-workflows-prepare.cjs` changes two things in `check-deploy.yml` and `process-deploy.yml`:
 a step before the sfdx-hardis one clones the branch, builds it and runs `sf plugins link`, so the

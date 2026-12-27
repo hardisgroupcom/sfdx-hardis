@@ -54,21 +54,23 @@ RUN=ag-e2e-1 STEPS="check2 deploy2 assert-deploy2 report" bash .claude/skills/e2
 
 ### Prove a beta
 
-Once the feature is merged and a beta is published, run the CI jobs in the beta image, and this
-computer on `main` (or on the beta plugin):
+Once the feature is merged and the beta images are pushed, run the CI jobs in the beta image, and this
+computer on `main` (or on the beta plugin, once a
+maintainer approved it on npm):
 
 ```sh
 git checkout main && git pull && yarn install
-npm view sfdx-hardis@beta version          # the version the jobs must print
+# the version the jobs must print: the one of the image, npm only shows the last approved beta
+docker buildx imagetools inspect ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:beta \
+  --format '{{range .Image.History}}{{println .CreatedBy}}{{end}}' | grep -oE "SFDX_HARDIS_VERSION=[^ ]+" | sort -u
 SFDX_HARDIS_IMAGE=ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:beta \
 SFDX_HARDIS_VERSION=<that version> \
 bash .claude/skills/e2e/scenarios/agentforce-agents/scripts/ag-e2e.sh
 ```
 
 With `SFDX_HARDIS_IMAGE`, `SFDX_HARDIS_BRANCH` defaults to `-`: the jobs run the release the image
-holds, with no link step, and `CHECK1-VERSION` asserts the version they print. Read the version the
-image really holds before trusting it: an image built before npm served the beta holds the previous
-one (see the beta section of the promotion-branches runbook).
+holds, with no link step, and `CHECK1-VERSION` asserts the version they print. Take the
+version from the image, never from npm (see the beta section of the promotion-branches runbook).
 
 Settings, from the environment, else the `.env` of the working copy: `AG_DEV_ORG`, `AG_INT_ORG`,
 `AG_SCRATCH_RELEASE`, `DEVHUB`, `SFDX_HARDIS_BRANCH`, `SFDX_HARDIS_IMAGE`, `SFDX_HARDIS_VERSION`,
