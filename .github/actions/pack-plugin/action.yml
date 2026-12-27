@@ -1,0 +1,58 @@
+name: Pack sfdx-hardis
+description: Build sfdx-hardis from the checked out sources, pack it, and upload the package as the sfdx-hardis-local artifact
+
+inputs:
+  preid:
+    description: Pre-release identifier (alpha, beta, canary). Empty to keep the version of package.json
+    required: false
+    default: ""
+
+outputs:
+  version:
+    description: Version of the package
+    value: ${{ steps.pack.outputs.version }}
+
+runs:
+  using: composite
+  steps:
+    # No dependency cache: a poisoned cache would end up in the published package
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      with:
+        node-version: 24
+        package-manager-cache: false
+
+    - name: Install dependencies
+      shell: bash
+      run: |
+        yarn config set registry "https://registry.npmjs.org"
+        yarn config set network-timeout 300000
+        yarn install --frozen-lockfile
+
+    - name: Build from sources
+      shell: bash
+      run: yarn compile
+
+    - name: Set the pre-release version
+      if: inputs.preid != ''
+      shell: bash
+      env:
+        PREID: ${{ inputs.preid }}
+      run: |
+        yarn config set version-git-tag false
+        yarn version --prepatch --preid="$PREID$(date '+%Y%m%d%H%M')"
+
+    - name: Pack
+      id: pack
+      shell: bash
+      run: |
+        mkdir -p "$RUNNER_TEMP/pack"
+        npm pack --pack-destination "$RUNNER_TEMP/pack"
+        mv "$RUNNER_TEMP"/pack/*.tgz sfdx-hardis-local.tgz
+        echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+
+    - name: Upload packaged plugin
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: sfdx-hardis-local
+        path: sfdx-hardis-local.tgz
+        if-no-files-found: error

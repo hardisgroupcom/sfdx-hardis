@@ -12,550 +12,99 @@ on:
       - created
 
 jobs:
-  deploy_alpha:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/alpha'
-    name: Deploy alpha
+  # Every channel goes through the same three jobs: build the package, stage it on npm, wait for its approval.
+  # Nothing is public, on npm or in the Docker images, until a maintainer approves the staged version
+  # on npmjs.com with 2FA.
+  package:
+    name: Build npm package
     runs-on: ubuntu-latest
     permissions:
-      id-token: write # Required for OIDC
       contents: read
-    environment:
-      name: release
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 24
-          registry-url: "https://registry.npmjs.org"
-          scope: "nvuillam"
-          package-manager-cache: false
-      - run: yarn config set registry "https://registry.npmjs.org"
-      - run: yarn install --frozen-lockfile && yarn run compile
-      - run: yarn config set version-git-tag false
-      - run: ALPHAID=$(date '+%Y%m%d%H%M') && yarn version --prepatch --preid="alpha$ALPHAID"
-      - run: yarn config set network-timeout 300000
-      - run: npm publish --tag alpha
-
-  push_alpha_to_registry:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/alpha'
-    name: Push alpha Docker image to GitHub Container Registry & Docker Hub
-    needs: deploy_alpha
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-    environment:
-      name: release
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-      # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
-        with:
-          context: .
-          file: Dockerfile
-          platforms: linux/amd64
-          build-args: |
-            SFDX_HARDIS_VERSION=alpha
-            SFDX_CLI_VERSION=latest
-          load: false
-          push: true
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            ghcr.io/hardisgroupcom/sfdx-hardis:alpha
-            docker.io/hardisgroupcom/sfdx-hardis:alpha
-      # - uses: aquasecurity/trivy-action@master
-      #   with:
-      #     image-ref: docker.io/hardisgroupcom/sfdx-hardis:alpha
-      #     format: table
-      #     exit-code: "1"
-      #     vuln-type: os,library
-      #     severity: CRITICAL,HIGH
-
-  push_alpha_to_registry_sfdx_recommended:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/alpha'
-    name: Push alpha Docker image to GitHub Container Registry & Docker Hub (with @salesforce/cli version recommended by hardis)
-    needs: deploy_alpha
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-    environment:
-      name: release
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-      # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
-        with:
-          context: .
-          file: Dockerfile
-          platforms: linux/amd64
-          build-args: |
-            SFDX_HARDIS_VERSION=alpha
-            SFDX_CLI_VERSION=latest
-          load: false
-          push: true
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            ghcr.io/hardisgroupcom/sfdx-hardis:alpha-sfdx-recommended
-            docker.io/hardisgroupcom/sfdx-hardis:alpha-sfdx-recommended
-      # - uses: aquasecurity/trivy-action@master
-      #   with:
-      #     image-ref: docker.io/hardisgroupcom/sfdx-hardis:alpha-sfdx-recommended
-      #     format: table
-      #     exit-code: "1"
-      #     vuln-type: os,library
-      #     severity: CRITICAL,HIGH
-
-  push_alpha_ubuntu_to_registry:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/alpha'
-    name: Push alpha Ubuntu Docker image to GitHub Container Registry & Docker Hub
-    needs: deploy_alpha
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-    environment:
-      name: release
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-      # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
-        with:
-          context: .
-          file: Dockerfile-ubuntu
-          platforms: linux/amd64
-          build-args: |
-            SFDX_HARDIS_VERSION=alpha
-            SFDX_CLI_VERSION=latest
-          load: false
-          push: true
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:alpha
-            docker.io/hardisgroupcom/sfdx-hardis-ubuntu:alpha
-      # - uses: aquasecurity/trivy-action@master
-      #   with:
-      #     image-ref: docker.io/hardisgroupcom/sfdx-hardis-ubuntu:alpha
-      #     format: table
-      #     exit-code: "1"
-      #     vuln-type: os,library
-      #     severity: CRITICAL,HIGH
-
-  push_alpha_ubuntu_to_registry_sfdx_recommended:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/alpha'
-    name: Push alpha Ubuntu Docker image to GitHub Container Registry & Docker Hub (with @salesforce/cli version recommended by hardis)
-    needs: deploy_alpha
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-    environment:
-      name: release
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-      # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
-        with:
-          context: .
-          file: Dockerfile-ubuntu
-          platforms: linux/amd64
-          build-args: |
-            SFDX_HARDIS_VERSION=alpha
-            SFDX_CLI_VERSION=latest
-          load: false
-          push: true
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:alpha-sfdx-recommended
-            docker.io/hardisgroupcom/sfdx-hardis-ubuntu:alpha-sfdx-recommended
-      # - uses: aquasecurity/trivy-action@master
-      #   with:
-      #     image-ref: docker.io/hardisgroupcom/sfdx-hardis-ubuntu:alpha-sfdx-recommended
-      #     format: table
-      #     exit-code: "1"
-      #     vuln-type: os,library
-      #     severity: CRITICAL,HIGH
-
-  push_alpha_with_agents_to_registry:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/alpha'
-    name: Push alpha Docker image with agents to GitHub Container Registry & Docker Hub
-    needs: deploy_alpha
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-    environment:
-      name: release
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-      # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
-        with:
-          context: .
-          file: Dockerfile
-          platforms: linux/amd64
-          build-args: |
-            SFDX_HARDIS_VERSION=alpha
-            SFDX_CLI_VERSION=latest
-            INSTALL_AGENTS=true
-          load: false
-          push: true
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            ghcr.io/hardisgroupcom/sfdx-hardis-with-agents:alpha
-            docker.io/hardisgroupcom/sfdx-hardis-with-agents:alpha
-
-  push_alpha_ubuntu_with_agents_to_registry:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/alpha'
-    name: Push alpha Ubuntu Docker image with agents to GitHub Container Registry & Docker Hub
-    needs: deploy_alpha
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-    environment:
-      name: release
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-      # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
-        with:
-          context: .
-          file: Dockerfile-ubuntu
-          platforms: linux/amd64
-          build-args: |
-            SFDX_HARDIS_VERSION=alpha
-            SFDX_CLI_VERSION=latest
-            INSTALL_AGENTS=true
-          load: false
-          push: true
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu-with-agents:alpha
-            docker.io/hardisgroupcom/sfdx-hardis-ubuntu-with-agents:alpha
-
-  deploy_canary:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/canary'
-    name: Deploy canary
-    runs-on: ubuntu-latest
-    permissions:
-      id-token: write # Required for OIDC
-      contents: read
-    environment:
-      name: canary
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 24
-          registry-url: "https://registry.npmjs.org"
-          scope: "nvuillam"
-          package-manager-cache: false
-      - run: yarn config set registry "https://registry.npmjs.org"
-      - run: yarn install --frozen-lockfile
-      - run: yarn config set version-git-tag false && yarn tsc -b
-      - run: CANARYID=$(date '+%Y%m%d%H%M') && yarn version --prepatch --preid="canary$CANARYID"
-      - run: yarn config set network-timeout 300000 && npm publish --tag canary
-
-  push_canary_to_registry:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/canary'
-    name: Push canary Docker image to GitHub Container Registry & Docker Hub
-    needs: deploy_canary
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-    environment:
-      name: canary
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-      # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
-        with:
-          context: .
-          file: Dockerfile
-          platforms: linux/amd64
-          build-args: |
-            SFDX_HARDIS_VERSION=canary
-            SFDX_CLI_VERSION=latest
-          load: false
-          push: true
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            ghcr.io/hardisgroupcom/sfdx-hardis:canary
-            docker.io/hardisgroupcom/sfdx-hardis:canary
-      # - uses: aquasecurity/trivy-action@master
-      #   with:
-      #     image-ref: docker.io/hardisgroupcom/sfdx-hardis:canary
-      #     format: table
-      #     exit-code: "1"
-      #     vuln-type: os,library
-      #     severity: CRITICAL,HIGH
-
-  push_canary_ubuntu_to_registry:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/canary'
-    name: Push canary Ubuntu Docker image to GitHub Container Registry & Docker Hub
-    needs: deploy_canary
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-    environment:
-      name: canary
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-      # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
-        with:
-          context: .
-          file: Dockerfile-ubuntu
-          platforms: linux/amd64
-          build-args: |
-            SFDX_HARDIS_VERSION=canary
-            SFDX_CLI_VERSION=latest
-          load: false
-          push: true
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:canary
-            docker.io/hardisgroupcom/sfdx-hardis-ubuntu:canary
-      # - uses: aquasecurity/trivy-action@master
-      #   with:
-      #     image-ref: docker.io/hardisgroupcom/sfdx-hardis-ubuntu:canary
-      #     format: table
-      #     exit-code: "1"
-      #     vuln-type: os,library
-      #     severity: CRITICAL,HIGH
-
-  push_canary_with_agents_to_registry:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/canary'
-    name: Push canary Docker image with agents to GitHub Container Registry & Docker Hub
-    needs: deploy_canary
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-    environment:
-      name: canary
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-      # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
-        with:
-          context: .
-          file: Dockerfile
-          platforms: linux/amd64
-          build-args: |
-            SFDX_HARDIS_VERSION=canary
-            SFDX_CLI_VERSION=latest
-            INSTALL_AGENTS=true
-          load: false
-          push: true
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            ghcr.io/hardisgroupcom/sfdx-hardis-with-agents:canary
-            docker.io/hardisgroupcom/sfdx-hardis-with-agents:canary
-
-  push_canary_ubuntu_with_agents_to_registry:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/canary'
-    name: Push canary Ubuntu Docker image with agents to GitHub Container Registry & Docker Hub
-    needs: deploy_canary
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-    environment:
-      name: canary
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-      # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
-        with:
-          context: .
-          file: Dockerfile-ubuntu
-          platforms: linux/amd64
-          build-args: |
-            SFDX_HARDIS_VERSION=canary
-            SFDX_CLI_VERSION=latest
-            INSTALL_AGENTS=true
-          load: false
-          push: true
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu-with-agents:canary
-            docker.io/hardisgroupcom/sfdx-hardis-ubuntu-with-agents:canary
-
-  deploy_beta:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    name: Deploy beta
-    runs-on: ubuntu-latest
-    permissions:
-      id-token: write # Required for OIDC
-      contents: read
-    environment:
-      name: release
     outputs:
-      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.channel.outputs.tag }}
+      version: ${{ steps.pack.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Select the npm tag
+        id: channel
+        run: |
+          case "$GITHUB_EVENT_NAME:$GITHUB_REF_NAME" in
+            release:*) TAG=latest PREID= ;;
+            push:main) TAG=beta PREID=beta ;;
+            push:alpha | push:canary) TAG="$GITHUB_REF_NAME" PREID="$GITHUB_REF_NAME" ;;
+            *) echo "No npm tag for $GITHUB_EVENT_NAME on $GITHUB_REF_NAME" && exit 1 ;;
+          esac
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "preid=$PREID" >> "$GITHUB_OUTPUT"
+      - id: pack
+        uses: ./.github/actions/pack-plugin # zizmor: ignore[self-repository] actionlint does not know the $/ syntax yet
+        with:
+          preid: ${{ steps.channel.outputs.preid }}
+
+  # The only job allowed to authenticate to npm. It has no checkout and installs no dependency,
+  # so no code of a dependency ever runs next to the OIDC token.
+  # The npm trusted publisher is bound to this workflow file and to the release environment,
+  # and only allows npm stage publish.
+  stage_npm:
+    name: Stage npm package
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write # Required for OIDC
+    environment:
+      name: release
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: sfdx-hardis-local
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
+          check-latest: true # npm stage needs npm 11.15.0 or later
           registry-url: "https://registry.npmjs.org"
-          scope: "nvuillam"
           package-manager-cache: false
-      - run: yarn config set registry "https://registry.npmjs.org"
-      - run: yarn install --frozen-lockfile
-      - run: yarn config set version-git-tag false && yarn tsc -b
-      - run: BETAID=$(date '+%Y%m%d%H%M') && yarn version --prepatch --preid="beta$BETAID"
-      - id: version
-        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
-      - run: yarn config set network-timeout 300000 && npm publish --tag beta
-      # The image jobs below install the version this job published, by number
-      # rather than by dist-tag, and the registry can take several minutes to
-      # serve a version npm publish has already acknowledged: on 2026-09-24 the
-      # beta images were built with the previous beta, two minutes before the new
-      # one became visible. Wait until the exact version is served, and print the
-      # registry's own answer on the last attempt so a failure says why.
+      - name: Stage the package
+        env:
+          TAG: ${{ needs.package.outputs.tag }}
+        # No --tag for a release: npm then refuses to move latest back to a version lower than the published one
+        run: |
+          if [ "$TAG" = "latest" ]; then
+            npm stage publish ./sfdx-hardis-local.tgz
+          else
+            npm stage publish ./sfdx-hardis-local.tgz --tag "$TAG"
+          fi
+      - name: Explain how to approve the version
+        env:
+          TAG: ${{ needs.package.outputs.tag }}
+          VERSION: ${{ needs.package.outputs.version }}
+        run: |
+          INTEGRITY="sha512-$(openssl dgst -sha512 -binary sfdx-hardis-local.tgz | base64 -w 0)"
+          {
+            echo "## sfdx-hardis@$VERSION is staged on npm with the tag $TAG"
+            echo ""
+            echo "It is not public yet. A maintainer must approve it with 2FA, in **Staged Packages** on npmjs.com or with \`npm stage approve <stage-id>\`."
+            echo ""
+            echo "- Integrity of the package built by this run: \`$INTEGRITY\`"
+            echo "- Approve only the newest version of a tag, and reject the older ones."
+            echo "- Approve it on npm first, then approve the next job of this run: the Docker images install it from npm."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  # The Docker images install the version from npm, by number, so an image never carries the previous
+  # version under the new tag. Start this job (release environment) once the staged
+  # version is approved on npm: the registry can still take several minutes to serve it.
+  wait_npm_approval:
+    name: Wait for the approved npm version
+    needs: [package, stage_npm]
+    runs-on: ubuntu-latest
+    permissions: {}
+    environment:
+      name: release
+    steps:
       - name: Wait until the registry serves the published version
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.package.outputs.version }}
         run: |
           for i in $(seq 1 120); do
             SERVED=$(npm view "sfdx-hardis@$VERSION" version 2>/dev/null || true)
@@ -567,19 +116,29 @@ jobs:
             sleep 10
           done
           npm view "sfdx-hardis@$VERSION" version || true
-          echo "The registry never served sfdx-hardis@$VERSION"
+          echo "The registry never served sfdx-hardis@$VERSION: approve it on npm, then run this job again"
           exit 1
 
-  push_beta_to_registry:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    name: Push Beta Docker image to GitHub Container Registry & Docker Hub
-    needs: deploy_beta
+  # One image per line. The -sfdx-recommended tags are for the @salesforce/cli version recommended
+  # by sfdx-hardis, which is the latest one today.
+  push_images:
+    name: Push ${{ matrix.image }}:${{ needs.package.outputs.tag }}${{ matrix.suffix }}
+    needs: [package, wait_npm_approval]
     runs-on: ubuntu-latest
     permissions:
       packages: write
-      security-events: write
     environment:
       name: release
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { image: sfdx-hardis, file: Dockerfile }
+          - { image: sfdx-hardis, file: Dockerfile, suffix: -sfdx-recommended }
+          - { image: sfdx-hardis-with-agents, file: Dockerfile, agents: true }
+          - { image: sfdx-hardis-ubuntu, file: Dockerfile-ubuntu }
+          - { image: sfdx-hardis-ubuntu, file: Dockerfile-ubuntu, suffix: -sfdx-recommended }
+          - { image: sfdx-hardis-ubuntu-with-agents, file: Dockerfile-ubuntu, agents: true }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -599,731 +158,19 @@ jobs:
       - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
         with:
           context: .
-          file: Dockerfile
+          file: ${{ matrix.file }}
           platforms: linux/amd64
           build-args: |
-            SFDX_HARDIS_VERSION=${{ needs.deploy_beta.outputs.version }}
+            SFDX_HARDIS_VERSION=${{ needs.package.outputs.version }}
             SFDX_CLI_VERSION=latest
+            INSTALL_AGENTS=${{ matrix.agents || false }}
           load: false
           push: true
           secrets: |
             GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
+          # A release also gets its version number as a tag (empty lines are ignored)
           tags: |
-            ghcr.io/hardisgroupcom/sfdx-hardis:beta
-            docker.io/hardisgroupcom/sfdx-hardis:beta
-      # - uses: aquasecurity/trivy-action@master
-      #   with:
-      #     image-ref: ghcr.io/hardisgroupcom/sfdx-hardis:beta
-      #     format: table
-      #     output: sfdx-hardis-trivy-image-beta-results.txt
-      #     exit-code: "1"
-      #     vuln-type: os,library
-      #     severity: CRITICAL,HIGH
-      # - uses: aquasecurity/trivy-action@master
-      #   if: always()
-      #   with:
-      #     image-ref: ghcr.io/hardisgroupcom/sfdx-hardis:beta
-      #     format: sarif
-      #     output: sfdx-hardis-trivy-image-beta-results.sarif
-      #     vuln-type: os,library
-      #     severity: CRITICAL,HIGH
-      # - uses: aquasecurity/trivy-action@master
-      #   if: always()
-      #   with:
-      #     image-ref: ghcr.io/hardisgroupcom/sfdx-hardis:beta
-      #     format: cyclonedx
-      #     output: sfdx-hardis-image-sbom-beta.cyclonedx.json
-      #     scan-type: image
-      # - uses: aquasecurity/trivy-action@master
-      #   if: always()
-      #   with:
-      #     image-ref: ghcr.io/hardisgroupcom/sfdx-hardis:beta
-      #     format: spdx-json
-      #     output: sfdx-hardis-image-sbom-beta.spdx.json
-      #     scan-type: image
-      # - uses: github/codeql-action/upload-sarif@v3
-      #   if: always()
-      #   with:
-      #     sarif_file: sfdx-hardis-trivy-image-beta-results.sarif
-      #     category: trivy
-      # - uses: actions/upload-artifact@v4
-      #   if: always()
-      #   with:
-      #     name: security-and-sbom-documents
-      #     path: |
-      #       sfdx-hardis-image-sbom-beta.cyclonedx.json
-      #       sfdx-hardis-image-sbom-beta.spdx.json
-      #       sfdx-hardis-trivy-image-beta-results.txt
-      #       sfdx-hardis-trivy-image-beta-results.sarif
-
-  push_beta_to_registry_sfdx_recommended:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    name: Push Beta Docker image to GitHub Container Registry & Docker Hub (with @salesforce/cli version recommended by hardis)
-    needs: deploy_beta
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-    environment:
-      name: release
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-      # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
-        with:
-          context: .
-          file: Dockerfile
-          platforms: linux/amd64
-          build-args: |
-            SFDX_HARDIS_VERSION=${{ needs.deploy_beta.outputs.version }}
-            SFDX_CLI_VERSION=latest
-          load: false
-          push: true
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            ghcr.io/hardisgroupcom/sfdx-hardis:beta-sfdx-recommended
-            docker.io/hardisgroupcom/sfdx-hardis:beta-sfdx-recommended
-      # - uses: aquasecurity/trivy-action@master
-      #   with:
-      #     image-ref: docker.io/hardisgroupcom/sfdx-hardis:beta-sfdx-recommended
-      #     format: table
-      #     exit-code: "1"
-      #     vuln-type: os,library
-      #     severity: CRITICAL,HIGH
-
-  push_beta_ubuntu_to_registry:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    name: Push Beta Ubuntu Docker image to GitHub Container Registry & Docker Hub
-    needs: deploy_beta
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-      security-events: write
-    environment:
-      name: release
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-      # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
-        with:
-          context: .
-          file: Dockerfile-ubuntu
-          platforms: linux/amd64
-          build-args: |
-            SFDX_HARDIS_VERSION=${{ needs.deploy_beta.outputs.version }}
-            SFDX_CLI_VERSION=latest
-          load: false
-          push: true
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:beta
-            docker.io/hardisgroupcom/sfdx-hardis-ubuntu:beta
-      # - uses: aquasecurity/trivy-action@master
-      #   with:
-      #     image-ref: ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:beta
-      #     format: table
-      #     output: sfdx-hardis-ubuntu-trivy-image-beta-results.txt
-      #     exit-code: "1"
-      #     vuln-type: os,library
-      #     severity: CRITICAL,HIGH
-      # - uses: aquasecurity/trivy-action@master
-      #   if: always()
-      #   with:
-      #     image-ref: ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:beta
-      #     format: sarif
-      #     output: sfdx-hardis-ubuntu-trivy-image-beta-results.sarif
-      #     vuln-type: os,library
-      #     severity: CRITICAL,HIGH
-      # - uses: aquasecurity/trivy-action@master
-      #   if: always()
-      #   with:
-      #     image-ref: ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:beta
-      #     format: cyclonedx
-      #     output: sfdx-hardis-ubuntu-image-sbom-beta.cyclonedx.json
-      #     scan-type: image
-      # - uses: aquasecurity/trivy-action@master
-      #   if: always()
-      #   with:
-      #     image-ref: ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:beta
-      #     format: spdx-json
-      #     output: sfdx-hardis-ubuntu-image-sbom-beta.spdx.json
-      #     scan-type: image
-      # - uses: github/codeql-action/upload-sarif@v3
-      #   if: always()
-      #   with:
-      #     sarif_file: sfdx-hardis-ubuntu-trivy-image-beta-results.sarif
-      #     category: trivy-ubuntu
-      # - uses: actions/upload-artifact@v4
-      #   if: always()
-      #   with:
-      #     name: security-and-sbom-documents-ubuntu
-      #     path: |
-      #       sfdx-hardis-ubuntu-image-sbom-beta.cyclonedx.json
-      #       sfdx-hardis-ubuntu-image-sbom-beta.spdx.json
-      #       sfdx-hardis-ubuntu-trivy-image-beta-results.txt
-      #       sfdx-hardis-ubuntu-trivy-image-beta-results.sarif
-
-  push_beta_ubuntu_to_registry_sfdx_recommended:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    name: Push Beta Ubuntu Docker image to GitHub Container Registry & Docker Hub (with @salesforce/cli version recommended by hardis)
-    needs: deploy_beta
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-    environment:
-      name: release
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-      # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
-        with:
-          context: .
-          file: Dockerfile-ubuntu
-          platforms: linux/amd64
-          build-args: |
-            SFDX_HARDIS_VERSION=${{ needs.deploy_beta.outputs.version }}
-            SFDX_CLI_VERSION=latest
-          load: false
-          push: true
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:beta-sfdx-recommended
-            docker.io/hardisgroupcom/sfdx-hardis-ubuntu:beta-sfdx-recommended
-      # - uses: aquasecurity/trivy-action@master
-      #   with:
-      #     image-ref: docker.io/hardisgroupcom/sfdx-hardis-ubuntu:beta-sfdx-recommended
-      #     format: table
-      #     exit-code: "1"
-      #     vuln-type: os,library
-      #     severity: CRITICAL,HIGH
-
-  push_beta_with_agents_to_registry:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    name: Push Beta Docker image with agents to GitHub Container Registry & Docker Hub
-    needs: deploy_beta
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-    environment:
-      name: release
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-      # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
-        with:
-          context: .
-          file: Dockerfile
-          platforms: linux/amd64
-          build-args: |
-            SFDX_HARDIS_VERSION=${{ needs.deploy_beta.outputs.version }}
-            SFDX_CLI_VERSION=latest
-            INSTALL_AGENTS=true
-          load: false
-          push: true
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            ghcr.io/hardisgroupcom/sfdx-hardis-with-agents:beta
-            docker.io/hardisgroupcom/sfdx-hardis-with-agents:beta
-
-  push_beta_ubuntu_with_agents_to_registry:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    name: Push Beta Ubuntu Docker image with agents to GitHub Container Registry & Docker Hub
-    needs: deploy_beta
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-    environment:
-      name: release
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-      # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
-        with:
-          context: .
-          file: Dockerfile-ubuntu
-          platforms: linux/amd64
-          build-args: |
-            SFDX_HARDIS_VERSION=${{ needs.deploy_beta.outputs.version }}
-            SFDX_CLI_VERSION=latest
-            INSTALL_AGENTS=true
-          load: false
-          push: true
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu-with-agents:beta
-            docker.io/hardisgroupcom/sfdx-hardis-ubuntu-with-agents:beta
-
-  deploy_release:
-    if: github.event_name == 'release'
-    name: Deploy release
-    runs-on: ubuntu-latest
-    permissions:
-      id-token: write # Required for OIDC
-      contents: read
-    environment:
-      name: release
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 24
-          registry-url: "https://registry.npmjs.org"
-          scope: "nvuillam"
-          package-manager-cache: false
-      - run: yarn config set registry "https://registry.npmjs.org"
-      - run: yarn install --frozen-lockfile
-      - id: version
-        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
-      - run: yarn config set network-timeout 300000 && npm publish
-      # Same race as the beta: the release images install the version by number
-      # and wait for the registry to serve it, so a `latest` image never carries
-      # the previous release under the new tag.
-      - name: Wait until the registry serves the published version
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          for i in $(seq 1 120); do
-            SERVED=$(npm view "sfdx-hardis@$VERSION" version 2>/dev/null || true)
-            if [ "$SERVED" = "$VERSION" ]; then
-              echo "sfdx-hardis@$VERSION is on the registry"
-              exit 0
-            fi
-            echo "the registry does not serve $VERSION yet ($i/120)"
-            sleep 10
-          done
-          npm view "sfdx-hardis@$VERSION" version || true
-          echo "The registry never served sfdx-hardis@$VERSION"
-          exit 1
-
-  push_release_to_registry:
-    if: github.event_name == 'release'
-    name: Push Docker image to GitHub Container Registry & Docker Hub
-    needs: deploy_release
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-      security-events: write
-    environment:
-      name: release
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-      # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
-        with:
-          context: .
-          file: Dockerfile
-          platforms: linux/amd64
-          build-args: |
-            SFDX_HARDIS_VERSION=${{ needs.deploy_release.outputs.version }}
-            SFDX_CLI_VERSION=latest
-          load: false
-          push: true
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            ghcr.io/hardisgroupcom/sfdx-hardis:${{ github.event.release.tag_name }}
-            ghcr.io/hardisgroupcom/sfdx-hardis:latest
-            docker.io/hardisgroupcom/sfdx-hardis:latest
-            docker.io/hardisgroupcom/sfdx-hardis:${{ github.event.release.tag_name }}
-      # - uses: aquasecurity/trivy-action@master
-      #   with:
-      #     image-ref: ghcr.io/hardisgroupcom/sfdx-hardis:${{ github.event.release.tag_name }}
-      #     format: table
-      #     output: sfdx-hardis-trivy-image-${{ github.event.release.tag_name }}-results.txt
-      #     exit-code: "1"
-      #     vuln-type: os,library
-      #     severity: CRITICAL,HIGH
-      # - uses: aquasecurity/trivy-action@master
-      #   if: always()
-      #   with:
-      #     image-ref: ghcr.io/hardisgroupcom/sfdx-hardis:${{ github.event.release.tag_name }}
-      #     format: sarif
-      #     output: sfdx-hardis-trivy-image-${{ github.event.release.tag_name }}-results.sarif
-      #     vuln-type: os,library
-      #     severity: CRITICAL,HIGH
-      # - uses: aquasecurity/trivy-action@master
-      #   if: always()
-      #   with:
-      #     image-ref: ghcr.io/hardisgroupcom/sfdx-hardis:${{ github.event.release.tag_name }}
-      #     format: cyclonedx
-      #     output: sfdx-hardis-image-sbom-${{ github.event.release.tag_name }}.cyclonedx.json
-      #     scan-type: image
-      # - uses: aquasecurity/trivy-action@master
-      #   if: always()
-      #   with:
-      #     image-ref: ghcr.io/hardisgroupcom/sfdx-hardis:${{ github.event.release.tag_name }}
-      #     format: spdx-json
-      #     output: sfdx-hardis-image-sbom-${{ github.event.release.tag_name }}.spdx.json
-      #     scan-type: image
-      # - uses: github/codeql-action/upload-sarif@v3
-      #   if: always()
-      #   with:
-      #     sarif_file: sfdx-hardis-trivy-image-${{ github.event.release.tag_name }}-results.sarif
-      #     category: trivy
-      # - uses: actions/upload-artifact@v4
-      #   if: always()
-      #   with:
-      #     name: security-and-sbom-documents
-      #     path: |
-      #       sfdx-hardis-image-sbom-${{ github.event.release.tag_name }}.cyclonedx.json
-      #       sfdx-hardis-image-sbom-${{ github.event.release.tag_name }}.spdx.json
-      #       sfdx-hardis-trivy-image-${{ github.event.release.tag_name }}-results.txt
-      #       sfdx-hardis-trivy-image-${{ github.event.release.tag_name }}-results.sarif
-
-  push_release_to_registry_sfdx_recommended:
-    if: github.event_name == 'release'
-    name: Push Docker image to GitHub Container Registry & Docker Hub (with @salesforce/cli version recommended by hardis)
-    needs: deploy_release
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-    environment:
-      name: release
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-      # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
-        with:
-          context: .
-          file: Dockerfile
-          platforms: linux/amd64
-          build-args: |
-            SFDX_HARDIS_VERSION=${{ needs.deploy_release.outputs.version }}
-            SFDX_CLI_VERSION=latest
-          load: false
-          push: true
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            ghcr.io/hardisgroupcom/sfdx-hardis:latest-sfdx-recommended
-            docker.io/hardisgroupcom/sfdx-hardis:latest-sfdx-recommended
-      # - uses: aquasecurity/trivy-action@master
-      #   with:
-      #     image-ref: docker.io/hardisgroupcom/sfdx-hardis:latest-sfdx-recommended
-      #     format: table
-      #     exit-code: "1"
-      #     vuln-type: os,library
-      #     severity: CRITICAL,HIGH
-
-  push_release_ubuntu_to_registry:
-    if: github.event_name == 'release'
-    name: Push Ubuntu Docker image to GitHub Container Registry & Docker Hub
-    needs: deploy_release
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-      security-events: write
-    environment:
-      name: release
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-      # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
-        with:
-          context: .
-          file: Dockerfile-ubuntu
-          platforms: linux/amd64
-          build-args: |
-            SFDX_HARDIS_VERSION=${{ needs.deploy_release.outputs.version }}
-            SFDX_CLI_VERSION=latest
-          load: false
-          push: true
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:${{ github.event.release.tag_name }}
-            ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:latest
-            docker.io/hardisgroupcom/sfdx-hardis-ubuntu:latest
-            docker.io/hardisgroupcom/sfdx-hardis-ubuntu:${{ github.event.release.tag_name }}
-      # - uses: aquasecurity/trivy-action@master
-      #   with:
-      #     image-ref: ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:${{ github.event.release.tag_name }}
-      #     format: table
-      #     output: sfdx-hardis-ubuntu-trivy-image-${{ github.event.release.tag_name }}-results.txt
-      #     exit-code: "1"
-      #     vuln-type: os,library
-      #     severity: CRITICAL,HIGH
-      # - uses: aquasecurity/trivy-action@master
-      #   if: always()
-      #   with:
-      #     image-ref: ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:${{ github.event.release.tag_name }}
-      #     format: sarif
-      #     output: sfdx-hardis-ubuntu-trivy-image-${{ github.event.release.tag_name }}-results.sarif
-      #     vuln-type: os,library
-      #     severity: CRITICAL,HIGH
-      # - uses: aquasecurity/trivy-action@master
-      #   if: always()
-      #   with:
-      #     image-ref: ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:${{ github.event.release.tag_name }}
-      #     format: cyclonedx
-      #     output: sfdx-hardis-ubuntu-image-sbom-${{ github.event.release.tag_name }}.cyclonedx.json
-      #     scan-type: image
-      # - uses: aquasecurity/trivy-action@master
-      #   if: always()
-      #   with:
-      #     image-ref: ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:${{ github.event.release.tag_name }}
-      #     format: spdx-json
-      #     output: sfdx-hardis-ubuntu-image-sbom-${{ github.event.release.tag_name }}.spdx.json
-      #     scan-type: image
-      # - uses: github/codeql-action/upload-sarif@v3
-      #   if: always()
-      #   with:
-      #     sarif_file: sfdx-hardis-ubuntu-trivy-image-${{ github.event.release.tag_name }}-results.sarif
-      #     category: trivy-ubuntu
-      # - uses: actions/upload-artifact@v4
-      #   if: always()
-      #   with:
-      #     name: security-and-sbom-documents-ubuntu
-      #     path: |
-      #       sfdx-hardis-ubuntu-image-sbom-${{ github.event.release.tag_name }}.cyclonedx.json
-      #       sfdx-hardis-ubuntu-image-sbom-${{ github.event.release.tag_name }}.spdx.json
-      #       sfdx-hardis-ubuntu-trivy-image-${{ github.event.release.tag_name }}-results.txt
-      #       sfdx-hardis-ubuntu-trivy-image-${{ github.event.release.tag_name }}-results.sarif
-
-  push_release_ubuntu_to_registry_sfdx_recommended:
-    if: github.event_name == 'release'
-    name: Push Ubuntu Docker image to GitHub Container Registry & Docker Hub (with @salesforce/cli version recommended by hardis)
-    needs: deploy_release
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-    environment:
-      name: release
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-      # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
-        with:
-          context: .
-          file: Dockerfile-ubuntu
-          platforms: linux/amd64
-          build-args: |
-            SFDX_HARDIS_VERSION=${{ needs.deploy_release.outputs.version }}
-            SFDX_CLI_VERSION=latest
-          load: false
-          push: true
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:latest-sfdx-recommended
-            docker.io/hardisgroupcom/sfdx-hardis-ubuntu:latest-sfdx-recommended
-      # - uses: aquasecurity/trivy-action@master
-      #   with:
-      #     image-ref: docker.io/hardisgroupcom/sfdx-hardis-ubuntu:latest-sfdx-recommended
-      #     format: table
-      #     exit-code: "1"
-      #     vuln-type: os,library
-      #     severity: CRITICAL,HIGH
-
-  push_release_with_agents_to_registry:
-    if: github.event_name == 'release'
-    name: Push Docker image with agents to GitHub Container Registry & Docker Hub
-    needs: deploy_release
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-    environment:
-      name: release
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-      # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
-        with:
-          context: .
-          file: Dockerfile
-          platforms: linux/amd64
-          build-args: |
-            SFDX_HARDIS_VERSION=${{ needs.deploy_release.outputs.version }}
-            SFDX_CLI_VERSION=latest
-            INSTALL_AGENTS=true
-          load: false
-          push: true
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            ghcr.io/hardisgroupcom/sfdx-hardis-with-agents:${{ github.event.release.tag_name }}
-            ghcr.io/hardisgroupcom/sfdx-hardis-with-agents:latest
-            docker.io/hardisgroupcom/sfdx-hardis-with-agents:latest
-            docker.io/hardisgroupcom/sfdx-hardis-with-agents:${{ github.event.release.tag_name }}
-
-  push_release_ubuntu_with_agents_to_registry:
-    if: github.event_name == 'release'
-    name: Push Ubuntu Docker image with agents to GitHub Container Registry & Docker Hub
-    needs: deploy_release
-    runs-on: ubuntu-latest
-    permissions:
-      packages: write
-    environment:
-      name: release
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
-      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-      # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
-      - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.repository_owner }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - uses: docker/build-push-action@10e90e3645eae34f1e60eeb005ba3a3d33f178e8 # v6.19.2
-        with:
-          context: .
-          file: Dockerfile-ubuntu
-          platforms: linux/amd64
-          build-args: |
-            SFDX_HARDIS_VERSION=${{ needs.deploy_release.outputs.version }}
-            SFDX_CLI_VERSION=latest
-            INSTALL_AGENTS=true
-          load: false
-          push: true
-          secrets: |
-            GITHUB_TOKEN=${{ secrets.GITHUB_TOKEN }}
-          tags: |
-            ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu-with-agents:${{ github.event.release.tag_name }}
-            ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu-with-agents:latest
-            docker.io/hardisgroupcom/sfdx-hardis-ubuntu-with-agents:latest
-            docker.io/hardisgroupcom/sfdx-hardis-ubuntu-with-agents:${{ github.event.release.tag_name }}
+            ghcr.io/hardisgroupcom/${{ matrix.image }}:${{ needs.package.outputs.tag }}${{ matrix.suffix }}
+            docker.io/hardisgroupcom/${{ matrix.image }}:${{ needs.package.outputs.tag }}${{ matrix.suffix }}
+            ${{ github.event_name == 'release' && !matrix.suffix && format('ghcr.io/hardisgroupcom/{0}:{1}', matrix.image, github.event.release.tag_name) || '' }}
+            ${{ github.event_name == 'release' && !matrix.suffix && format('docker.io/hardisgroupcom/{0}:{1}', matrix.image, github.event.release.tag_name) || '' }}

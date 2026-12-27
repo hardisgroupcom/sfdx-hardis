@@ -2,20 +2,40 @@
 
 ## [beta] (main)
 
+### New commands
+
 - New [hardis:project:audit:profile-references](https://sfdx-hardis.cloudity.com/hardis/project/audit/profile-references/): lists what your Profiles refer to that an org does not have, so you know what to remove before deploying them.
+
+### CI/CD pipeline
+
 - [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/):
   - The beta auto-fix of deployment errors by a coding agent (`codingAgentAutoFix`) is [removed](https://sfdx-hardis.cloudity.com/salesforce-deployment-agent-autofix/), so your CI/CD jobs are easier to secure. The tips in the Pull Request comments do not change.
   - Items listed in [package-deploy-on-change-only.xml](https://sfdx-hardis.cloudity.com/salesforce-devops-config-overwrite/#package-deploy-on-change-onlyxml) are deployed only when they differ from the target org (`packageDeployOnChange.xml` is still read, but Profiles are now refused in it).
   - The deployment components report (CSV and Excel) gives the reason and the tip of each failed component.
+- A `package.xml` that lists the same metadata type in several `<types>` blocks is now read entirely: only one of the blocks was used, so the items of the other ones were ignored, or lost when filtering the file.
+- Communication subscription, engagement channel type, scheduling policy and CRM Analytics Data Cloud field metadata types are now recognized.
+
+### Org monitoring
+
 - [hardis:org:monitor:backup](https://sfdx-hardis.cloudity.com/hardis/org/monitor/backup/):
   - The backup [warns](https://sfdx-hardis.cloudity.com/salesforce-monitoring-metadata-backup/#incomplete-list-of-the-org) when metadata types that the org still has are missing from its list, instead of skipping them silently (#2392).
   - New `monitoringBackupCommandsPostRetrieve` property to run your own commands on the retrieved files before the changes are listed and notified (#2607).
   - Metadata types are less likely to be missing from the list of the org, which is now read with 20 requests at a time (`SF_LIST_METADATA_BATCH_SIZE` to change it). Deployments that list the target org use it too (#2392).
 - [hardis:org:monitor:all](https://sfdx-hardis.cloudity.com/hardis/org/monitor/all/): the weekly PowerPoint report is now attached to the summary email. It no longer runs a coding agent, and uses the configured AI provider only to write the executive summary and the recommendations.
+
+### Other commands
+
 - [hardis:scratch:create](https://sfdx-hardis.cloudity.com/hardis/scratch/create/): scratch org features that the Salesforce CLI does not list, such as `Pardot` or `CustomerCommunityPlus`, now only log a warning instead of stopping the creation, like `sf org create scratch` (#2636).
+
+### Integrations
+
 - [Jira](https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-jira/#jira-deployments): optional setting in the GitHub and GitLab CI/CD templates to show deployments in the Deployments view of Jira Cloud (#2574).
-- A `package.xml` that lists the same metadata type in several `<types>` blocks is now read entirely: only one of the blocks was used, so the items of the other ones were ignored, or lost when filtering the file.
-- Communication subscription, engagement channel type and CRM Analytics Data Cloud field metadata types are now recognized.
+
+### Doc site and others
+
+- [Security](https://sfdx-hardis.cloudity.com/salesforce-security-privacy/):
+  - Every version, betas included, now becomes public on npm and in the Docker images only once a maintainer approves it with two-factor authentication.
+  - The Security & Privacy page recalls the [warranty and liability](https://sfdx-hardis.cloudity.com/salesforce-security-privacy/#warranty-and-liability) terms of the license, and vulnerabilities are now reported privately on GitHub.
 - The PowerPoint report dependency no longer installs image-size 1.2.1, which has two high severity advisories (it is now pinned to image-size 2.3.0, never loaded by pptxgenjs).
 - The Apex documentation dependency (apexdocs 3.24.3) no longer installs js-yaml 4.1.1 and old copies of minimatch, which have known advisories.
 - Jira unit tests now retry rejected credentials without contacting a Jira server.

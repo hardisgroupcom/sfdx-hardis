@@ -101,7 +101,7 @@ Both open the same editor: pick the global level, decide whether local runs foll
 
 ## AI and privacy
 
-When you configure an [AI provider](https://sfdx-hardis.cloudity.com/salesforce-ai-setup/), prompts are sent only to that provider: metadata XML for documentation, deployment errors for the deployment assistant, and monitoring notifications for the AI executive summary and the PowerPoint report. The monitoring notifications are pre-anonymized at the API channel level (see [Data anonymization](#data-anonymization) above), so no readable end-user identity reaches the LLM when anonymization is active. If you follow best practices and do not hardcode credentials in metadata, sending metadata XML to an LLM carries no serious risk, but be aware that you are doing it.
+When you configure an [AI provider](https://sfdx-hardis.cloudity.com/salesforce-ai-setup/), prompts are sent only to that provider: metadata XML for documentation, deployment errors for the deployment assistant, and monitoring notifications for the AI executive summary and the PowerPoint report. The monitoring notifications are pre-anonymized at the API channel level (see [Data anonymization](#data-anonymization) above), so no readable end-user identity reaches the LLM when anonymization is active. If you follow best practices and do not hardcode credentials in metadata, the metadata XML sent to an LLM should contain no secret, but it still describes your org: check that your company allows it.
 
 ## Supported Versions
 
@@ -147,7 +147,11 @@ This delay applies to regular version updates only. **Dependabot security update
 
 - Each release is created using GitHub Release workflows, which are protected by a GitHub Environment requiring at least one manual approval from maintainers (using MFA-protected GitHub Account).
 
-- [NPM Trusted publishers](https://docs.npmjs.com/trusted-publishers) is configured to restrict publishing rights to this specific GitHub action workflow: publishing is tokenless, authenticated with a short-lived OIDC token that GitHub issues to that workflow only, so there is no NPM token to store or leak (MFA is also enabled on the NPM account).
+- [npm staged publishing](https://docs.npmjs.com/staged-publishing/) is used for every version, pre-releases included: the GitHub workflow can only submit a version to npm. It becomes public on npm once a maintainer approves it there with two-factor authentication, which a workflow can not do. The Docker images are built after this approval, from the version approved on npm.
+
+- [NPM Trusted publishers](https://docs.npmjs.com/trusted-publishers) is configured to accept versions from this specific GitHub action workflow only, and only for staging: it is tokenless, authenticated with a short-lived OIDC token that GitHub issues to that workflow only, so there is no NPM token to store or leak (MFA is also enabled on the NPM account).
+
+- The job that authenticates to npm is separate from the job that builds the package, so it runs no code from our dependencies.
 
 ## Architecture
 
@@ -155,4 +159,19 @@ This delay applies to regular version updates only. **Dependabot security update
 
 ## Reporting a Vulnerability
 
-In case of detected vulnerability, please write directly to [Nicolas Vuillamy on LinkedIn](https://www.linkedin.com/in/nicolas-vuillamy/)
+Report it privately with [GitHub private vulnerability reporting](https://github.com/hardisgroupcom/sfdx-hardis/security/advisories/new). Please do not open a public issue before a fix is available.
+
+## Warranty and liability
+
+sfdx-hardis is free software under the [AGPL-3.0 license](https://github.com/hardisgroupcom/sfdx-hardis/blob/main/LICENSE). It is provided "as is", without warranty of any kind (section 15 of the license). To the extent permitted by applicable law, the maintainers, authors and contributors are not liable for damages arising from its use (section 16).
+
+This includes damages caused by a security incident, such as a compromised version, dependency, Docker image or publishing account. The measures described on this page reduce that risk. They are not a guarantee.
+
+You are responsible for how you use sfdx-hardis in your orgs and pipelines. We recommend that you:
+
+- pin the version of the plugin and of the Docker images in your CI/CD jobs
+- give CI/CD users and tokens only the permissions they need
+- test new versions on a sandbox before production
+- keep backups of your metadata and data
+
+This section summarizes the license and does not replace it. Paid services are governed only by their own contract.

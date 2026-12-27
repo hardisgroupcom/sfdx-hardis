@@ -22,26 +22,8 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Set up Node.js
-        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
-        with:
-          node-version: 24
-          cache: yarn
-
-      - name: Install dependencies
-        run: yarn install --frozen-lockfile
-
-      - name: Build from sources
-        run: yarn compile
-
-      - name: Package current sources
-        run: yarn pack --filename sfdx-hardis-local.tgz
-
-      - name: Upload packaged plugin
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: sfdx-hardis-local
-          path: sfdx-hardis-local.tgz
+      - name: Build and pack the plugin
+        uses: ./.github/actions/pack-plugin # zizmor: ignore[self-repository] actionlint does not know the $/ syntax yet
 
   docker-security-scan-alpine:
     name: Build and Scan Docker Image (Alpine)
