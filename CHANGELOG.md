@@ -2,6 +2,8 @@
 
 ## [beta] (main)
 
+## [8.31.0] 2026-12-27
+
 ### New commands
 
 - New [hardis:project:audit:profile-references](https://sfdx-hardis.cloudity.com/hardis/project/audit/profile-references/): lists what your Profiles refer to that an org does not have, so you know what to remove before deploying them.
