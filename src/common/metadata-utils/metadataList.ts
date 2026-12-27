@@ -3612,6 +3612,13 @@ export function listMetadataTypes() {
         xmlName: 'SchedulingObjective',
       },
       {
+        directoryName: 'schedulingPolicies',
+        inFolder: false,
+        metaFile: false,
+        suffix: 'schedulingPolicy',
+        xmlName: 'SchedulingPolicy',
+      },
+      {
         directoryName: 'SchedulingRules',
         inFolder: false,
         metaFile: false,

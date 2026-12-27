@@ -13,7 +13,7 @@
   - Items listed in [package-deploy-on-change-only.xml](https://sfdx-hardis.cloudity.com/salesforce-devops-config-overwrite/#package-deploy-on-change-onlyxml) are deployed only when they differ from the target org (`packageDeployOnChange.xml` is still read, but Profiles are now refused in it).
   - The deployment components report (CSV and Excel) gives the reason and the tip of each failed component.
 - A `package.xml` that lists the same metadata type in several `<types>` blocks is now read entirely: only one of the blocks was used, so the items of the other ones were ignored, or lost when filtering the file.
-- Communication subscription, engagement channel type and CRM Analytics Data Cloud field metadata types are now recognized.
+- Communication subscription, engagement channel type, scheduling policy and CRM Analytics Data Cloud field metadata types are now recognized.
 
 ### Org monitoring
 
