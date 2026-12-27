@@ -60,7 +60,7 @@ maintainer approved it on npm):
 
 ```sh
 git checkout main && git pull && yarn install
-# the version the jobs must print: the one of the image, npm only shows the last approved beta
+# the version the jobs must print: the one of the image, npm shows a new beta before its images are pushed
 docker buildx imagetools inspect ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:beta \
   --format '{{range .Image.History}}{{println .CreatedBy}}{{end}}' | grep -oE "SFDX_HARDIS_VERSION=[^ ]+" | sort -u
 SFDX_HARDIS_IMAGE=ghcr.io/hardisgroupcom/sfdx-hardis-ubuntu:beta \

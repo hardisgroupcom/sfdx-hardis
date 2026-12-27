@@ -973,8 +973,8 @@ in the course), never yet against real orgs in this shape. What a walk has to re
   and ran the previous one; the symptom was the four-file marker comment on a job that said `beta`.
   Compare the image push time (Docker Hub tags API, `tag_last_pushed`) with `npm view sfdx-hardis
   time` for the beta version, and re-run the image job of `deploy.yml` if the image is older. (Betas
-  are now staged on npm and the beta images are built from the package of the run: read the version in
-  the image, see the beta section of the promotion-branches runbook.)
+  are now staged on npm, and their images are built once a maintainer approved them there: read the
+  version in the image, see the beta section of the promotion-branches runbook.)
   **Since 2026-10-12 none of this is needed**: the released 8.17.0 names the two files of the lab
   and nothing else, and the whole lab passes on the released image.
 - The GitHub screens of this lab are captured by `capture-web.mjs` as

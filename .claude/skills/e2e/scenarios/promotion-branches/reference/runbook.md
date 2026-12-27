@@ -908,9 +908,9 @@ export SFDX_HARDIS_BRANCH=- SFDX_HARDIS_IMAGE=ghcr.io/hardisgroupcom/sfdx-hardis
 export SFDX_HARDIS_VERSION=8.14.1-beta202610062235.0   # the version the image holds, see below
 ```
 
-Read the version in the image, not with `npm view sfdx-hardis@beta version`: every version is staged
-on npm, so the `beta` tag stays on the last beta a maintainer approved, while the beta images are
-built from the package of the run and can hold a newer one.
+A beta is staged on npm: it becomes `sfdx-hardis@beta` once a maintainer approved it there, and the
+beta images are built after that. Read the version in the image before trusting it, since
+`npm view sfdx-hardis@beta version` shows the new beta before its images are pushed.
 
 ```bash
 docker buildx imagetools inspect "$SFDX_HARDIS_IMAGE" \

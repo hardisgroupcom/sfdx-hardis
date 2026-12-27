@@ -81,9 +81,8 @@ ARG SFDX_HARDIS_VERSION=latest
 # Default to a placeholder so deploy workflows (remote install) do not fail on missing file
 ARG SFDX_HARDIS_TGZ=defaults/empty.tgz
 
-# Include pre-packaged plugin from the build context when provided.
-# Not in /tmp, emptied below: the plugins folder refers to this file, and npm update fails without it.
-COPY ${SFDX_HARDIS_TGZ} /opt/sfdx-hardis/sfdx-hardis.tgz
+# Include pre-packaged plugin from the build context when provided
+COPY ${SFDX_HARDIS_TGZ} /tmp/sfdx-hardis.tgz
 
 # Install npm packages +install sfdx plugins & display versions
 RUN npm install --no-cache yarn -g && \
@@ -91,7 +90,7 @@ RUN npm install --no-cache yarn -g && \
         sf plugins install @salesforce/plugin-packaging && \
         sf plugins install @salesforce/plugin-deploy-retrieve && \
         # Prefer local plugin package (built from current sources); fallback to registry version
-        if echo 'y' | sf plugins install file:/opt/sfdx-hardis/sfdx-hardis.tgz; then \
+        if echo 'y' | sf plugins install file:/tmp/sfdx-hardis.tgz; then \
             echo 'Installed local sfdx-hardis package'; \
         else \
             echo 'Local package not found; installing sfdx-hardis@'"${SFDX_HARDIS_VERSION}"; \

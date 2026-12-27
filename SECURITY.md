@@ -147,7 +147,7 @@ This delay applies to regular version updates only. **Dependabot security update
 
 - Each release is created using GitHub Release workflows, which are protected by a GitHub Environment requiring at least one manual approval from maintainers (using MFA-protected GitHub Account).
 
-- [npm staged publishing](https://docs.npmjs.com/staged-publishing/) is used for every version, pre-releases included: the GitHub workflow can only submit a version to npm. It becomes public on npm once a maintainer approves it there with two-factor authentication, which a workflow can not do. The release Docker images are built from the version approved on npm. The alpha, beta and canary Docker images do not wait for the npm approval: they are built from the submitted package once a maintainer approves the GitHub job.
+- [npm staged publishing](https://docs.npmjs.com/staged-publishing/) is used for every version, pre-releases included: the GitHub workflow can only submit a version to npm. It becomes public on npm once a maintainer approves it there with two-factor authentication, which a workflow can not do. The Docker images are built after this approval, from the version approved on npm.
 
 - [NPM Trusted publishers](https://docs.npmjs.com/trusted-publishers) is configured to accept versions from this specific GitHub action workflow only, and only for staging: it is tokenless, authenticated with a short-lived OIDC token that GitHub issues to that workflow only, so there is no NPM token to store or leak (MFA is also enabled on the NPM account).
 

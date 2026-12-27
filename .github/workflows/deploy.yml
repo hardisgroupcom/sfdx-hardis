@@ -12,9 +12,9 @@ on:
       - created
 
 jobs:
-  # Every channel goes through the same two jobs: build the package, then stage it on npm.
-  # Nothing is public on npm until a maintainer approves the staged version on npmjs.com with 2FA.
-  # The alpha, beta and canary Docker images do not wait for it: they install the package of the run.
+  # Every channel goes through the same three jobs: build the package, stage it on npm, wait for its approval.
+  # Nothing is public, on npm or in the Docker images, until a maintainer approves the staged version
+  # on npmjs.com with 2FA.
   package:
     name: Build npm package
     runs-on: ubuntu-latest
@@ -97,16 +97,13 @@ jobs:
             echo ""
             echo "- Integrity of the package built by this run: \`$INTEGRITY\`"
             echo "- Approve only the newest version of a tag, and reject the older ones."
-            if [ "$TAG" = "latest" ]; then
-              echo "- Approve it on npm first, then approve the next job of this run: the Docker images install it from npm."
-            fi
+            echo "- Approve it on npm first, then approve the next job of this run: the Docker images install it from npm."
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # The release images install the version from npm, by number, so a `latest` image never carries
-  # the previous release under the new tag. Start this job (release environment) once the staged
+  # The Docker images install the version from npm, by number, so an image never carries the previous
+  # version under the new tag. Start this job (release environment) once the staged
   # version is approved on npm: the registry can still take several minutes to serve it.
   wait_npm_approval:
-    if: github.event_name == 'release'
     name: Wait for the approved npm version
     needs: [package, stage_npm]
     runs-on: ubuntu-latest
@@ -134,7 +131,7 @@ jobs:
   push_alpha_to_registry:
     if: github.event_name == 'push' && github.ref == 'refs/heads/alpha'
     name: Push alpha Docker image to GitHub Container Registry & Docker Hub
-    needs: [package, stage_npm]
+    needs: [package, wait_npm_approval]
     runs-on: ubuntu-latest
     permissions:
       packages: write
@@ -144,9 +141,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: sfdx-hardis-local
       - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
       # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
@@ -166,7 +160,6 @@ jobs:
           platforms: linux/amd64
           build-args: |
             SFDX_HARDIS_VERSION=${{ needs.package.outputs.version }}
-            SFDX_HARDIS_TGZ=sfdx-hardis-local.tgz
             SFDX_CLI_VERSION=latest
           load: false
           push: true
@@ -186,7 +179,7 @@ jobs:
   push_alpha_to_registry_sfdx_recommended:
     if: github.event_name == 'push' && github.ref == 'refs/heads/alpha'
     name: Push alpha Docker image to GitHub Container Registry & Docker Hub (with @salesforce/cli version recommended by hardis)
-    needs: [package, stage_npm]
+    needs: [package, wait_npm_approval]
     runs-on: ubuntu-latest
     permissions:
       packages: write
@@ -196,9 +189,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: sfdx-hardis-local
       - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
       # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
@@ -218,7 +208,6 @@ jobs:
           platforms: linux/amd64
           build-args: |
             SFDX_HARDIS_VERSION=${{ needs.package.outputs.version }}
-            SFDX_HARDIS_TGZ=sfdx-hardis-local.tgz
             SFDX_CLI_VERSION=latest
           load: false
           push: true
@@ -238,7 +227,7 @@ jobs:
   push_alpha_ubuntu_to_registry:
     if: github.event_name == 'push' && github.ref == 'refs/heads/alpha'
     name: Push alpha Ubuntu Docker image to GitHub Container Registry & Docker Hub
-    needs: [package, stage_npm]
+    needs: [package, wait_npm_approval]
     runs-on: ubuntu-latest
     permissions:
       packages: write
@@ -248,9 +237,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: sfdx-hardis-local
       - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
       # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
@@ -270,7 +256,6 @@ jobs:
           platforms: linux/amd64
           build-args: |
             SFDX_HARDIS_VERSION=${{ needs.package.outputs.version }}
-            SFDX_HARDIS_TGZ=sfdx-hardis-local.tgz
             SFDX_CLI_VERSION=latest
           load: false
           push: true
@@ -290,7 +275,7 @@ jobs:
   push_alpha_ubuntu_to_registry_sfdx_recommended:
     if: github.event_name == 'push' && github.ref == 'refs/heads/alpha'
     name: Push alpha Ubuntu Docker image to GitHub Container Registry & Docker Hub (with @salesforce/cli version recommended by hardis)
-    needs: [package, stage_npm]
+    needs: [package, wait_npm_approval]
     runs-on: ubuntu-latest
     permissions:
       packages: write
@@ -300,9 +285,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: sfdx-hardis-local
       - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
       # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
@@ -322,7 +304,6 @@ jobs:
           platforms: linux/amd64
           build-args: |
             SFDX_HARDIS_VERSION=${{ needs.package.outputs.version }}
-            SFDX_HARDIS_TGZ=sfdx-hardis-local.tgz
             SFDX_CLI_VERSION=latest
           load: false
           push: true
@@ -342,7 +323,7 @@ jobs:
   push_alpha_with_agents_to_registry:
     if: github.event_name == 'push' && github.ref == 'refs/heads/alpha'
     name: Push alpha Docker image with agents to GitHub Container Registry & Docker Hub
-    needs: [package, stage_npm]
+    needs: [package, wait_npm_approval]
     runs-on: ubuntu-latest
     permissions:
       packages: write
@@ -352,9 +333,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: sfdx-hardis-local
       - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
       # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
@@ -374,7 +352,6 @@ jobs:
           platforms: linux/amd64
           build-args: |
             SFDX_HARDIS_VERSION=${{ needs.package.outputs.version }}
-            SFDX_HARDIS_TGZ=sfdx-hardis-local.tgz
             SFDX_CLI_VERSION=latest
             INSTALL_AGENTS=true
           load: false
@@ -388,7 +365,7 @@ jobs:
   push_alpha_ubuntu_with_agents_to_registry:
     if: github.event_name == 'push' && github.ref == 'refs/heads/alpha'
     name: Push alpha Ubuntu Docker image with agents to GitHub Container Registry & Docker Hub
-    needs: [package, stage_npm]
+    needs: [package, wait_npm_approval]
     runs-on: ubuntu-latest
     permissions:
       packages: write
@@ -398,9 +375,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: sfdx-hardis-local
       - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
       # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
@@ -420,7 +394,6 @@ jobs:
           platforms: linux/amd64
           build-args: |
             SFDX_HARDIS_VERSION=${{ needs.package.outputs.version }}
-            SFDX_HARDIS_TGZ=sfdx-hardis-local.tgz
             SFDX_CLI_VERSION=latest
             INSTALL_AGENTS=true
           load: false
@@ -434,7 +407,7 @@ jobs:
   push_canary_to_registry:
     if: github.event_name == 'push' && github.ref == 'refs/heads/canary'
     name: Push canary Docker image to GitHub Container Registry & Docker Hub
-    needs: [package, stage_npm]
+    needs: [package, wait_npm_approval]
     runs-on: ubuntu-latest
     permissions:
       packages: write
@@ -444,9 +417,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: sfdx-hardis-local
       - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
       # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
@@ -466,7 +436,6 @@ jobs:
           platforms: linux/amd64
           build-args: |
             SFDX_HARDIS_VERSION=${{ needs.package.outputs.version }}
-            SFDX_HARDIS_TGZ=sfdx-hardis-local.tgz
             SFDX_CLI_VERSION=latest
           load: false
           push: true
@@ -486,7 +455,7 @@ jobs:
   push_canary_ubuntu_to_registry:
     if: github.event_name == 'push' && github.ref == 'refs/heads/canary'
     name: Push canary Ubuntu Docker image to GitHub Container Registry & Docker Hub
-    needs: [package, stage_npm]
+    needs: [package, wait_npm_approval]
     runs-on: ubuntu-latest
     permissions:
       packages: write
@@ -496,9 +465,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: sfdx-hardis-local
       - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
       # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
@@ -518,7 +484,6 @@ jobs:
           platforms: linux/amd64
           build-args: |
             SFDX_HARDIS_VERSION=${{ needs.package.outputs.version }}
-            SFDX_HARDIS_TGZ=sfdx-hardis-local.tgz
             SFDX_CLI_VERSION=latest
           load: false
           push: true
@@ -538,7 +503,7 @@ jobs:
   push_canary_with_agents_to_registry:
     if: github.event_name == 'push' && github.ref == 'refs/heads/canary'
     name: Push canary Docker image with agents to GitHub Container Registry & Docker Hub
-    needs: [package, stage_npm]
+    needs: [package, wait_npm_approval]
     runs-on: ubuntu-latest
     permissions:
       packages: write
@@ -548,9 +513,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: sfdx-hardis-local
       - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
       # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
@@ -570,7 +532,6 @@ jobs:
           platforms: linux/amd64
           build-args: |
             SFDX_HARDIS_VERSION=${{ needs.package.outputs.version }}
-            SFDX_HARDIS_TGZ=sfdx-hardis-local.tgz
             SFDX_CLI_VERSION=latest
             INSTALL_AGENTS=true
           load: false
@@ -584,7 +545,7 @@ jobs:
   push_canary_ubuntu_with_agents_to_registry:
     if: github.event_name == 'push' && github.ref == 'refs/heads/canary'
     name: Push canary Ubuntu Docker image with agents to GitHub Container Registry & Docker Hub
-    needs: [package, stage_npm]
+    needs: [package, wait_npm_approval]
     runs-on: ubuntu-latest
     permissions:
       packages: write
@@ -594,9 +555,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: sfdx-hardis-local
       - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
       # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
@@ -616,7 +574,6 @@ jobs:
           platforms: linux/amd64
           build-args: |
             SFDX_HARDIS_VERSION=${{ needs.package.outputs.version }}
-            SFDX_HARDIS_TGZ=sfdx-hardis-local.tgz
             SFDX_CLI_VERSION=latest
             INSTALL_AGENTS=true
           load: false
@@ -630,7 +587,7 @@ jobs:
   push_beta_to_registry:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     name: Push Beta Docker image to GitHub Container Registry & Docker Hub
-    needs: [package, stage_npm]
+    needs: [package, wait_npm_approval]
     runs-on: ubuntu-latest
     permissions:
       packages: write
@@ -641,9 +598,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: sfdx-hardis-local
       - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
       # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
@@ -663,7 +617,6 @@ jobs:
           platforms: linux/amd64
           build-args: |
             SFDX_HARDIS_VERSION=${{ needs.package.outputs.version }}
-            SFDX_HARDIS_TGZ=sfdx-hardis-local.tgz
             SFDX_CLI_VERSION=latest
           load: false
           push: true
@@ -720,7 +673,7 @@ jobs:
   push_beta_to_registry_sfdx_recommended:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     name: Push Beta Docker image to GitHub Container Registry & Docker Hub (with @salesforce/cli version recommended by hardis)
-    needs: [package, stage_npm]
+    needs: [package, wait_npm_approval]
     runs-on: ubuntu-latest
     permissions:
       packages: write
@@ -730,9 +683,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: sfdx-hardis-local
       - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
       # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
@@ -752,7 +702,6 @@ jobs:
           platforms: linux/amd64
           build-args: |
             SFDX_HARDIS_VERSION=${{ needs.package.outputs.version }}
-            SFDX_HARDIS_TGZ=sfdx-hardis-local.tgz
             SFDX_CLI_VERSION=latest
           load: false
           push: true
@@ -772,7 +721,7 @@ jobs:
   push_beta_ubuntu_to_registry:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     name: Push Beta Ubuntu Docker image to GitHub Container Registry & Docker Hub
-    needs: [package, stage_npm]
+    needs: [package, wait_npm_approval]
     runs-on: ubuntu-latest
     permissions:
       packages: write
@@ -783,9 +732,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: sfdx-hardis-local
       - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
       # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
@@ -805,7 +751,6 @@ jobs:
           platforms: linux/amd64
           build-args: |
             SFDX_HARDIS_VERSION=${{ needs.package.outputs.version }}
-            SFDX_HARDIS_TGZ=sfdx-hardis-local.tgz
             SFDX_CLI_VERSION=latest
           load: false
           push: true
@@ -862,7 +807,7 @@ jobs:
   push_beta_ubuntu_to_registry_sfdx_recommended:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     name: Push Beta Ubuntu Docker image to GitHub Container Registry & Docker Hub (with @salesforce/cli version recommended by hardis)
-    needs: [package, stage_npm]
+    needs: [package, wait_npm_approval]
     runs-on: ubuntu-latest
     permissions:
       packages: write
@@ -872,9 +817,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: sfdx-hardis-local
       - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
       # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
@@ -894,7 +836,6 @@ jobs:
           platforms: linux/amd64
           build-args: |
             SFDX_HARDIS_VERSION=${{ needs.package.outputs.version }}
-            SFDX_HARDIS_TGZ=sfdx-hardis-local.tgz
             SFDX_CLI_VERSION=latest
           load: false
           push: true
@@ -914,7 +855,7 @@ jobs:
   push_beta_with_agents_to_registry:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     name: Push Beta Docker image with agents to GitHub Container Registry & Docker Hub
-    needs: [package, stage_npm]
+    needs: [package, wait_npm_approval]
     runs-on: ubuntu-latest
     permissions:
       packages: write
@@ -924,9 +865,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: sfdx-hardis-local
       - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
       # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
@@ -946,7 +884,6 @@ jobs:
           platforms: linux/amd64
           build-args: |
             SFDX_HARDIS_VERSION=${{ needs.package.outputs.version }}
-            SFDX_HARDIS_TGZ=sfdx-hardis-local.tgz
             SFDX_CLI_VERSION=latest
             INSTALL_AGENTS=true
           load: false
@@ -960,7 +897,7 @@ jobs:
   push_beta_ubuntu_with_agents_to_registry:
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     name: Push Beta Ubuntu Docker image with agents to GitHub Container Registry & Docker Hub
-    needs: [package, stage_npm]
+    needs: [package, wait_npm_approval]
     runs-on: ubuntu-latest
     permissions:
       packages: write
@@ -970,9 +907,6 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: sfdx-hardis-local
       - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
       # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
@@ -992,7 +926,6 @@ jobs:
           platforms: linux/amd64
           build-args: |
             SFDX_HARDIS_VERSION=${{ needs.package.outputs.version }}
-            SFDX_HARDIS_TGZ=sfdx-hardis-local.tgz
             SFDX_CLI_VERSION=latest
             INSTALL_AGENTS=true
           load: false

@@ -34,7 +34,7 @@
 ### Doc site and others
 
 - [Security](https://sfdx-hardis.cloudity.com/salesforce-security-privacy/):
-  - Every version, betas included, now becomes public on npm only once a maintainer approves it with two-factor authentication.
+  - Every version, betas included, now becomes public on npm and in the Docker images only once a maintainer approves it with two-factor authentication.
   - The Security & Privacy page recalls the [warranty and liability](https://sfdx-hardis.cloudity.com/salesforce-security-privacy/#warranty-and-liability) terms of the license, and vulnerabilities are now reported privately on GitHub.
 - The PowerPoint report dependency no longer installs image-size 1.2.1, which has two high severity advisories (it is now pinned to image-size 2.3.0, never loaded by pptxgenjs).
 - The Apex documentation dependency (apexdocs 3.24.3) no longer installs js-yaml 4.1.1 and old copies of minimatch, which have known advisories.
