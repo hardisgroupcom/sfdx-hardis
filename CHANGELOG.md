@@ -2,6 +2,8 @@
 
 ## [beta] (main)
 
+- GitLab: [release versioning](https://sfdx-hardis.cloudity.com/salesforce-ci-cd-release-versioning/) takes the next version when the tag name is already used, also on a server whose proxy hides the error messages. The deployment had no version tag there.
+
 ## [8.31.0] 2026-12-27
 
 ### New commands
