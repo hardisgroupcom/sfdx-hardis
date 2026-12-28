@@ -111,10 +111,10 @@ A check that cannot run says SKIP with the reason, never OK.
   `.cancel_deployment_simulation_on_job_cancel` in `$CI_BUILDS_DIR/.e2e-sfdx-hardis-$CI_JOB_ID` (the
   builds volume, which that container sees), and the `after_script` links it again and prints
   `CI_JOB_STATUS`. A line `E2E after_script: no build in ...` means the volume was not shared.
-- GitLab cancels the jobs of a previous pipeline only while none of its non-interruptible jobs has
-  started. The check jobs of the template are interruptible, so the default "conservative" auto-cancel
-  is enough here; the `workflow: auto_cancel: on_new_commit: interruptible` block stays commented. If
-  `NC-PROVIDER-CANCEL` fails on GitLab, uncomment that block in the throwaway project.
+- GitLab, by default, cancels a whole pipeline while none of its non-interruptible jobs has started: a
+  deployment that still waits for a runner or for its resource group is cancelled by the next merge.
+  The template sets `workflow: auto_cancel: on_new_commit: interruptible` (GitLab 16.10 or later), which
+  only cancels the check jobs. `deploy-order` proves it when the first deployment has to wait.
 - Azure has one free parallel job: two check jobs never run at the same time, so `other-pr` starts
   B's simulation from the workstation. When the provider does not cancel the job of the previous
   commit, `NC-PROVIDER-CANCEL` says so and the test cancels it by hand to prove the rest.
