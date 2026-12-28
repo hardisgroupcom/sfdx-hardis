@@ -8,6 +8,7 @@ description: "How to solve Salesforce deployment error \"Error AccountService De
 ## Detection
 
 - RegExp: `Error (.*) Dependent class is invalid and needs recompilation`
+- Replaces: [Invalid type](../sf-deployment-assistant/Invalid-type.md), [Variable does not exist](../sf-deployment-assistant/Variable-does-not-exist.md), [Invalid field for upsert](../sf-deployment-assistant/Invalid-field-for-upsert.md)
 
 ## Examples
 
