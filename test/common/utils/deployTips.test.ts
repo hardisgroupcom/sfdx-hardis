@@ -245,7 +245,7 @@ Dry-run complete.`;
       expect(errorsAndTips.map((err: any) => err.tip?.label)).to.deep.equal(['Another deployment is in progress']);
    });
 
-   it('Finds the tip of an Apex error whose position is given apart from its message', async () => {
+   it('Finds the same tip for an Apex error at several lines, without its position, whatever the length of the name', async () => {
       const apexError = (fullName: string, problem: string) => ({
          success: false, problemType: 'Error', componentType: 'ApexClass', fullName, problem, lineNumber: 3, columnNumber: 16,
       });
@@ -253,12 +253,27 @@ Dry-run complete.`;
          apexError('AccountService', 'Variable does not exist: accountList'),
          apexError('InvoiceService', 'Invalid type: InvoiceHelper'),
          apexError('OrderService', 'Invalid field for upsert, must be an External Id custom or standard indexed field: Code__c'),
+         apexError('LoopService', 'Variable does not exist: i'),
+         { ...apexError('LoopService', 'Variable does not exist: i'), lineNumber: 9 },
       ];
       const json = { status: 1, result: { status: 'Failed', details: { componentFailures: failures } } };
       const { errorsAndTips } = await analyzeDeployErrorLogs(JSON.stringify(json, null, 2), true, { check: true });
-      expect(errorsAndTips.map((err: any) => err.tip?.label)).to.deep.equal(['Variable does not exist', 'Invalid type', 'Invalid field for upsert']);
-      expect(errorsAndTips[0].tip.message).to.contain('Apex **AccountService** uses **accountList** (position **3:16**)');
+      expect(errorsAndTips.map((err: any) => err.tip?.label)).to.deep.equal([
+         'Variable does not exist', 'Invalid type', 'Invalid field for upsert', 'Variable does not exist', 'Variable does not exist',
+      ]);
+      expect(errorsAndTips[0].tip.message).to.contain('Apex **AccountService** uses **accountList**, unknown');
+      expect(errorsAndTips[3].tip.message).to.contain('Apex **LoopService** uses **i**, unknown');
+      // The report of the deployed components writes a tip once when its text is the same
+      expect(errorsAndTips[4].tip.message).to.equal(errorsAndTips[3].tip.message);
       expect(errorsAndTips[0].error.message).to.equal('Error AccountService Variable does not exist: accountList');
+   });
+
+   it('Asks to fix the other class first when a dependent class is invalid', async () => {
+      const problem = 'Dependent class is invalid and needs recompilation:\n Class AccountHelper : Invalid type: Foo';
+      const failures = [{ success: false, problemType: 'Error', componentType: 'ApexClass', fullName: 'AccountService', problem, lineNumber: 1, columnNumber: 1 }];
+      const json = { status: 1, result: { status: 'Failed', details: { componentFailures: failures } } };
+      const { errorsAndTips } = await analyzeDeployErrorLogs(JSON.stringify(json, null, 2), true, { check: true });
+      expect(errorsAndTips.map((err: any) => err.tip?.label)).to.deep.equal(['Dependent class is invalid and needs recompilation']);
    });
 
    it('Shows only the specific tip of an error that also matches a generic tip', async () => {
