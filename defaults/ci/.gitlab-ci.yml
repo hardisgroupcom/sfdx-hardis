@@ -19,7 +19,9 @@ include:
 # A new commit cancels the interruptible jobs of the previous pipeline, and only them. Do not remove it: by default,
 # GitLab cancels the whole previous pipeline as long as none of its non-interruptible jobs has started, so a merge would
 # cancel a deployment still waiting for a runner or for the deployment before it, and its deployment actions would be lost.
-# Requires GitLab 16.10 or later: older versions reject the whole file.
+# Set the resource group of each major branch to oldest_first (see deploy_to_org), or GitLab can run the waiting
+# deployments in any order, and an older merge can then overwrite a newer one in the org.
+# Requires GitLab 16.10 or later: comment it with an older version, which rejects the whole file.
 workflow:
   auto_cancel:
     on_new_commit: interruptible
