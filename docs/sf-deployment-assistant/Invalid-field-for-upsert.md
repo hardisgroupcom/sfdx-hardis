@@ -7,11 +7,12 @@ description: "How to solve Salesforce deployment error \"Error Account_Import In
 
 ## Detection
 
-- RegExp: `Error (.*) Invalid field for upsert, must be an External Id custom or standard indexed field: (.*) \((.*)\)`
+- RegExp: `Error (.*) Invalid field for upsert, must be an External Id custom or standard indexed field: (.*?)(?: \(\d+:\d+\))?\s*$`
 
 ## Examples
 
 - `Error Account_Import Invalid field for upsert, must be an External Id custom or standard indexed field: Code__c (12:34)`
+- `Error Account_Import Invalid field for upsert, must be an External Id custom or standard indexed field: Code__c`
 
 ## Resolution
 

@@ -67,7 +67,7 @@ export async function buildTipFromMatch(match: MatchedTip): Promise<DeployTipFou
   return {
     label: definition.label,
     docUrl: definition.docUrl,
-    message: stripAnsi(format(definition.tip, markdownReplacements(groups)).replace(/\*\*.\*\*/gm, ".")),
+    message: stripAnsi(format(definition.tip, markdownReplacements(groups)).replace(/\*\*\.\*\*/gm, ".")),
     messageConsole: definition.tip.split(/\r?\n/).map((str) => format(str, replacements)).join("\n"),
     ...actionPart,
   };
@@ -78,7 +78,7 @@ export function formatMatchedMessage(message: string, groups: string[]): string 
   if (groups.length === 0) {
     return stripAnsi(message);
   }
-  return stripAnsi(format(message, markdownReplacements(groups))).replace(/\*\*.\*\*/gm, ".");
+  return stripAnsi(format(message, markdownReplacements(groups))).replace(/\*\*\.\*\*/gm, ".");
 }
 
 function matchTip(definition: DeployTipDefinition, message: string): MatchedTip[] {
