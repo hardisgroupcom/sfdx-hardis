@@ -121,7 +121,7 @@ save() {
   printf 'export %s=%q\n' "$1" "$2" >>"$LOGS/run.env"
   export "$1=$2"
 }
-step() { case " $STEPS " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
+step() { case " $STEPS " in *" $1 "*) return 0 ;; *) return 1 ;; esac }
 say() { echo "[$(date +%T)] $*"; }
 native() { cygpath -m "$1" 2>/dev/null || echo "$1"; }
 json_of() { node -e "const t=require('fs').readFileSync(0,'utf8');try{const j=JSON.parse(t.slice(t.indexOf('{')));const v=($1);process.stdout.write(v===undefined||v===null?'':String(v))}catch(e){}"; }
@@ -340,7 +340,7 @@ dc_conclusion() {
   s=$(dc_state "$1")
   echo "${s#done:}"
 }
-dc_is_cancelled() { case "$(dc_conclusion "$1")" in cancelled | canceled | stopped) return 0 ;; *) return 1 ;; esac; }
+dc_is_cancelled() { case "$(dc_conclusion "$1")" in cancelled | canceled | stopped) return 0 ;; *) return 1 ;; esac }
 # When the job started running (ISO). GitHub: the job of the run, not the run
 dc_started_at() {
   case "$PROVIDER" in

@@ -4,15 +4,15 @@ The three levels, walked in one night by an agent, unattended, before the other 
 
 ## Versions under test
 
-| What                 | Value                                                                                                                                                    |
-|----------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------|
-| sfdx-hardis          | `main` at `aec773c6c` (8.31.0), linked                                                                                                                   |
-| vscode-sfdx-hardis   | `main` at `a98ab508` (8.25.0), built                                                                                                                     |
-| sfdx-hardis-training | `main` at `68745ce9`                                                                                                                                     |
-| Salesforce CLI, Node | 2.162.7, 24.11.1                                                                                                                                         |
-| Fork                 | `nvuillam/sfdx-hardis-training`, reset before the run, Pull Requests from #43                                                                            |
-| Orgs                 | `helios-prod` (Dev Hub) and `helios-preprod` after the course teardown, three scratch orgs created by `Set up my training environment`                   |
-| Course images in CI  | released (`latest`), no override                                                                                                                         |
+| What                 | Value                                                                                                                                  |
+|----------------------|----------------------------------------------------------------------------------------------------------------------------------------|
+| sfdx-hardis          | `main` at `aec773c6c` (8.31.0), linked                                                                                                 |
+| vscode-sfdx-hardis   | `main` at `a98ab508` (8.25.0), built                                                                                                   |
+| sfdx-hardis-training | `main` at `68745ce9`                                                                                                                   |
+| Salesforce CLI, Node | 2.162.7, 24.11.1                                                                                                                       |
+| Fork                 | `nvuillam/sfdx-hardis-training`, reset before the run, Pull Requests from #43                                                          |
+| Orgs                 | `helios-prod` (Dev Hub) and `helios-preprod` after the course teardown, three scratch orgs created by `Set up my training environment` |
+| Course images in CI  | released (`latest`), no override                                                                                                       |
 
 ## Cheap checks before the walk
 
@@ -62,12 +62,12 @@ not see a deployment that fails after the merge, see Lab 3.11.
 
 ## Findings
 
-| Id | What                                                                                                                                                  | Where fixed                                                            |
-|----|-------------------------------------------------------------------------------------------------------------------------------------------------------|------------------------------------------------------------------------|
-| F1 | The picture of the packages menu (Labs 1.5, 2.2, 2.6, 3.3) lacks the *Deploy On Change Only* entry                                                    | Course Pull Request #491 (deploy on change only), opened before the run |
-| F2 | Lab 3.7 step 7 names a question *Type of branch*. The screen asks *What type of User Story do you want to create?*                                    | Course, branch `fix/e2e-2026-12-28`, English and French                |
-| F3 | The retrofit picture of Lab 3.7 shows a last name that is not the one of the cast                                                                     | Source in vscode-sfdx-hardis #661 (GitLab check of another branch)     |
-| F4 | The v8r linter fails the check of a Pull Request when its schema site answers 503                                                                     | Course, same branch: `JSON_V8R` and `YAML_V8R` no longer block          |
+| Id | What                                                                                                               | Where fixed                                                             |
+|----|--------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------|
+| F1 | The picture of the packages menu (Labs 1.5, 2.2, 2.6, 3.3) lacks the *Deploy On Change Only* entry                 | Course Pull Request #491 (deploy on change only), opened before the run |
+| F2 | Lab 3.7 step 7 names a question *Type of branch*. The screen asks *What type of User Story do you want to create?* | Course, branch `fix/e2e-2026-12-28`, English and French                 |
+| F3 | The retrofit picture of Lab 3.7 shows a last name that is not the one of the cast                                  | Source in vscode-sfdx-hardis #661 (GitLab check of another branch)      |
+| F4 | The v8r linter fails the check of a Pull Request when its schema site answers 503                                  | Course, same branch: `JSON_V8R` and `YAML_V8R` no longer block          |
 
 ## Traps found (also in the runbook)
 

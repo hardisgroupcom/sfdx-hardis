@@ -47,7 +47,7 @@ save() {
   printf 'export %s=%q\n' "$1" "$2" >>"$LOGS/run.env"
   export "$1=$2"
 }
-step() { case " $STEPS " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
+step() { case " $STEPS " in *" $1 "*) return 0 ;; *) return 1 ;; esac }
 sfj() { node "$DEV_JS" "$@" --json 2>/dev/null; }
 
 echo "Run $RUN - work $WORK - logs $LOGS - branch under test $SFDX_HARDIS_BRANCH"

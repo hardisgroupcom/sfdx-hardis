@@ -102,7 +102,7 @@ save() {
   printf 'export %s=%q\n' "$1" "$2" >>"$LOGS/run.env"
   export "$1=$2"
 }
-step() { case " $STEPS " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
+step() { case " $STEPS " in *" $1 "*) return 0 ;; *) return 1 ;; esac }
 say() { echo "[$(date +%T)] $*"; }
 native() { cygpath -m "$1" 2>/dev/null || echo "$1"; }
 # sf can print a warning before its JSON: parse from the first brace
