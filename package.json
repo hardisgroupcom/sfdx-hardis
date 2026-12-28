@@ -67,7 +67,7 @@
     "@slack/types": "3.4.0",
     "@types/adm-zip": "0.6.0",
     "@types/columnify": "1.5.4",
-    "@types/papaparse": "5.5.2",
+    "@types/papaparse": "5.5.3",
     "@types/sanitize-html": "2.16.2",
     "@types/ws": "8.18.2",
     "@typescript-eslint/eslint-plugin": "^8.75.0",
