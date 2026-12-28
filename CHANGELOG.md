@@ -2,9 +2,10 @@
 
 ## [beta] (main)
 
-- [hardis:scratch:pool:create](https://sfdx-hardis.cloudity.com/hardis/scratch/pool/create/): the login URL of the Dev Hub is still shown so you can copy it, but is no longer written in the log file of the command.
-- [hardis:scratch:create](https://sfdx-hardis.cloudity.com/hardis/scratch/create/): the password of the scratch org is still shown at the end, but is no longer written in the log file.
-- Passwords, login URLs and tokens saved in your user config file (when a scratch org is created, for example) are replaced with `***` in the console and in the log files.
+- Credentials are no longer written in the log files of the commands:
+  - [hardis:scratch:create](https://sfdx-hardis.cloudity.com/hardis/scratch/create/): the password of the scratch org is still shown at the end on your computer, but no longer in the log of a CI job.
+  - [hardis:scratch:pool:create](https://sfdx-hardis.cloudity.com/hardis/scratch/pool/create/): the login URL of the Dev Hub is still shown so you can copy it.
+  - [hardis:scratch:pool:refresh](https://sfdx-hardis.cloudity.com/hardis/scratch/pool/refresh/) and [hardis:config:get](https://sfdx-hardis.cloudity.com/hardis/config/get/): passwords, login URLs, tokens and package installation keys are shown as `***`, as in every message about saved settings.
 
 ## [8.31.0] 2026-12-27
 

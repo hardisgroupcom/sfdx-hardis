@@ -456,8 +456,8 @@ In agent mode:
       throw e;
     }
 
-    // Show password to user: never written in the log file
-    if (this.scratchOrgPassword) {
+    // Show password to user: never written in the log file, nor in the log of a CI job
+    if (this.scratchOrgPassword && !isCI) {
       const passwordDisplay = WebSocketClient.isAliveWithLwcUI() ? `<copy>${this.scratchOrgPassword}</copy>` : this.scratchOrgPassword;
       uxLog(
         "action",
@@ -674,10 +674,10 @@ In agent mode:
     });
     // Generate password
     const passwordCommand = `sf org generate password --target-org ${this.scratchOrgUsername}`;
+    // No debug on the commands that return a credential: it logs their whole output
     const passwordResult = await execSfdxJson(passwordCommand, this, {
       fail: true,
       output: false,
-      debug: this.debugMode,
     });
     this.scratchOrgPassword = passwordResult.result.password;
     await setConfig('user', {
@@ -692,9 +692,8 @@ In agent mode:
       const displayResult = await execSfdxJson(displayOrgCommand, this, {
         fail: true,
         output: false,
-        debug: this.debugMode,
       });
-      const authUrlFromCommand = await getOrgSfdxAuthUrl(this.scratchOrgAlias, { fail: false, debug: this.debugMode });
+      const authUrlFromCommand = await getOrgSfdxAuthUrl(this.scratchOrgAlias, { fail: false });
       if (authUrlFromCommand) {
         await setConfig('user', {
           scratchOrgSfdxAuthUrl: authUrlFromCommand,

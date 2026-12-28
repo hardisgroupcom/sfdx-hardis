@@ -1,5 +1,5 @@
 import { expect } from 'chai';
-import { stringifyWithoutCredentials } from '../../../src/common/utils/secretMaskingUtils.js';
+import { maskCredentialsInText, stringifyWithoutCredentials } from '../../../src/common/utils/secretMaskingUtils.js';
 
 // setConfig logs the values it saves, and the user config holds the login of the scratch org
 describe('stringifyWithoutCredentials', () => {
@@ -17,6 +17,18 @@ describe('stringifyWithoutCredentials', () => {
       scratchOrgSfdxAuthUrl: '***',
       authFileJson: { result: { alias: 'dev', accessToken: '***', sfdxAuthUrl: '***' } },
     });
+  });
+
+  it('hides the installation keys of packages', () => {
+    const values = { defaultPackageInstallationKey: 'k1', installedPackages: [{ SubscriberPackageName: 'Pkg', installationkey: 'k2' }] };
+    expect(stringifyWithoutCredentials(values, 0)).to.equal(
+      '{"defaultPackageInstallationKey":"***","installedPackages":[{"SubscriberPackageName":"Pkg","installationkey":"***"}]}'
+    );
+  });
+
+  it('hides the logins in an output that is not only JSON', () => {
+    const text = 'Warning: update available\n{"scratchOrgPassword": "a\\"b", "scratchOrgAlias": "dev"}\nforce://PlatformCLI::x@y.my.salesforce.com end';
+    expect(maskCredentialsInText(text)).to.equal('Warning: update available\n{"scratchOrgPassword": "***", "scratchOrgAlias": "dev"}\n*** end');
   });
 
   it('leaves the other values as they are, an emptied login included', () => {

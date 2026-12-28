@@ -14,7 +14,11 @@ const registeredSecrets: Set<string> = globalThis.sfdxHardisRegisteredSecrets;
 // with the CI masking, which is the provider's decision to make.
 const MIN_REDACTED_LENGTH = 3;
 const REDACTED = '***';
-const CREDENTIAL_KEY_REGEX = /(password|authurl|accesstoken|refreshtoken|clientsecret|privatekey)$/i;
+// Ends of the names that hold a credential: scratchOrgPassword, sfdxAuthUrl, installationkey...
+const CREDENTIAL_NAME_END = '(?:password|passwd|auth_?url|token|secret|credentials?|(?:installation|api|private|encryption)_?key)';
+const CREDENTIAL_KEY_REGEX = new RegExp(`${CREDENTIAL_NAME_END}$`, 'i');
+const CREDENTIAL_IN_TEXT_REGEX = new RegExp(`("[\\w-]*${CREDENTIAL_NAME_END}"\\s*:\\s*)"(?:[^"\\\\]|\\\\.)+"`, 'gi');
+const LOGIN_URL_REGEX = /force:\/\/[^\s"'\\]+/g;
 
 /**
  * Register a secret value: masked by the CI from now on, and removed from sfdx-hardis outputs.
@@ -56,16 +60,21 @@ export function redactSecrets(text: string): string {
 }
 
 /**
- * JSON of config values for a log: the logins to an org (password, login URL, tokens) are replaced
- * with ***, at any depth. The names are matched on their end, so a setting that holds the name of a
+ * JSON of config values for a log: the credentials (passwords, login URLs, tokens, installation keys)
+ * are replaced with ***, at any depth. The names are matched on their end, so a setting that holds the name of a
  * variable (jiraTokenVariable) stays readable.
  */
-export function stringifyWithoutCredentials(values: any): string {
+export function stringifyWithoutCredentials(values: any, indent = 2): string {
   return JSON.stringify(
     values,
     (key, value) => (typeof value === 'string' && value !== '' && CREDENTIAL_KEY_REGEX.test(key) ? REDACTED : value),
-    2,
+    indent,
   );
+}
+
+/** Same for the raw output of a command, which can mix JSON with other lines */
+export function maskCredentialsInText(text: string): string {
+  return text.replace(CREDENTIAL_IN_TEXT_REGEX, `$1"${REDACTED}"`).replace(LOGIN_URL_REGEX, REDACTED);
 }
 
 /**
