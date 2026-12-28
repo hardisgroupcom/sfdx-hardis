@@ -4,6 +4,7 @@ import { SfCommand, Flags } from '@salesforce/sf-plugins-core';
 import { Messages } from '@salesforce/core';
 import { AnyJson } from '@salesforce/ts-types';
 import { uxLog } from '../../../common/utils/index.js';
+import { stringifyWithoutCredentials } from '../../../common/utils/secretMaskingUtils.js';
 import { getConfig } from '../../../config/index.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
@@ -81,7 +82,7 @@ In agent mode, all interactive prompts are skipped and default values are used.
     const { flags } = await this.parse(ConfigGet);
     const level = flags.level || 'project';
     this.configInfo = await getConfig(level);
-    uxLog("other", this, JSON.stringify(this.configInfo));
+    uxLog("other", this, stringifyWithoutCredentials(this.configInfo, 0));
     return {
       config: this.configInfo,
     };

@@ -252,7 +252,7 @@ In agent mode:
     WebSocketClient.sendRefreshStatusMessage();
 
     // Open sandbox org for user (in CI and container mode, log the link instead)
-    await openOrgInBrowser(this, { debug: this.debugMode });
+    await openOrgInBrowser(this);
     uxLog(
       "action",
       this,

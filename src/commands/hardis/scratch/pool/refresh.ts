@@ -13,6 +13,7 @@ import { fetchFullHistoryIfShallow, isScratchSnapshotBranch } from '../../../../
 import { dateHelper } from '../../../../common/utils/dateHelper.js';
 import { authenticateWithSfdxUrlStore } from '../../../../common/utils/orgUtils.js';
 import { t } from '../../../../common/utils/i18n.js';
+import { maskCredentialsInText, stringifyWithoutCredentials } from '../../../../common/utils/secretMaskingUtils.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('sfdx-hardis', 'org');
@@ -102,7 +103,7 @@ In agent mode, all interactive prompts are skipped and default values are used.
         this,
         c.yellow(t('configFileMustContainPoolConfigProperty')) +
         '\n' +
-        c.grey(JSON.stringify(config, null, 2))
+        c.grey(stringifyWithoutCredentials(config))
       );
       return { outputString: 'Configuration file must contain a poolConfig property' };
     }
@@ -206,28 +207,29 @@ In agent mode, all interactive prompts are skipped and default values are used.
         let stdout = '';
         child.stdout.on('data', (data) => {
           stdout += data.toString();
-          if (this.debugMode === true) {
-            uxLog("other", this, data.toString());
-          }
         });
         // Handle end of command
         child.on('close', async (code) => {
+          stdout = stripAnsi(stdout);
           const colorFunc = code === 0 ? c.green : c.red;
           uxLog("action", this, '[pool] ' + colorFunc(`hardis:scratch:create (${i}) exited with code ${c.bold(code)}`));
+          // The output holds the password and the login URL of the new org
+          if (this.debugMode === true) {
+            uxLog("other", this, maskCredentialsInText(stdout));
+          }
           if (code !== 0) {
-            uxLog("warning", this, `Return code is not 0 (${i}): ` + c.grey(stdout));
+            uxLog("warning", this, `Return code is not 0 (${i}): ` + c.grey(maskCredentialsInText(stdout)));
             numberfailed++;
           } else {
             numberCreated++;
           }
           let result: any = {};
-          stdout = stripAnsi(stdout);
           try {
             result = JSON.parse(stdout);
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
           } catch (e) {
             result = { result: { status: 1, rawLog: stdout } };
-            uxLog("warning", this, c.yellow(`Error parsing stdout (${i}): ` + stdout));
+            uxLog("warning", this, c.yellow(`Error parsing stdout (${i}): ` + maskCredentialsInText(stdout)));
           }
           const scratchOrgResult = result.result || result;
           // A storage error must not leave this promise pending: the refresh would never end
@@ -254,7 +256,7 @@ In agent mode, all interactive prompts are skipped and default values are used.
     // Await parallel scratch org creations are completed
     const createResults = await Promise.all(subProcesses);
     if (this.debugMode) {
-      uxLog("log", this, c.grey(t('createResults') + JSON.stringify(createResults, null, 2)));
+      uxLog("log", this, c.grey(t('createResults') + stringifyWithoutCredentials(createResults)));
     }
 
     // Let the storage clean itself and record this refresh

@@ -13,7 +13,6 @@ export type CredentialKind = 'access-token' | 'sfdx-auth-url' | 'user-password';
 
 interface CredentialOptions {
   fail?: boolean;
-  debug?: boolean;
 }
 
 function isRedactedOrEmpty(value: unknown): boolean {
@@ -34,14 +33,13 @@ function isRedactedOrEmpty(value: unknown): boolean {
 // still contains the credential. This workaround will be removed by Salesforce in Summer 2026.
 async function getCredentialViaLegacy(
   resultField: string,
-  targetOrg: string,
-  options: CredentialOptions
+  targetOrg: string
 ): Promise<string | null> {
+  // No debug on these commands: it would log the credential they return
   const command = `sf org display --target-org ${targetOrg} --verbose`;
   const cmdResult = await execSfdxJson(command, this, {
     fail: false,
     output: false,
-    debug: options.debug === true,
     env: { SF_TEMP_SHOW_SECRETS: 'true' },
   });
   const value = cmdResult?.result?.[resultField];
@@ -58,14 +56,12 @@ async function getCredential(
   options: CredentialOptions = {}
 ): Promise<string | null> {
   const fail = options.fail === true;
-  const debug = options.debug === true;
 
   // Primary path: dedicated `sf org auth show-*` command (post-2026-05-27 supported way).
   const command = `sf org auth show-${kind} --target-org ${targetOrg} --no-prompt`;
   const cmdResult = await execSfdxJson(command, this, {
     fail: false,
     output: false,
-    debug,
   });
   const value = cmdResult?.result?.[resultField];
   if (!isRedactedOrEmpty(value)) {
@@ -79,7 +75,7 @@ async function getCredential(
     this,
     c.yellow(t('credentialFallbackToLegacy', { org: targetOrg, kind, url: LEGACY_WORKAROUND_DOC_URL }))
   );
-  const legacyValue = await getCredentialViaLegacy(resultField, targetOrg, options);
+  const legacyValue = await getCredentialViaLegacy(resultField, targetOrg);
   if (legacyValue) {
     return legacyValue;
   }

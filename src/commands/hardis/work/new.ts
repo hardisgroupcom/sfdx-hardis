@@ -807,7 +807,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
       });
       // Open selected org
       uxLog("action", this, c.cyan(t('openingScratchOrgInBrowser')));
-      await openOrgInBrowser(this, { debug: this.debugMode });
+      await openOrgInBrowser(this);
       // Trigger a status refresh on VS Code WebSocket Client
       WebSocketClient.sendRefreshStatusMessage();
       return {
@@ -863,7 +863,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
 
       if (shouldOpenOrg) {
         uxLog("action", this, c.cyan(t('openingOrg', { orgUsername: c.green(orgUsername) })));
-        await openOrgInBrowser(this, { debug: this.debugMode });
+        await openOrgInBrowser(this);
       }
     }
 

@@ -872,13 +872,13 @@ export async function listOrgSObjectsFilteredWithQualifiedNames(connection: Conn
  */
 export async function openOrgInBrowser(
   commandThis: any,
-  options: { username?: string; debug?: boolean; fail?: boolean } = {}
+  options: { username?: string; fail?: boolean } = {}
 ): Promise<void> {
   const target = options.username ? ` --target-org ${options.username}` : '';
+  // No debug: it would log the link, which logs in whoever opens it
   const openRes = await execSfdxJson(`sf org open --url-only${target}`, commandThis, {
     fail: options.fail !== false,
     output: false,
-    debug: options.debug === true,
   });
   const url: string | null = openRes?.result?.url || null;
   if (!url) {

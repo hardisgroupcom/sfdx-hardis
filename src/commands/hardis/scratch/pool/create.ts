@@ -9,6 +9,7 @@ import { isCI, uxLog } from '../../../../common/utils/index.js';
 import { instantiateProvider, listKeyValueProviders } from '../../../../common/utils/poolUtils.js';
 import { PoolStorageInterface } from '../../../../common/utils/keyValueUtils.js';
 import { t } from '../../../../common/utils/i18n.js';
+import { WebSocketClient } from '../../../../common/websocketClient.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('sfdx-hardis', 'org');
@@ -174,10 +175,15 @@ If you really want to replace it, please remove poolConfig property from .sfdx-h
     const authInfo = await AuthInfo.create({ username: flags['target-dev-hub'].getUsername() });
     const sfdxAuthUrl = authInfo.getSfdxAuthUrl();
     if (sfdxAuthUrl) {
+      // A login to the Dev Hub: shown to be copied, never written in the log file, nor in the log of a CI job
+      const urlDisplay = isCI
+        ? `sf org auth show-sfdx-auth-url --target-org ${flags['target-dev-hub'].getUsername()}`
+        : WebSocketClient.isAliveWithLwcUI() ? `<copy>${sfdxAuthUrl}</copy>` : sfdxAuthUrl;
       uxLog(
         "action",
         this,
-        c.cyan(t('youNeedToDefineCiMaskedVariableDevHub', { sfdxAuthUrl: c.green(sfdxAuthUrl) }))
+        c.cyan(t('youNeedToDefineCiMaskedVariableDevHub', { sfdxAuthUrl: c.green(urlDisplay) })),
+        { sensitive: true }
       );
     } else {
       uxLog(

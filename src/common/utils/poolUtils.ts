@@ -16,6 +16,7 @@ import { GitProvider } from '../gitProvider/index.js';
 import { PoolSummary } from './poolDashboardUtils.js';
 import { getDevHubScratchLimits } from './poolDevHubUtils.js';
 import { t } from './i18n.js';
+import { stringifyWithoutCredentials } from './secretMaskingUtils.js';
 import { openOrgInBrowser } from './orgUtils.js';
 
 let poolStorage: PoolStorageInterface;
@@ -233,7 +234,7 @@ async function executeAddScratchOrgToPool(scratchOrg: any, options: any = { posi
       Description: `Added to pool by ${os.userInfo().username} on ${dateHelper().format('YYYYMMDD_hhmm')}`,
     });
   } else {
-    uxLog("other", this, '[pool] ' + c.red(t('scratchOrgCreationError') + JSON.stringify(scratchOrg)));
+    uxLog("other", this, '[pool] ' + c.red(t('scratchOrgCreationError') + stringifyWithoutCredentials(scratchOrg, 0)));
   }
 }
 

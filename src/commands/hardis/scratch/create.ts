@@ -456,16 +456,16 @@ In agent mode:
       throw e;
     }
 
-    // Show password to user
-    if (this.scratchOrgPassword) {
+    // Show password to user: never written in the log file, nor in the log of a CI job
+    if (this.scratchOrgPassword && !isCI) {
+      const passwordDisplay = WebSocketClient.isAliveWithLwcUI() ? `<copy>${this.scratchOrgPassword}</copy>` : this.scratchOrgPassword;
       uxLog(
         "action",
         this,
         c.cyan(
-          `You can connect to your scratch using username ${c.green(this.scratchOrgUsername)} and password ${c.green(
-            this.scratchOrgPassword
-          )}`
-        )
+          `You can connect to your scratch using username ${c.green(this.scratchOrgUsername)} and password ${c.green(passwordDisplay)}`
+        ),
+        { sensitive: true }
       );
     }
     elapseEnd(`Create and initialize scratch org`);
@@ -613,7 +613,7 @@ In agent mode:
           ' ' +
           c.yellow('(The org is not ready to work in until this script is completed !)')
         );
-        await openOrgInBrowser(this, { debug: this.debugMode });
+        await openOrgInBrowser(this);
         // Trigger a status refresh on VS Code WebSocket Client
         WebSocketClient.sendRefreshStatusMessage();
       }
@@ -674,10 +674,10 @@ In agent mode:
     });
     // Generate password
     const passwordCommand = `sf org generate password --target-org ${this.scratchOrgUsername}`;
+    // No debug on the commands that return a credential: it logs their whole output
     const passwordResult = await execSfdxJson(passwordCommand, this, {
       fail: true,
       output: false,
-      debug: this.debugMode,
     });
     this.scratchOrgPassword = passwordResult.result.password;
     await setConfig('user', {
@@ -692,9 +692,8 @@ In agent mode:
       const displayResult = await execSfdxJson(displayOrgCommand, this, {
         fail: true,
         output: false,
-        debug: this.debugMode,
       });
-      const authUrlFromCommand = await getOrgSfdxAuthUrl(this.scratchOrgAlias, { fail: false, debug: this.debugMode });
+      const authUrlFromCommand = await getOrgSfdxAuthUrl(this.scratchOrgAlias, { fail: false });
       if (authUrlFromCommand) {
         await setConfig('user', {
           scratchOrgSfdxAuthUrl: authUrlFromCommand,
@@ -730,7 +729,7 @@ In agent mode:
       }
     }
     // Open scratch org for user (in CI and container mode, log the link instead)
-    await openOrgInBrowser(this, { debug: this.debugMode });
+    await openOrgInBrowser(this);
     uxLog(
       "action",
       this,
