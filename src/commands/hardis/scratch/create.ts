@@ -613,7 +613,7 @@ In agent mode:
           ' ' +
           c.yellow('(The org is not ready to work in until this script is completed !)')
         );
-        await openOrgInBrowser(this, { debug: this.debugMode });
+        await openOrgInBrowser(this);
         // Trigger a status refresh on VS Code WebSocket Client
         WebSocketClient.sendRefreshStatusMessage();
       }
@@ -729,7 +729,7 @@ In agent mode:
       }
     }
     // Open scratch org for user (in CI and container mode, log the link instead)
-    await openOrgInBrowser(this, { debug: this.debugMode });
+    await openOrgInBrowser(this);
     uxLog(
       "action",
       this,

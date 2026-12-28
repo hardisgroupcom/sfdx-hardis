@@ -17,7 +17,10 @@ const REDACTED = '***';
 // Ends of the names that hold a credential: scratchOrgPassword, sfdxAuthUrl, installationkey...
 const CREDENTIAL_NAME_END = '(?:password|passwd|auth_?url|token|secret|credentials?|(?:installation|api|private|encryption)_?key)';
 const CREDENTIAL_KEY_REGEX = new RegExp(`${CREDENTIAL_NAME_END}$`, 'i');
-const CREDENTIAL_IN_TEXT_REGEX = new RegExp(`("[\\w-]*${CREDENTIAL_NAME_END}"\\s*:\\s*)"(?:[^"\\\\]|\\\\.)+"`, 'gi');
+const CREDENTIAL_IN_TEXT_REGEX = new RegExp(`("[\\w-]*${CREDENTIAL_NAME_END}"\\s*:\\s*)(?:"(?:[^"\\\\]|\\\\.)+"|\\d+)`, 'gi');
+// Colors between a name and its value would hide it from the expression above
+// eslint-disable-next-line no-control-regex
+const COLOR_CODES_REGEX = /\u001b\[[0-9;]*m/g;
 const LOGIN_URL_REGEX = /force:\/\/[^\s"'\\]+/g;
 
 /**
@@ -65,16 +68,19 @@ export function redactSecrets(text: string): string {
  * variable (jiraTokenVariable) stays readable.
  */
 export function stringifyWithoutCredentials(values: any, indent = 2): string {
-  return JSON.stringify(
-    values,
-    (key, value) => (typeof value === 'string' && value !== '' && CREDENTIAL_KEY_REGEX.test(key) ? REDACTED : value),
-    indent,
-  );
+  const mask = (key: string, value: any) => {
+    if (CREDENTIAL_KEY_REGEX.test(key) && ((typeof value === 'string' && value !== '') || typeof value === 'number')) {
+      return REDACTED;
+    }
+    // A text value can be the output of a command
+    return typeof value === 'string' ? maskCredentialsInText(value) : value;
+  };
+  return JSON.stringify(values, mask, indent);
 }
 
 /** Same for the raw output of a command, which can mix JSON with other lines */
 export function maskCredentialsInText(text: string): string {
-  return text.replace(CREDENTIAL_IN_TEXT_REGEX, `$1"${REDACTED}"`).replace(LOGIN_URL_REGEX, REDACTED);
+  return text.replace(COLOR_CODES_REGEX, '').replace(CREDENTIAL_IN_TEXT_REGEX, `$1"${REDACTED}"`).replace(LOGIN_URL_REGEX, REDACTED);
 }
 
 /**

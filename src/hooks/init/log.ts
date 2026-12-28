@@ -63,8 +63,8 @@ export function maskSecretEnvVars(env: NodeJS.ProcessEnv): Record<string, string
 
 // Values of secret-carrying flags (--grafana-token, --password, --client-secret=xxx, ...)
 // must not land in the persisted command log
-function maskSecretArgs(argv: string[]): string[] {
-  const secretFlagRegex = /^--?[\w-]*(token|password|secret|api-?key)[\w-]*$/i;
+export function maskSecretArgs(argv: string[]): string[] {
+  const secretFlagRegex = /^--?[\w-]*(token|password|secret|(?:api|installation|private|encryption)-?key)[\w-]*$/i;
   const masked: string[] = [];
   let previousIsSecretFlag = false;
   for (const arg of argv) {
@@ -76,7 +76,7 @@ function maskSecretArgs(argv: string[]): string[] {
       continue;
     }
     previousIsSecretFlag = false;
-    const inlineMatch = /^(--?[\w-]*(?:token|password|secret|api-?key)[\w-]*)=(.*)$/i.exec(arg);
+    const inlineMatch = /^(--?[\w-]*(?:token|password|secret|(?:api|installation|private|encryption)-?key)[\w-]*)=(.*)$/i.exec(arg);
     if (inlineMatch) {
       masked.push(`${inlineMatch[1]}=***`);
       continue;

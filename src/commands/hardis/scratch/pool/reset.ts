@@ -8,6 +8,7 @@ import { getConfig } from '../../../../config/index.js';
 import { execCommand, uxLog } from '../../../../common/utils/index.js';
 import { authenticateWithSfdxUrlStore } from '../../../../common/utils/orgUtils.js';
 import { t } from '../../../../common/utils/i18n.js';
+import { stringifyWithoutCredentials } from '../../../../common/utils/secretMaskingUtils.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('sfdx-hardis', 'org');
@@ -96,7 +97,7 @@ In agent mode, all interactive prompts are skipped and default values are used.
         this,
         c.yellow(t('configFileMustContainPoolConfigProperty')) +
         '\n' +
-        c.grey(JSON.stringify(config, null, 2))
+        c.grey(stringifyWithoutCredentials(config))
       );
       return { outputString: 'Configuration file must contain a poolConfig property' };
     }

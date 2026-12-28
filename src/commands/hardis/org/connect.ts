@@ -102,7 +102,7 @@ In agent mode:
       });
       if (openRes.value === true) {
         uxLog("action", this, c.cyan(t('openingOrg', { orgUsername: org.username })));
-        await openOrgInBrowser(this, { username: org.username, debug: this.debugMode });
+        await openOrgInBrowser(this, { username: org.username });
       }
     }
 

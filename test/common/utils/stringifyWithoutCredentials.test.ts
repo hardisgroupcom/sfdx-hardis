@@ -1,4 +1,5 @@
 import { expect } from 'chai';
+import { maskSecretArgs } from '../../../src/hooks/init/log.js';
 import { maskCredentialsInText, stringifyWithoutCredentials } from '../../../src/common/utils/secretMaskingUtils.js';
 
 // setConfig logs the values it saves, and the user config holds the login of the scratch org
@@ -29,6 +30,19 @@ describe('stringifyWithoutCredentials', () => {
   it('hides the logins in an output that is not only JSON', () => {
     const text = 'Warning: update available\n{"scratchOrgPassword": "a\\"b", "scratchOrgAlias": "dev"}\nforce://PlatformCLI::x@y.my.salesforce.com end';
     expect(maskCredentialsInText(text)).to.equal('Warning: update available\n{"scratchOrgPassword": "***", "scratchOrgAlias": "dev"}\n*** end');
+  });
+
+  it('hides a key made of digits, colored values, and an output kept as text', () => {
+    expect(stringifyWithoutCredentials({ defaultPackageInstallationKey: 12345678, maxScratchOrgsNumber: 5 }, 0)).to.equal('{"defaultPackageInstallationKey":"***","maxScratchOrgsNumber":5}');
+    expect(maskCredentialsInText('\u001b[94m"password"\u001b[39m\u001b[37m:\u001b[39m \u001b[92m"pa55"\u001b[39m')).to.equal('"password": "***"');
+    const text = stringifyWithoutCredentials({ status: 1, rawLog: 'Warning\n{"scratchOrgPassword": "pa55", "accessToken": "00Dsession"}' });
+    expect(text).to.not.match(/pa55|00Dsession/);
+  });
+
+  it('hides the installation key given in a command line', () => {
+    expect(maskSecretArgs(['--package', '04t', '--installationkey', 'k1', '--installation-key=k2', '--agent'])).to.deep.equal([
+      '--package', '04t', '--installationkey', '***', '--installation-key=***', '--agent',
+    ]);
   });
 
   it('leaves the other values as they are, an emptied login included', () => {

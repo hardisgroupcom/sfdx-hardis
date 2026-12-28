@@ -103,7 +103,7 @@ In agent mode, all interactive prompts are skipped and default values are used.
         this,
         c.yellow(t('configFileMustContainPoolConfigProperty')) +
         '\n' +
-        c.grey(JSON.stringify(config, null, 2))
+        c.grey(stringifyWithoutCredentials(config))
       );
       return { outputString: 'Configuration file must contain a poolConfig property' };
     }
@@ -210,6 +210,7 @@ In agent mode, all interactive prompts are skipped and default values are used.
         });
         // Handle end of command
         child.on('close', async (code) => {
+          stdout = stripAnsi(stdout);
           const colorFunc = code === 0 ? c.green : c.red;
           uxLog("action", this, '[pool] ' + colorFunc(`hardis:scratch:create (${i}) exited with code ${c.bold(code)}`));
           // The output holds the password and the login URL of the new org
@@ -223,7 +224,6 @@ In agent mode, all interactive prompts are skipped and default values are used.
             numberCreated++;
           }
           let result: any = {};
-          stdout = stripAnsi(stdout);
           try {
             result = JSON.parse(stdout);
             // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -256,7 +256,7 @@ In agent mode, all interactive prompts are skipped and default values are used.
     // Await parallel scratch org creations are completed
     const createResults = await Promise.all(subProcesses);
     if (this.debugMode) {
-      uxLog("log", this, c.grey(t('createResults') + maskCredentialsInText(stringifyWithoutCredentials(createResults))));
+      uxLog("log", this, c.grey(t('createResults') + stringifyWithoutCredentials(createResults)));
     }
 
     // Let the storage clean itself and record this refresh

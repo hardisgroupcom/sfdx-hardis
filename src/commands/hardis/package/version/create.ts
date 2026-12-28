@@ -8,6 +8,7 @@ import { execSfdxJson, isCI, uxLog } from '../../../../common/utils/index.js';
 import { prompts } from '../../../../common/utils/prompts.js';
 import { getConfig, setConfig } from '../../../../config/index.js';
 import { t } from '../../../../common/utils/i18n.js';
+import { withInstallationKey } from '../../../../common/utils/installationKey.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('sfdx-hardis', 'org');
@@ -168,14 +169,14 @@ All interactive package selection and installation key prompts are skipped.
     const createCommand =
       'sf package version create' +
       ` --package "${pckgDirectory.package}"` +
-      (this.installKey ? ` --installation-key "${this.installKey}"` : ' --installation-key-bypass') +
       ' --code-coverage' +
       ' --wait 60';
-    const createResult = await execSfdxJson(createCommand, this, {
-      fail: true,
-      output: true,
-      debug: debugMode,
-    });
+    const createOptions = { fail: true, output: true, debug: debugMode };
+    // The key is read from a file: a command line is logged
+    const createResult = this.installKey
+      ? await withInstallationKey(this.installKey, (dir, env) =>
+        execSfdxJson(`${createCommand} --flags-dir "${dir}"`, this, { ...createOptions, env }))
+      : await execSfdxJson(`${createCommand} --installation-key-bypass`, this, createOptions);
     const latestVersion = createResult.result.SubscriberPackageVersionId;
 
     // If delete after is true, delete package version we just created
