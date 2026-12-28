@@ -104,6 +104,14 @@ A check that cannot run says SKIP with the reason, never OK.
 
 ## Traps
 
+- The org of this scenario is its own. `major-branch-check` deploys and validates in the org at any
+  moment: run at the same time in one org, each scenario reads the deployments of the other.
+- The scenario copies the CI templates of `defaults/ci` from the **working copy it runs from**, not from
+  `SFDX_HARDIS_BRANCH`. To test a branch that changes a template, run the script from its worktree.
+- GitLab check jobs of one target branch share a resource group: the second one waits for the first, so
+  `other-pr` starts the simulation of story B from the workstation, as on Azure.
+- A branch merged and deleted during a run makes every later CI job fail in 5 seconds with exit code 128
+  (`Remote branch ... not found`). It says nothing about the code: run again on `main`.
 - The released Docker image does not hold `deploy:cancel` until the release: the jobs must run the
   branch under test. On GitHub and Azure the cancellation step runs in the same job container, where
   the link step already linked it. The GitLab `after_script` runs in a NEW container (Docker

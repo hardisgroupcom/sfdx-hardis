@@ -181,6 +181,18 @@ gl_release_notes() {
   return $code
 }
 
+# The iid of the merge request, or of the first one of a list, read on stdin. Nothing for another answer.
+_gl_first_iid() {
+  python -c "
+import json, sys
+try:
+    data = json.load(sys.stdin)
+    data = data[0] if isinstance(data, list) else data
+    print(data['iid'])
+except (ValueError, KeyError, IndexError, TypeError):
+    pass"
+}
+
 # Open a merge request and echo its iid
 # Usage: gl_mr_create <source branch> <target branch> <title> <description file>
 gl_mr_create() {
@@ -193,10 +205,22 @@ print(json.dumps({'source_branch': sys.argv[1], 'target_branch': sys.argv[2], 't
                   'description': body, 'squash': False, 'remove_source_branch': False}))
 " "$source" "$target" "$title" "$body_file")
   # --max-time: on 2026-10-14 this call hung for minutes on a workstation whose resolver threads
-  # failed to start, while the same call from another shell answered in 0.3 s; p_open retries
-  curl -sS --max-time 120 -X POST -H "PRIVATE-TOKEN: $GL_TOKEN" -H "Content-Type: application/json" \
-    -d "$payload" "$GL_HOST/api/v4/projects/$PROJECT_ID/merge_requests" |
-    python -c "import json,sys; print(json.load(sys.stdin)['iid'])"
+  # failed to start, while the same call from another shell answered in 0.3 s. On 2026-12-28 the same
+  # shortage of memory made it answer nothing: tried three times, after a look at the open merge
+  # requests of the branch, since an answer can be lost after the creation
+  local url="$GL_HOST/api/v4/projects/$PROJECT_ID/merge_requests" iid attempt
+  for attempt in 1 2 3; do
+    iid=$(curl -sS --max-time 120 -X POST -H "PRIVATE-TOKEN: $GL_TOKEN" -H "Content-Type: application/json" -d "$payload" "$url" | _gl_first_iid)
+    [ -n "$iid" ] || iid=$(curl -sS --max-time 120 -G -H "PRIVATE-TOKEN: $GL_TOKEN" --data-urlencode "source_branch=$source" \
+      --data-urlencode "target_branch=$target" -d state=opened "$url" | _gl_first_iid)
+    if [ -n "$iid" ]; then
+      echo "$iid"
+      return 0
+    fi
+    echo "merge request $source -> $target not created (attempt $attempt)" >&2
+    sleep $((attempt * 10))
+  done
+  return 1
 }
 
 # Merge a merge request, never squashing: the -x trailers of the cherry-picks must survive.

@@ -57,7 +57,7 @@ bp_ensure_scratch() {
   # log it out and create a new one, or the reset fails on HTTP 420
   status=$(env -u NODE_OPTIONS sf org display --target-org "$org" --json 2>/dev/null |
     node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const r=JSON.parse(s.slice(s.indexOf("{"))).result||{};console.log(r.status||r.connectedStatus||"")}catch{console.log("")}})')
-  if [ -n "$status" ] && ! echo "$status" | grep -qiE '^(active|connected)$'; then
+  if [ -n "$status" ] && ! echo "$status" | grep -iE '^(active|connected)$' >/dev/null; then
     echo "$org is $status: logged out, a new one is created"
     env -u NODE_OPTIONS sf org logout --target-org "$org" --no-prompt >/dev/null 2>&1
     status=""

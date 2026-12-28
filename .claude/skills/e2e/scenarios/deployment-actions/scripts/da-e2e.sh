@@ -56,7 +56,7 @@ save() {
   printf 'export %s=%q\n' "$1" "$2" >>"$LOGS/run.env"
   export "$1=$2"
 }
-step() { case " $STEPS " in *" $1 "*) return 0 ;; *) return 1 ;; esac }
+step() { case " $STEPS " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 # sf can print a warning before its JSON: parse from the first brace
 json_field() { node -e "const t=require('fs').readFileSync(0,'utf8');try{const j=JSON.parse(t.slice(t.indexOf('{')));const v=($1);process.stdout.write(v===undefined||v===null?'':String(v))}catch(e){}"; }
 # A query the sf CLI answers with nothing (busy machine, network) is tried again before it counts
@@ -64,7 +64,7 @@ soql() {
   local out
   for _ in 1 2 3; do
     out=$(sf data query -o "$ORG" --json -q "$1" 2>/dev/null)
-    if printf '%s' "$out" | grep -q '"status": 0'; then
+    if printf '%s' "$out" | grep '"status": 0' >/dev/null; then
       printf '%s' "$out"
       return 0
     fi
@@ -158,7 +158,7 @@ bootstrap_org() {
   rm -rf "$boot" && mkdir -p "$boot/force-app/main/default/permissionsets" "$boot/force-app/main/default/useraccesspolicies" "$boot/config"
   printf '{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"66.0"}\n' >"$boot/sfdx-project.json"
   printf '{"orgName":"sfdx-hardis deployment actions e2e","edition":"Developer","settings":{"userManagementSettings":{"userAccessPoliciesEnabled":true}}}\n' >"$boot/config/project-scratch-def.json"
-  if ! sf org display -o "$ORG" --json 2>/dev/null | grep -q '"connectedStatus": "Connected"\|"status": "Active"'; then
+  if ! sf org display -o "$ORG" --json 2>/dev/null | grep '"connectedStatus": "Connected"\|"status": "Active"' >/dev/null; then
     sf org logout -o "$ORG" --no-prompt >/dev/null 2>&1
     (cd "$boot" && sf org create scratch --target-dev-hub "$DEVHUB" --alias "$ORG" --definition-file config/project-scratch-def.json --duration-days 2 --wait 20 --json >"$LOGS/org-create.json" 2>&1) || return 1
   fi
@@ -206,6 +206,7 @@ if step repo; then
   }
   # The browser action reads DA_E2E_DENSITY for integration: GitHub only passes the secrets a job lists
   for wf in check-deploy process-deploy; do
+    # shellcheck disable=SC2016 # a GitHub expression, written as it is in the workflow
     sed -i 's/^\( *\)FORCE_COLOR: "1"$/\1DA_E2E_DENSITY_INTEGRATION: ${{ secrets.DA_E2E_DENSITY_INTEGRATION }}\n&/' "$WORK/.github/workflows/$wf.yml"
   done
   (cd "$WORK" && git add -A && git commit -q -m "CI workflows of the sfdx-hardis branch $SFDX_HARDIS_BRANCH")

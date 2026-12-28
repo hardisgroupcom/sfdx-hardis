@@ -850,14 +850,27 @@ Level 3 straight after Level 2, with no **Reset this level**, since 2026-10-12 (
   vscode/promotion-create-conflict`). Inside the full batch the test captures 1.5 s after the
   prompt and the panel has not finished scrolling on a loaded machine.
 - **Lab 3.8, the email of the first run.** Give the job an address (`gh secret set
-  NOTIF_EMAIL_ADDRESS` on the monitoring repository) and a severity (`notificationConfig`, key
-  `ORG_LIMITS`, `notifications.email: log` in the `.sfdx-hardis.yml` of the monitoring branch,
-  which is what **All** writes), commit and push before the run. Proof that it left: the
+  NOTIF_EMAIL_ADDRESS` on the monitoring repository) and a severity in the `.sfdx-hardis.yml` of
+  the monitoring branch, which is what **All** writes. `notificationConfig` is a **list**: one
+  `- key: ORG_LIMITS` with `notifications.email: log`. As an object keyed by type, the backup job
+  stops with `entries.some is not a function`. Commit and push before the run. Proof that it left: the
   Monitoring job logs `[EmailProvider] Sent email to ***` after `Handling notification of type
   ORG_LIMITS`, and `sf org list limits -o helios-prod` shows `SingleEmail` one lower. A second
   email, `DEPLOYMENTS`, leaves when a deployment failed in the org that week. Nothing proves the
   mailbox: say so. The limits table is printed twice in the log (the failed command is replayed),
   which is one run and one email, not two.
+- **`Check my work` reads git only.** A deployment that fails after the merge leaves the lab OK. Read
+  the result of each deployment job too, down to `main`.
+- **The daily API limit of a Developer Edition org** (15000 calls) runs out in a night of teardown, seed
+  and deployments: `TotalRequests Limit exceeded`. Run the job again an hour or two later.
+- **A slow `sf` starts with the manifest.** A linked working copy without `oclif.manifest.json`
+  makes each `sf` command take 30 to 60 seconds, and the driver gives up after two minutes.
+  `npx oclif manifest` before the walk, delete the file after: a stale one hides new commands.
+- **The deliverability driver of Labs 3.5 and 3.6 finds no form** in a Developer Edition org since
+  2026-12. Read the setting with Apex (`Messaging.reserveSingleEmailCapacity(1)` passes with *All
+  email* only) and say the page was not clicked.
+- **A Developer Edition org can ask for a password change** at the first browser login of the
+  night. Do not choose one for the user: the clicks in that org are not covered.
 - **With `delete_branch_on_merge` on, GitHub deletes the head of every merged Pull Request except
   a protected one.** The four major branches stay after each promotion; teammate, fix, retrofit,
   `config/pipeline-...` and `promotion/...` branches go. No Level 3 step needs one afterwards:

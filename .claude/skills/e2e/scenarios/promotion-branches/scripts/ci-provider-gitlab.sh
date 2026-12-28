@@ -349,7 +349,7 @@ _glci_wait_job() {
   # A runner whose disk is full fails the job before sfdx-hardis starts (2026-10-14 and 2026-11-19:
   # hsfdc1gruplv002, ENOSPC in yarn install). The group dispatches jobs at random between its runners:
   # retry the job, which says nothing about the branch under test
-  if [ "$status" = "failed" ] && [ "$attempt" -lt 3 ] && grep -aqF "ENOSPC: no space left on device" "$LOGS/$label.log"; then
+  if [ "$status" = "failed" ] && [ "$attempt" -lt 3 ] && grep -aqiF "no space left on device" "$LOGS/$label.log"; then
     new=$(gl_api POST "projects/$PROJECT_ID/jobs/$id/retry" | _glci_json 'd.id')
     if [[ "$new" =~ ^[0-9]+$ ]]; then
       cp "$LOGS/$label.log" "$LOGS/$label-enospc-$id.log"

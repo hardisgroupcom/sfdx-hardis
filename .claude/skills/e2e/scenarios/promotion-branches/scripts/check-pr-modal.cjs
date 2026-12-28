@@ -339,6 +339,11 @@ function loadExtension() {
       fs: {},
     },
     env: { language: 'en' },
+    // No native session: the token comes from the environment
+    authentication: {
+      getSession: async () => undefined,
+      onDidChangeSessions: () => ({ dispose() {} }),
+    },
     window: {
       showInformationMessage: async () => undefined,
       showWarningMessage: async () => undefined,

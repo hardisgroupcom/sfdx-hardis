@@ -257,7 +257,7 @@ e2e_backpromote_json bp-agent-done --agent --parent-branch integration --sandbox
 check_plan B9-done bp-agent-done "$BPX/agent-done.json"
 [ "$(resource_body E2E_S1)" = "org line of S1|git line of S1" ]
 ok_if B9-org $? "org body: $(resource_body E2E_S1)"
-git ls-remote --exit-code --heads origin "$BP_BRANCH" >/dev/null 2>&1 && git log -1 --format=%s | grep -q "backpromote merges"
+git ls-remote --exit-code --heads origin "$BP_BRANCH" >/dev/null 2>&1 && git log -1 --format=%s | grep "backpromote merges" >/dev/null
 ok_if B9-pushed $? "$(git log -1 --format=%s)"
 
 echo
@@ -339,7 +339,7 @@ e2e_backpromote_json bp-plan-dirty --plan --parent-branch integration --sandbox-
 check_plan B13-plan bp-plan-dirty "$BPX/plan-dirty.json"
 e2e_backpromote_json bp-run-dirty --auto --parent-branch integration --sandbox-name "$SANDBOX" --run-id "$(run_id_of bp-plan-dirty)"
 check_plan B13-result bp-run-dirty "$BPX/run-dirty.json"
-git stash list | grep -q "sfdx-hardis backpromote $(run_id_of bp-plan-dirty) from $DEV_BRANCH"
+git stash list | grep "sfdx-hardis backpromote $(run_id_of bp-plan-dirty) from $DEV_BRANCH" >/dev/null
 ok_if B13-stash $? "$(git stash list | head -1)"
 [ "$(git branch --show-current)" = "$BP_BRANCH" ] && [ -z "$(tree_dirty_outside_reports)" ]
 ok_if B13-checkout $? "on $(git branch --show-current), clean"

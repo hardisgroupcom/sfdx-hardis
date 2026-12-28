@@ -102,7 +102,7 @@ save() {
   printf 'export %s=%q\n' "$1" "$2" >>"$LOGS/run.env"
   export "$1=$2"
 }
-step() { case " $STEPS " in *" $1 "*) return 0 ;; *) return 1 ;; esac }
+step() { case " $STEPS " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 say() { echo "[$(date +%T)] $*"; }
 native() { cygpath -m "$1" 2>/dev/null || echo "$1"; }
 # sf can print a warning before its JSON: parse from the first brace
@@ -151,7 +151,7 @@ drift_delete() {
   printf '<?xml version="1.0" encoding="UTF-8"?>\n<Package xmlns="http://soap.sforce.com/2006/04/metadata">\n    <version>%s</version>\n</Package>\n' "$API" >"$dir/package.xml"
   printf '<?xml version="1.0" encoding="UTF-8"?>\n<Package xmlns="http://soap.sforce.com/2006/04/metadata">\n    <types>\n        <members>%s</members>\n        <name>%s</name>\n    </types>\n    <version>%s</version>\n</Package>\n' "$member" "$type" "$API" >"$dir/destructiveChanges.xml"
   (cd "$WORK" && env -u NODE_OPTIONS sf project deploy start --manifest "$(native "$dir/package.xml")" \
-    --post-destructive-changes "$(native "$dir/destructiveChanges.xml")" --target-org "$ORG" --wait 30 --json) >"$LOGS/drift-$key.json" 2>&1
+    --post-destructive-changes "$(native "$dir/destructiveChanges.xml")" --target-org "$ORG" --ignore-conflicts --wait 30 --json) >"$LOGS/drift-$key.json" 2>&1
   if grep -q '"status": 0' "$LOGS/drift-$key.json"; then
     record "DRIFT-$key" OK "$type $member deleted from the org by a destructive deployment, git untouched"
   else
@@ -178,7 +178,7 @@ create_drift_field() {
     <unique>false</unique>
 </CustomField>
 XML
-  (cd "$dir" && env -u NODE_OPTIONS sf project deploy start --source-dir force-app -o "$ORG" --wait 30 --json) >"$LOGS/field-create.json" 2>&1
+  (cd "$dir" && env -u NODE_OPTIONS sf project deploy start --source-dir force-app -o "$ORG" --ignore-conflicts --wait 30 --json) >"$LOGS/field-create.json" 2>&1
   if grep -q '"status": 0' "$LOGS/field-create.json"; then
     record DEPLOY-FIELD OK "Account.MBC_Drift__c created in the org directly, from a folder outside the repository"
   else
@@ -199,7 +199,7 @@ say "run $RUN - provider $PROVIDER - work $WORK - logs $LOGS - branch under test
 
 # ------------------------------------------------------------------ org: one scratch org for the three branches
 if step org; then
-  if ! env -u NODE_OPTIONS sf org display -o "$ORG" --json 2>/dev/null | grep -qE '"connectedStatus": "Connected"|"status": "Active"'; then
+  if ! env -u NODE_OPTIONS sf org display -o "$ORG" --json 2>/dev/null | grep -E '"connectedStatus": "Connected"|"status": "Active"' >/dev/null; then
     env -u NODE_OPTIONS sf org create scratch --target-dev-hub "$DEVHUB" --alias "$ORG" --edition developer --duration-days 2 --wait 30 --json >"$LOGS/org-create.json" 2>&1 || {
       record ORG FAIL "scratch org not created, see org-create.json"
       exit 1

@@ -79,7 +79,7 @@ save() {
   printf 'export %s=%q\n' "$1" "$2" >>"$LOGS/run.env"
   export "$1=$2"
 }
-step() { case " $STEPS " in *" $1 "*) return 0 ;; *) return 1 ;; esac }
+step() { case " $STEPS " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 say() { echo "[$(date +%T)] $*"; }
 native() { cygpath -m "$1" 2>/dev/null || echo "$1"; }
 json_of() { node -e "const t=require('fs').readFileSync(0,'utf8');try{const j=JSON.parse(t.slice(t.indexOf('{')));const v=($1);process.stdout.write(v===undefined||v===null?'':String(v))}catch(e){}"; }
@@ -127,7 +127,7 @@ console.log(JSON.stringify(brief));process.exit(ok?0:1)" "$(native "$file")" "$(
 # The "Development Orgs Dashboard" issue as the git provider holds it, into dashboard.json:
 # the open issues of that title, the body, and the decoded comments
 read_dashboard() {
-  gh issue list -R "$REPO" --state open --search "\"Development Orgs Dashboard\" in:title" --json number,title,url >"$LOGS/dashboard-issues.json" 2>/dev/null
+  gh issue list -R "$REPO" --state open --limit 100 --json number,title,url >"$LOGS/dashboard-issues.json" 2>/dev/null
   local number
   number=$(node -e "const a=JSON.parse(require('fs').readFileSync(process.argv[1],'utf8'));const m=a.filter((i)=>i.title==='Development Orgs Dashboard');process.stdout.write(m.length?String(m[0].number):'')" "$(native "$LOGS/dashboard-issues.json")")
   if [ -z "$number" ]; then
@@ -171,7 +171,7 @@ say "run $RUN - provider $PROVIDER - work $WORK - logs $LOGS - branch under test
 # ------------------------------------------------------------------ orgs: the major org and the dev org
 if step orgs; then
   for alias in "$MAJOR_ORG" "$DEV_ORG"; do
-    if ! env -u NODE_OPTIONS sf org display -o "$alias" --json 2>/dev/null | grep -qE '"connectedStatus": "Connected"|"status": "Active"'; then
+    if ! env -u NODE_OPTIONS sf org display -o "$alias" --json 2>/dev/null | grep -E '"connectedStatus": "Connected"|"status": "Active"' >/dev/null; then
       env -u NODE_OPTIONS sf org create scratch --target-dev-hub "$DEVHUB" --alias "$alias" --edition developer --duration-days 2 --wait 30 --json >"$LOGS/org-create-$alias.json" 2>&1 || {
         record ORGS FAIL "scratch org $alias not created, see org-create-$alias.json"
         exit 1

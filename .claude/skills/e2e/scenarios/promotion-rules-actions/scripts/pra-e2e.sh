@@ -79,7 +79,7 @@ save() {
   printf 'export %s=%q\n' "$1" "$2" >>"$LOGS/pra-vars.sh"
   export "$1=$2"
 }
-step() { case " $STEPS " in *" $1 "*) return 0 ;; *) return 1 ;; esac }
+step() { case " $STEPS " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 say() { echo "[$(date +%T)] $*"; }
 native() { cygpath -m "$1" 2>/dev/null || echo "$1"; }
 provider_lib() {
@@ -94,7 +94,7 @@ soql() {
   for _ in 1 2 3; do
     # shellcheck disable=SC2086 # optional flag
     out=$(env -u NODE_OPTIONS sf data query $tooling -o "$ORG" --json -q "$1" 2>/dev/null)
-    if printf '%s' "$out" | grep -q '"status": 0'; then
+    if printf '%s' "$out" | grep '"status": 0' >/dev/null; then
       printf '%s' "$out"
       return 0
     fi
@@ -181,7 +181,7 @@ check_org() {
     fi
   done
   got=$(soql "SELECT Body FROM ApexClass WHERE Name = 'PRAEndpoints'" --use-tooling-api | json_of "j.status!==0?'<query failed>':(j.result.records[0]||{Body:'<missing>'}).Body")
-  if printf '%s' "$got" | grep -qF "'$host/api'"; then record "$p-APEX" OK "PRAEndpoints.HOST = $host/api"; else record "$p-APEX" FAIL "PRAEndpoints.HOST: expected $host/api, got: $(printf '%s' "$got" | grep -o "HOST = '[^']*'" | head -1)"; fi
+  if printf '%s' "$got" | grep -F "'$host/api'" >/dev/null; then record "$p-APEX" OK "PRAEndpoints.HOST = $host/api"; else record "$p-APEX" FAIL "PRAEndpoints.HOST: expected $host/api, got: $(printf '%s' "$got" | grep -o "HOST = '[^']*'" | head -1)"; fi
 }
 # The apex action of S1 wrote the label value it read in the org
 check_apex_action() {
@@ -211,7 +211,7 @@ say "run $RUN - provider $PROVIDER - work $WORK - logs $LOGS - branch under test
 
 # ------------------------------------------------------------------ org: one scratch org for the four branches
 if step org; then
-  if ! env -u NODE_OPTIONS sf org display -o "$ORG" --json 2>/dev/null | grep -qE '"connectedStatus": "Connected"|"status": "Active"'; then
+  if ! env -u NODE_OPTIONS sf org display -o "$ORG" --json 2>/dev/null | grep -E '"connectedStatus": "Connected"|"status": "Active"' >/dev/null; then
     env -u NODE_OPTIONS sf org logout -o "$ORG" --no-prompt >/dev/null 2>&1
     env -u NODE_OPTIONS sf org create scratch --target-dev-hub "$DEVHUB" --alias "$ORG" --edition developer --duration-days 2 --wait 30 --json >"$LOGS/org-create.json" 2>&1 || {
       record ORG FAIL "scratch org not created, see org-create.json"
