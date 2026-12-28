@@ -2,6 +2,8 @@
 
 ## [beta] (main)
 
+- [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/): the tips of three frequent Apex errors are now shown in the job log and the Pull Request comment: `Variable does not exist`, `Invalid type` and `Invalid field for upsert`.
+
 ## [8.31.0] 2026-12-27
 
 ### New commands

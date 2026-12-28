@@ -245,6 +245,22 @@ Dry-run complete.`;
       expect(errorsAndTips.map((err: any) => err.tip?.label)).to.deep.equal(['Another deployment is in progress']);
    });
 
+   it('Finds the tip of an Apex error whose position is given apart from its message', async () => {
+      const apexError = (fullName: string, problem: string) => ({
+         success: false, problemType: 'Error', componentType: 'ApexClass', fullName, problem, lineNumber: 3, columnNumber: 16,
+      });
+      const failures = [
+         apexError('AccountService', 'Variable does not exist: accountList'),
+         apexError('InvoiceService', 'Invalid type: InvoiceHelper'),
+         apexError('OrderService', 'Invalid field for upsert, must be an External Id custom or standard indexed field: Code__c'),
+      ];
+      const json = { status: 1, result: { status: 'Failed', details: { componentFailures: failures } } };
+      const { errorsAndTips } = await analyzeDeployErrorLogs(JSON.stringify(json, null, 2), true, { check: true });
+      expect(errorsAndTips.map((err: any) => err.tip?.label)).to.deep.equal(['Variable does not exist', 'Invalid type', 'Invalid field for upsert']);
+      expect(errorsAndTips[0].tip.message).to.contain('Apex **AccountService** uses **accountList** (position **3:16**)');
+      expect(errorsAndTips[0].error.message).to.equal('Error AccountService Variable does not exist: accountList');
+   });
+
    it('Shows only the specific tip of an error that also matches a generic tip', async () => {
       const failures = [{ success: false, problemType: 'Error', componentType: 'Profile', fullName: 'Admin', problem: 'Unknown user permission: Packaging2PromoteVersion' }];
       const json = { status: 1, result: { status: 'Failed', details: { componentFailures: failures } } };

@@ -1,7 +1,7 @@
 // Analyze deployment errors to provide tips to user 😊
 import c from "chalk";
-import { getAllTips } from "./deployTipsList.js";
-import { addTipsToFailedTests, buildTipFromMatch, findTipsForMessage, formatMatchedMessage } from "./deployTipMatch.js";
+import { DeployTipDefinition, getAllTips } from "./deployTipsList.js";
+import { addTipsToFailedTests, buildTipFromMatch, findTipsForMessage, formatMatchedMessage, MatchedTip } from "./deployTipMatch.js";
 import { stripAnsi, uxLog } from "./index.js";
 import { AiProvider, AiResponse } from "../aiProvider/index.js";
 import { updatePullRequestResult } from "./deployTips.js";
@@ -27,7 +27,7 @@ export async function analyzeDeployErrorLogsJson(resultJson: any, log: string, i
 
   // Collect errors & tips
   for (const error of errors) {
-    for (const match of findTipsForMessage(error.messageInitial, "component", allTips)) {
+    for (const match of findTipsForComponentError(error, allTips)) {
       if (!tips.includes(match.definition)) {
         tips.push(match.definition);
       }
@@ -232,6 +232,16 @@ export function extractShortNetworkCause(message: string, cause: string): string
 }
 
 // The tip of a deployment level error (not tied to a component), with the error it explains
+// The text log ends an Apex error with its position, "(12:8)", and some tips read it. The JSON result
+// gives it apart: it is added only when the message alone matches nothing
+function findTipsForComponentError(error: any, allTips: DeployTipDefinition[]): MatchedTip[] {
+  const matches = findTipsForMessage(error.messageInitial, "component", allTips);
+  if (matches.length > 0 || !error.lineNumber) {
+    return matches;
+  }
+  return findTipsForMessage(`${error.messageInitial} (${error.lineNumber}:${error.columnNumber || 0})`, "component", allTips);
+}
+
 async function findDeploymentLevelTip(message: string): Promise<any | null> {
   const [match] = findTipsForMessage(message, "deployment");
   if (!match) {
