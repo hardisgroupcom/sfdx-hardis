@@ -2,6 +2,8 @@
 
 ## [beta] (main)
 
+- GitLab: a merge no longer cancels the deployment of the previous merge while it is still waiting to start. In an existing project, uncomment the `workflow: auto_cancel` block of `.gitlab-ci.yml` ([doc](https://sfdx-hardis.cloudity.com/salesforce-devops-setup-init-project/#cancelled-pipelines)).
+
 ## [8.31.0] 2026-12-27
 
 ### New commands
