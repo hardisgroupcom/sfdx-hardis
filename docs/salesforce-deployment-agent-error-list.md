@@ -560,6 +560,7 @@ The authentication to the org expired.
 **Detection**
 
 - RegExp: `Error (.*) Dependent class is invalid and needs recompilation`
+- Replaces: [Invalid type](sf-deployment-assistant/Invalid-type.md), [Variable does not exist](sf-deployment-assistant/Variable-does-not-exist.md), [Invalid field for upsert](sf-deployment-assistant/Invalid-field-for-upsert.md)
 
 **Examples**
 
@@ -924,11 +925,12 @@ Example of XML to remove:
 
 **Detection**
 
-- RegExp: `Error (.*) Invalid field for upsert, must be an External Id custom or standard indexed field: (.*) \((.*)\)`
+- RegExp: `Error (.*) Invalid field for upsert, must be an External Id custom or standard indexed field: (.*?)(?: \(\d+:\d+\))?\s*$`
 
 **Examples**
 
 - `Error Account_Import Invalid field for upsert, must be an External Id custom or standard indexed field: Code__c (12:34)`
+- `Error Account_Import Invalid field for upsert, must be an External Id custom or standard indexed field: Code__c`
 
 **Resolution**
 
@@ -944,16 +946,17 @@ Example of XML to remove:
 
 **Detection**
 
-- RegExp: `Error (.*) Invalid type: (.*) \((.*)\)`
+- RegExp: `Error (.*) Invalid type: (.*?)(?: \(\d+:\d+\))?\s*$`
 
 **Examples**
 
 - `Error AccountService Invalid type: AccountHelper (12:8)`
+- `Error AccountService Invalid type: AccountHelper`
 
 **Resolution**
 
 ```shell
-Apex {1} uses type {2} (position {3}), unknown in the target org.
+Apex {1} uses type {2}, unknown in the target org.
 - If {2} is an Apex class of the project, deploy it: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
 - With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 - If {2} is a typo, fix it in {1}
@@ -2039,16 +2042,17 @@ The target org does not have this user permission: unknown to its API version, o
 
 **Detection**
 
-- RegExp: `Error (.*) Variable does not exist: (.*) \((.*)\)`
+- RegExp: `Error (.*) Variable does not exist: (.*?)(?: \(\d+:\d+\))?\s*$`
 
 **Examples**
 
 - `Error AccountService Variable does not exist: accountList (12:8)`
+- `Error AccountService Variable does not exist: accountList`
 
 **Resolution**
 
 ```shell
-Apex {1} uses {2} (position {3}), unknown in the target org.
+Apex {1} uses {2}, unknown in the target org.
 - If {2} is a field, an object or an Apex class of the project, deploy it: retrieve it from your org with the Metadata Retriever of VS Code, commit it and save your User Story: sfdx-hardis adds it to manifest/package.xml
 - With delta deployments, an item that did not change in the Pull Request is not deployed: change it in the Pull Request, or turn on useDeltaDeploymentWithDependencies (https://sfdx-hardis.cloudity.com/salesforce-devops-config-delta-deployment/)
 - If {2} is a typo, fix it in {1}
