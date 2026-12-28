@@ -165,7 +165,15 @@ _glci_set_variable() {
 }
 
 # GitLab marks a draft with the "Draft:" title prefix, there is no separate flag to set
-ci_open_draft() { gl_mr_create "$1" "$2" "Draft: $3" "$(cygpath -m "$4" 2>/dev/null || echo "$4")" 2>>"$LOGS/p-open.err"; }
+ci_open_draft() {
+  local body
+  body="$(cygpath -m "$4" 2>/dev/null || echo "$4")"
+  for _ in 1 2 3; do
+    gl_mr_create "$1" "$2" "Draft: $3" "$body" 2>>"$LOGS/p-open.err" && return 0
+    sleep 5
+  done
+  return 1
+}
 
 ci_is_draft() { [ "$(gl_api GET "projects/$PROJECT_ID/merge_requests/$1" | _glci_json 'd.draft===true?"yes":""')" = "yes" ]; }
 

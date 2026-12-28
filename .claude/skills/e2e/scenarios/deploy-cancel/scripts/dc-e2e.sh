@@ -753,8 +753,19 @@ if step other-pr; then
     exit 1
   fi
   # Cancelled by hand, through the API of the provider, the way the Cancel button does
+  # SKIP only when A ended by itself: an empty answer is a query to run again, and a simulation already
+  # canceled here is the very defect this step looks for
   A_LIVE=yes
-  [ "$(dr_field "$XA" Status)" = "InProgress" ] || A_LIVE=no
+  A_STATUS=""
+  for _ in 1 2 3 4 5; do
+    A_STATUS=$(dr_field "$XA" Status)
+    [ -n "$A_STATUS" ] && break
+    sleep 5
+  done
+  case "$A_STATUS" in
+  Succeeded | SucceededPartial | Failed) A_LIVE=no ;;
+  Canceled | Canceling) record OP-A-UNTOUCHED FAIL "DeployRequest $XA of A is $A_STATUS before anybody cancelled it" ;;
+  esac
   dc_cancel "$JA"
   dc_wait_id "$JA" op-a
   if [ "$A_LIVE" = "no" ]; then
