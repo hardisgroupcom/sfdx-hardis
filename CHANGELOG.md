@@ -3,10 +3,10 @@
 ## [beta] (main)
 
 - [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/): the tips of three frequent Apex errors are now shown in the job log and the Pull Request comment: `Variable does not exist`, `Invalid type` and `Invalid field for upsert`.
-- Credentials are no longer written in the log files of the commands:
+- The logins of your orgs are kept out of the log files of these commands:
   - [hardis:scratch:create](https://sfdx-hardis.cloudity.com/hardis/scratch/create/): the password of the scratch org is still shown at the end on your computer, but no longer in the log of a CI job.
   - [hardis:scratch:pool:create](https://sfdx-hardis.cloudity.com/hardis/scratch/pool/create/): the login URL of the Dev Hub is still shown on your computer so you can copy it, but no longer in the log of a CI job.
-  - [hardis:scratch:pool:refresh](https://sfdx-hardis.cloudity.com/hardis/scratch/pool/refresh/) and [hardis:config:get](https://sfdx-hardis.cloudity.com/hardis/config/get/): passwords, login URLs, tokens and package installation keys are shown as `***`, as in every message about saved settings.
+  - [hardis:scratch:pool:refresh](https://sfdx-hardis.cloudity.com/hardis/scratch/pool/refresh/) and [hardis:config:get](https://sfdx-hardis.cloudity.com/hardis/config/get/): passwords, login URLs, tokens and package installation keys are shown as `***`, as in every message about saved settings. The `--json` result still holds the real values.
 - GitLab: [release versioning](https://sfdx-hardis.cloudity.com/salesforce-ci-cd-release-versioning/) takes the next version when the tag name is already used, also on a server whose proxy hides the error messages. The deployment had no version tag there.
 
 ## [8.31.0] 2026-12-27
