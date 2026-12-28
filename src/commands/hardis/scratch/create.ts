@@ -456,16 +456,16 @@ In agent mode:
       throw e;
     }
 
-    // Show password to user
+    // Show password to user: never written in the log file
     if (this.scratchOrgPassword) {
+      const passwordDisplay = WebSocketClient.isAliveWithLwcUI() ? `<copy>${this.scratchOrgPassword}</copy>` : this.scratchOrgPassword;
       uxLog(
         "action",
         this,
         c.cyan(
-          `You can connect to your scratch using username ${c.green(this.scratchOrgUsername)} and password ${c.green(
-            this.scratchOrgPassword
-          )}`
-        )
+          `You can connect to your scratch using username ${c.green(this.scratchOrgUsername)} and password ${c.green(passwordDisplay)}`
+        ),
+        { sensitive: true }
       );
     }
     elapseEnd(`Create and initialize scratch org`);
