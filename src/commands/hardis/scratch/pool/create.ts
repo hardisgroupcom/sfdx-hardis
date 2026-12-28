@@ -175,8 +175,10 @@ If you really want to replace it, please remove poolConfig property from .sfdx-h
     const authInfo = await AuthInfo.create({ username: flags['target-dev-hub'].getUsername() });
     const sfdxAuthUrl = authInfo.getSfdxAuthUrl();
     if (sfdxAuthUrl) {
-      // A login to the Dev Hub: shown to be copied, never written in the log file
-      const urlDisplay = WebSocketClient.isAliveWithLwcUI() ? `<copy>${sfdxAuthUrl}</copy>` : sfdxAuthUrl;
+      // A login to the Dev Hub: shown to be copied, never written in the log file, nor in the log of a CI job
+      const urlDisplay = isCI
+        ? `sf org auth show-sfdx-auth-url --target-org ${flags['target-dev-hub'].getUsername()}`
+        : WebSocketClient.isAliveWithLwcUI() ? `<copy>${sfdxAuthUrl}</copy>` : sfdxAuthUrl;
       uxLog(
         "action",
         this,

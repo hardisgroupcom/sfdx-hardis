@@ -15,9 +15,13 @@ const registeredSecrets: Set<string> = globalThis.sfdxHardisRegisteredSecrets;
 const MIN_REDACTED_LENGTH = 3;
 const REDACTED = '***';
 // Ends of the names that hold a credential: scratchOrgPassword, sfdxAuthUrl, installationkey...
-const CREDENTIAL_NAME_END = '(?:password|passwd|auth_?url|token|secret|credentials?|(?:installation|api|private|encryption)_?key)';
+const CREDENTIAL_NAME_END = '(?:password|passwd|auth_?url|webhook_?url|token|secret|credentials?|(?:installation|api|private|encryption)_?key)';
 const CREDENTIAL_KEY_REGEX = new RegExp(`${CREDENTIAL_NAME_END}$`, 'i');
-const CREDENTIAL_IN_TEXT_REGEX = new RegExp(`("[\\w-]*${CREDENTIAL_NAME_END}"\\s*:\\s*)(?:"(?:[^"\\\\]|\\\\.)+"|\\d+)`, 'gi');
+// The value is a text, a text of a JSON kept inside another one (quotes escaped), or a number
+const CREDENTIAL_IN_TEXT_REGEX = new RegExp(
+  `(\\\\*"[\\w-]*${CREDENTIAL_NAME_END}\\\\*"\\s*:\\s*)(?:"(?:[^"\\\\]|\\\\.)+"|\\\\+"(?:(?!\\\\+").)+\\\\+"|\\d+)`,
+  'gi',
+);
 // Colors between a name and its value would hide it from the expression above
 // eslint-disable-next-line no-control-regex
 const COLOR_CODES_REGEX = /\u001b\[[0-9;]*m/g;

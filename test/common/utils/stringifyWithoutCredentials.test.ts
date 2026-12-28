@@ -35,13 +35,17 @@ describe('stringifyWithoutCredentials', () => {
   it('hides a key made of digits, colored values, and an output kept as text', () => {
     expect(stringifyWithoutCredentials({ defaultPackageInstallationKey: 12345678, maxScratchOrgsNumber: 5 }, 0)).to.equal('{"defaultPackageInstallationKey":"***","maxScratchOrgsNumber":5}');
     expect(maskCredentialsInText('\u001b[94m"password"\u001b[39m\u001b[37m:\u001b[39m \u001b[92m"pa55"\u001b[39m')).to.equal('"password": "***"');
+    const nested = maskCredentialsInText('{"message": "{\\"accessToken\\":\\"00Dsecret\\",\\"id\\":\\"1\\"}"}');
+    expect(nested).to.not.contain('00Dsecret');
+    expect(nested).to.contain('id');
+    expect(stringifyWithoutCredentials({ msTeamsWebhookUrl: 'https://example.com/hook' }, 0)).to.equal('{"msTeamsWebhookUrl":"***"}');
     const text = stringifyWithoutCredentials({ status: 1, rawLog: 'Warning\n{"scratchOrgPassword": "pa55", "accessToken": "00Dsession"}' });
     expect(text).to.not.match(/pa55|00Dsession/);
   });
 
   it('hides the installation key given in a command line', () => {
-    expect(maskSecretArgs(['--package', '04t', '--installationkey', 'k1', '--installation-key=k2', '--agent'])).to.deep.equal([
-      '--package', '04t', '--installationkey', '***', '--installation-key=***', '--agent',
+    expect(maskSecretArgs(['--package', '04t', '--installationkey', 'k1', '--installation-key=k2', '--installkey', 'k3', '--agent'])).to.deep.equal([
+      '--package', '04t', '--installationkey', '***', '--installation-key=***', '--installkey', '***', '--agent',
     ]);
   });
 
