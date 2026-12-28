@@ -14,6 +14,7 @@ const registeredSecrets: Set<string> = globalThis.sfdxHardisRegisteredSecrets;
 // with the CI masking, which is the provider's decision to make.
 const MIN_REDACTED_LENGTH = 3;
 const REDACTED = '***';
+const CREDENTIAL_KEY_REGEX = /(password|authurl|accesstoken|refreshtoken|clientsecret|privatekey)$/i;
 
 /**
  * Register a secret value: masked by the CI from now on, and removed from sfdx-hardis outputs.
@@ -52,6 +53,19 @@ export function redactSecrets(text: string): string {
     }
   }
   return result;
+}
+
+/**
+ * JSON of config values for a log: the logins to an org (password, login URL, tokens) are replaced
+ * with ***, at any depth. The names are matched on their end, so a setting that holds the name of a
+ * variable (jiraTokenVariable) stays readable.
+ */
+export function stringifyWithoutCredentials(values: any): string {
+  return JSON.stringify(
+    values,
+    (key, value) => (typeof value === 'string' && value !== '' && CREDENTIAL_KEY_REGEX.test(key) ? REDACTED : value),
+    2,
+  );
 }
 
 /**

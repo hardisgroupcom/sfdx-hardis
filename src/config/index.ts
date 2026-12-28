@@ -21,6 +21,7 @@ import * as path from 'path';
 import { formatBranchForConfig, getCurrentGitBranch, isCI, isGitRepo, uxLog } from '../common/utils/index.js';
 import { prompts } from '../common/utils/prompts.js';
 import { t } from '../common/utils/i18n.js';
+import { stringifyWithoutCredentials } from '../common/utils/secretMaskingUtils.js';
 
 const moduleName = 'sfdx-hardis';
 export const projectConfigFiles = [
@@ -311,7 +312,7 @@ export async function setInConfigFile(searchPlaces: string[], propValues: any, c
     uxLog(
       "other",
       this,
-      c.magentaBright(`Updated config file ${c.bold(configFile)} with values: \n${JSON.stringify(propValues, null, 2)}`)
+      c.magentaBright(`Updated config file ${c.bold(configFile)} with values: \n${stringifyWithoutCredentials(propValues)}`)
     );
   }
   return configFile;

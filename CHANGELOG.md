@@ -2,6 +2,9 @@
 
 ## [beta] (main)
 
+- [hardis:scratch:pool:create](https://sfdx-hardis.cloudity.com/hardis/scratch/pool/create/): the login URL of the Dev Hub is still shown so you can copy it, but is no longer written in the log file of the command.
+- Passwords, login URLs and tokens saved in your user config file (when a scratch org is created, for example) are replaced with `***` in the console and in the log files.
+
 ## [8.31.0] 2026-12-27
 
 ### New commands
