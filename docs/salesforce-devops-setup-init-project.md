@@ -78,7 +78,15 @@ Bitbucket runs no script when a step is stopped or times out (`after-script` onl
 
 On Jenkins, a new commit on a Pull Request aborts the build of the previous commit (`disableConcurrentBuilds(abortPrevious: env.CHANGE_ID != null)`), while the builds of the other branches wait for each other.
 
-On GitLab, a new commit only cancels the previous pipeline while none of its non-interruptible jobs has started. To cancel its interruptible jobs in any case, uncomment the `workflow: auto_cancel: on_new_commit: interruptible` block at the beginning of `.gitlab-ci.yml` (GitLab 16.10 or later).
+On GitLab, the `workflow: auto_cancel: on_new_commit: interruptible` block at the beginning of `.gitlab-ci.yml` (GitLab 16.10 or later) makes a new commit cancel only the interruptible jobs of the previous pipeline: the checks, never the deployments. Without it, GitLab cancels the whole previous pipeline as long as none of its non-interruptible jobs has started, so a merge cancels a deployment that still waits for a runner or for the deployment before it.
+
+To protect the waiting deployments in a project whose `.gitlab-ci.yml` comes from an older template:
+
+1. In `deploy_to_org`, check that you have `interruptible: false` and `resource_group: deploy-$CI_COMMIT_REF_NAME`, and add them if they are missing. With `interruptible: true`, the block below would let a merge cancel a running deployment.
+2. Uncomment the `workflow: auto_cancel` block, or copy it from the [template](https://github.com/hardisgroupcom/sfdx-hardis/blob/main/defaults/ci/.gitlab-ci.yml).
+3. Set the resource group of each major branch to `oldest_first`, as described below. Several deployments of the same branch can now wait together, and in any other order an older merge could overwrite a newer one in the org.
+
+With a GitLab older than 16.10, leave the block commented: GitLab would reject the whole file, and no pipeline would run.
 
 On GitLab, a job that reaches its timeout runs no `after_script`. The template stops the script 5 minutes before (`RUNNER_SCRIPT_TIMEOUT: 145m` for a job timeout of 150 minutes), so the hook can still cancel the simulation. If you raise the `timeout` of a job, raise `RUNNER_SCRIPT_TIMEOUT` too, or the job stops at 145 minutes.
 
