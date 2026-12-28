@@ -312,6 +312,8 @@ Example of element to delete:
     {
       name: "dependent-class-invalid",
       label: "Dependent class is invalid and needs recompilation",
+      // Its message ends with the error of the other class
+      replaces: ["invalid-type", "variable-does-not-exist", "invalid-field-for-upsert"],
       examples: ["Error AccountService Dependent class is invalid and needs recompilation: Class AccountHelper : Invalid type: Foo"],
       expressionRegex: [/Error (.*) Dependent class is invalid and needs recompilation/gm],
       tip: `Solve the other errors and this one will disappear !
@@ -496,8 +498,11 @@ Example of XML to remove:
     {
       name: "invalid-field-for-upsert",
       label: "Invalid field for upsert",
-      examples: ["Error Account_Import Invalid field for upsert, must be an External Id custom or standard indexed field: Code__c (12:34)"],
-      expressionRegex: [/Error (.*) Invalid field for upsert, must be an External Id custom or standard indexed field: (.*) \((.*)\)/gm],
+      examples: [
+        "Error Account_Import Invalid field for upsert, must be an External Id custom or standard indexed field: Code__c (12:34)",
+        "Error Account_Import Invalid field for upsert, must be an External Id custom or standard indexed field: Code__c",
+      ],
+      expressionRegex: [/Error (.*) Invalid field for upsert, must be an External Id custom or standard indexed field: (.*?)(?: \(\d+:\d+\))?\s*$/gm],
       tip: `{1} uses field {2} for an upsert, but it is not an External Id in the target org.
 - Check that {2} is declared as externalId in its field file
 - ${deltaMissingItem}
@@ -506,9 +511,9 @@ Example of XML to remove:
     {
       name: "invalid-type",
       label: "Invalid type",
-      examples: ["Error AccountService Invalid type: AccountHelper (12:8)"],
-      expressionRegex: [/Error (.*) Invalid type: (.*) \((.*)\)/gm],
-      tip: `Apex {1} uses type {2} (position {3}), unknown in the target org.
+      examples: ["Error AccountService Invalid type: AccountHelper (12:8)", "Error AccountService Invalid type: AccountHelper"],
+      expressionRegex: [/Error (.*) Invalid type: (.*?)(?: \(\d+:\d+\))?\s*$/gm],
+      tip: `Apex {1} uses type {2}, unknown in the target org.
 - If {2} is an Apex class of the project, deploy it: ${addMissingItem}
 - ${deltaMissingItem}
 - If {2} is a typo, fix it in {1}`,
@@ -1068,9 +1073,9 @@ A validation (check only deployment) can not make this change: the real deployme
     {
       name: "variable-does-not-exist",
       label: "Variable does not exist",
-      examples: ["Error AccountService Variable does not exist: accountList (12:8)"],
-      expressionRegex: [/Error (.*) Variable does not exist: (.*) \((.*)\)/gm],
-      tip: `Apex {1} uses {2} (position {3}), unknown in the target org.
+      examples: ["Error AccountService Variable does not exist: accountList (12:8)", "Error AccountService Variable does not exist: accountList"],
+      expressionRegex: [/Error (.*) Variable does not exist: (.*?)(?: \(\d+:\d+\))?\s*$/gm],
+      tip: `Apex {1} uses {2}, unknown in the target org.
 - If {2} is a field, an object or an Apex class of the project, deploy it: ${addMissingItem}
 - ${deltaMissingItem}
 - If {2} is a typo, fix it in {1}`,
