@@ -1255,13 +1255,14 @@ ${getBannerMarkdownAndLink()}
   }
 
   // A tag created with a message is an annotated tag. GitLab answers 400 "Tag ... already exists"
-  // when another job took the name first
+  // when another job took the name first. A self-managed server behind a proxy can replace that text
+  // with an HTML page: the refusal then says nothing, and only the tag itself tells the name is taken
   public async createAnnotatedTag(request: CreateVersionTagRequest): Promise<CreateVersionTagResult> {
     try {
       await this.gitlabApi.Tags.create(this.requireProjectId(), request.name, request.commitSha, { message: request.message });
     } catch (e: any) {
       const details = `${e?.message || ""} ${e?.cause?.description || ""}`;
-      if (/already exists/i.test(details)) {
+      if (/already exists/i.test(details) || (e?.cause?.response?.status === 400 && (await this.tagExists(request.name)))) {
         return { created: false, alreadyExists: true, url: this.getTagUrl(request.name) };
       }
       throw e;
@@ -1327,6 +1328,14 @@ ${getBannerMarkdownAndLink()}
   }
 
   // The project id is numeric in a GitLab job, the path with namespace anywhere else
+  private async tagExists(name: string): Promise<boolean> {
+    try {
+      return (await this.gitlabApi.Tags.show(this.requireProjectId(), name))?.name === name;
+    } catch {
+      return false;
+    }
+  }
+
   private projectWebUrl(): string | null {
     if (process.env.CI_PROJECT_URL) {
       return process.env.CI_PROJECT_URL.replace(/\/$/, "");
