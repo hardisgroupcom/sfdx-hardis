@@ -22,7 +22,8 @@ import {
 import { dropActionsMovedToAnotherPullRequest, getEffectiveActionContext, isDraftPullRequest } from '../../../src/common/utils/prePostCommandUtils.js';
 import { normalizeMovedFrom, validateMovedFrom } from '../../../src/common/utils/actionUtils.js';
 import { forecastAction } from '../../../src/common/utils/deploymentActionForecastUtils.js';
-import { buildActionRunOrgChoices, buildCustomUserAlias, buildDevOrgBackpromoteRow, getDevOrgSkipReason, isUsableAuthorization, pickBranchOrgUsername, resolveActionRunTarget } from '../../../src/common/utils/deploymentActionRunUtils.js';
+import { buildActionRunOrgChoices, buildCustomUserAlias, buildDevOrgBackpromoteRow, getDevOrgSkipReason, pickBranchOrgUsername, resolveActionRunTarget } from '../../../src/common/utils/deploymentActionRunUtils.js';
+import { isUsableAuthorization } from '../../../src/common/utils/authUtils.js';
 import { clearListMajorOrgsCache } from '../../../src/common/utils/orgConfigUtils.js';
 import type { PrePostCommand } from '../../../src/common/actionsProvider/actionsProvider.js';
 

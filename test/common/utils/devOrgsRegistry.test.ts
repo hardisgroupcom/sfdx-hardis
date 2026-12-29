@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 import { DevOrgsRegistry } from '../../../src/common/utils/devOrgsRegistry.js';
-import { DEV_ORGS_DASHBOARD_TITLE, DevOrgIdentity, parseDevOrgComment } from '../../../src/common/utils/devOrgsRules.js';
+import { buildDevOrgCommentBody, DEV_ORGS_DASHBOARD_TITLE, DevOrgData, DevOrgIdentity, parseAllowedDevOrgTags, parseDevOrgComment } from '../../../src/common/utils/devOrgsRules.js';
 import { FakeDashboardProvider } from '../helpers/fakeDashboardProvider.js';
 
 const jane = { name: 'Jane Doe', email: 'jane@example.com' };
@@ -100,6 +100,79 @@ describe('DevOrgsRegistry', function () {
     const summary = await newRegistry(provider).summary({ currentUser: null, staleDays: 30 });
     expect(summary.orgs.map((org) => [org.orgId, org.targetBranch])).to.deep.equal([['00D000000000009AAA', 'uat']]);
     expect(orgComments(provider)).to.have.length(1);
+  });
+
+  it('never brings back an older default org left by an interrupted change', async () => {
+    const other = identity({ orgId: '00D000000000002AAA', sandboxName: 'dev2' });
+    const defaults = async (provider: FakeDashboardProvider) => (await newRegistry(provider).summary({ currentUser: null, staleDays: 30 })).orgs.filter((org) => org.isDefault).map((org) => org.name);
+    // dev1 and dev2 are both set as default, dev2 last
+    const twoDefaults = async () => {
+      const provider = new FakeDashboardProvider(false);
+      await newRegistry(provider).register({ org: identity(), targetBranch: 'integration' });
+      await newRegistry(provider).register({ org: other, targetBranch: 'integration' });
+      for (const [org, day] of [[identity(), '01'], [other, '02']] as const) {
+        const loaded = (await newRegistry(provider).load(false))!;
+        const entry = loaded.comments.find((comment) => comment.data.kind === 'org' && comment.data.orgId === org.orgId)!;
+        await provider.createDashboardComment(loaded.dashboard, buildDevOrgCommentBody({ ...(entry.data as DevOrgData), defaultSince: `2026-11-${day}T00:00:00.000Z` }, 'markdown'));
+      }
+      expect(await defaults(provider)).to.deep.equal(['dev2']);
+      return provider;
+    };
+    const changes: Record<string, (registry: DevOrgsRegistry) => Promise<unknown>> = {
+      '--no-default': (registry) => registry.register({ org: other, setDefault: false }),
+      'a move to another branch': (registry) => registry.register({ org: other, targetBranch: 'uat', setTargetBranch: true }),
+      'a removal': (registry) => registry.remove(other.orgId, null),
+      '--default again, then --no-default': async (registry) => {
+        await registry.register({ org: other, setDefault: true, touchActivity: false });
+        expect((await registry.load(false))!.state.orgs.filter((org) => org.data.defaultSince)).to.have.length(1);
+        await registry.register({ org: other, setDefault: false });
+      },
+    };
+    for (const [name, change] of Object.entries(changes)) {
+      const provider = await twoDefaults();
+      await change(newRegistry(provider));
+      expect(await defaults(provider), name).to.deep.equal([]);
+    }
+    // The end of an org that is not the default one changes nothing
+    const provider = await twoDefaults();
+    await newRegistry(provider).register({ org: identity(), setDefault: false });
+    expect(await defaults(provider)).to.deep.equal(['dev2']);
+  });
+
+  it('refuses a tag the project does not define, but keeps one the org already has', async () => {
+    const provider = new FakeDashboardProvider(false);
+    const allowedTags = parseAllowedDevOrgTags(['QA', 'agentforce', 'qa', 'auto', 'two words', null]);
+    expect(allowedTags).to.deep.equal(['qa', 'agentforce']);
+    await newRegistry(provider).register({ org: identity(), targetBranch: 'integration', tags: ['legacy'], allowedTags: [] });
+    const before = orgComments(provider).length;
+    let message = '';
+    await newRegistry(provider)
+      .register({ org: identity(), addTags: ['demo'], allowedTags })
+      .catch((e) => (message = e.message));
+    expect(message).to.contain('"demo"').and.to.contain('qa, agentforce');
+    expect(orgComments(provider)).to.have.length(before);
+    const result = await newRegistry(provider).register({ org: identity(), tags: ['legacy', 'qa'], allowedTags });
+    expect(result.data.tags).to.deep.equal(['legacy', 'qa']);
+  });
+
+  it('keeps one default org per target branch, and the tags and default of a refreshed sandbox', async () => {
+    const provider = new FakeDashboardProvider(false);
+    const other = identity({ orgId: '00D000000000002AAA', sandboxName: 'dev2' });
+    const defaults = async () => (await newRegistry(provider).summary({ currentUser: null, staleDays: 30 })).orgs.filter((org) => org.isDefault).map((org) => org.orgId);
+    await newRegistry(provider).register({ org: identity(), targetBranch: 'integration', setDefault: true, tags: ['qa'] });
+    const replaced = await newRegistry(provider).register({ org: other, targetBranch: 'integration', setDefault: true });
+    expect(replaced.replacedDefault).to.equal('dev1');
+    expect(await defaults()).to.deep.equal(['00D000000000002AAA']);
+    expect(orgComments(provider)).to.have.length(2);
+    // The previous default does not come back with the end of the new one
+    await newRegistry(provider).register({ org: other, setDefault: false });
+    expect(await defaults()).to.deep.equal([]);
+    await newRegistry(provider).register({ org: identity(), setDefault: true });
+    await newRegistry(provider).register({ org: identity({ orgId: '00D000000000009AAA' }), targetBranch: 'integration' });
+    expect(await defaults()).to.deep.equal(['00D000000000009AAA']);
+    const refreshed = (await newRegistry(provider).summary({ currentUser: null, staleDays: 30 })).orgs.find((org) => org.orgId === '00D000000000009AAA');
+    expect(refreshed?.tags).to.deep.equal(['qa']);
+    expect(provider.current().body).to.contain('| Default |');
   });
 
   it('removes an org, and hides it behind a removal comment when its comment cannot be deleted', async () => {

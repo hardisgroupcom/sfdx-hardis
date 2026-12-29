@@ -141,7 +141,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     }),
     'dev-org': Flags.boolean({
       default: false,
-      description: 'Refuse to run when the org is a major org: the run is meant for a developer org only',
+      description: 'Refuse to run when the org is a major org: the run is meant for a developer org only. Takes no value: it does not choose an org, unlike --dev-org of hardis:work:new',
     }),
     'action-id': Flags.string({
       description: 'Id of the action to run',

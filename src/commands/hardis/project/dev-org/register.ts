@@ -11,6 +11,7 @@ import { promptOrg } from '../../../../common/utils/orgUtils.js';
 import {
   parseDevOrgPersonFlag,
   parseDevOrgPersonList,
+  parseDevOrgTagList,
   promptDevOrgOwner,
   promptDevOrgUsers,
 } from '../../../../common/utils/devOrgsCommandUtils.js';
@@ -19,6 +20,7 @@ import {
   DevOrgsRegistry,
   getCurrentGitUser,
   getDevOrgIdentity,
+  getDevOrgsAllowedTags,
   isDevOrgsRegistryEnabled,
 } from '../../../../common/utils/devOrgsRegistry.js';
 import { DevOrgIdentity, findDevOrg } from '../../../../common/utils/devOrgsRules.js';
@@ -32,7 +34,7 @@ export default class DevOrgRegister extends SfCommand<any> {
   public static description = `
 ## Command Behavior
 
-**Registers a developer sandbox or a scratch org in the development orgs list of the project, or changes its target branch, owner and users.**
+**Registers a developer sandbox or a scratch org in the development orgs list of the project, or changes its target branch, owner, users and tags, and makes it the default org of its target branch.**
 
 The list lives in a "Development Orgs Dashboard" of the git provider (an issue, an Azure DevOps work item, or a dedicated Pull Request on Bitbucket). It tells the owner of each org when Pull Requests were merged into its target branch since its last [backpromote](${CONSTANTS.DOC_URL_ROOT}/salesforce-devops-backpromote/). See [hardis:project:dev-org:list](${CONSTANTS.DOC_URL_ROOT}/hardis/project/dev-org/list/).
 
@@ -41,9 +43,13 @@ sfdx-hardis registers an org on its own when a developer starts a User Story in 
 - \`--target-org\` registers an org you are connected to. Without it, the command asks which one (the default org in agent mode and in CI);
 - \`--org-id\` edits a registered org without connecting to it;
 - \`--target-branch\` sets the only target branch of the org;
-- \`--owner\` sets the owner, \`--users\` replaces the users, \`--add-user\` and \`--remove-user\` change them one at a time. A person is written \`Name <email>\`, or a bare email whose name is what comes before the @. In interactive mode, a person that cannot be read asks the question again.
+- \`--owner\` sets the owner, \`--users\` replaces the users, \`--add-user\` and \`--remove-user\` change them one at a time. A person is written \`Name <email>\`, or a bare email whose name is what comes before the @. In interactive mode, a person that cannot be read asks the question again;
+- \`--default\` makes the org the default one of its target branch, for the whole team, in place of the previous one. \`--no-default\` takes it back. An org that moves to another target branch is not a default org anymore;
+- \`--tags\` replaces the tags, \`--add-tag\` and \`--remove-tag\` change them. A tag is made of letters, digits, \`-\`, \`_\` and \`.\`, whatever the case. \`auto\`, \`new-scratch\` and \`new-or-reuse-scratch\` are reserved. When the project defines its tags in \`devOrgsTags\` (\`config/.sfdx-hardis.yml\`), any other tag is refused.
 
-A production org, or the org of a major branch, is never registered. A sandbox registered under a new org id with the name of a registered one is a refreshed sandbox: it replaces the old entry, as a new sandbox.
+The default org and the tags are what a coding agent finds its org by: see \`--dev-org\` of [hardis:work:new](${CONSTANTS.DOC_URL_ROOT}/hardis/work/new/), and \`--default\` and \`--tag\` of [hardis:project:dev-org:list](${CONSTANTS.DOC_URL_ROOT}/hardis/project/dev-org/list/). They are never asked: use the flags, or Edit in the window of the org in VS Code.
+
+A production org, or the org of a major branch, is never registered. A sandbox registered under a new org id with the name of a registered one is a refreshed sandbox: it replaces the old entry, as a new sandbox. It only keeps the tags, and stays the default org when its target branch is the same.
 
 Read more in the [Development orgs](${DEV_ORGS_DOC_URL}) documentation.
 
@@ -65,13 +71,14 @@ Supports non-interactive execution with \`--agent\`:
 sf hardis:project:dev-org:register --agent --target-org my-dev-sandbox --target-branch integration --owner "Jane Doe <jane.doe@example.com>"
 \`\`\`
 
-In agent mode, nothing is asked: the target branch is \`--target-branch\`, else the registered one, else \`developmentBranch\`; the owner of a new entry is \`--owner\`, else the git user of the checkout; the users only change with \`--users\`, \`--add-user\` or \`--remove-user\`.
+In agent mode, nothing is asked: the target branch is \`--target-branch\`, else the registered one, else \`developmentBranch\`; the owner of a new entry is \`--owner\`, else the git user of the checkout; the users only change with \`--users\`, \`--add-user\` or \`--remove-user\`, the tags with \`--tags\`, \`--add-tag\` or \`--remove-tag\`.
 `;
 
   public static examples = [
     '$ sf hardis:project:dev-org:register',
     '$ sf hardis:project:dev-org:register --target-org my-dev-sandbox --target-branch integration --owner "Jane Doe <jane.doe@example.com>"',
     '$ sf hardis:project:dev-org:register --org-id 00D000000000001AAA --add-user "John Smith <john.smith@example.com>"',
+    '$ sf hardis:project:dev-org:register --org-id 00D000000000001AAA --default --add-tag agentforce',
     '$ sf hardis:project:dev-org:register --agent --target-org my-dev-sandbox --target-branch integration',
   ];
 
@@ -93,6 +100,19 @@ In agent mode, nothing is asked: the target branch is \`--target-branch\`, else 
     }),
     'remove-user': Flags.string({
       description: 'Removes the user with this email',
+    }),
+    default: Flags.boolean({
+      allowNo: true,
+      description: 'Make the org the default one of its target branch, for the whole team (--no-default takes it back)',
+    }),
+    tags: Flags.string({
+      description: 'Tags of the org, comma-separated, among devOrgsTags when the project defines it. Replaces the current tags',
+    }),
+    'add-tag': Flags.string({
+      description: 'Adds a tag, or several comma-separated ones',
+    }),
+    'remove-tag': Flags.string({
+      description: 'Removes a tag, or several comma-separated ones',
     }),
     agent: Flags.boolean({
       default: false,
@@ -119,6 +139,9 @@ In agent mode, nothing is asked: the target branch is \`--target-branch\`, else 
   public async run(): Promise<AnyJson> {
     const { flags } = await this.parse(DevOrgRegister);
     const interactive = flags.agent !== true && !isCI;
+    const tags = flags.tags !== undefined ? parseDevOrgTagList(flags.tags) : null;
+    const addTags = parseDevOrgTagList(flags['add-tag']);
+    const removeTags = parseDevOrgTagList(flags['remove-tag']);
     if (!(await isDevOrgsRegistryEnabled())) {
       throw new SfError(t('devOrgsRegistryDisabled'));
     }
@@ -187,6 +210,11 @@ In agent mode, nothing is asked: the target branch is \`--target-branch\`, else 
         users,
         addUsers: flags['add-user'] ? [parseDevOrgPersonFlag(flags['add-user'])!] : [],
         removeUsers: flags['remove-user'] ? [flags['remove-user']] : [],
+        setDefault: flags.default,
+        tags,
+        addTags,
+        removeTags,
+        allowedTags: await getDevOrgsAllowedTags(),
         // Registering an org you are connected to is using it; editing an entry is not
         touchActivity: !flags['org-id'],
       },
@@ -196,6 +224,9 @@ In agent mode, nothing is asked: the target branch is \`--target-branch\`, else 
       uxLog("success", this, c.green(t('devOrgRegistered', { name: result.data.name, branch: result.data.targetBranch })));
     } else {
       uxLog("log", this, c.grey(t('devOrgUnchanged', { name: result.data.name })));
+    }
+    if (result.replacedDefault) {
+      uxLog("log", this, c.grey(t('devOrgDefaultReplaced', { name: result.data.name, previous: result.replacedDefault, branch: result.data.targetBranch })));
     }
     if (registry.dashboardUrl()) {
       uxLog("log", this, c.grey(t('devOrgsDashboardUrl', { url: registry.dashboardUrl() })));

@@ -2701,6 +2701,23 @@
       "title": "Development orgs: days before stale",
       "type": "integer"
     },
+    "devOrgsTags": {
+      "$id": "#/properties/devOrgsTags",
+      "description": "Tags that can be given to the development orgs of the project, so a coding agent or a script finds the org to work in. A tag is made of letters, digits, '-', '_' and '.', without spaces.\nIf defined, any other tag is refused. If not set, any tag is accepted.",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-dev-orgs/#default-org-and-tags",
+      "examples": [
+        [
+          "agentforce",
+          "qa",
+          "demo"
+        ]
+      ],
+      "items": {
+        "type": "string"
+      },
+      "title": "Development orgs: allowed tags",
+      "type": "array"
+    },
     "disableDeploymentActions": {
       "$id": "#/properties/disableDeploymentActions",
       "default": false,

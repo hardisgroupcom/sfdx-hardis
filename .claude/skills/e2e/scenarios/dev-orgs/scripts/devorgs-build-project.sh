@@ -2,7 +2,7 @@
 # Writes the sample project of the development orgs list end to end test in a new folder $WORK, a
 # git repository with main only: one custom label, the branch files of integration -> uat -> main,
 # integration and uat offered as target branches (a backpromote takes its parent branch among
-# them), delta deployments on. The User Story branches are made during the run by hardis:work:new.
+# them), delta deployments on, two tags allowed on the development orgs. The User Story branches are made during the run by hardis:work:new.
 #
 #   WORK=<new folder> API=67.0 bash devorgs-build-project.sh
 #
@@ -84,6 +84,9 @@ availableTargetBranches:
   - uat
 testLevel: NoTestRun
 useDeltaDeployment: true
+devOrgsTags:
+  - agentforce
+  - qa
 YAML
 
 printf 'mergeTargets:\n  - uat\n' >config/branches/.sfdx-hardis.integration.yml
