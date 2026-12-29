@@ -1709,7 +1709,7 @@
     strip-ansi "6.0.1"
     ts-retry-promise "^0.8.1"
 
-"@salesforce/core@9.8.1":
+"@salesforce/core@9.8.1", "@salesforce/core@^9.1.10", "@salesforce/core@^9.6.0", "@salesforce/core@^9.6.6":
   version "9.8.1"
   resolved "https://registry.yarnpkg.com/@salesforce/core/-/core-9.8.1.tgz#9011dab47c66dcdfe5987a7db41a35e911570853"
   integrity sha512-jHBjBZMzxHuQaO31j3Jkq8lEpB2co9yEF7GVZGlyQPXnc1Gk2OTXBKPPtId5A7zLi5JQO8mZByp+5JHti3dH+w==
@@ -1758,31 +1758,6 @@
     semver "^7.8.0"
     ts-retry-promise "^0.8.1"
     zod "^4.1.12"
-
-"@salesforce/core@^9.1.10", "@salesforce/core@^9.6.0", "@salesforce/core@^9.6.6":
-  version "9.8.3"
-  resolved "https://registry.yarnpkg.com/@salesforce/core/-/core-9.8.3.tgz#63743eec814c1b3f1bac8c494e872f256bc78213"
-  integrity sha512-irHcCqBE8GliL5j2QDmwjsWbCe5tQmxPd8p9aj9kJp1S9tVDUjKjo0hBEsW6ZrsVJZaxkukL2yYn2r1iQNfcig==
-  dependencies:
-    "@jsforce/jsforce-node" "^3.12.0"
-    "@salesforce/kit" "^4.0.0"
-    "@salesforce/ts-types" "^3.2.0"
-    ajv "^8.18.0"
-    change-case "^4.1.2"
-    fast-levenshtein "^3.0.0"
-    faye "^1.4.1"
-    form-data "^4.0.5"
-    js2xmlparser "^4.0.1"
-    jsonwebtoken "9.0.3"
-    jszip "3.10.1"
-    memfs "4.80.0"
-    pino "^9.7.0"
-    pino-abstract-transport "^1.2.0"
-    pino-pretty "^11.3.0"
-    proper-lockfile "^4.1.2"
-    semver "^7.8.6"
-    ts-retry-promise "^0.8.1"
-    zod "^4.6.6"
 
 "@salesforce/dev-config@4.3.3", "@salesforce/dev-config@^4.3.1":
   version "4.3.3"
