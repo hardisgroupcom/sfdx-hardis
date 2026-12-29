@@ -52,7 +52,7 @@ Optional in agent mode:
 - `--dev-org`: the org to work in, chosen by its role instead of its username. It cannot be used with `--target-org` or `--org-type`:
   - `auto`: the default org of the target branch in the [development orgs](https://sfdx-hardis.cloudity.com/salesforce-devops-dev-orgs/) list
   - `new-scratch`: a new scratch org, when `allowedOrgTypes` allows scratch orgs
-  - `new-or-reuse-scratch`: one of your scratch orgs that is free, otherwise a new one. A scratch org is free when you own it, it targets the same branch, this computer is logged in to it, it has more than a day left, it has no tag and is not the default org, and every User Story started in it is merged
+  - `new-or-reuse-scratch`: one of your scratch orgs that is free, otherwise a new one. A scratch org is free when you own it, it targets the same branch, this computer is logged in to it, it has more than a day left, it has no tag and is not the default org, and the User Stories started in it (at least one) are all merged
   - any other value: the org of the target branch that has this tag
 
 In `--agent` mode, the org type is the value of `--org-type`, otherwise the first value of `allowedOrgTypes`, otherwise `currentOrg`. A sandbox cannot be chosen or created without a prompt, so `sandbox` works in the `--target-org` org, like `currentOrg`: both need a target org, passed with `--target-org` or set as the default org (`sf config set target-org`). A step that would still need a prompt stops the command with an error instead of waiting for an answer.

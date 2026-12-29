@@ -33,6 +33,8 @@ export const DEV_ORG_NEW_SCRATCH = 'new-scratch';
 export const DEV_ORG_NEW_OR_REUSE_SCRATCH = 'new-or-reuse-scratch';
 export const DEV_ORG_RESERVED_TAGS = [DEV_ORG_AUTO, DEV_ORG_NEW_SCRATCH, DEV_ORG_NEW_OR_REUSE_SCRATCH];
 
+// Commercial, government and China clouds
+const SALESFORCE_DOMAINS = ['salesforce.com', 'force.com', 'cloudforce.com', 'salesforce.mil', 'sfcrmproducts.cn'];
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type DevOrgType = 'sandbox' | 'scratch' | 'developer';
@@ -339,7 +341,8 @@ export function findDefaultDevOrg(state: Pick<DevOrgsState, 'orgs'>, targetBranc
 
 /** The registered orgs matching every given criterion */
 export function selectDevOrgs(orgs: DevOrgSummary[], criteria: { targetBranch?: string | null; tag?: string | null; onlyDefault?: boolean; onlyMine?: boolean }): DevOrgSummary[] {
-  const tag = criteria.tag ? normalizeDevOrgTag(criteria.tag) : null;
+  // An empty tag is a criterion too, that no org meets
+  const tag = criteria.tag === undefined || criteria.tag === null ? null : normalizeDevOrgTag(criteria.tag);
   return orgs.filter(
     (org) =>
       (!criteria.targetBranch || org.targetBranch === criteria.targetBranch) &&
@@ -353,7 +356,8 @@ export function selectDevOrgs(orgs: DevOrgSummary[], criteria: { targetBranch?: 
  * The scratch orgs a new User Story can reuse without disturbing anything, the one that lives the
  * longest first: owned by this person, for this target branch, with more than a day left, neither
  * tagged nor the default (those are set aside for a purpose), and every User Story started in them
- * merged since. Whatever cannot be confirmed makes the org busy.
+ * merged since. Whatever cannot be confirmed makes the org busy, like an org no User Story is known
+ * of: registered by a backpromote, it can hold work nobody saved.
  */
 export function findReusableScratchOrgs(state: DevOrgsState, targetBranch: string, currentUser: DevOrgPerson | null, now: Date = new Date()): DevOrgData[] {
   const merges = state.branches.get(targetBranch)?.data.merges || [];
@@ -369,6 +373,7 @@ export function findReusableScratchOrgs(state: DevOrgsState, targetBranch: strin
         org.tags.length === 0 &&
         !org.defaultSince &&
         Date.parse(org.expirationDate || '') - now.getTime() > DAY_MS &&
+        org.featureBranches.length > 0 &&
         org.featureBranches.every(isMerged)
     )
     .sort((a, b) => Date.parse(b.expirationDate!) - Date.parse(a.expirationDate!));
@@ -534,15 +539,20 @@ export function computeDevOrgBehind(org: DevOrgData, branch: DevOrgBranchData | 
   };
 }
 
-/** The merges of a branch to store, newest first, keeping what was already known of a vehicle */
+/**
+ * The merges of a branch to store, newest first, keeping what was already known of a vehicle. The
+ * known merges of startedBranches stay after the window moved past them.
+ */
 export function buildBranchMerges(
   merged: DevOrgBranchMerge[],
   previous: DevOrgBranchData | null | undefined,
-  since: string
+  since: string,
+  startedBranches: string[] = []
 ): DevOrgBranchMerge[] {
   const known = new Map((previous?.merges || []).map((merge) => [merge.number, merge]));
-  return merged
-    .filter((merge) => Date.parse(merge.mergedAt) > Date.parse(since))
+  const isInWindow = (merge: DevOrgBranchMerge) => Date.parse(merge.mergedAt) > Date.parse(since);
+  const older = [...known.values()].filter((merge) => !isInWindow(merge) && startedBranches.includes(merge.sourceBranch));
+  return [...merged.filter(isInWindow), ...older]
     .map((merge) => (merge.vehicle && merge.carried === null && known.get(merge.number)?.carried ? { ...merge, carried: known.get(merge.number)!.carried } : merge))
     .sort((a, b) => Date.parse(b.mergedAt) - Date.parse(a.mergedAt))
     .slice(0, DEV_ORGS_MAX_BRANCH_MERGES);
@@ -721,7 +731,18 @@ function normalizeOrgData(data: any): DevOrgData {
     sandboxName: String(data.sandboxName || data.name || ''),
     name: String(data.name || data.sandboxName || data.orgId),
     targetBranch: String(data.targetBranch || ''),
+    // People log in through this URL: one that is not of Salesforce was not written by sfdx-hardis
+    instanceUrl: isSalesforceUrl(data.instanceUrl) ? data.instanceUrl : '',
   };
+}
+
+function isSalesforceUrl(value: any): boolean {
+  try {
+    const url = new URL(String(value || ''));
+    return url.protocol === 'https:' && !url.username && SALESFORCE_DOMAINS.some((domain) => url.hostname.endsWith(`.${domain}`));
+  } catch {
+    return false;
+  }
 }
 
 function isPerson(value: any): value is DevOrgPerson {

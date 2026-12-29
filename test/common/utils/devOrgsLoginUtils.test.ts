@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 import { addDevOrgLogins, DevOrgLoginRunners, resolveDevOrgChoice } from '../../../src/common/utils/devOrgsLoginUtils.js';
 import { DevOrgsRegistry } from '../../../src/common/utils/devOrgsRegistry.js';
-import { DevOrgIdentity } from '../../../src/common/utils/devOrgsRules.js';
+import { applyDevOrgRegistration, buildDevOrgCommentBody, DevOrgIdentity } from '../../../src/common/utils/devOrgsRules.js';
 import { FakeDashboardProvider } from '../helpers/fakeDashboardProvider.js';
 
 function identity(number: number): DevOrgIdentity {
@@ -52,6 +52,23 @@ describe('devOrgsLoginUtils', function () {
     expect(await failure(choose('auto', undefined, 'uat'))).to.contain('uat has no default development org').and.to.contain('dev3 (uat-only)');
     expect(await failure(choose('uat-only'))).to.contain('has the tag "uat-only"').and.to.contain('dev1 (default, agentforce, shared), dev2 (shared)');
     expect(await failure(choose('shared'))).to.contain('Several development orgs').and.to.contain('dev2 (shared)');
+  });
+
+  it('takes no org for an empty value', async () => {
+    expect(await failure(choose(''))).to.contain('has the tag ""');
+    expect(await failure(choose(' ', undefined, 'uat'))).to.contain('has the tag ""');
+  });
+
+  it('ignores what somebody who cannot change the repository wrote', async () => {
+    const provider = new FakeDashboardProvider(false);
+    const publicRegistry = new DevOrgsRegistry(provider as any);
+    const resolve = (selector: string) => resolveDevOrgChoice(selector, 'integration', null, publicRegistry, runners([auth1], ['one@acme.com']));
+    await publicRegistry.register({ org: identity(1), targetBranch: 'integration', setDefault: true });
+    const { dashboard } = (await publicRegistry.load(false))!;
+    const forged = applyDevOrgRegistration(null, { org: { ...identity(2), instanceUrl: 'https://evil.example' }, targetBranch: 'integration', setDefault: true, tags: ['qa'] }, new Date('2099-01-01T00:00:00.000Z')).data;
+    provider.untrustedComments.add(await provider.createDashboardComment(dashboard, buildDevOrgCommentBody(forged, 'markdown')));
+    expect(((await resolve('auto')) as any).name).to.equal('dev1');
+    expect(await failure(resolve('qa'))).to.contain('has the tag "qa"').and.not.to.contain('dev2');
   });
 
   it('never takes another org when this computer is not logged in to the right one', async () => {

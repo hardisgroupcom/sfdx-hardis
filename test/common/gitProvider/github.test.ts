@@ -17,6 +17,34 @@ const ENV_KEYS = [
 ];
 
 describe('GithubProvider (native fetch client)', () => {
+  it('leaves out the comments of people who cannot change the repository, on demand', async () => {
+    const comment = (id: number, login: string, association: string, type = 'User') => ({ id, body: login, created_at: '', author_association: association, user: { login, type } });
+    const comments = [
+      comment(1, 'owner', 'MEMBER'),
+      comment(2, 'github-actions[bot]', 'NONE', 'Bot'),
+      comment(3, 'private-member', 'CONTRIBUTOR'),
+      comment(4, 'reader', 'NONE'),
+      comment(5, 'stranger', 'NONE'),
+    ];
+    const list = async (options?: any) => {
+      setFetchForTests(async (url: any) => {
+        if (String(url).includes('/permission')) {
+          requests.push({ url: String(url), init: {} });
+          return String(url).includes('stranger')
+            ? jsonResponse({ message: 'Not Found' }, 404)
+            : jsonResponse({ permission: String(url).includes('private-member') ? 'write' : 'read' });
+        }
+        return jsonResponse(comments);
+      });
+      return (await new GithubProvider().listDashboardComments({ id: 9, url: '' }, options)).map((entry) => entry.id);
+    };
+    requests = [];
+    expect(await list()).to.deep.equal([1, 2, 3, 4, 5]);
+    expect(requests).to.have.length(0);
+    expect(await list({ onlyTrustedAuthors: true })).to.deep.equal([1, 2, 3]);
+    expect(requests).to.have.length(3);
+  });
+
   let requests: Array<{ url: string; init: any }> = [];
   let nextResponses: Response[] = [];
   let savedEnv: Record<string, string | undefined> = {};

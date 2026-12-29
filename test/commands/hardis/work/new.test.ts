@@ -276,6 +276,17 @@ describe('hardis:work:new org type', () => {
       expect(message).to.contain('Invalid --agent invocation').and.to.contain('- integration has no default development org');
     });
 
+    it('looks for the org of an empty value too, instead of working in the default org', async () => {
+      const asked: string[] = [];
+      const devOrgCommand = Object.create(NewTask.prototype) as any;
+      devOrgCommand.resolveDevOrg = async (selector: string) => {
+        asked.push(selector);
+        return { kind: 'newScratch' };
+      };
+      await devOrgCommand.validateAgentInputs({ ...baseFlags, 'dev-org': '' }, baseConfig);
+      expect(asked).to.deep.equal(['']);
+    });
+
     it('refuses a scratch org when allowedOrgTypes does not allow it', async () => {
       const message = await agentError({ ...baseFlags, 'dev-org': 'new-or-reuse-scratch' }, { ...baseConfig, allowedOrgTypes: ['sandbox'] });
       expect(message).to.contain('org-type="scratch" is not allowed by allowedOrgTypes');

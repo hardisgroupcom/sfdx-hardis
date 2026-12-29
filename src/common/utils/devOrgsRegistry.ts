@@ -223,19 +223,23 @@ export class DevOrgsRegistry {
     return this.dashboard?.url || null;
   }
 
-  async load(create: boolean): Promise<LoadedDevOrgs | null> {
+  /**
+   * onlyTrustedAuthors: required before working in an org the registry names. On a public
+   * repository, anyone can comment the dashboard.
+   */
+  async load(create: boolean, options: { onlyTrustedAuthors?: boolean } = {}): Promise<LoadedDevOrgs | null> {
     const dashboard = await this.getDashboard(create);
     if (!dashboard) {
       return null;
     }
-    const comments = (await this.gitProvider.listDashboardComments(dashboard))
+    const comments = (await this.gitProvider.listDashboardComments(dashboard, options))
       .map((comment) => parseDevOrgComment(comment))
       .filter((comment): comment is DevOrgComment => comment !== null);
     return { dashboard, comments, state: analyzeDevOrgComments(comments) };
   }
 
-  async summary(options: { currentUser: DevOrgPerson | null; staleDays: number; warnings?: string[] }): Promise<DevOrgsSummary> {
-    const loaded = await this.load(false);
+  async summary(options: { currentUser: DevOrgPerson | null; staleDays: number; warnings?: string[]; onlyTrustedAuthors?: boolean }): Promise<DevOrgsSummary> {
+    const loaded = await this.load(false, { onlyTrustedAuthors: options.onlyTrustedAuthors });
     return buildDevOrgsSummary(loaded?.state || analyzeDevOrgComments([]), {
       enabled: true,
       dashboardUrl: loaded?.dashboard.url || null,
@@ -268,7 +272,13 @@ export class DevOrgsRegistry {
     if (refusedTags.length > 0) {
       throw new Error(t('devOrgTagNotAllowed', { tag: refusedTags.join(', '), allowed: allowedTags.join(', ') }));
     }
+    const wasDefault = existing !== null && findDefaultDevOrg(loaded.state, existing.data.targetBranch) === existing;
+    const isMoved = existing?.data.targetBranch !== result.data.targetBranch;
     if (!result.changed) {
+      // Already the default org: repairs what an interrupted change left on another one
+      if (registration.setDefault === true && (await this.clearOtherDefaults(loaded, result.data, registration.currentUser || null))) {
+        await this.afterWrite(options.fullCleanup === true);
+      }
       return result;
     }
     const replaced = loaded.comments.filter(
@@ -281,6 +291,10 @@ export class DevOrgsRegistry {
     await this.deleteComments(loaded.dashboard, replaced);
     if (registration.setDefault === true) {
       result.replacedDefault = await this.clearOtherDefaults(loaded, result.data, registration.currentUser || null);
+    }
+    if (existing && wasDefault && (isMoved || !result.data.defaultSince)) {
+      // The branch has no default org anymore: an older one must not come back
+      await this.clearOtherDefaults(loaded, existing.data, registration.currentUser || null);
     }
     // A branch listed again does the cleanup and the body itself: they are done once
     if (!(await this.completeBranchWindow(loaded, result.data, options.fullCleanup === true))) {
@@ -297,6 +311,9 @@ export class DevOrgsRegistry {
       return null;
     }
     const removalId = await this.gitProvider.createDashboardComment(loaded.dashboard, this.commentBody(buildDevOrgRemoval(existing.data, currentUser)));
+    if (findDefaultDevOrg(loaded.state, existing.data.targetBranch) === existing) {
+      await this.clearOtherDefaults(loaded, existing.data, currentUser);
+    }
     const group = loaded.comments.filter((comment) => comment.data.kind === 'org' && comment.data.orgId === existing.data.orgId);
     // The removal comment only goes once nothing it hides is left
     if (await this.deleteComments(loaded.dashboard, group)) {
@@ -327,6 +344,8 @@ export class DevOrgsRegistry {
     const targetBranches = [...new Set(loaded.state.orgs.map((org) => org.data.targetBranch))].filter(
       (branch) => branch && (!options.branches || options.branches.includes(branch))
     );
+    // The User Stories started in the registered orgs: their merge says that an org is free again
+    const startedBranches = loaded.state.orgs.flatMap((org) => org.data.featureBranches.map((featureBranch) => featureBranch.name));
     const warnings: string[] = [];
     for (const branch of targetBranches) {
       const window = branchWindowStart(loaded.state.orgs.filter((org) => org.data.targetBranch === branch).map((org) => org.data));
@@ -364,7 +383,7 @@ export class DevOrgsRegistry {
         capped: window.capped,
         computedAt: new Date().toISOString(),
         jobUrl: options.jobUrl,
-        merges: buildBranchMerges(merged, previous?.data, window.since),
+        merges: buildBranchMerges(merged, previous?.data, window.since, startedBranches),
       };
       await this.gitProvider.createDashboardComment(loaded.dashboard, this.commentBody(data));
       if (previous) {
@@ -390,8 +409,9 @@ export class DevOrgsRegistry {
   }
 
   /**
-   * One default org per target branch: the previous one is not it anymore. Never fails the
-   * registration: the last org set as default is the one that counts anyway.
+   * One default org per target branch: no other org than this one is it anymore. Returns the name
+   * of the one that was. Never fails the registration: the last org set as default is the one that
+   * counts anyway.
    */
   private async clearOtherDefaults(loaded: LoadedDevOrgs, org: DevOrgData, currentUser: DevOrgPerson | null): Promise<string | null> {
     const replacedDefault = findDefaultDevOrg({ orgs: loaded.state.orgs.filter((other) => other.data.orgId !== org.orgId) }, org.targetBranch)?.data.name || null;

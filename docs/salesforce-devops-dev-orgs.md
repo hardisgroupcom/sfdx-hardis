@@ -84,8 +84,9 @@ sf hardis:work:new --agent --task-name "PROJ-123 Account score" --target-branch 
 | `new-or-reuse-scratch` | One of your scratch orgs that is free, otherwise a new one |
 
 - The command stops before creating the branch when no org matches, when several have the tag, or when your computer is not logged in to the org. It never picks another org instead.
-- A scratch org is free when you own it, it targets the same branch, your computer is logged in to it, it has more than a day left, it has no tag and is not the default org, and every User Story started in it is merged.
+- A scratch org is free when you own it, it targets the same branch, your computer is logged in to it, it has more than a day left, it has no tag and is not the default org, and the User Stories started in it (at least one) are all merged.
 - The org becomes the default org of the project folder, so the next commands use it.
+- On a public GitHub or GitLab repository, anyone can comment an issue: the comments of people who cannot change the repository are ignored when choosing an org.
 - **Agents working at the same time** in the default org overwrite each other. Give each one its own git worktree, and `new-scratch` or its own tag.
 
 To only find the org, `sf hardis:project:dev-org:list --target-branch integration --default --json` (or `--tag agentforce`) gives its `username` on this computer, and `connected`.

@@ -84,7 +84,7 @@ Optional in agent mode:
 - \`--dev-org\`: the org to work in, chosen by its role instead of its username. It cannot be used with \`--target-org\` or \`--org-type\`:
   - \`auto\`: the default org of the target branch in the [development orgs](${CONSTANTS.DOC_URL_ROOT}/salesforce-devops-dev-orgs/) list
   - \`new-scratch\`: a new scratch org, when \`allowedOrgTypes\` allows scratch orgs
-  - \`new-or-reuse-scratch\`: one of your scratch orgs that is free, otherwise a new one. A scratch org is free when you own it, it targets the same branch, this computer is logged in to it, it has more than a day left, it has no tag and is not the default org, and every User Story started in it is merged
+  - \`new-or-reuse-scratch\`: one of your scratch orgs that is free, otherwise a new one. A scratch org is free when you own it, it targets the same branch, this computer is logged in to it, it has more than a day left, it has no tag and is not the default org, and the User Stories started in it (at least one) are all merged
   - any other value: the org of the target branch that has this tag
 
 In \`--agent\` mode, the org type is the value of \`--org-type\`, otherwise the first value of \`allowedOrgTypes\`, otherwise \`currentOrg\`. A sandbox cannot be chosen or created without a prompt, so \`sandbox\` works in the \`--target-org\` org, like \`currentOrg\`: both need a target org, passed with \`--target-org\` or set as the default org (\`sf config set target-org\`). A step that would still need a prompt stops the command with an error instead of waiting for an answer.
@@ -237,7 +237,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     // Found before anything is created (validateAgentInputs covers --agent mode)
     const devOrg: DevOrgChoice | null = this.agentMode
       ? agentInputs.devOrg
-      : flags['dev-org']
+      : flags['dev-org'] !== undefined
         ? await this.resolveDevOrg(flags['dev-org'], this.targetBranch, config)
         : null;
 
@@ -595,7 +595,8 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     }
 
     const hasTargetOrg = Boolean(flags['target-org']?.getUsername());
-    const requestedDevOrg = flags['dev-org'] || null;
+    // An empty value is a mistake to report (an unset variable), not a missing flag
+    const requestedDevOrg: string | null = flags['dev-org'] ?? null;
     const requestedOrgType = flags['org-type'] || null;
     // A missing --target-org for currentOrg is reported once, below, with the org type actually used
     if (requestedOrgType && requestedOrgType !== 'currentOrg') {
@@ -605,13 +606,13 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
       }
     }
     let orgType = this.computeAgentOrgType(config, requestedOrgType);
-    if (!requestedDevOrg && !(NewTask.ORG_TYPES as readonly string[]).includes(orgType)) {
+    if (requestedDevOrg === null && !(NewTask.ORG_TYPES as readonly string[]).includes(orgType)) {
       missing.push(
         `allowedOrgTypes contains unknown org type "${orgType}". Known: ${this.toOptionList([...NewTask.ORG_TYPES])}. Pass --org-type or fix .sfdx-hardis.yml`
       );
     }
     available.push(
-      requestedDevOrg ? `dev-org: selected ${requestedDevOrg}` : `org-type: ${requestedOrgType ? `selected ${requestedOrgType}` : 'auto-selected'}, works in ${orgType}. Available: ${this.toOptionList(this.listSelectableOrgTypes(config, hasTargetOrg))}`
+      requestedDevOrg !== null ? `dev-org: selected ${requestedDevOrg}` : `org-type: ${requestedOrgType ? `selected ${requestedOrgType}` : 'auto-selected'}, works in ${orgType}. Available: ${this.toOptionList(this.listSelectableOrgTypes(config, hasTargetOrg))}`
     );
 
     const taskNameRaw = flags['task-name'];
@@ -647,18 +648,18 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
       );
     }
 
-    if (orgType === 'scratch' && !requestedDevOrg) {
+    if (orgType === 'scratch' && requestedDevOrg === null) {
       available.push('scratch-mode: auto-selected as new');
     }
     available.push(`open-org: ${flags['open-org'] === true ? 'enabled' : 'disabled'}`);
 
-    if (orgType === 'currentOrg' && !hasTargetOrg && !requestedDevOrg) {
+    if (orgType === 'currentOrg' && !hasTargetOrg && requestedDevOrg === null) {
       missing.push('a target org is required: in --agent mode, org-type currentOrg and sandbox work in the target org. Pass --target-org or set a default org (sf config set target-org)');
     }
 
     // Looked for last: it calls the git provider and the org
     let devOrg: DevOrgChoice | null = null;
-    if (requestedDevOrg && missing.length === 0) {
+    if (requestedDevOrg !== null && missing.length === 0) {
       try {
         devOrg = await this.resolveDevOrg(requestedDevOrg, targetBranch, config);
         orgType = this.orgTypeOfDevOrg(devOrg);
@@ -917,10 +918,12 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
       await this.setDefaultOrg(orgUsername, orgInstanceUrl);
     } else if (selectedOrgType === 'currentOrg') {
       openOrg = true;
-      orgUsername = flags['target-org'].getUsername();
-      orgInstanceUrl = flags['target-org']?.getConnection()?.instanceUrl;
-      await makeSureOrgIsConnected(orgUsername);
-      if (!isAlreadyDefault) {
+      const requestedUsername = flags['target-org'].getUsername();
+      // An expired login is replaced by a new one, which can be another user of the org
+      const connectedOrg = await makeSureOrgIsConnected(requestedUsername);
+      orgUsername = connectedOrg?.username || requestedUsername;
+      orgInstanceUrl = connectedOrg?.instanceUrl || flags['target-org'].getConnection()?.instanceUrl;
+      if (!isAlreadyDefault || orgUsername !== requestedUsername) {
         await this.setDefaultOrg(orgUsername, orgInstanceUrl);
       }
     } else {

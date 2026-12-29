@@ -77,7 +77,7 @@ export async function resolveDevOrgChoice(
   if (value === DEV_ORG_NEW_OR_REUSE_SCRATCH) {
     return findScratchToReuse(targetBranch, commandThis, registry, runners);
   }
-  const loaded = await (await openRegistry(registry)).load(false);
+  const loaded = await (await openRegistry(registry)).load(false, { onlyTrustedAuthors: true });
   const summary = buildDevOrgsSummary(loaded?.state || analyzeDevOrgComments([]), {
     enabled: true,
     dashboardUrl: null,
@@ -116,7 +116,7 @@ async function openRegistry(registry: DevOrgsRegistry | null): Promise<DevOrgsRe
 // A new scratch org is always a right answer: whatever prevents a reuse is only told
 async function findScratchToReuse(targetBranch: string, commandThis: any, registry: DevOrgsRegistry | null, runners: DevOrgLoginRunners): Promise<DevOrgChoice> {
   try {
-    const loaded = await (await openRegistry(registry)).load(false);
+    const loaded = await (await openRegistry(registry)).load(false, { onlyTrustedAuthors: true });
     const candidates = loaded ? findReusableScratchOrgs(loaded.state, targetBranch, await getCurrentGitUser()) : [];
     const authorizations = candidates.length > 0 ? await runners.listAuthorizations() : [];
     for (const candidate of candidates) {

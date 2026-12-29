@@ -140,6 +140,17 @@ describe('devOrgsRules', () => {
       expect([parsed.tags, parsed.defaultSince]).to.deep.equal([[], null]);
     });
 
+    it('keeps only a Salesforce instance URL', () => {
+      const urlOf = (instanceUrl: string) =>
+        (parseDevOrgComment({ id: 1, createdDate: '', body: buildDevOrgCommentBody(orgData({ instanceUrl }), 'markdown') })!.data as DevOrgData).instanceUrl;
+      for (const url of ['https://acme--dev1.sandbox.my.salesforce.com', 'https://acme.my.salesforce.mil', 'https://acme.my.sfcrmproducts.cn']) {
+        expect(urlOf(url)).to.equal(url);
+      }
+      for (const url of ['https://evil.example', 'http://acme.my.salesforce.com', 'https://my.salesforce.com.evil.example', 'https://evilsalesforce.com', 'https://a.salesforce.com@evil.example', '']) {
+        expect(urlOf(url), url).to.equal('');
+      }
+    });
+
     it('filters the list on the branch, the tag and the default', () => {
       const state = analyzeDevOrgComments([
         comment(orgData({ orgId: '00D000000000001AAA', sandboxName: 'a', tags: ['qa'], defaultSince: '2026-11-01T00:00:00.000Z' })),
@@ -152,6 +163,9 @@ describe('devOrgsRules', () => {
       expect(ids({ tag: 'Agent' })).to.have.members(['2', '3']);
       expect(ids({ tag: 'agent', targetBranch: 'integration' })).to.deep.equal(['2']);
       expect(ids({ onlyDefault: true })).to.deep.equal(['1']);
+      // An unset variable of a script is not "any org"
+      expect(ids({ tag: '' })).to.deep.equal([]);
+      expect(ids({ tag: ' ' })).to.deep.equal([]);
     });
   });
 
@@ -162,7 +176,7 @@ describe('devOrgsRules', () => {
       findReusableScratchOrgs(analyzeDevOrgComments([...orgs.map((org) => comment(org)), comment(branchData({ merges }))], NOW), 'integration', user, NOW).map((org) => org.orgId);
 
     it('takes the free ones, the one that lives the longest first', () => {
-      const longer = free({ orgId: '00D000000000002AAA', expirationDate: '2026-11-30', featureBranches: [] });
+      const longer = free({ orgId: '00D000000000002AAA', expirationDate: '2026-11-30' });
       expect(reusable([free(), longer])).to.deep.equal(['00D000000000002AAA', '00D000000000001AAA']);
     });
 
@@ -175,6 +189,7 @@ describe('devOrgsRules', () => {
         'the default org': free({ defaultSince: '2026-11-01T00:00:00.000Z' }),
         'less than a day left': free({ expirationDate: '2026-11-08' }),
         'no known expiration': free({ expirationDate: null }),
+        'no known story': free({ featureBranches: [] }),
         'a story not merged': free({ featureBranches: [{ name: 'feature/1', lastSeen: '2026-11-02T00:00:00.000Z' }, { name: 'feature/2', lastSeen: '2026-11-02T00:00:00.000Z' }] }),
         'a story worked on again after its merge': free({ featureBranches: [{ name: 'feature/1', lastSeen: '2026-11-04T00:00:00.000Z' }] }),
       };
@@ -381,6 +396,10 @@ describe('devOrgsRules', () => {
       const merges = buildBranchMerges([merge(5, '2026-11-02T00:00:00.000Z', { vehicle: true, carried: null }), merge(6, '2026-09-01T00:00:00.000Z')], previous, '2026-10-01T00:00:00.000Z');
       expect(merges.map((entry) => entry.number)).to.deep.equal([5]);
       expect(merges[0].carried).to.deep.equal([{ number: 1, title: 'US 1', url: 'u' }]);
+      // The window moved after a backpromote: the merge of a story of a registered org stays known
+      const before = branchData({ merges: [merge(1, '2026-10-02T00:00:00.000Z'), merge(2, '2026-10-02T00:00:00.000Z')] });
+      const kept = buildBranchMerges([merge(3, '2026-11-02T00:00:00.000Z')], before, '2026-11-01T00:00:00.000Z', ['feature/2']);
+      expect(kept.map((entry) => entry.number)).to.deep.equal([3, 2]);
     });
   });
 

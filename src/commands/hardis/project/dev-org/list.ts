@@ -49,6 +49,7 @@ Read more in the [Development orgs](${DEV_ORGS_DOC_URL}) documentation.
 - The dashboard holds one comment per org and one per target branch (the merged Pull Requests). The data of a comment is a base64url token, so no markup of the provider can alter it. The body of the dashboard is rebuilt from the comments at every write: never edit it by hand.
 - The newest comment of an org is the one that counts, so a comment that its writer was not allowed to delete changes nothing. A removal is written as a comment too.
 - A sandbox registered under a new org id with the name of a registered one is its refresh: it replaces the old entry, as a new sandbox that only keeps its tags and its default. An expired scratch org leaves the list.
+- With \`--default\` or \`--tag\`, and in \`--dev-org\` of hardis:work:new, the comments written by somebody who cannot change the repository are ignored: anyone can comment an issue of a public repository.
 - \`isMine\` is true when the git user of the checkout (\`user.email\`) is the owner or one of the users.
 - The merged Pull Requests are read with the provider listing filtered on the merge date, from the oldest start date of the orgs of the branch, at most 180 days back.
 - With \`--json\`, \`devOrgs\` holds \`enabled\`, \`dashboardUrl\`, \`currentUser\`, \`staleDays\`, \`orgs\` (\`orgId\`, \`orgType\`, \`name\`, \`alias\`, \`instanceUrl\`, \`expirationDate\`, \`targetBranch\`, \`owner\`, \`users\`, \`featureBranches\`, \`registeredAt\`, \`lastActivityAt\`, \`lastBackpromote\`, \`tags\`, \`isDefault\`, \`username\`, \`connected\`, \`isMine\`, \`stale\`, \`startDate\`, \`behind\`), \`branches\`, \`warnings\` and \`allowedTags\` (the \`devOrgsTags\` of the project, empty when any tag is accepted). \`behind\` is null until the merged Pull Requests of the target branch are listed from the start date of the org. \`username\` is the login to the org on this computer, to pass to \`--target-org\`: null when there is none. \`connected\` is false when there is no login, or when it does not work anymore. With \`--skip-connection-check\`, the logins are not tested and \`connected\` is null. \`errorKind\` is \`noGitProvider\` when no git provider token is available.
@@ -150,7 +151,9 @@ When the list holds no org, or several, ask the user which one to use. When \`co
         uxLog("warning", this, c.yellow(warning));
       }
     }
-    const devOrgs = await registry.summary({ currentUser, staleDays, warnings });
+    // --default and --tag choose the org to work in: only what the team wrote counts
+    const onlyTrustedAuthors = flags.default === true || flags.tag !== undefined;
+    const devOrgs = await registry.summary({ currentUser, staleDays, warnings, onlyTrustedAuthors });
     const selected = selectDevOrgs(devOrgs.orgs, { targetBranch: flags['target-branch'], tag: flags.tag, onlyDefault: flags.default, onlyMine: flags.mine });
     const orgs = await addDevOrgLogins(selected, !flags['skip-connection-check']);
     if (!devOrgs.dashboardUrl) {
