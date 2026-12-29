@@ -157,6 +157,14 @@ export async function getAliasOfUsername(username: string | null | undefined): P
   }
 }
 
+/**
+ * An authorization worth trying. isExpired is true, false or "unknown": most sandbox and production
+ * authorizations say "unknown" (no expiry recorded), and a truthy check dropped every one of them.
+ */
+export function isUsableAuthorization(auth: { error?: string; isExpired?: boolean | string }): boolean {
+  return !auth.error && auth.isExpired !== true;
+}
+
 /* Names an org that is already connected.
 
    Used when the alias could not be given to the login command itself: the login went

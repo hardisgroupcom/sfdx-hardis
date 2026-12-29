@@ -3,6 +3,11 @@
 ## [beta] (main)
 
 - [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/): the tips of three frequent Apex errors are now shown in the job log and the Pull Request comment: `Variable does not exist`, `Invalid type` and `Invalid field for upsert`.
+- [Development orgs list](https://sfdx-hardis.cloudity.com/salesforce-devops-dev-orgs/):
+  - Choose the [default org](https://sfdx-hardis.cloudity.com/salesforce-devops-dev-orgs/#default-org-and-tags) of each target branch and give tags to the orgs, so a coding agent finds the one to work in. The project can define the list of allowed tags.
+  - [hardis:work:new](https://sfdx-hardis.cloudity.com/hardis/work/new/) can start a User Story in the default org, in the org that has a tag, or in a new or reused scratch org.
+  - [hardis:project:dev-org:list](https://sfdx-hardis.cloudity.com/hardis/project/dev-org/list/) tells which orgs your computer is logged in to, and with which username.
+  - The org a User Story is started in with `--target-org` becomes the default org of the project folder, like the ones chosen in the prompts.
 - The logins of your orgs are kept out of the log files of these commands:
   - [hardis:scratch:create](https://sfdx-hardis.cloudity.com/hardis/scratch/create/): the password of the scratch org is still shown at the end on your computer, but no longer in the log of a CI job.
   - [hardis:scratch:pool:create](https://sfdx-hardis.cloudity.com/hardis/scratch/pool/create/): the login URL of the Dev Hub is still shown on your computer so you can copy it, but no longer in the log of a CI job.

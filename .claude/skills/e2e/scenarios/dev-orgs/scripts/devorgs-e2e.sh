@@ -12,8 +12,9 @@
 #   PROVIDER=github bash devorgs-e2e.sh                     # the whole run (GitHub only for now)
 #   PROVIDER=github RUN=<run> STEPS="pipeline-1 report" bash devorgs-e2e.sh   # replay steps
 #
-# Steps, in order: orgs repo new other-target merge-1 pipeline-1 edit vehicle backpromote
+# Steps, in order: orgs repo new other-target default-org merge-1 pipeline-1 edit vehicle backpromote
 # pipeline-2 refresh remove report
+# On demand, creates one more scratch org: new-scratch (after default-org)
 #
 # Settings (environment, then the .env of the sfdx-hardis working copy):
 #   PROVIDER            github (default). The other providers need their local token variables wired
@@ -39,7 +40,7 @@ RUN="${RUN:-devorgs-e2e-$PROVIDER-$(date +%Y%m%d-%H%M)}"
 export WORK="${DEVORGS_WORK:-$E2E_TMP/$RUN}"
 export LOGS="${DEVORGS_LOGS:-$E2E_TMP/$RUN-logs}"
 SFDX_HARDIS_BRANCH="${SFDX_HARDIS_BRANCH:-$(git -C "$ROOT" branch --show-current)}"
-STEPS="${STEPS:-orgs repo new other-target merge-1 pipeline-1 edit vehicle backpromote pipeline-2 refresh remove report}"
+STEPS="${STEPS:-orgs repo new other-target default-org merge-1 pipeline-1 edit vehicle backpromote pipeline-2 refresh remove report}"
 mkdir -p "$LOGS/bodies"
 export RESULTS="$LOGS/results.tsv"
 touch "$RESULTS" "$LOGS/run.env"
@@ -79,7 +80,7 @@ save() {
   printf 'export %s=%q\n' "$1" "$2" >>"$LOGS/run.env"
   export "$1=$2"
 }
-step() { case " $STEPS " in *" $1 "*) return 0 ;; *) return 1 ;; esac }
+step() { case " $STEPS " in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 say() { echo "[$(date +%T)] $*"; }
 native() { cygpath -m "$1" 2>/dev/null || echo "$1"; }
 json_of() { node -e "const t=require('fs').readFileSync(0,'utf8');try{const j=JSON.parse(t.slice(t.indexOf('{')));const v=($1);process.stdout.write(v===undefined||v===null?'':String(v))}catch(e){}"; }
@@ -109,7 +110,7 @@ list_dev_orgs() {
 # document), d (j.result.devOrgs), org (the entry of the dev org) and dash (dashboard.json)
 expect_json() {
   local id="$1" file="$2" desc="$3" cond="$4" out
-  if out=$(DEV_ID="$DEV_ID" PR1="${PR1:-0}" PR_V="${PR_V:-0}" OWNER_EMAIL="$OWNER_EMAIL" node -e "
+  if out=$(DEV_ID="$DEV_ID" DEV_USERNAME="$DEV_USERNAME" PR1="${PR1:-0}" PR_V="${PR_V:-0}" OWNER_EMAIL="$OWNER_EMAIL" node -e "
 const fs=require('fs');
 let j={};try{const t=fs.readFileSync(process.argv[1],'utf8');j=JSON.parse(t.slice(t.indexOf('{')))}catch(e){console.log('not JSON: '+process.argv[1]);process.exit(1)}
 const d=(j.result||{}).devOrgs||{orgs:[]};
@@ -249,6 +250,57 @@ if step other-target; then
   assert_log OTHER-TARGET new-2 0 "work:new on another target branch warns and keeps the registered one" "is registered for target branch integration, not uat"
   list_dev_orgs list-other
   expect_json OTHER-TARGET-LIST "$LOGS/list-other.json" "the registered target branch is still integration" "org && org.targetBranch==='integration'"
+  git -C "$WORK" checkout -q -f "$B1"
+fi
+
+# ------------------------------------------------------------------ default-org: found by its role, not its username
+if step default-org; then
+  say "default-org: the dev org is the default one of integration, and has a tag"
+  cd "$WORK" || exit 1
+  hardis dev-org-none hardis:work:new --agent --task-name "DEVORGS-3 No default" --target-branch integration --dev-org auto
+  assert_log DEFAULT-NONE dev-org-none 1 "--dev-org auto stops when the branch has no default org" "integration has no default development org"
+  hardis default hardis:project:dev-org:register --agent --org-id "$DEV_ID" --default --add-tag AgentForce
+  assert_log DEFAULT default 0 "register --default --add-tag updates the org" "registered for target branch integration"
+  hardis list-default hardis:project:dev-org:list --agent --json --target-branch integration --default
+  json_answer list-default
+  expect_json DEFAULT-LIST "$LOGS/list-default.json" "list --default gives the dev org, its tag and its working login" \
+    "org && d.orgs.length===1 && org.isDefault===true && org.tags.join()==='agentforce' && org.username===process.env.DEV_USERNAME && org.connected===true"
+  # The default org of the clone is another one: --dev-org must change it
+  (cd "$WORK" && env -u NODE_OPTIONS sf config set "target-org=$ORG_USERNAME" >/dev/null 2>&1)
+  for selector in auto agentforce; do
+    hardis "dev-org-$selector" hardis:work:new --agent --json --task-name "DEVORGS-4 $selector" --target-branch integration --dev-org "$selector"
+    json_answer "dev-org-$selector"
+    expect_json "DEV-ORG-${selector^^}" "$LOGS/dev-org-$selector.json" "work:new --dev-org $selector works in the dev org" \
+      "j.result.org.username===process.env.DEV_USERNAME && j.result.targetBranch==='integration' && /DEVORGS-4-$selector/.test(j.result.branch)"
+  done
+  DEFAULT_ORG=$(cd "$WORK" && env -u NODE_OPTIONS sf config get target-org --json 2>/dev/null | json_of "j.result[0].value")
+  if [ "$DEFAULT_ORG" = "$DEV_USERNAME" ]; then
+    record DEV-ORG-TARGET OK "the dev org is the default org of the clone"
+  else
+    record DEV-ORG-TARGET FAIL "the default org of the clone is $DEFAULT_ORG"
+  fi
+  hardis dev-org-unknown hardis:work:new --agent --task-name "DEVORGS-5 Unknown tag" --target-branch integration --dev-org nobody
+  assert_log DEV-ORG-UNKNOWN dev-org-unknown 1 "an unknown tag stops the command and names the candidates" 'has the tag "nobody"'
+  if [ -n "$(git -C "$WORK" branch --list '*DEVORGS-3*' '*DEVORGS-5*')" ]; then
+    record DEV-ORG-NO-BRANCH FAIL "a refused --dev-org created a branch"
+  else
+    record DEV-ORG-NO-BRANCH OK "a refused --dev-org creates no branch"
+  fi
+  git -C "$WORK" checkout -q -f "$B1"
+fi
+
+# ------------------------------------------------------------------ new-scratch: on demand, one more scratch org
+if step new-scratch; then
+  say "new-scratch: work:new creates a scratch org, never reusing the tagged one"
+  cd "$WORK" || exit 1
+  # The Dev Hub of the clone, in the config of this user: not committed, not seen by git
+  mkdir -p config/user
+  echo "config/user/" >>.git/info/exclude
+  printf 'devHubAlias: %s\n' "$DEVHUB" >>"config/user/.sfdx-hardis.$(node -p "require('os').userInfo().username").yml"
+  hardis new-scratch hardis:work:new --agent --json --task-name "DEVORGS-6 Scratch" --target-branch integration --dev-org new-or-reuse-scratch
+  json_answer new-scratch
+  expect_json NEW-SCRATCH "$LOGS/new-scratch.json" "new-or-reuse-scratch leaves the tagged default org alone and creates a scratch org" \
+    "j.result.org.username && j.result.org.username!==process.env.DEV_USERNAME"
   git -C "$WORK" checkout -q -f "$B1"
 fi
 

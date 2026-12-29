@@ -29,6 +29,7 @@ Key features include:
 - **Sandbox initialization:** The command never initializes a selected sandbox. Run [hardis:org:init](https://sfdx-hardis.cloudity.com/hardis/org/init/) to run the org initialization steps on it. A new scratch org, or one taken from the pool, gets them when it is created.
 
 - **Development orgs list:** The selected or created org is registered in the [development orgs](https://sfdx-hardis.cloudity.com/salesforce-devops-dev-orgs/) list of the project: you become one of its users (its owner when it is new), with the User Story branch and its target branch. When the org is already registered for another target branch, a warning says so and the registered one stays. Without a git provider token, the command only says it could not register the org.
+- **Default org:** The org you start the User Story in becomes the default org of the project folder (`sf config set target-org`), so [hardis:work:save](https://sfdx-hardis.cloudity.com/hardis/work/save/) and the other commands use it. Your other projects keep theirs, and so does another git worktree of the same project.
 - **Developer sandbox metadata:** The metadata of an existing sandbox is not updated by this command. To bring into it what the team merged in the target branch, use [hardis:work:backpromote](https://sfdx-hardis.cloudity.com/salesforce-devops-backpromote/) (the Backpromote panel in VS Code).
 
 - **Agent Mode (`--agent`):** Enables a fully non-interactive execution path for AI agents and automation. In this mode, all required decisions must be provided as flags and are validated at command start with explicit error messages listing missing inputs and available options.
@@ -48,10 +49,19 @@ Optional in agent mode:
 
 - `--branch-prefix` (must be one of configured `branchPrefixChoices` values, usually `feature`, `fix`, or `retrofit`)
 - `--org-type` (`scratch`, `sandbox`, `currentOrg` or `noOrg`: `scratch` and `sandbox` must be allowed by `allowedOrgTypes`)
+- `--dev-org`: the org to work in, chosen by its role instead of its username. It cannot be used with `--target-org` or `--org-type`:
+  - `auto`: the default org of the target branch in the [development orgs](https://sfdx-hardis.cloudity.com/salesforce-devops-dev-orgs/) list
+  - `new-scratch`: a new scratch org, when `allowedOrgTypes` allows scratch orgs
+  - `new-or-reuse-scratch`: one of your scratch orgs that is free, otherwise a new one. A scratch org is free when you own it, it targets the same branch, this computer is logged in to it, it has more than a day left, it has no tag and is not the default org, and every User Story started in it is merged
+  - any other value: the org of the target branch that has this tag
 
 In `--agent` mode, the org type is the value of `--org-type`, otherwise the first value of `allowedOrgTypes`, otherwise `currentOrg`. A sandbox cannot be chosen or created without a prompt, so `sandbox` works in the `--target-org` org, like `currentOrg`: both need a target org, passed with `--target-org` or set as the default org (`sf config set target-org`). A step that would still need a prompt stops the command with an error instead of waiting for an answer.
 
-Without `--agent`, `--org-type` skips the org type prompt.
+The org of `--dev-org` is found before anything is created. The command stops when no org matches, when several orgs have the tag, or when this computer is not logged in to the org: it never works in another org instead. The default orgs and the tags are set with [hardis:project:dev-org:register](https://sfdx-hardis.cloudity.com/hardis/project/dev-org/register/).
+
+Without `--agent`, `--org-type` skips the org type prompt, and `--dev-org` all the org prompts.
+
+With `--json`, the result holds `branch`, `targetBranch` and `org` (`username` and `instanceUrl`, null without an org).
 
 In `--agent` mode, the command also computes automatically:
 
@@ -117,6 +127,7 @@ _A new User Story branch created from integration, with the developer sandbox it
 | agent                 | boolean | Run in non-interactive mode for agents and automation                                                                                                                                                                       |         |          |                                              |
 | branch-prefix         | option  | Branch prefix to use (must be in configured branchPrefixChoices, e.g. feature, fix, retrofit)                                                                                                                               |         |          |                                              |
 | debug<br/>-d          | boolean | Activate debug mode (more logs)                                                                                                                                                                                             |         |          |                                              |
+| dev-org               | option  | Org to work in: auto (default org of the target branch in the development orgs list), new-scratch, new-or-reuse-scratch, or a tag of the development orgs list                                                              |         |          |                                              |
 | flags-dir             | option  | Import flag values from a directory.                                                                                                                                                                                        |         |          |                                              |
 | json                  | boolean | Format output as json.                                                                                                                                                                                                      |         |          |                                              |
 | open-org              | boolean | Open the selected org in browser                                                                                                                                                                                            |         |          |                                              |
@@ -144,6 +155,14 @@ $ sf hardis:work:new --agent --task-name "MYPROJECT-123 My Story" --target-branc
 
 ```shell
 $ sf hardis:work:new --agent --task-name "MYPROJECT-123 My Story" --target-branch integration --org-type sandbox --target-org my-dev-sandbox
+```
+
+```shell
+$ sf hardis:work:new --agent --task-name "MYPROJECT-123 My Story" --target-branch integration --dev-org auto
+```
+
+```shell
+$ sf hardis:work:new --agent --task-name "MYPROJECT-123 My Story" --target-branch integration --dev-org new-or-reuse-scratch
 ```
 
 

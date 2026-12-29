@@ -12,6 +12,9 @@ What it proves:
 - `work:new` registers the org it works in: the dashboard is created at the first registration,
   the git user owns the new entry, the org is "mine", nothing is counted yet.
 - A second `work:new` in the same org on another target branch warns and keeps the registered one.
+- `dev-org:register --default --add-tag`, then `dev-org:list --default` (username and working login)
+  and `work:new --dev-org auto` or a tag: the right org, set as the default org of the clone. No
+  default or an unknown tag stops the command before any branch is created.
 - The deployment job of integration, after a merge, writes the merged Pull Requests of integration
   on the dashboard: the org misses that Pull Request.
 - `dev-org:register --org-id` changes the target branch, the owner and the users.
@@ -31,7 +34,7 @@ builder and `s/devOrgDetails`.
 
 | File                               | Use                                                                                                                                                                                         |
 |------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `scripts/devorgs-e2e.sh`           | The run: steps `orgs repo new other-target merge-1 pipeline-1 edit vehicle backpromote pipeline-2 refresh remove report`, one assertion per line of `$LOGS/results.tsv`, `$LOGS/report.md`. |
+| `scripts/devorgs-e2e.sh`           | The run: steps `orgs repo new other-target default-org merge-1 pipeline-1 edit vehicle backpromote pipeline-2 refresh remove report`, one assertion per line of `$LOGS/results.tsv`, `$LOGS/report.md`. |
 | `scripts/devorgs-build-project.sh` | The sample project: one custom label, `integration -> uat -> main`, integration and uat as target branches, delta deployments on.                                                           |
 | `reports/`                         | One report per run and provider.                                                                                                                                                            |
 
@@ -69,6 +72,7 @@ Run it in the background and watch the `[FAIL]` lines.
 | `repo`         | The sample project, the CI files of the branch under test, a private repository with `main integration uat`, the logins. The clone's git user is `E2E Owner <e2e-owner@example.com>`.                                                                                                                                                                                                                                             |
 | `new`          | No dashboard before; `work:new --agent --target-org <dev org> --target-branch integration` prints the registration; one open dashboard issue holding one comment for the org, a body that says not to edit it; `dev-org:list` shows the org (scratch, target integration, owned by the git user, mine, nothing counted: `behind` with a count of 0, since the registration also computes the list of the target branch, or null). |
 | `other-target` | `work:new` on uat in the same org warns "is registered for target branch integration, not uat"; the registered target stays integration.                                                                                                                                                                                                                                                                                          |
+| `default-org`  | `--dev-org auto` refused without a default org; `register --default --add-tag`; `list --default` gives the username and `connected`; `work:new --dev-org auto` and `--dev-org agentforce` work in the dev org and make it the default org of the clone; an unknown tag is refused; no branch is left by a refusal.                                                                                                                |
 | `merge-1`      | Pull Request #1 (a label change) validated, merged into integration; its deployment job prints "Development orgs list updated"; the dashboard holds a `branch` comment of integration listing #1; the org misses #1.                                                                                                                                                                                                              |
 | `pipeline-1`   | The "Dev orgs" view of the DevOps Pipeline draws the org with a bubble of 1; the "Feature branches" view draws no dev org.                                                                                                                                                                                                                                                                                                        |
 | `edit`         | `register --org-id --target-branch uat --owner --users`: target uat, new owner, the git user still a user (mine), nothing counted for uat yet.                                                                                                                                                                                                                                                                                    |
@@ -83,6 +87,8 @@ A check that cannot run says SKIP with the reason, never OK.
 
 ## Not covered here
 
+- `new-scratch` is a step on demand (`STEPS=new-scratch`): it creates a third scratch org. An org this computer is not logged in to, several orgs with the same
+  tag, and the reuse of a free scratch org are covered by unit tests (`devOrgsLoginUtils.test.ts`).
 - A refreshed sandbox replaced by its new org id, and the rules on stale and expired orgs: two
   scratch orgs cannot play a refresh, and staleness needs 30 days. The unit tests cover them
   (`test/common/utils/devOrgsRules.test.ts`, `devOrgsRegistry.test.ts`).

@@ -24,6 +24,7 @@ import {
   computeDevOrgBehind,
   DEV_ORGS_DASHBOARD_TITLE,
   DEV_ORGS_DEFAULT_STALE_DAYS,
+  DEV_ORGS_MAX_TAGS,
   DevOrgBranchData,
   DevOrgBranchMerge,
   DevOrgCarriedPullRequest,
@@ -38,8 +39,11 @@ import {
   DevOrgsState,
   DevOrgsSummary,
   devOrgDisplayName,
+  findDefaultDevOrg,
   findDevOrg,
+  findDevOrgTagsNotAllowed,
   findRefreshedSandbox,
+  parseAllowedDevOrgTags,
   parseDevOrgComment,
 } from './devOrgsRules.js';
 
@@ -154,6 +158,11 @@ export async function getDevOrgsStaleDays(): Promise<number> {
   return Number.isFinite(value) && value > 0 ? value : DEV_ORGS_DEFAULT_STALE_DAYS;
 }
 
+/** The tags an org of this project can have (devOrgsTags). Empty when any tag is accepted. */
+export async function getDevOrgsAllowedTags(): Promise<string[]> {
+  return parseAllowedDevOrgTags((await getConfig('project')).devOrgsTags);
+}
+
 /** The git user of the checkout, or the email sfdx-hardis already asked for */
 export async function getCurrentGitUser(): Promise<DevOrgPerson | null> {
   const read = async (key: string) => {
@@ -244,9 +253,20 @@ export class DevOrgsRegistry {
     const loaded = (await this.load(true))!;
     const existing = findDevOrg(loaded.state, registration.org.orgId);
     const refreshed = existing ? null : findRefreshedSandbox(loaded.state, registration.org);
-    const result = applyDevOrgRegistration(existing?.data || null, registration);
+    // Set as default while another org was set too: only the last one is the default
+    const superseded = registration.setDefault === true && existing?.data.defaultSince && findDefaultDevOrg(loaded.state, existing.data.targetBranch) !== existing;
+    const current = existing && superseded ? { ...existing.data, defaultSince: null } : existing?.data || null;
+    const result = applyDevOrgRegistration(current, { ...registration, refreshedFrom: refreshed?.data || null });
     if (!result.data.targetBranch) {
       throw new Error(t('devOrgTargetBranchMissing', { name: result.data.name }));
+    }
+    if (result.data.tags.length > DEV_ORGS_MAX_TAGS) {
+      throw new Error(t('devOrgTooManyTags', { max: DEV_ORGS_MAX_TAGS }));
+    }
+    const allowedTags = registration.allowedTags || [];
+    const refusedTags = findDevOrgTagsNotAllowed(result.data.tags, existing?.data.tags || refreshed?.data.tags || [], allowedTags);
+    if (refusedTags.length > 0) {
+      throw new Error(t('devOrgTagNotAllowed', { tag: refusedTags.join(', '), allowed: allowedTags.join(', ') }));
     }
     if (!result.changed) {
       return result;
@@ -259,6 +279,9 @@ export class DevOrgsRegistry {
       uxLog("log", this, c.grey(t('devOrgRefreshedSandboxReplaced', { name: result.data.name })));
     }
     await this.deleteComments(loaded.dashboard, replaced);
+    if (registration.setDefault === true) {
+      result.replacedDefault = await this.clearOtherDefaults(loaded, result.data, registration.currentUser || null);
+    }
     // A branch listed again does the cleanup and the body itself: they are done once
     if (!(await this.completeBranchWindow(loaded, result.data, options.fullCleanup === true))) {
       await this.afterWrite(options.fullCleanup === true);
@@ -364,6 +387,25 @@ export class DevOrgsRegistry {
       }
     }
     return allDeleted;
+  }
+
+  /**
+   * One default org per target branch: the previous one is not it anymore. Never fails the
+   * registration: the last org set as default is the one that counts anyway.
+   */
+  private async clearOtherDefaults(loaded: LoadedDevOrgs, org: DevOrgData, currentUser: DevOrgPerson | null): Promise<string | null> {
+    const replacedDefault = findDefaultDevOrg({ orgs: loaded.state.orgs.filter((other) => other.data.orgId !== org.orgId) }, org.targetBranch)?.data.name || null;
+    const others = loaded.state.orgs.filter((other) => other.data.orgId !== org.orgId && other.data.targetBranch === org.targetBranch && other.data.defaultSince);
+    try {
+      for (const other of others) {
+        const data: DevOrgData = { ...other.data, defaultSince: null, updatedAt: new Date().toISOString(), updatedBy: currentUser };
+        await this.gitProvider.createDashboardComment(loaded.dashboard, this.commentBody(data));
+        await this.deleteComments(loaded.dashboard, loaded.comments.filter((comment) => comment.data.kind === 'org' && comment.data.orgId === other.data.orgId));
+      }
+    } catch (e) {
+      uxLog("log", this, c.grey(t('devOrgsDashboardNotUpdated', { message: (e as Error).message })));
+    }
+    return replacedDefault;
   }
 
   /**
