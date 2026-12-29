@@ -62,6 +62,7 @@
 // "devOrgNodes" reads the diagram of each view of the header switch (devOrgs, featureBranches): a
 // number or "2+" is the "to backpromote" chip on the line from the node of the org to its branch,
 // "none" a node without chip, null no node for that org.
+// "devOrgDefault": "<orgId>" is the only org of the devOrgs diagram with the star, "" when none has it.
 
 const path = require("path");
 const fs = require("fs");
@@ -630,6 +631,15 @@ const same = (a, b) => a.length === b.length && a.every((n, i) => n === b[i]);
     }
   }
 
+  if (expected.devOrgDefault !== undefined) {
+    const { devOrgNodeName } = req("utils/pipeline/devOrgsUtils.js");
+    const starred = (data.mermaidDiagramDevOrgs || "").split(/\r?\n/).map((line) => line.trim()).filter((line) => line.includes("★"));
+    observed.devOrgDefault = starred;
+    const want = expected.devOrgDefault ? devOrgNodeName(expected.devOrgDefault) : null;
+    if (starred.length !== (want ? 1 : 0) || (want && !starred[0].startsWith(want))) {
+      failures.push(`the default org star is on ${JSON.stringify(starred)}, expected ${want || "none"}`);
+    }
+  }
   if (dumpFile) {
     fs.writeFileSync(dumpFile, JSON.stringify(observed, null, 2));
   }

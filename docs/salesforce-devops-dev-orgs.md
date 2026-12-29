@@ -49,7 +49,7 @@ Several orgs often target the same branch. Two things tell a coding agent, or a 
 - **The default org** of the target branch, one per branch, for the whole team. Setting another one replaces it.
 - **Tags**, as many as you need (20 at most): `agentforce`, `qa`, `demo`... They are made of letters, digits, `-`, `_` and `.`, whatever the case. The project can define the tags to choose from, see below.
 
-Set them in VS Code, with Edit in the window of an org. The default org has a star in the diagram:
+Set them in VS Code, with Edit in the window of an org. In the diagram, the default org has a star, and the tags are under the name of the org (the first three, all of them in the tooltip):
 
 ![Edit form of a development org, with the tags of the project and the default org of its target branch](assets/images/dev-orgs-edit.png)
 
