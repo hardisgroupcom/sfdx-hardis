@@ -4879,13 +4879,13 @@ glob-to-regex.js@^1.0.1, glob-to-regex.js@^1.3.1:
   resolved "https://registry.npmjs.org/glob-to-regex.js/-/glob-to-regex.js-1.3.1.tgz"
   integrity sha512-zhWhMRsgnOym+1txhUmYJGD6eUsbUdrZv55gCYKuJX8t2p3+M8My23PD09bEIsreGUs5pnSa/idmcfp2/IlqGg==
 
-glob@15.0.3:
-  version "15.0.3"
-  resolved "https://registry.yarnpkg.com/glob/-/glob-15.0.3.tgz#caf92986b203a5bfe3fc8b71c5534308946ed86f"
-  integrity sha512-jS0UFLp3y/7+mmgtCmiEx/MVMXZFkDZrXXBOKwRD12dDrFCH6LAu0m1Px+irJN2ZMkS6GDpl+SWNNbujFicajg==
+glob@15.0.5:
+  version "15.0.5"
+  resolved "https://registry.yarnpkg.com/glob/-/glob-15.0.5.tgz#533857d6ee29c91791defe08b50785b51f30b425"
+  integrity sha512-mjC33OaVpvGP6fgQfG4IC/NdDnC50EgW0mTvOqMdW43l8UW7tU5iSUEhR8YgZ3z8lEiCCJKVocWcTmQgpnLIzw==
   dependencies:
-    minimatch "^11.0.12"
-    path-scurry "^4.1.0"
+    minimatch "^11.0.13"
+    path-scurry "^4.1.2"
 
 glob@^13.0.0, glob@^13.0.6:
   version "13.0.7"
@@ -6514,7 +6514,7 @@ minimatch@^10.2.2:
   dependencies:
     brace-expansion "^5.0.8"
 
-minimatch@^11.0.1, minimatch@^11.0.10, minimatch@^11.0.12, minimatch@^11.0.13, minimatch@^11.0.5:
+minimatch@^11.0.1, minimatch@^11.0.10, minimatch@^11.0.13, minimatch@^11.0.5:
   version "11.0.22"
   resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-11.0.22.tgz#eef35019c2e2b3b780b7086ff562538de56e56d0"
   integrity sha512-1/hfIjxy9W/DwrhEJSixQiEok82IMlLFK8Wsov3AkQrDz4nYD2jkRhSApxw0enJAodDGUf6Z14aS0IFj5f9SxA==
@@ -7115,10 +7115,10 @@ path-scurry@^2.0.2:
     lru-cache "^11.0.0"
     minipass "^7.1.2"
 
-path-scurry@^4.1.0:
-  version "4.1.0"
-  resolved "https://registry.npmjs.org/path-scurry/-/path-scurry-4.1.0.tgz"
-  integrity sha512-V/lmmLwmIUkQzwMR7vAvmTfFH6Pq3QLJryRRO7QSEH5ZpjxpWXA5hGVH1fVnUaT8q8qb1J08NGaaTu501JLRnA==
+path-scurry@^4.1.2:
+  version "4.1.8"
+  resolved "https://registry.yarnpkg.com/path-scurry/-/path-scurry-4.1.8.tgz#d8f4b39a092bc8dbd3000c635a2fbb56bbf20464"
+  integrity sha512-Mv6fY5Eyc8PaF4BzBYbAWaTzpcF8nEzFF9O6hRVuiPI7TdJg5HYVtqgkilP8HbGAHpfHzI5jtlaB8GDKFMAr3Q==
 
 path-to-regexp@^1.7.0:
   version "1.9.0"
