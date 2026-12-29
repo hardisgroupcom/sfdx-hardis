@@ -57,12 +57,15 @@ sf hardis:work:new --agent --task-name "MYPROJECT-123 My User Story" --target-br
 |-------------------|------------------------------------------------------------------------------------------------------------------------------|
 | `--branch-prefix` | Branch prefix for the created branch. Must be in configured `branchPrefixChoices` (usually `feature`, `fix`, or `retrofit`). |
 | `--org-type`      | `scratch`, `sandbox`, `currentOrg` or `noOrg`. `scratch` and `sandbox` must be allowed by `allowedOrgTypes`.                 |
+| `--dev-org`       | Org to work in: `auto`, `new-scratch`, `new-or-reuse-scratch` or a tag. Not with `--org-type` or `--target-org`.             |
 | `--open-org`      | Open the org in a browser after creation.                                                                                    |
 
 ### Behavior in agent mode
 
 - **Branch prefix**: uses `--branch-prefix` when provided, otherwise the first configured `branchPrefixChoices` value, with `feature` as fallback.
 - **Org type**: uses `--org-type` when provided, otherwise the first value of `allowedOrgTypes` in `config/.sfdx-hardis.yml`, with `currentOrg` as fallback. A sandbox cannot be chosen or created without a prompt, so `sandbox` works in the `--target-org` org, like `currentOrg`: both need a target org, passed with `--target-org` or set as the default org (`sf config set target-org`).
+- **Dev org**: with `--dev-org`, the org comes from the [development orgs list](salesforce-devops-dev-orgs.md#default-org-and-tags): `auto` is the default org of the target branch, a tag is the org that has it. The command stops before creating the branch when it finds none, several, or one this computer is not logged in to: ask the user instead of trying another org.
+- **Default org**: the org of the User Story becomes the default org of the project folder. The JSON result gives it in `org.username`, to pass to `--target-org` of the next commands.
 - **Scratch mode**: always creates a new scratch org (when applicable).
 - **Skips**: sandbox initialization and the update of the default target branch in the user config.
 
@@ -727,7 +730,7 @@ The result is written in the "Deployment Actions" comment of the Pull Request, w
 |---------------------------|---------|-------------------------------------------------------------------------------------------------------------|
 | `--next`                  | `none`  | Once the action succeeded, run `none`, `one` or `all` of the actions its failure stopped                    |
 | `--allow-branch-mismatch` | `false` | Required when the current git branch is not the branch of the org: the definition is read from the checkout |
-| `--dev-org`               | `false` | Refuse to run when the org is a major org. Pass it whenever the run is meant as a try                       |
+| `--dev-org`               | `false` | Refuse to run when the org is a major org: pass it for a try. No value here, unlike in `hardis:work:new`    |
 
 #### Behavior in agent mode
 

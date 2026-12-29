@@ -573,8 +573,11 @@ export abstract class GitProviderRoot {
   }
 
   // All the comments that are not deleted, oldest first. The ids grow with the creation order.
+  // onlyTrustedAuthors leaves out what somebody who cannot change the repository wrote: anyone can
+  // comment the issue of a public repository. Azure DevOps work items and Bitbucket Pull Requests
+  // already need an access to the project.
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  public async listDashboardComments(dashboard: DashboardRef): Promise<DashboardComment[]> {
+  public async listDashboardComments(dashboard: DashboardRef, options: { onlyTrustedAuthors?: boolean } = {}): Promise<DashboardComment[]> {
     throw new SfError(`Method listDashboardComments is not implemented on ${this.getLabel()}`);
   }
 

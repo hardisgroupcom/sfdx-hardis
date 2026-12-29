@@ -6,7 +6,7 @@ import { execSfdxJson, getCurrentGitBranch, isCI, uxLog } from './index.js';
 import { GitProvider } from '../gitProvider/index.js';
 import { PrePostCommand } from '../actionsProvider/actionsProvider.js';
 import { resolveRunOnlyOnceByOrg } from '../actionsProvider/actionTypes.js';
-import { authOrg } from './authUtils.js';
+import { authOrg, isUsableAuthorization } from './authUtils.js';
 import { findUserByUsernameLike } from './orgUtils.js';
 import { listMajorOrgs } from './orgConfigUtils.js';
 import { promptActionConfirm, promptActionSelect, promptActionText } from './actionPromptUtils.js';
@@ -846,14 +846,6 @@ export function pickBranchOrgUsername(
 /** "action-user-jane-acme-com": the alias of the login of a custom username, unique to that user */
 export function buildCustomUserAlias(username: string): string {
   return 'action-user-' + String(username || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
-}
-
-/**
- * An authorization worth trying. isExpired is true, false or "unknown": most sandbox and production
- * authorizations say "unknown" (no expiry recorded), and a truthy check dropped every one of them.
- */
-export function isUsableAuthorization(auth: { error?: string; isExpired?: boolean | string }): boolean {
-  return !auth.error && auth.isExpired !== true;
 }
 
 /**

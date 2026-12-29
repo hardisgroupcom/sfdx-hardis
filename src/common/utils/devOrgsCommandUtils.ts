@@ -4,7 +4,17 @@ import { uxLog } from './index.js';
 import { t } from './i18n.js';
 import { prompts } from './prompts.js';
 import { uxLogTableWithReport } from './filesUtils.js';
-import { DevOrgPerson, DevOrgSummary, DevOrgsSummary, formatDevOrgPerson, parseDevOrgPerson } from './devOrgsRules.js';
+import {
+  DEV_ORG_RESERVED_TAGS,
+  DevOrgPerson,
+  DevOrgSummary,
+  DevOrgsSummary,
+  formatDevOrgPerson,
+  isValidDevOrgTag,
+  normalizeDevOrgTag,
+  parseDevOrgPerson,
+} from './devOrgsRules.js';
+import type { DevOrgSummaryWithLogin } from './devOrgsLoginUtils.js';
 
 /** "Jane <jane@x.com>, john@y.com": throws on an entry that has no email */
 export function parseDevOrgPersonList(value: string | null | undefined): DevOrgPerson[] {
@@ -44,6 +54,20 @@ export function parseDevOrgPersonFlag(value: string | null | undefined): DevOrgP
     throw new SfError(t('devOrgInvalidPerson', { value }));
   }
   return person;
+}
+
+/** "agentforce, qa": comma-separated tags in lower case. Throws on a tag that cannot be one. */
+export function parseDevOrgTagList(value: string | null | undefined): string[] {
+  const tags = (value || '').split(',').map(normalizeDevOrgTag).filter((tag) => tag !== '');
+  for (const tag of tags) {
+    if (DEV_ORG_RESERVED_TAGS.includes(tag)) {
+      throw new SfError(t('devOrgReservedTag', { tag }));
+    }
+    if (!isValidDevOrgTag(tag)) {
+      throw new SfError(t('devOrgInvalidTag', { tag }));
+    }
+  }
+  return [...new Set(tags)];
 }
 
 // A person that cannot be read asks the question again, with what was wrong, rather than
@@ -118,7 +142,7 @@ export async function confirmDevOrgRemoval(org: DevOrgSummary): Promise<boolean>
 }
 
 /** The orgs of the registry, as a table (with a report file when there are many) */
-export async function logDevOrgsSummary(commandThis: any, summary: DevOrgsSummary, orgs: DevOrgSummary[]): Promise<void> {
+export async function logDevOrgsSummary(commandThis: any, summary: DevOrgsSummary, orgs: DevOrgSummaryWithLogin[]): Promise<void> {
   if (orgs.length > 0) {
     await uxLogTableWithReport(
       commandThis,
@@ -126,14 +150,17 @@ export async function logDevOrgsSummary(commandThis: any, summary: DevOrgsSummar
         org: org.name,
         type: org.orgType,
         targetBranch: org.targetBranch,
+        default: org.isDefault ? 'yes' : '',
+        tags: org.tags.join(', '),
         owner: org.owner?.name || '',
         users: org.users.map((user) => user.name).join(', '),
         behind: org.behind ? `${org.behind.count}${org.behind.cutOff ? '+' : ''}` : '?',
         lastBackpromote: org.lastBackpromote ? org.lastBackpromote.date.slice(0, 10) : '',
         lastActivity: org.lastActivityAt.slice(0, 10),
         stale: org.stale ? 'yes' : '',
+        connected: org.connected === null ? '' : org.connected ? 'yes' : 'no',
       })),
-      ['org', 'type', 'targetBranch', 'owner', 'users', 'behind', 'lastBackpromote', 'lastActivity', 'stale'],
+      ['org', 'type', 'targetBranch', 'default', 'tags', 'owner', 'users', 'behind', 'lastBackpromote', 'lastActivity', 'stale', 'connected'],
       { fileNamePrefix: 'dev-orgs', fileTitle: 'Development orgs' }
     );
   }

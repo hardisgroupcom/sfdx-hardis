@@ -243,6 +243,32 @@ export class GithubProvider extends GitProviderRoot {
 
   // REST path of a repository (/repos/{owner}/{repo}), with the given owner and name
   // or the ones detected from the context
+  private isTrustedAssociation(issueOrComment: any): boolean {
+    return ['OWNER', 'MEMBER', 'COLLABORATOR'].includes(String(issueOrComment?.author_association || ''));
+  }
+
+  // The CI jobs comment with an application installed on the repository (type Bot). GitHub does not
+  // tell every token that somebody is a member of the organization: the others are checked one by one.
+  private async keepTrustedAuthors(comments: any[]): Promise<any[]> {
+    const isKnown = (comment: any) => comment.user?.type === 'Bot' || this.isTrustedAssociation(comment);
+    const logins = [...new Set(comments.filter((comment) => !isKnown(comment)).map((comment) => String(comment.user?.login || '')))];
+    const canWrite = await Promise.all(logins.map((login) => this.canWriteRepository(login)));
+    return comments.filter((comment) => isKnown(comment) || canWrite[logins.indexOf(String(comment.user?.login || ''))]);
+  }
+
+  private async canWriteRepository(login: string): Promise<boolean> {
+    if (!login) {
+      return false;
+    }
+    try {
+      const response = await this.api.get<any>(`${this.repoPath()}/collaborators/${encodeURIComponent(login)}/permission`);
+      return ['admin', 'write'].includes(String(response.data?.permission || ''));
+    } catch {
+      // Not a collaborator, or a token that may not ask
+      return false;
+    }
+  }
+
   private repoPath(owner?: string | null, repo?: string | null): string {
     return `/repos/${encodeURIComponent(owner ?? this.repoOwner ?? "")}/${encodeURIComponent(repo ?? this.repoName ?? "")}`;
   }
@@ -639,7 +665,7 @@ ${getBannerMarkdownAndLink()}
   // Anyone who can read a repository can open an issue: only owners, members and collaborators count
   public async isDashboardAuthorTrusted(dashboard: DashboardRef): Promise<boolean> {
     const response = await this.api.get<any>(`${this.repoPath()}/issues/${dashboard.id}`);
-    return ['OWNER', 'MEMBER', 'COLLABORATOR'].includes(String(response.data?.author_association || ''));
+    return this.isTrustedAssociation(response.data);
   }
 
   public async getDashboardBody(dashboard: DashboardRef): Promise<string> {
@@ -647,8 +673,11 @@ ${getBannerMarkdownAndLink()}
     return response.data?.body || '';
   }
 
-  public async listDashboardComments(dashboard: DashboardRef): Promise<DashboardComment[]> {
-    const comments = await this.api.paginate<any>(`${this.repoPath()}/issues/${dashboard.id}/comments`);
+  public async listDashboardComments(dashboard: DashboardRef, options: { onlyTrustedAuthors?: boolean } = {}): Promise<DashboardComment[]> {
+    let comments = await this.api.paginate<any>(`${this.repoPath()}/issues/${dashboard.id}/comments`);
+    if (options.onlyTrustedAuthors) {
+      comments = await this.keepTrustedAuthors(comments);
+    }
     return comments
       .map((comment) => ({ id: Number(comment.id), body: comment.body || '', createdDate: comment.created_at || '' }))
       .sort((a, b) => a.id - b.id);

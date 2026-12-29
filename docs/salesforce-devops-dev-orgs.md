@@ -42,13 +42,63 @@ sf hardis:project:dev-org:register --target-org my-dev-sandbox --target-branch i
 
 Registering needs a git provider token: in VS Code, connect to your git provider from the DevOps Pipeline. Without it, the commands only say they could not register the org. On GitHub, the repository also needs its issues switched on (Settings > General > Features > Issues): a new fork has them off.
 
+## Default org and tags
+
+Several orgs often target the same branch. Two things tell a coding agent, or a script, which one to work in:
+
+- **The default org** of the target branch, one per branch, for the whole team. Setting another one replaces it.
+- **Tags**, as many as you need (20 at most): `agentforce`, `qa`, `demo`... They are made of letters, digits, `-`, `_` and `.`, whatever the case. The project can define the tags to choose from, see below.
+
+Set them in VS Code, with Edit in the window of an org. In the diagram, the default org has a star, and the tags are under the name of the org (the first three, all of them in the tooltip):
+
+![Edit form of a development org, with the tags of the project and the default org of its target branch](assets/images/dev-orgs-edit.png)
+
+Or in a terminal:
+
+```sh
+sf hardis:project:dev-org:register --org-id 00D000000000001AAA --default --add-tag agentforce
+```
+
+To keep the same words for everybody, list the tags of the project in `config/.sfdx-hardis.yml`. Any other tag is then refused, and the Edit form of VS Code shows the list to pick from:
+
+```yaml
+devOrgsTags:
+  - agentforce
+  - qa
+  - demo
+```
+
+An org keeps a tag you remove from this list until somebody removes it from the org.
+
+Then start a User Story in the right org without knowing its username, with `--dev-org` of [hardis:work:new](hardis/work/new.md):
+
+```sh
+sf hardis:work:new --agent --task-name "PROJ-123 Account score" --target-branch integration --dev-org auto
+```
+
+| `--dev-org`            | The User Story starts in                                   |
+|------------------------|------------------------------------------------------------|
+| `auto`                 | The default org of the target branch                       |
+| a tag                  | The org of the target branch that has this tag             |
+| `new-scratch`          | A new scratch org                                          |
+| `new-or-reuse-scratch` | One of your scratch orgs that is free, otherwise a new one |
+
+- The command stops before creating the branch when no org matches, when several have the tag, or when your computer is not logged in to the org. It never picks another org instead.
+- A scratch org is free when you own it, it targets the same branch, your computer is logged in to it, it has more than a day left, it has no tag and is not the default org, and the User Stories started in it (at least one) are all merged.
+- The org becomes the default org of the project folder, so the next commands use it.
+- On a public GitHub or GitLab repository, anyone can comment an issue: the comments of people who cannot change the repository are ignored when choosing an org.
+- **Agents working at the same time** in the default org overwrite each other. Give each one its own git worktree, and `new-scratch` or its own tag.
+
+To only find the org, `sf hardis:project:dev-org:list --target-branch integration --default --json` (or `--tag agentforce`) gives its `username` on this computer, and `connected`.
+
 ## Rules
 
 - **One target branch per org.** When you start a User Story in an org with another target branch than the registered one, sfdx-hardis warns you and keeps the registered branch. A release manager changes it with `--target-branch`.
 - **What is counted.** Every Pull Request merged into the target branch since the last backpromote from that branch, or since the org was registered when it never received one. A Pull Request that only moves others (a major branch merged into the next one, a promotion) counts as one, and shows the Pull Requests it carries.
 - **When it is counted.** The deployment job of a major branch counts again after each merge, for the orgs that target it. In VS Code, the Refresh button of an org counts again on demand. The DevOps Pipeline reads the last count again once an hour, when you click its Refresh button, and when you start, save or backpromote a User Story: its automatic reloads, which follow the jobs, do not.
 - **Stale orgs.** An org with no User Story started or saved and no backpromote for 30 days is marked stale. It stays in the list: removing it is a decision of the release manager.
-- **Refreshed sandbox.** A refreshed sandbox has a new org id: when it is registered again, it replaces its old entry, as a new sandbox.
+- **Refreshed sandbox.** A refreshed sandbox has a new org id: when it is registered again, it replaces its old entry, as a new sandbox. It keeps its tags, and stays the default org when its target branch is the same.
+- **Default org moved to another branch.** It is not a default org anymore, unless you set it again.
 - **Expired scratch org.** It leaves the list on its own.
 - **Deleted sandbox.** Remove it from the list in VS Code, or with [hardis:project:dev-org:remove](hardis/project/dev-org/remove.md).
 - **Who can see it.** Everyone who can read the repository sees the names and emails of the owners and users.
@@ -59,8 +109,9 @@ Registering needs a git provider token: in VS Code, connect to your git provider
 |-------------------------|---------|----------------------------------------------------------------------|
 | `enableDevOrgsRegistry` | `true`  | Set it to `false` in `config/.sfdx-hardis.yml` to turn the list off. |
 | `devOrgsStaleDays`      | `30`    | Days without activity before an org is marked stale.                 |
+| `devOrgsTags`           |         | Tags the orgs can have. Any tag is accepted when it is not set.      |
 
-Both can be set from the Pipeline Settings of the VS Code extension.
+They can be set from the Pipeline Settings of the VS Code extension.
 
 When no development org was ever registered, the deployment jobs only look for the dashboard (one call to the git provider) and do nothing else.
 

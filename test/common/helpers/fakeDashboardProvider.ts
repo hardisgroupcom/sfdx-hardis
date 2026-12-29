@@ -10,6 +10,8 @@ export class FakeDashboardProvider {
   public twoOpenDashboards = true;
   // Ids of the comments this client is not allowed to delete (written by another account)
   public protectedComments = new Set<number>();
+  // Ids of the comments written by somebody who cannot change the repository
+  public untrustedComments = new Set<number>();
   private nextCommentId = 100;
 
   constructor(private atomicDelete: boolean, private format: DashboardFormat = 'markdown') { }
@@ -47,10 +49,10 @@ export class FakeDashboardProvider {
 
   public listDashboardCommentsCalls = 0;
 
-  async listDashboardComments(ref: DashboardRef) {
+  async listDashboardComments(ref: DashboardRef, options: { onlyTrustedAuthors?: boolean } = {}) {
     this.listDashboardCommentsCalls++;
     await this.networkDelay();
-    return this.get(ref).comments.map((comment) => ({ ...comment }));
+    return this.get(ref).comments.filter((comment) => !options.onlyTrustedAuthors || !this.untrustedComments.has(comment.id)).map((comment) => ({ ...comment }));
   }
 
   async createDashboardComment(ref: DashboardRef, body: string) {

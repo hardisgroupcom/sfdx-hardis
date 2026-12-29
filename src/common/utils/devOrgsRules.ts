@@ -26,7 +26,15 @@ export const DEV_ORGS_MAX_FEATURE_BRANCHES = 20;
 export const DEV_ORGS_MAX_BRANCH_MERGES = 300;
 // A registration that only says "still used" is written at most once a day
 export const DEV_ORGS_ACTIVITY_REFRESH_MS = 24 * 60 * 60 * 1000;
+export const DEV_ORGS_MAX_TAGS = 20;
+// Values of work:new --dev-org that are not a tag
+export const DEV_ORG_AUTO = 'auto';
+export const DEV_ORG_NEW_SCRATCH = 'new-scratch';
+export const DEV_ORG_NEW_OR_REUSE_SCRATCH = 'new-or-reuse-scratch';
+export const DEV_ORG_RESERVED_TAGS = [DEV_ORG_AUTO, DEV_ORG_NEW_SCRATCH, DEV_ORG_NEW_OR_REUSE_SCRATCH];
 
+// Commercial, government and China clouds
+const SALESFORCE_DOMAINS = ['salesforce.com', 'force.com', 'cloudforce.com', 'salesforce.mil', 'sfcrmproducts.cn'];
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export type DevOrgType = 'sandbox' | 'scratch' | 'developer';
@@ -70,6 +78,11 @@ export interface DevOrgData {
   registeredAt: string;
   lastActivityAt: string;
   lastBackpromote: DevOrgLastBackpromote | null;
+  // In lower case. What a coding agent finds an org by, with the default of the target branch.
+  tags: string[];
+  // Since when the org is the default one of its target branch. The most recent one counts when
+  // several orgs of a branch have it (two people setting it at the same time).
+  defaultSince: string | null;
   updatedAt: string;
   updatedBy: DevOrgPerson | null;
 }
@@ -146,6 +159,9 @@ export interface DevOrgSummary {
   registeredAt: string;
   lastActivityAt: string;
   lastBackpromote: DevOrgLastBackpromote | null;
+  tags: string[];
+  // The default org of its target branch, for the whole team
+  isDefault: boolean;
   isMine: boolean;
   stale: boolean;
   startDate: string;
@@ -189,6 +205,16 @@ export interface DevOrgRegistration {
   removeUsers?: string[];
   lastBackpromote?: DevOrgLastBackpromote | null;
   touchActivity?: boolean;
+  // True makes the org the default one of its target branch, false takes it back
+  setDefault?: boolean;
+  // Replaces the tags
+  tags?: string[] | null;
+  addTags?: string[];
+  removeTags?: string[];
+  // The tags of the project (devOrgsTags): only these can be given to an org. Any tag when empty
+  allowedTags?: string[];
+  // The entry of the sandbox before its refresh: the new one keeps its tags and its default
+  refreshedFrom?: DevOrgData | null;
 }
 
 export interface DevOrgRegistrationResult {
@@ -198,6 +224,8 @@ export interface DevOrgRegistrationResult {
   isNew: boolean;
   // The registered target branch, when the command worked with another one
   otherTargetBranch: string | null;
+  // The name of the org that was the default one of the target branch until now
+  replacedDefault?: string | null;
 }
 
 // ---- Comments ----
@@ -296,6 +324,61 @@ export function isSameDevOrgId(first: string | null | undefined, second: string 
   return (first.length === 15 || second.length === 15) && first.length >= 15 && second.length >= 15 && first.slice(0, 15) === second.slice(0, 15);
 }
 
+/** The default org of a target branch: the last one set as default */
+export function findDefaultDevOrg(state: Pick<DevOrgsState, 'orgs'>, targetBranch: string): DevOrgComment<DevOrgData> | null {
+  let found: DevOrgComment<DevOrgData> | null = null;
+  for (const candidate of state.orgs) {
+    if (candidate.data.targetBranch !== targetBranch || !candidate.data.defaultSince) {
+      continue;
+    }
+    const difference = found ? Date.parse(candidate.data.defaultSince) - Date.parse(found.data.defaultSince!) : 1;
+    if (difference > 0 || (difference === 0 && candidate.id > found!.id)) {
+      found = candidate;
+    }
+  }
+  return found;
+}
+
+/** The registered orgs matching every given criterion */
+export function selectDevOrgs(orgs: DevOrgSummary[], criteria: { targetBranch?: string | null; tag?: string | null; onlyDefault?: boolean; onlyMine?: boolean }): DevOrgSummary[] {
+  // An empty tag is a criterion too, that no org meets
+  const tag = criteria.tag === undefined || criteria.tag === null ? null : normalizeDevOrgTag(criteria.tag);
+  return orgs.filter(
+    (org) =>
+      (!criteria.targetBranch || org.targetBranch === criteria.targetBranch) &&
+      (tag === null || org.tags.includes(tag)) &&
+      (!criteria.onlyDefault || org.isDefault) &&
+      (!criteria.onlyMine || org.isMine)
+  );
+}
+
+/**
+ * The scratch orgs a new User Story can reuse without disturbing anything, the one that lives the
+ * longest first: owned by this person, for this target branch, with more than a day left, neither
+ * tagged nor the default (those are set aside for a purpose), and every User Story started in them
+ * merged since. Whatever cannot be confirmed makes the org busy, like an org no User Story is known
+ * of: registered by a backpromote, it can hold work nobody saved.
+ */
+export function findReusableScratchOrgs(state: DevOrgsState, targetBranch: string, currentUser: DevOrgPerson | null, now: Date = new Date()): DevOrgData[] {
+  const merges = state.branches.get(targetBranch)?.data.merges || [];
+  const isMerged = (branch: DevOrgFeatureBranch) =>
+    merges.some((merge) => merge.sourceBranch === branch.name && Date.parse(merge.mergedAt) >= Date.parse(branch.lastSeen));
+  return state.orgs
+    .map((org) => org.data)
+    .filter(
+      (org) =>
+        org.orgType === 'scratch' &&
+        org.targetBranch === targetBranch &&
+        isDevOrgMine({ owner: org.owner, users: [] }, currentUser) &&
+        org.tags.length === 0 &&
+        !org.defaultSince &&
+        Date.parse(org.expirationDate || '') - now.getTime() > DAY_MS &&
+        org.featureBranches.length > 0 &&
+        org.featureBranches.every(isMerged)
+    )
+    .sort((a, b) => Date.parse(b.expirationDate!) - Date.parse(a.expirationDate!));
+}
+
 /** A registered sandbox that has the name of this org under another org id: the org is its refresh */
 export function findRefreshedSandbox(state: DevOrgsState, org: Pick<DevOrgIdentity, 'orgId' | 'orgType' | 'sandboxName'>): DevOrgComment<DevOrgData> | null {
   if (org.orgType !== 'sandbox') {
@@ -337,6 +420,8 @@ export function applyDevOrgRegistration(existing: DevOrgData | null, registratio
       registeredAt: nowIso,
       lastActivityAt: nowIso,
       lastBackpromote: null,
+      tags: [...(registration.refreshedFrom?.tags || [])],
+      defaultSince: null,
       updatedAt: nowIso,
       updatedBy: currentUser,
     };
@@ -354,6 +439,14 @@ export function applyDevOrgRegistration(existing: DevOrgData | null, registratio
       otherTargetBranch = next.targetBranch;
     }
   }
+  // The default org is the one of a target branch: it does not follow the org to another branch
+  const previous = existing || registration.refreshedFrom;
+  next.defaultSince = previous?.targetBranch === next.targetBranch ? previous.defaultSince || null : null;
+  if (registration.setDefault !== undefined) {
+    next.defaultSince = registration.setDefault ? next.defaultSince || nowIso : null;
+  }
+  const removedTags = (registration.removeTags || []).map(normalizeDevOrgTag);
+  next.tags = [...new Set([...(registration.tags || next.tags || []), ...(registration.addTags || [])].map(normalizeDevOrgTag))].filter((tag) => !removedTags.includes(tag));
   if (registration.owner !== undefined && existing) {
     next.owner = registration.owner;
   }
@@ -446,15 +539,20 @@ export function computeDevOrgBehind(org: DevOrgData, branch: DevOrgBranchData | 
   };
 }
 
-/** The merges of a branch to store, newest first, keeping what was already known of a vehicle */
+/**
+ * The merges of a branch to store, newest first, keeping what was already known of a vehicle. The
+ * known merges of startedBranches stay after the window moved past them.
+ */
 export function buildBranchMerges(
   merged: DevOrgBranchMerge[],
   previous: DevOrgBranchData | null | undefined,
-  since: string
+  since: string,
+  startedBranches: string[] = []
 ): DevOrgBranchMerge[] {
   const known = new Map((previous?.merges || []).map((merge) => [merge.number, merge]));
-  return merged
-    .filter((merge) => Date.parse(merge.mergedAt) > Date.parse(since))
+  const isInWindow = (merge: DevOrgBranchMerge) => Date.parse(merge.mergedAt) > Date.parse(since);
+  const older = [...known.values()].filter((merge) => !isInWindow(merge) && startedBranches.includes(merge.sourceBranch));
+  return [...merged.filter(isInWindow), ...older]
     .map((merge) => (merge.vehicle && merge.carried === null && known.get(merge.number)?.carried ? { ...merge, carried: known.get(merge.number)!.carried } : merge))
     .sort((a, b) => Date.parse(b.mergedAt) - Date.parse(a.mergedAt))
     .slice(0, DEV_ORGS_MAX_BRANCH_MERGES);
@@ -468,7 +566,14 @@ export function buildDevOrgsSummary(
   now: Date = new Date()
 ): DevOrgsSummary {
   const orgs = state.orgs
-    .map((comment) => buildOrgSummary(comment.data, state.branches.get(comment.data.targetBranch)?.data, options, now))
+    .map((comment) =>
+      buildOrgSummary(
+        comment.data,
+        state.branches.get(comment.data.targetBranch)?.data,
+        { ...options, isDefault: findDefaultDevOrg(state, comment.data.targetBranch) === comment },
+        now
+      )
+    )
     .sort((a, b) => a.targetBranch.localeCompare(b.targetBranch) || a.name.localeCompare(b.name));
   return {
     enabled: options.enabled,
@@ -525,6 +630,27 @@ export function formatDevOrgPerson(person: DevOrgPerson | null | undefined): str
   return person.name && person.name !== person.email ? `${person.name} <${person.email}>` : person.email;
 }
 
+/** Tags are compared in lower case */
+export function normalizeDevOrgTag(tag: string): string {
+  return String(tag || '').trim().toLowerCase();
+}
+
+/** Letters, digits, "-", "_" and ".", so a tag needs no quotes on any command line */
+export function isValidDevOrgTag(tag: string): boolean {
+  return /^[\p{L}\p{N}][\p{L}\p{N}._-]{0,49}$/u.test(tag);
+}
+
+/** The tags of the project as configured (devOrgsTags), without what can never be a tag */
+export function parseAllowedDevOrgTags(value: unknown): string[] {
+  const tags = (Array.isArray(value) ? value : []).map((tag) => normalizeDevOrgTag(String(tag ?? '')));
+  return [...new Set(tags)].filter((tag) => isValidDevOrgTag(tag) && !DEV_ORG_RESERVED_TAGS.includes(tag));
+}
+
+/** The tags an org receives and the project does not know. A tag it already has stays allowed. */
+export function findDevOrgTagsNotAllowed(tags: string[], currentTags: string[], allowedTags: string[]): string[] {
+  return allowedTags.length === 0 ? [] : tags.filter((tag) => !allowedTags.includes(tag) && !currentTags.includes(tag));
+}
+
 export function devOrgDisplayName(org: Pick<DevOrgIdentity, 'orgType' | 'alias' | 'sandboxName'>): string {
   return org.orgType === 'scratch' && org.alias ? org.alias : org.sandboxName;
 }
@@ -546,12 +672,14 @@ export function buildDevOrgsDashboardBody(summary: DevOrgsSummary, format: Dashb
     blocks.push({ heading: `Target branch ${targetBranch}` });
     blocks.push({
       table: {
-        headers: ['Org', 'Type', 'Owner', 'Users', 'Merged since last backpromote', 'Oldest missing', 'Last backpromote', 'Last activity', 'Status'],
+        headers: ['Org', 'Type', 'Default', 'Tags', 'Owner', 'Users', 'Merged since last backpromote', 'Oldest missing', 'Last backpromote', 'Last activity', 'Status'],
         rows: summary.orgs
           .filter((org) => org.targetBranch === targetBranch)
           .map((org) => [
             org.instanceUrl ? { label: org.name, url: org.instanceUrl } : org.name,
             org.orgType,
+            org.isDefault ? 'Yes' : '',
+            org.tags.join(', '),
             org.owner?.name || '',
             org.users.map((user) => user.name).join(', '),
             behindLabel(org.behind),
@@ -595,12 +723,26 @@ function normalizeOrgData(data: any): DevOrgData {
     owner: isPerson(data.owner) ? data.owner : null,
     featureBranches: Array.isArray(data.featureBranches) ? data.featureBranches : [],
     lastBackpromote: data.lastBackpromote || null,
+    // Entries written before tags and default orgs existed have neither
+    tags: Array.isArray(data.tags) ? data.tags.filter((tag: any) => typeof tag === 'string' && tag !== '') : [],
+    defaultSince: data.defaultSince || null,
     expirationDate: data.expirationDate || null,
     alias: data.alias || null,
     sandboxName: String(data.sandboxName || data.name || ''),
     name: String(data.name || data.sandboxName || data.orgId),
     targetBranch: String(data.targetBranch || ''),
+    // People log in through this URL: one that is not of Salesforce was not written by sfdx-hardis
+    instanceUrl: isSalesforceUrl(data.instanceUrl) ? data.instanceUrl : '',
   };
+}
+
+function isSalesforceUrl(value: any): boolean {
+  try {
+    const url = new URL(String(value || ''));
+    return url.protocol === 'https:' && !url.username && SALESFORCE_DOMAINS.some((domain) => url.hostname.endsWith(`.${domain}`));
+  } catch {
+    return false;
+  }
 }
 
 function isPerson(value: any): value is DevOrgPerson {
@@ -633,7 +775,7 @@ function hasMeaningfulChange(previous: DevOrgData, next: DevOrgData): boolean {
 function buildOrgSummary(
   org: DevOrgData,
   branch: DevOrgBranchData | undefined,
-  options: { currentUser: DevOrgPerson | null; staleDays: number },
+  options: { currentUser: DevOrgPerson | null; staleDays: number; isDefault: boolean },
   now: Date
 ): DevOrgSummary {
   return {
@@ -650,6 +792,8 @@ function buildOrgSummary(
     registeredAt: org.registeredAt,
     lastActivityAt: org.lastActivityAt,
     lastBackpromote: org.lastBackpromote,
+    tags: org.tags,
+    isDefault: options.isDefault,
     isMine: isDevOrgMine(org, options.currentUser),
     stale: isDevOrgStale(org, options.staleDays, now),
     startDate: devOrgStartDate(org),

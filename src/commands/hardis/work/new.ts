@@ -29,7 +29,8 @@ import ScratchCreate from '../scratch/create.js';
 import { t } from '../../../common/utils/i18n.js';
 import { runAuthHook } from '../../../common/utils/authUtils.js';
 import { getCurrentGitUser, registerDevOrgUsage } from '../../../common/utils/devOrgsRegistry.js';
-import { formatDevOrgPerson } from '../../../common/utils/devOrgsRules.js';
+import { DevOrgChoice, resolveDevOrgChoice } from '../../../common/utils/devOrgsLoginUtils.js';
+import { DEV_ORG_NEW_OR_REUSE_SCRATCH, DEV_ORG_NEW_SCRATCH, formatDevOrgPerson } from '../../../common/utils/devOrgsRules.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('sfdx-hardis', 'org');
@@ -60,6 +61,7 @@ Key features include:
 - **Sandbox initialization:** The command never initializes a selected sandbox. Run [hardis:org:init](${CONSTANTS.DOC_URL_ROOT}/hardis/org/init/) to run the org initialization steps on it. A new scratch org, or one taken from the pool, gets them when it is created.
 
 - **Development orgs list:** The selected or created org is registered in the [development orgs](${CONSTANTS.DOC_URL_ROOT}/salesforce-devops-dev-orgs/) list of the project: you become one of its users (its owner when it is new), with the User Story branch and its target branch. When the org is already registered for another target branch, a warning says so and the registered one stays. Without a git provider token, the command only says it could not register the org.
+- **Default org:** The org you start the User Story in becomes the default org of the project folder (\`sf config set target-org\`), so [hardis:work:save](${CONSTANTS.DOC_URL_ROOT}/hardis/work/save/) and the other commands use it. Your other projects keep theirs, and so does another git worktree of the same project.
 - **Developer sandbox metadata:** The metadata of an existing sandbox is not updated by this command. To bring into it what the team merged in the target branch, use [hardis:work:backpromote](${CONSTANTS.DOC_URL_ROOT}/salesforce-devops-backpromote/) (the Backpromote panel in VS Code).
 
 - **Agent Mode (\`--agent\`):** Enables a fully non-interactive execution path for AI agents and automation. In this mode, all required decisions must be provided as flags and are validated at command start with explicit error messages listing missing inputs and available options.
@@ -79,10 +81,19 @@ Optional in agent mode:
 
 - \`--branch-prefix\` (must be one of configured \`branchPrefixChoices\` values, usually \`feature\`, \`fix\`, or \`retrofit\`)
 - \`--org-type\` (\`scratch\`, \`sandbox\`, \`currentOrg\` or \`noOrg\`: \`scratch\` and \`sandbox\` must be allowed by \`allowedOrgTypes\`)
+- \`--dev-org\`: the org to work in, chosen by its role instead of its username. It cannot be used with \`--target-org\` or \`--org-type\`:
+  - \`auto\`: the default org of the target branch in the [development orgs](${CONSTANTS.DOC_URL_ROOT}/salesforce-devops-dev-orgs/) list
+  - \`new-scratch\`: a new scratch org, when \`allowedOrgTypes\` allows scratch orgs
+  - \`new-or-reuse-scratch\`: one of your scratch orgs that is free, otherwise a new one. A scratch org is free when you own it, it targets the same branch, this computer is logged in to it, it has more than a day left, it has no tag and is not the default org, and the User Stories started in it (at least one) are all merged
+  - any other value: the org of the target branch that has this tag
 
 In \`--agent\` mode, the org type is the value of \`--org-type\`, otherwise the first value of \`allowedOrgTypes\`, otherwise \`currentOrg\`. A sandbox cannot be chosen or created without a prompt, so \`sandbox\` works in the \`--target-org\` org, like \`currentOrg\`: both need a target org, passed with \`--target-org\` or set as the default org (\`sf config set target-org\`). A step that would still need a prompt stops the command with an error instead of waiting for an answer.
 
-Without \`--agent\`, \`--org-type\` skips the org type prompt.
+The org of \`--dev-org\` is found before anything is created. The command stops when no org matches, when several orgs have the tag, or when this computer is not logged in to the org: it never works in another org instead. The default orgs and the tags are set with [hardis:project:dev-org:register](${CONSTANTS.DOC_URL_ROOT}/hardis/project/dev-org/register/).
+
+Without \`--agent\`, \`--org-type\` skips the org type prompt, and \`--dev-org\` all the org prompts.
+
+With \`--json\`, the result holds \`branch\`, \`targetBranch\` and \`org\` (\`username\` and \`instanceUrl\`, null without an org).
 
 In \`--agent\` mode, the command also computes automatically:
 
@@ -134,7 +145,9 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     '$ sf hardis:work:new',
     '$ sf hardis:work:new --agent --task-name "MYPROJECT-123 My Story" --target-branch integration',
     '$ sf hardis:work:new --agent --task-name "MYPROJECT-123 My Story" --target-branch integration --branch-prefix retrofit',
-    '$ sf hardis:work:new --agent --task-name "MYPROJECT-123 My Story" --target-branch integration --org-type sandbox --target-org my-dev-sandbox'
+    '$ sf hardis:work:new --agent --task-name "MYPROJECT-123 My Story" --target-branch integration --org-type sandbox --target-org my-dev-sandbox',
+    '$ sf hardis:work:new --agent --task-name "MYPROJECT-123 My Story" --target-branch integration --dev-org auto',
+    '$ sf hardis:work:new --agent --task-name "MYPROJECT-123 My Story" --target-branch integration --dev-org new-or-reuse-scratch'
   ];
 
   // public static args = [{name: 'file'}];
@@ -159,6 +172,11 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
       description:
         'Type of org to work in, instead of the org type prompt. scratch and sandbox must be allowed by allowedOrgTypes, currentOrg needs a target org (--target-org or the default org). In --agent mode, sandbox works in that org',
       options: [...NewTask.ORG_TYPES],
+    }),
+    'dev-org': Flags.string({
+      description:
+        'Org to work in: auto (default org of the target branch in the development orgs list), new-scratch, new-or-reuse-scratch, or a tag of the development orgs list',
+      exclusive: ['target-org', 'org-type'],
     }),
     'open-org': Flags.boolean({
       default: false,
@@ -189,7 +207,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
   /* jscpd:ignore-end */
 
   public async run(): Promise<AnyJson> {
-    const { flags } = await this.parse(NewTask);
+    const { flags, metadata } = await this.parse(NewTask);
     this.debugMode = flags.debug || false;
 
     const config = await getConfig('project');
@@ -216,6 +234,12 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     this.targetBranch = this.agentMode
       ? agentInputs.targetBranch
       : (flags['target-branch'] || await selectTargetBranch());
+    // Found before anything is created (validateAgentInputs covers --agent mode)
+    const devOrg: DevOrgChoice | null = this.agentMode
+      ? agentInputs.devOrg
+      : flags['dev-org'] !== undefined
+        ? await this.resolveDevOrg(flags['dev-org'], this.targetBranch, config)
+        : null;
 
     const defaultBranchPrefixChoices = [
       {
@@ -385,6 +409,8 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     });
     if (this.agentMode) {
       selectedOrgType = agentInputs.selectedOrgType;
+    } else if (devOrg) {
+      selectedOrgType = this.orgTypeOfDevOrg(devOrg);
     } else if (requestedOrgType) {
       selectedOrgType = requestedOrgType;
     } else {
@@ -405,10 +431,11 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     // Select or create org that user will work in
     if (selectedOrgType === 'scratch') {
       // scratch org
-      selectedOrgInfo = await this.selectOrCreateScratchOrg(branchName, flags, agentInputs);
+      selectedOrgInfo = devOrg ? await this.createScratchOrg() : await this.selectOrCreateScratchOrg(branchName, flags, agentInputs);
     } else if (selectedOrgType === 'sandbox' || selectedOrgType === 'currentOrg') {
-      // source tracked sandbox
-      selectedOrgInfo = await this.selectOrCreateSandbox(branchName, config, flags, selectedOrgType, agentInputs);
+      // source tracked sandbox, or any org named by --target-org or --dev-org
+      const isAlreadyDefault = !devOrg && metadata?.flags?.['target-org']?.setFromDefault === true;
+      selectedOrgInfo = await this.selectOrCreateSandbox(branchName, config, flags, selectedOrgType, agentInputs, devOrg, isAlreadyDefault);
     } else {
       uxLog("action", this, c.cyan(t('noOrgSelectedEnsureYouKnow')));
     }
@@ -426,7 +453,12 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
       uxLog("log", this, c.cyan(t('yourCurrentOrgUrlIs', { url: c.green(selectedOrgInfo.instanceUrl) })));
     }
     // Return an object to be displayed with --json
-    return { outputString: 'Created new User Story' };
+    return {
+      outputString: 'Created new User Story',
+      branch: branchName,
+      targetBranch: this.targetBranch,
+      org: selectedOrgInfo?.username ? { username: selectedOrgInfo.username, instanceUrl: selectedOrgInfo.instanceUrl || null } : null,
+    };
   }
 
   /**
@@ -461,6 +493,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
       '  --target-branch <branch>',
       '  --branch-prefix <prefix> (optional, must be in configured branchPrefixChoices)',
       '  --org-type <scratch|sandbox|currentOrg|noOrg> (optional, scratch and sandbox must be allowed by allowedOrgTypes)',
+      '  --dev-org <auto|new-scratch|new-or-reuse-scratch|TAG> (optional, instead of --target-org and --org-type: default org of the target branch, scratch org, or org having this tag in the development orgs list)',
       '  --open-org (optional, opens org in browser when set)',
       '  branch-prefix in --agent mode: value from --branch-prefix, else first configured prefix, else feature',
       '  project is never used in --agent mode',
@@ -562,6 +595,8 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     }
 
     const hasTargetOrg = Boolean(flags['target-org']?.getUsername());
+    // An empty value is a mistake to report (an unset variable), not a missing flag
+    const requestedDevOrg: string | null = flags['dev-org'] ?? null;
     const requestedOrgType = flags['org-type'] || null;
     // A missing --target-org for currentOrg is reported once, below, with the org type actually used
     if (requestedOrgType && requestedOrgType !== 'currentOrg') {
@@ -570,14 +605,14 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
         missing.push(orgTypeError);
       }
     }
-    const orgType = this.computeAgentOrgType(config, requestedOrgType);
-    if (!(NewTask.ORG_TYPES as readonly string[]).includes(orgType)) {
+    let orgType = this.computeAgentOrgType(config, requestedOrgType);
+    if (requestedDevOrg === null && !(NewTask.ORG_TYPES as readonly string[]).includes(orgType)) {
       missing.push(
         `allowedOrgTypes contains unknown org type "${orgType}". Known: ${this.toOptionList([...NewTask.ORG_TYPES])}. Pass --org-type or fix .sfdx-hardis.yml`
       );
     }
     available.push(
-      `org-type: ${requestedOrgType ? `selected ${requestedOrgType}` : 'auto-selected'}, works in ${orgType}. Available: ${this.toOptionList(this.listSelectableOrgTypes(config, hasTargetOrg))}`
+      requestedDevOrg !== null ? `dev-org: selected ${requestedDevOrg}` : `org-type: ${requestedOrgType ? `selected ${requestedOrgType}` : 'auto-selected'}, works in ${orgType}. Available: ${this.toOptionList(this.listSelectableOrgTypes(config, hasTargetOrg))}`
     );
 
     const taskNameRaw = flags['task-name'];
@@ -613,13 +648,24 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
       );
     }
 
-    if (orgType === 'scratch') {
+    if (orgType === 'scratch' && requestedDevOrg === null) {
       available.push('scratch-mode: auto-selected as new');
     }
     available.push(`open-org: ${flags['open-org'] === true ? 'enabled' : 'disabled'}`);
 
-    if (orgType === 'currentOrg' && !hasTargetOrg) {
+    if (orgType === 'currentOrg' && !hasTargetOrg && requestedDevOrg === null) {
       missing.push('a target org is required: in --agent mode, org-type currentOrg and sandbox work in the target org. Pass --target-org or set a default org (sf config set target-org)');
+    }
+
+    // Looked for last: it calls the git provider and the org
+    let devOrg: DevOrgChoice | null = null;
+    if (requestedDevOrg !== null && missing.length === 0) {
+      try {
+        devOrg = await this.resolveDevOrg(requestedDevOrg, targetBranch, config);
+        orgType = this.orgTypeOfDevOrg(devOrg);
+      } catch (e) {
+        missing.push((e as Error).message);
+      }
     }
 
     if (missing.length > 0) {
@@ -633,12 +679,32 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
       targetBranch,
       project: null,
       selectedOrgType: orgType,
+      devOrg,
       scratchMode: 'new',
       scratchOrgUsername: null,
       sandboxOrgUsername: null,
       openOrg: flags['open-org'] === true,
       updateDefaultTargetBranch: false,
     };
+  }
+
+  // The org named by --dev-org. Throws when it cannot be used.
+  private async resolveDevOrg(requestedDevOrg: string, targetBranch: string, config: any): Promise<DevOrgChoice> {
+    if ([DEV_ORG_NEW_SCRATCH, DEV_ORG_NEW_OR_REUSE_SCRATCH].includes(requestedDevOrg.trim().toLowerCase())) {
+      const orgTypeError = this.checkRequestedOrgType('scratch', config, false);
+      if (orgTypeError) {
+        throw new SfError(orgTypeError);
+      }
+    }
+    const devOrg = await resolveDevOrgChoice(requestedDevOrg, targetBranch, this);
+    if (devOrg.kind === 'newScratch' && this.agentMode) {
+      await this.checkDevHubIsSelected();
+    }
+    return devOrg;
+  }
+
+  private orgTypeOfDevOrg(devOrg: DevOrgChoice): string {
+    return devOrg.kind === 'newScratch' ? 'scratch' : 'currentOrg';
   }
 
   // Error message when --org-type is not one of the org types the prompt would offer, else null
@@ -707,24 +773,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
   // Select/Create scratch org
   async selectOrCreateScratchOrg(branchName, flags, agentInputs: any = null): Promise<{ username?: string; instanceUrl?: string } | null> {
     if (agentInputs) {
-      const config = await getConfig();
-      if (!config.devHubAlias) {
-        throw new SfError(
-          'No DevHub is currently selected. Please authenticate and select a DevHub first (e.g. sf hardis:auth:login --devhub), then retry.'
-        );
-      }
-      await setConfig('user', {
-        scratchOrgAlias: null,
-        scratchOrgUsername: null,
-      });
-      const createResult = await ScratchCreate.run(['--forcenew', '--targetdevhubusername', config.devHubAlias]);
-      if (createResult == null) {
-        throw new SfError('Unable to create scratch org');
-      }
-      const currentScratchOrg = await MetadataUtils.getCurrentOrg();
-      return currentScratchOrg
-        ? { username: currentScratchOrg.username, instanceUrl: currentScratchOrg.instanceUrl }
-        : null;
+      return this.createScratchOrg();
     }
 
     this.ensureNotAgentMode('Scratch org selection');
@@ -770,26 +819,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
       ],
     });
     if (scratchResponse.value === 'newScratchOrg') {
-      await setConfig('user', {
-        scratchOrgAlias: null,
-        scratchOrgUsername: null,
-      });
-      // Check if DevHub is connected
-      await runAuthHook(this, {
-        Command: this,
-        devHub: true,
-        scratch: false,
-      });
-      // Create scratch org
-      const config = await getConfig();
-      const createResult = await ScratchCreate.run(['--forcenew', '--targetdevhubusername', config.devHubAlias]);
-      if (createResult == null) {
-        throw new SfError('Unable to create scratch org');
-      }
-      const currentScratchOrg = await MetadataUtils.getCurrentOrg();
-      return currentScratchOrg
-        ? { username: currentScratchOrg.username, instanceUrl: currentScratchOrg.instanceUrl }
-        : null;
+      return this.createScratchOrg();
     } else {
       uxLog(
         "action",
@@ -800,11 +830,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
           )}`
         )
       );
-      // Set selected org as default org
-      await execCommand(`sf config set target-org=${scratchResponse.value.username}`, this, {
-        output: true,
-        fail: true,
-      });
+      await this.setDefaultOrg(scratchResponse.value.username, scratchResponse.value.instanceUrl);
       // Open selected org
       uxLog("action", this, c.cyan(t('openingScratchOrgInBrowser')));
       await openOrgInBrowser(this);
@@ -818,16 +844,88 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     return null;
   }
 
+  // A new scratch org becomes the default org of the project
+  private async createScratchOrg(): Promise<{ username?: string; instanceUrl?: string } | null> {
+    if (this.agentMode) {
+      await this.checkDevHubIsSelected();
+    }
+    await this.forgetScratchOrg();
+    if (!this.agentMode) {
+      // Check if DevHub is connected
+      await runAuthHook(this, {
+        Command: this,
+        devHub: true,
+        scratch: false,
+      });
+    }
+    const config = await getConfig();
+    const createResult = await ScratchCreate.run(['--forcenew', '--targetdevhubusername', config.devHubAlias]);
+    if (createResult == null) {
+      throw new SfError('Unable to create scratch org');
+    }
+    const currentScratchOrg = await MetadataUtils.getCurrentOrg();
+    return currentScratchOrg
+      ? { username: currentScratchOrg.username, instanceUrl: currentScratchOrg.instanceUrl }
+      : null;
+  }
+
+  // The Dev Hub cannot be chosen in --agent mode
+  private async checkDevHubIsSelected(): Promise<void> {
+    const config = await getConfig();
+    if (!config.devHubAlias) {
+      throw new SfError(
+        'No DevHub is currently selected. Please authenticate and select a DevHub first (e.g. sf hardis:auth:login --devhub), then retry.'
+      );
+    }
+  }
+
+  // Remove scratch org info in user config
+  private async forgetScratchOrg(): Promise<void> {
+    await setConfig('user', {
+      scratchOrgAlias: null,
+      scratchOrgUsername: null,
+    });
+  }
+
+  // The next commands of the User Story (save, backpromote...) use the default org
+  private async setDefaultOrg(username: string, instanceUrl: string | undefined): Promise<void> {
+    uxLog("action", this, c.cyan(t('settingAsDefaultOrg', { sandboxResponse: c.green(instanceUrl || username), sandboxResponse1: username })));
+    await execCommand(`sf config set target-org=${username}`, this, {
+      output: true,
+      fail: true,
+    });
+  }
+
   // Select or create sandbox
-  async selectOrCreateSandbox(branchName, config, flags, selectedOrgType: 'sandbox' | 'currentOrg', agentInputs: any = null): Promise<{ username?: string; instanceUrl?: string } | null> {
+  async selectOrCreateSandbox(
+    branchName,
+    config,
+    flags,
+    selectedOrgType: 'sandbox' | 'currentOrg',
+    agentInputs: any = null,
+    devOrg: DevOrgChoice | null = null,
+    isAlreadyDefault = false
+  ): Promise<{ username?: string; instanceUrl?: string } | null> {
     let openOrg = false;
     let orgUsername = '';
     let orgInstanceUrl: string | undefined;
-    if (selectedOrgType === 'currentOrg') {
+    if (devOrg?.kind === 'registered') {
+      // Its login was tested when it was found
       openOrg = true;
-      orgUsername = flags['target-org'].getUsername();
-      orgInstanceUrl = flags['target-org']?.getConnection()?.instanceUrl;
-      await makeSureOrgIsConnected(orgUsername);
+      orgUsername = devOrg.username;
+      orgInstanceUrl = devOrg.instanceUrl;
+      await this.forgetScratchOrg();
+      await this.setDefaultOrg(orgUsername, orgInstanceUrl);
+    } else if (selectedOrgType === 'currentOrg') {
+      openOrg = true;
+      const requestedUsername = flags['target-org'].getUsername();
+      // An expired login is replaced by a new one, which can be another user of the org
+      const connectedOrg = await makeSureOrgIsConnected(requestedUsername);
+      orgUsername = connectedOrg?.username || requestedUsername;
+      orgInstanceUrl = connectedOrg?.instanceUrl || flags['target-org'].getConnection()?.instanceUrl;
+      if (!isAlreadyDefault || orgUsername !== requestedUsername) {
+        await this.setDefaultOrg(orgUsername, orgInstanceUrl);
+      }
     } else {
       const promptRes = await this.promptSandbox(flags, branchName);
       orgUsername = promptRes.orgUsername;
@@ -913,10 +1011,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     // Remove scratch org info in user config if necessary
     const config = await getConfig("user");
     if (config.scratchOrgAlias || config.scratchOrgUsername) {
-      await setConfig('user', {
-        scratchOrgAlias: null,
-        scratchOrgUsername: null,
-      });
+      await this.forgetScratchOrg();
     }
 
     // Connect to a sandbox
@@ -948,11 +1043,7 @@ The free [Salesforce DevOps with sfdx-hardis](https://sfdx-hardis-training.cloud
     // Selected sandbox from list
     else {
       await makeSureOrgIsConnected(sandboxResponse.value);
-      uxLog("action", this, c.cyan(t('settingAsDefaultOrg', { sandboxResponse: c.green(sandboxResponse.value.instanceUrl), sandboxResponse1: sandboxResponse.value.username })));
-      await execCommand(`sf config set target-org=${sandboxResponse.value.username}`, this, {
-        output: true,
-        fail: true,
-      });
+      await this.setDefaultOrg(sandboxResponse.value.username, sandboxResponse.value.instanceUrl);
       orgUsername = sandboxResponse.value.username;
       instanceUrl = sandboxResponse.value.instanceUrl;
       openOrg = true;

@@ -11,10 +11,12 @@ import {
   DEV_ORGS_DOC_URL,
   DevOrgsRegistry,
   getCurrentGitUser,
+  getDevOrgsAllowedTags,
   getDevOrgsStaleDays,
   isDevOrgsRegistryEnabled,
 } from '../../../../common/utils/devOrgsRegistry.js';
-import { buildDevOrgsSummary, analyzeDevOrgComments } from '../../../../common/utils/devOrgsRules.js';
+import { addDevOrgLogins } from '../../../../common/utils/devOrgsLoginUtils.js';
+import { analyzeDevOrgComments, buildDevOrgsSummary, selectDevOrgs } from '../../../../common/utils/devOrgsRules.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('sfdx-hardis', 'org');
@@ -32,6 +34,8 @@ The list lives in a "Development Orgs Dashboard" of the git provider: an issue o
 For each org, the command shows:
 
 - the target branch, the owner and the users;
+- whether it is the default org of its target branch, for the whole team, and its tags. Both are set with [hardis:project:dev-org:register](${CONSTANTS.DOC_URL_ROOT}/hardis/project/dev-org/register/);
+- whether this computer has a working login to it;
 - the Pull Requests merged into the target branch since the last backpromote of the org from that branch, or since the org was registered. A Pull Request that only moves others (a major branch merged into the next one, a promotion) counts as one, with the Pull Requests it carries;
 - the last backpromote and the last activity. An org with no activity for \`devOrgsStaleDays\` days (30 by default) is marked stale. Removing it stays a decision of the release manager.
 
@@ -44,10 +48,11 @@ Read more in the [Development orgs](${DEV_ORGS_DOC_URL}) documentation.
 
 - The dashboard holds one comment per org and one per target branch (the merged Pull Requests). The data of a comment is a base64url token, so no markup of the provider can alter it. The body of the dashboard is rebuilt from the comments at every write: never edit it by hand.
 - The newest comment of an org is the one that counts, so a comment that its writer was not allowed to delete changes nothing. A removal is written as a comment too.
-- A sandbox registered under a new org id with the name of a registered one is its refresh: it replaces the old entry, as a new sandbox. An expired scratch org leaves the list.
+- A sandbox registered under a new org id with the name of a registered one is its refresh: it replaces the old entry, as a new sandbox that only keeps its tags and its default. An expired scratch org leaves the list.
+- With \`--default\` or \`--tag\`, and in \`--dev-org\` of hardis:work:new, the comments written by somebody who cannot change the repository are ignored: anyone can comment an issue of a public repository.
 - \`isMine\` is true when the git user of the checkout (\`user.email\`) is the owner or one of the users.
 - The merged Pull Requests are read with the provider listing filtered on the merge date, from the oldest start date of the orgs of the branch, at most 180 days back.
-- With \`--json\`, \`devOrgs\` holds \`enabled\`, \`dashboardUrl\`, \`currentUser\`, \`staleDays\`, \`orgs\` (\`orgId\`, \`orgType\`, \`name\`, \`alias\`, \`instanceUrl\`, \`expirationDate\`, \`targetBranch\`, \`owner\`, \`users\`, \`featureBranches\`, \`registeredAt\`, \`lastActivityAt\`, \`lastBackpromote\`, \`isMine\`, \`stale\`, \`startDate\`, \`behind\`), \`branches\` and \`warnings\`. \`behind\` is null until the merged Pull Requests of the target branch are listed from the start date of the org. \`errorKind\` is \`noGitProvider\` when no git provider token is available.
+- With \`--json\`, \`devOrgs\` holds \`enabled\`, \`dashboardUrl\`, \`currentUser\`, \`staleDays\`, \`orgs\` (\`orgId\`, \`orgType\`, \`name\`, \`alias\`, \`instanceUrl\`, \`expirationDate\`, \`targetBranch\`, \`owner\`, \`users\`, \`featureBranches\`, \`registeredAt\`, \`lastActivityAt\`, \`lastBackpromote\`, \`tags\`, \`isDefault\`, \`username\`, \`connected\`, \`isMine\`, \`stale\`, \`startDate\`, \`behind\`), \`branches\`, \`warnings\` and \`allowedTags\` (the \`devOrgsTags\` of the project, empty when any tag is accepted). \`behind\` is null until the merged Pull Requests of the target branch are listed from the start date of the org. \`username\` is the login to the org on this computer, to pass to \`--target-org\`: null when there is none. \`connected\` is false when there is no login, or when it does not work anymore. With \`--skip-connection-check\`, the logins are not tested and \`connected\` is null. \`errorKind\` is \`noGitProvider\` when no git provider token is available.
 - The registry is on by default. \`enableDevOrgsRegistry: false\` turns it off.
 </details>
 
@@ -59,13 +64,24 @@ Supports non-interactive execution with \`--agent\`:
 sf hardis:project:dev-org:list --agent
 \`\`\`
 
-The command asks nothing in any mode: \`--agent\` only states it. Use \`--refresh\` to list the merged Pull Requests again, \`--target-branch\` and \`--mine\` to filter.
+The command asks nothing in any mode: \`--agent\` only states it. Use \`--refresh\` to list the merged Pull Requests again, \`--target-branch\`, \`--default\`, \`--tag\` and \`--mine\` to filter.
+
+To find the org to work in, read the default org of the target branch, or the one with the tag you were given:
+
+\`\`\`sh
+sf hardis:project:dev-org:list --agent --target-branch integration --default --json
+sf hardis:project:dev-org:list --agent --target-branch integration --tag agentforce --json
+\`\`\`
+
+When the list holds no org, or several, ask the user which one to use. When \`connected\` is false, ask the user to log in to \`instanceUrl\`: never work in another org instead.
 `;
 
   public static examples = [
     '$ sf hardis:project:dev-org:list',
     '$ sf hardis:project:dev-org:list --mine',
     '$ sf hardis:project:dev-org:list --refresh --target-branch integration',
+    '$ sf hardis:project:dev-org:list --target-branch integration --default --json',
+    '$ sf hardis:project:dev-org:list --target-branch integration --tag agentforce --json',
     '$ sf hardis:project:dev-org:list --agent',
   ];
 
@@ -80,6 +96,17 @@ The command asks nothing in any mode: \`--agent\` only states it. Use \`--refres
     mine: Flags.boolean({
       default: false,
       description: 'Only the orgs whose owner or users include the git user of the checkout',
+    }),
+    default: Flags.boolean({
+      default: false,
+      description: 'Only the default org of each target branch',
+    }),
+    tag: Flags.string({
+      description: 'Only the orgs that have this tag',
+    }),
+    'skip-connection-check': Flags.boolean({
+      default: false,
+      description: 'Do not test the logins of this computer to the orgs: faster, but nothing says whether they still work',
     }),
     agent: Flags.boolean({
       default: false,
@@ -124,16 +151,17 @@ The command asks nothing in any mode: \`--agent\` only states it. Use \`--refres
         uxLog("warning", this, c.yellow(warning));
       }
     }
-    const devOrgs = await registry.summary({ currentUser, staleDays, warnings });
-    const orgs = devOrgs.orgs.filter(
-      (org) => (!flags['target-branch'] || org.targetBranch === flags['target-branch']) && (!flags.mine || org.isMine)
-    );
+    // --default and --tag choose the org to work in: only what the team wrote counts
+    const onlyTrustedAuthors = flags.default === true || flags.tag !== undefined;
+    const devOrgs = await registry.summary({ currentUser, staleDays, warnings, onlyTrustedAuthors });
+    const selected = selectDevOrgs(devOrgs.orgs, { targetBranch: flags['target-branch'], tag: flags.tag, onlyDefault: flags.default, onlyMine: flags.mine });
+    const orgs = await addDevOrgLogins(selected, !flags['skip-connection-check']);
     if (!devOrgs.dashboardUrl) {
       uxLog("action", this, c.cyan(t('devOrgsNoDashboard')));
     } else {
       uxLog("action", this, c.cyan(t('devOrgsListed', { count: orgs.length })));
     }
     await logDevOrgsSummary(this, devOrgs, orgs);
-    return { status: 0, outputString: `${orgs.length} development orgs`, devOrgs: { ...devOrgs, orgs } as any };
+    return { status: 0, outputString: `${orgs.length} development orgs`, devOrgs: { ...devOrgs, orgs, allowedTags: await getDevOrgsAllowedTags() } as any };
   }
 }

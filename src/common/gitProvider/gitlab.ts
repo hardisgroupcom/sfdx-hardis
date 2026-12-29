@@ -595,17 +595,7 @@ ${getBannerMarkdownAndLink()}
   // Guests and reporters can open issues: only Developer access or more counts
   public async isDashboardAuthorTrusted(dashboard: DashboardRef): Promise<boolean> {
     const issue: any = await this.gitlabApi.Issues.show(dashboard.id, { projectId: this.dashboardProjectId() } as any);
-    const authorId = Number(issue?.author?.id || 0);
-    if (!authorId) {
-      return false;
-    }
-    try {
-      const member: any = await this.gitlabApi.ProjectMembers.show(this.dashboardProjectId(), authorId, { includeInherited: true } as any);
-      return Number(member?.access_level || 0) >= 30;
-    } catch {
-      // Not a member of the project
-      return false;
-    }
+    return this.isProjectDeveloper(Number(issue?.author?.id || 0));
   }
 
   public async getDashboardBody(dashboard: DashboardRef): Promise<string> {
@@ -613,10 +603,16 @@ ${getBannerMarkdownAndLink()}
     return issue?.description || '';
   }
 
-  public async listDashboardComments(dashboard: DashboardRef): Promise<DashboardComment[]> {
-    const notes: any[] = await this.gitlabApi.IssueNotes.all(this.dashboardProjectId(), dashboard.id, { sort: 'asc', orderBy: 'created_at' } as any);
+  public async listDashboardComments(dashboard: DashboardRef, options: { onlyTrustedAuthors?: boolean } = {}): Promise<DashboardComment[]> {
+    const allNotes: any[] = await this.gitlabApi.IssueNotes.all(this.dashboardProjectId(), dashboard.id, { sort: 'asc', orderBy: 'created_at' } as any);
+    let notes = allNotes.filter((note) => note.system !== true);
+    if (options.onlyTrustedAuthors) {
+      const authorId = (note: any) => Number(note.author?.id || 0);
+      const authorIds = [...new Set(notes.map(authorId))];
+      const trusted = await Promise.all(authorIds.map((id) => this.isProjectDeveloper(id)));
+      notes = notes.filter((note) => trusted[authorIds.indexOf(authorId(note))]);
+    }
     return notes
-      .filter((note) => note.system !== true)
       .map((note) => ({ id: Number(note.id), body: note.body || '', createdDate: note.created_at || '' }))
       .sort((a, b) => a.id - b.id);
   }
@@ -640,6 +636,20 @@ ${getBannerMarkdownAndLink()}
 
   public async closeDashboard(dashboard: DashboardRef): Promise<void> {
     await this.gitlabApi.Issues.edit(this.dashboardProjectId(), dashboard.id, { stateEvent: 'close' });
+  }
+
+  // Developer access or more, given on the project or inherited from its groups
+  private async isProjectDeveloper(userId: number): Promise<boolean> {
+    if (!userId) {
+      return false;
+    }
+    try {
+      const member: any = await this.gitlabApi.ProjectMembers.show(this.dashboardProjectId(), userId, { includeInherited: true } as any);
+      return Number(member?.access_level || 0) >= 30;
+    } catch {
+      // Not a member of the project
+      return false;
+    }
   }
 
   private dashboardProjectId(): string {

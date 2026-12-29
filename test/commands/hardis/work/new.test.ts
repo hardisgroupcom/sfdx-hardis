@@ -242,6 +242,57 @@ describe('hardis:work:new org type', () => {
     });
   });
 
+  describe('in --agent mode, with --dev-org', () => {
+    const withChoice = (choice: any) => {
+      const devOrgCommand = Object.create(NewTask.prototype) as any;
+      devOrgCommand.resolveDevOrg = async () => {
+        if (choice instanceof Error) {
+          throw choice;
+        }
+        return choice;
+      };
+      return devOrgCommand;
+    };
+    const flags = { ...baseFlags, 'dev-org': 'auto' };
+
+    it('works in the org found, without a target org and whatever allowedOrgTypes', async () => {
+      const registered = { kind: 'registered', name: 'dev', username: 'dev@example.com', instanceUrl: 'https://dev.example.com' };
+      const inputs = await withChoice(registered).validateAgentInputs(flags, { ...baseConfig, allowedOrgTypes: ['scratch'] });
+      expect(inputs.selectedOrgType).to.equal('currentOrg');
+      expect(inputs.devOrg).to.equal(registered);
+    });
+
+    it('creates a scratch org when there is one to create', async () => {
+      expect((await withChoice({ kind: 'newScratch' }).validateAgentInputs(flags, baseConfig)).selectedOrgType).to.equal('scratch');
+    });
+
+    it('stops before anything is created when the org cannot be used', async () => {
+      let message = '';
+      try {
+        await withChoice(new Error('integration has no default development org')).validateAgentInputs(flags, baseConfig);
+      } catch (e: any) {
+        message = e.message;
+      }
+      expect(message).to.contain('Invalid --agent invocation').and.to.contain('- integration has no default development org');
+    });
+
+    it('looks for the org of an empty value too, instead of working in the default org', async () => {
+      const asked: string[] = [];
+      const devOrgCommand = Object.create(NewTask.prototype) as any;
+      devOrgCommand.resolveDevOrg = async (selector: string) => {
+        asked.push(selector);
+        return { kind: 'newScratch' };
+      };
+      await devOrgCommand.validateAgentInputs({ ...baseFlags, 'dev-org': '' }, baseConfig);
+      expect(asked).to.deep.equal(['']);
+    });
+
+    it('refuses a scratch org when allowedOrgTypes does not allow it', async () => {
+      const message = await agentError({ ...baseFlags, 'dev-org': 'new-or-reuse-scratch' }, { ...baseConfig, allowedOrgTypes: ['sandbox'] });
+      expect(message).to.contain('org-type="scratch" is not allowed by allowedOrgTypes');
+    });
+  });
+
   describe('--org-type without --agent', () => {
     const check = (requested: string, config: any, hasTargetOrg: boolean): string | null =>
       command.checkRequestedOrgType(requested, config, hasTargetOrg);
