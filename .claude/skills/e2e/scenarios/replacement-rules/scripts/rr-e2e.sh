@@ -54,7 +54,7 @@ echo "Run $RUN - work $WORK - logs $LOGS - branch under test $SFDX_HARDIS_BRANCH
 
 # --------------------------------------------------------------- org: the scratch org of integration
 if step org; then
-  if ! sf org display -o "$RR_ORG" --json 2>/dev/null | grep -q '"connectedStatus": "Connected"\|"status": "Active"'; then
+  if ! sf org display -o "$RR_ORG" --json 2>/dev/null | grep '"connectedStatus": "Connected"\|"status": "Active"' >/dev/null; then
     sf org logout -o "$RR_ORG" --no-prompt >/dev/null 2>&1
     sf org create scratch --target-dev-hub "$DEVHUB" --alias "$RR_ORG" --edition developer --duration-days 2 --wait 20 --json >"$LOGS/org-create.json" 2>&1 ||
       {

@@ -1344,6 +1344,13 @@ Traps:
   after it is `Not run` (which is the stop on failure working, not the feature failing).
 - **The user config is a dotfile**: `config/user/.sfdx-hardis.<user>.yml`, which a `*.yml` glob
   skips. The section reads the scratch org username there.
+- **The commands the CLI starts run the linked plugin.** `scratch:pool:refresh` runs
+  `sf hardis:scratch:create` as a separate process: from a worktree, the org of the pool is created by
+  the plugin linked on the computer, not by the branch under test. Test `scratch:create` directly.
+- **`hardis-report/` is committed in this project**, so O9a looks for logins in the log files before the
+  commit. If it fails, fix the command that wrote them: never ignore the folder to make it pass.
+- **After a stopped replay, empty the pool**: an org left there with another encryption key stops
+  `pool:refresh`. Delete the scratch org and the comments of the dashboard issue.
 - **`OI_RUN=<n>` replays the section** with its own branch (`e2e/org-init-<n>`) and clones. On a
   repository whose pool dashboard was written with another key, the refresh refuses to fill a pool it
   cannot read: replay on a fresh repository (`build-repo.sh` is enough, the section needs no story),

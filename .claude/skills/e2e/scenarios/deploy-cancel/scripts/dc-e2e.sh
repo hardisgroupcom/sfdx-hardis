@@ -256,7 +256,7 @@ dc_wait_sim() {
     fi
     case "$(dc_state "$job")" in
     done:*)
-      if [ "$PROVIDER" = "gitlab" ] && gl_api GET "projects/$PROJECT_ID/jobs/$job/trace" | grep -aqF "ENOSPC: no space left on device"; then
+      if [ "$PROVIDER" = "gitlab" ] && gl_api GET "projects/$PROJECT_ID/jobs/$job/trace" | grep -aiF "no space left on device" >/dev/null; then
         new=$(gl_api POST "projects/$PROJECT_ID/jobs/$job/retry" | _glci_json 'd.id')
         if [[ "$new" =~ ^[0-9]+$ ]]; then
           say "job $job failed on a runner with a full disk (ENOSPC), retried as job $new" >&2
@@ -554,7 +554,7 @@ say "run $RUN - provider $PROVIDER - work $WORK - logs $LOGS - branch under test
 
 # ------------------------------------------------------------------ org: one org for the three major branches
 if step org; then
-  if ! env -u NODE_OPTIONS sf org display -o "$ORG" --json 2>/dev/null | grep -qE '"connectedStatus": "Connected"|"status": "Active"'; then
+  if ! env -u NODE_OPTIONS sf org display -o "$ORG" --json 2>/dev/null | grep -E '"connectedStatus": "Connected"|"status": "Active"' >/dev/null; then
     env -u NODE_OPTIONS sf org create scratch --target-dev-hub "$DEVHUB" --alias "$ORG" --edition developer --duration-days 2 --wait 30 --json >"$LOGS/org-create.json" 2>&1 || {
       record ORG FAIL "scratch org not created, see org-create.json"
       exit 1
@@ -728,11 +728,12 @@ if step other-pr; then
     record OP-A-RUNNING FAIL "no simulation of A in the org (check job ${JA:-none} $([ -n "$JA" ] && dc_state "$JA"))"
     exit 1
   fi
-  # B: a real Pull Request where jobs run in parallel; on Azure (one free parallel job, B would only
-  # start after A) a simulation of B started from the workstation, the same way a job would
+  # B: a real Pull Request where jobs run in parallel. On Azure (one free parallel job) and GitLab (the
+  # checks of a target branch share a resource group), the job of B only starts after the one of A: a
+  # simulation of B is started from the workstation, the same way a job would
   JB=""
-  if [ "$PROVIDER" = "azure" ]; then
-    B_MODE="simulation of B started from the workstation: one free Azure parallel job, B's job would only start after A's"
+  if [ "$PROVIDER" = "azure" ] || [ "$PROVIDER" = "gitlab" ]; then
+    B_MODE="simulation of B started from the workstation: B's job would only start after A's"
     (cd "$WORK" && git checkout -q -f feature/dc-pr-b && env -u NODE_OPTIONS sf project deploy start --dry-run --manifest manifest/package.xml \
       --test-level RunLocalTests --target-org "$ORG" --async --json) >"$LOGS/op-b-local.json" 2>&1
     XB=$(json_of "j.result.id" <"$LOGS/op-b-local.json")
@@ -752,16 +753,37 @@ if step other-pr; then
     exit 1
   fi
   # Cancelled by hand, through the API of the provider, the way the Cancel button does
+  # SKIP only when A ended by itself: an empty answer is a query to run again, and a simulation already
+  # canceled here is the very defect this step looks for
+  A_LIVE=yes
+  A_STATUS=""
+  for _ in 1 2 3 4 5; do
+    A_STATUS=$(dr_field "$XA" Status)
+    [ -n "$A_STATUS" ] && break
+    sleep 5
+  done
+  case "$A_STATUS" in
+  Succeeded | SucceededPartial | Failed) A_LIVE=no ;;
+  Canceled | Canceling) record OP-A-UNTOUCHED FAIL "DeployRequest $XA of A is $A_STATUS before anybody cancelled it" ;;
+  esac
   dc_cancel "$JA"
   dc_wait_id "$JA" op-a
-  if dc_is_cancelled "$JA"; then
+  if [ "$A_LIVE" = "no" ]; then
+    record OP-MANUAL-CANCEL SKIP "the simulation $XA of A had ended before the one of B started: nothing left to cancel"
+  elif dc_is_cancelled "$JA"; then
     record OP-MANUAL-CANCEL OK "the check job $JA of A was cancelled by hand"
   else
     record OP-MANUAL-CANCEL FAIL "the check job $JA of A ended $(dc_conclusion "$JA") after a cancel by hand"
   fi
-  assert_log OP-HOOK-A op-a - "the job of A cancelled its own simulation $XA, and only it" "$MSG_CANCELLING $XA" "$(MSG_CANCELLED_RE "$XA")" "!$XB"
+  if [ "$A_LIVE" = "no" ]; then
+    record OP-HOOK-A SKIP "the simulation $XA of A had ended before the cancel"
+  else
+    assert_log OP-HOOK-A op-a - "the job of A cancelled its own simulation $XA, and only it" "$MSG_CANCELLING $XA" "$(MSG_CANCELLED_RE "$XA")" "!$XB"
+  fi
   status=$(dr_wait_final "$XA" 240)
-  if [ "$status" = "Canceled" ]; then
+  if [ "$A_LIVE" = "no" ]; then
+    record OP-A-CANCELED SKIP "DeployRequest $XA of A was $status before the cancel"
+  elif [ "$status" = "Canceled" ]; then
     record OP-A-CANCELED OK "DeployRequest $XA of A is Canceled"
   else
     record OP-A-CANCELED FAIL "DeployRequest $XA of A is $status"
@@ -847,7 +869,7 @@ if step deploy-order-check; then
   fi
   dr_dump "$DO_T0" deploy-order
   deploys=$(awk '$3 == "false"' "$LOGS/deploy-order.dr")
-  if [ "$(echo "$deploys" | grep -c ' Succeeded ')" -ge 2 ] && ! echo "$deploys" | grep -q ' Canceled '; then
+  if [ "$(echo "$deploys" | grep -c ' Succeeded ')" -ge 2 ] && ! echo "$deploys" | grep ' Canceled ' >/dev/null; then
     record DO-ORG OK "two deployments Succeeded in the org, none Canceled"
   else
     record DO-ORG FAIL "deployments in the org: $(echo "$deploys" | awk '{print $1":"$2}' | tr '\n' ' ')"

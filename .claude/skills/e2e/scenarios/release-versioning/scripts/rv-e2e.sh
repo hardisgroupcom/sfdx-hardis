@@ -360,7 +360,7 @@ say "run $RUN - part $PART - provider $PROVIDER - work $WORK - logs $LOGS - bran
 
 # ------------------------------------------------------------------ org: one scratch org for the four branches
 if step org; then
-  if ! env -u NODE_OPTIONS sf org display -o "$ORG" --json 2>/dev/null | grep -qE '"connectedStatus": "Connected"|"status": "Active"'; then
+  if ! env -u NODE_OPTIONS sf org display -o "$ORG" --json 2>/dev/null | grep -E '"connectedStatus": "Connected"|"status": "Active"' >/dev/null; then
     env -u NODE_OPTIONS sf org create scratch --target-dev-hub "$DEVHUB" --alias "$ORG" --edition developer --duration-days 2 --wait 30 --json >"$LOGS/org-create.json" 2>&1 || {
       record ORG FAIL "scratch org not created, see org-create.json"
       exit 1
@@ -648,7 +648,7 @@ if step report; then
   REPORT_DIR="$ROOT/hardis-report/e2e/release-versioning/$RUN"
   mkdir -p "$REPORT_DIR"
   cp "$LOGS/report.md" "$LOGS/results-last.tsv" "$REPORT_DIR/"
-  [ -d "$SHOTS" ] && cp -r "$SHOTS" "$REPORT_DIR/"
+  [ -d "$SHOTS" ] && cp -R "$SHOTS" "$REPORT_DIR/"
   [ -f "$LOGS/timeline.gif" ] && cp "$LOGS/timeline.gif" "$REPORT_DIR/"
   node -e 'const [run,part,provider,repo,branch,commit,extension]=process.argv.slice(1);console.log(JSON.stringify({run,part,provider,repo,branch,commit,extension,date:new Date().toISOString().slice(0,10)},null,2))' \
     "$RUN" "$PART" "$PROVIDER" "$REPO_URL" "$SFDX_HARDIS_BRANCH" "$(git -C "$ROOT" rev-parse --short HEAD)" \

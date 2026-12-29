@@ -1,85 +1,52 @@
 # Promotion branches, deployment actions and backpromote: end to end test on GitHub
 
-**Date:** 2026-10-31 (supersedes the run of 2026-10-14)
-**Why this run:** regression check of `main` after the release of 8.21.0 (detectManualCherryPicks,
-#2417; NO_DELTA keyword matching, #2431). Run with every other e2e scenario the same night.
+**Date:** 2026-12-28 (supersedes the run of 2026-10-31)
+**Why this run:** regression check of `main` after the release of 8.31.0, with every other e2e scenario the same night.
 
-**Repositories under test** (private, created empty for this run):
+**Repositories under test** (public, created empty for this run): `nvuillam/sfdx-hardis-promo-e2e-62` for the
+sections, `nvuillam/sfdx-hardis-promo-e2e-bp-20` for backpromote, one more for real CI.
 
-- sections 3, 4, 4bis, 4ter, 5bis, 5quater, 6, 6quater, 6sexies and 7bis: `nvuillam/sfdx-hardis-promo-e2e-58`
-- backpromote (Beta), section 6bis: `nvuillam/sfdx-hardis-promo-e2e-60` (`-59` stopped at its setup, see "Found")
-- real CI, section 6quinquies: `nvuillam/sfdx-hardis-promo-e2e-ci-4`
-
-**Salesforce org:** the Developer Edition org of `E2E_ORG`. Backpromote scratch orgs `promo-e2e-dev`
-and `promo-e2e-dev2`, created from `DevHub` by this run (the `E2E_ORG` Dev Hub had no free slot).
-**sfdx-hardis:** `main` at `da92636cb` (8.21.0), `bin/dev.js` for the simulators, cloned and linked by
-the real CI jobs. **vscode-sfdx-hardis:** `main` at `5ed4c6d4`, compiled with `yarn compile`.
+**Salesforce org:** a Developer Edition org, and two scratch orgs `promo-e2e-dev` and `promo-e2e-dev2` created by the run.
+**sfdx-hardis:** `main` at `aec773c6c` (8.31.0). **vscode-sfdx-hardis:** `main` at `a98ab508` (8.25.0), Pull Request #661 for the check F5 below.
 
 ___
 
 ## Counts
 
-| Section                                                          | Checks                            | OK  | FAIL | Not covered                                         |
-|------------------------------------------------------------------|-----------------------------------|-----|------|-----------------------------------------------------|
-| 3, 4 and 4bis: stories, promotions, go-lives, retrofit, pipeline | 42                                | 42  | 0    |                                                     |
-| 6: edge cases, groups g1 to g6                                   | 47                                | 47  | 0    |                                                     |
-| 6quater: gate, recovery, set-status ahead, forecast, dev org     | 21                                | 21  | 0    |                                                     |
-| 6sexies: identical actions, I1 to I10                            | 24                                | 24  | 0    |                                                     |
-| Visual fixtures (VE, VG)                                         | 2                                 | 2   | 0    |                                                     |
-| 6bis: backpromote B0 to B16, C1 to C4 (`-60`)                    | 63                                | 63  | 0    |                                                     |
-| 6quinquies: real CI, W0 to W9, X1, X2 (`ci-4`)                   | 22                                | 11  | 11   | the 11 FAIL are jobs GitHub never started (billing) |
-| 4ter: single Pull Request window (`-58`)                         | 49 Pull Requests                  | 49  | 0    |                                                     |
-| 5bis: comment audit (`-58`)                                      | 1161 checks over 55 Pull Requests | all | 0    |                                                     |
-| 5bis: comment audit (`-60`, backpromote)                         | 88 checks over 11 Pull Requests   | all | 0    |                                                     |
-| 5quater: visual check (`-58`)                                    | 11 types, 1 warning               | 11  | 0    |                                                     |
-| 5quater: visual check (`-60`, Backpromotes comment)              | 1 type                            | 1   | 0    |                                                     |
-| 7bis: single place in the diagram (`-58`)                        | 1                                 | 1   | 0    |                                                     |
-| 6septies: org initialization and scratch org pool (`-58`)        | 37                                | 37  | 0    | third run, see below                                |
-| 7ter: flag-off A/B against `origin/main`                         | -                                 |     |      | not run, see below                                  |
-
-6quater and 6sexies ran a second time with `DEV_ORG` set to the scratch org `promo-e2e-dev`
-(`DA_RUN=2`, `IA_RUN=2`, new stories on the same repository): group D and I7 pass, so do all the
-others again.
-
-___
-
-## Real CI (section 6quinquies)
-
-W0 to W3 ran in GitHub Actions and passed (link of `main`, the manual action gate, the tick, the
-draft). From W4 on, GitHub refused to start any job of the account: *"The job was not started because
-recent account payments have failed or your spending limit needs to be increased"*. Every job failed
-in 3 seconds without a step. W4 to W9 are therefore **not covered** on GitHub, not product failures.
-The same scenario passed on GitLab CI the same night (21 OK, W8 SKIP by design).
-
-X1 (PR modal of the real jobs) and X2 (pipeline) passed on what existed.
+| Section                                                          | Checks                            | OK        | FAIL | Not covered                               |
+|------------------------------------------------------------------|-----------------------------------|-----------|------|-------------------------------------------|
+| 3, 4 and 4bis: stories, promotions, go-lives, retrofit, pipeline | 42                                | 42        | 0    |                                           |
+| 6: edge cases, groups g1 to g6                                   | 47                                | 47        | 0    |                                           |
+| 6quater: gate, recovery, set-status ahead, forecast, dev org     | 21                                | 21        | 0    | group D run after the others              |
+| 6sexies: identical actions, I1 to I10                            | 24                                | 24        | 0    |                                           |
+| Visual fixtures (VE, VG)                                         | 2                                 | 2         | 0    |                                           |
+| 6bis: backpromote B0 to B16, C1 to C4 (`bp-20`)                  | 63                                | 63        | 0    |                                           |
+| 6quinquies: real CI, W0 to W9, X1, X2                            | 22                                | 22        | 0    |                                           |
+| 4ter: single Pull Request window                                 | 47 Pull Requests                  | 47        | 0    |                                           |
+| 5bis: comment audit                                              | 1589 checks over 69 Pull Requests | all but 7 | 7    | not a defect, see below                   |
+| 5bis: comment audit (backpromote)                                | 88 checks over 11 Pull Requests   | all       | 0    |                                           |
+| 5quater: visual check                                            | 12 types, 1 warning               | 11        | 0    |                                           |
+| 5quater: visual check (Backpromotes comment)                     | 1 type                            | 1         | 0    |                                           |
+| 7bis: single place in the diagram                                | 1                                 | 1         | 0    |                                           |
+| 6septies: org initialization and scratch org pool                | 36                                | 32        | 4    | the 4 pass in the replay, see below       |
+| 7ter: flag-off A/B against `origin/main`                         | -                                 |           |      | does not apply, `main` is what was tested |
 
 ## Found during the run
 
-- **Harness, section 6septies, O11d**: the check of a change made in the org replaced `base` in the
-  `PromoE2EShared` label, but the earlier sections had left `two` there, so nothing was deployed
-  and the pull preview stayed empty. The script now replaces whatever value the file holds. The
-  section ran at 11:00, after `DevHub` got its daily allowance back (the `E2E_ORG` Dev Hub still had
-  no free slot), with `DEVHUB=DevHub`. The first two runs also failed O4 and O4k: step 12
-  (`fetch failed`) then step 13 (an `sf apex run` that ended in 0 seconds with no message) while
-  the workstation had about 1 GB free. The third run, started with 3 GB free, passed all 37.
-
-- **GitHub Actions billing**: the account hit its spending limit (or a failed payment) around 03:50
-  UTC. It also cut the GitHub run of the promotion-rules-actions scenario after S1. Private
-  repositories only; the public training fork is not concerned.
-- **Harness, backpromote setup**: `promo-e2e-dev` / `promo-e2e-dev2` were aliases of scratch orgs
-  that expired on 2026-10-15. `sf org display` still answers for them (status `Deleted`), so the
-  setup tried to reset a dead org and stopped on HTTP 420. Fixed in `backpromote-setup.sh`: a status
-  other than Active or Connected logs the alias out and creates a new org.
-- **Picture review** (one reviewer agent): the "Results by org" table of the Deployment Actions
-  comment squeezes its Date, Org branch and Status columns when a long Note column is present (dates
-  wrap as `2026-10-` / `31`). The conflicts promotion description has no navigation line (that
-  promotion is never validated, so there is nothing to link) and its agent prompt block is wider than
-  the comment (the known WARN). Nothing else: banners, verdict first, icons, checkboxes, folds.
+- Nothing in promotion branches or backpromote.
+- Three frequent Apex errors (*Variable does not exist*, *Invalid type*, *Invalid field for upsert*) had no tip in the
+  comment of a failed validation. Fixed by Pull Request #2677 (tips of Apex errors).
+- `scratch:pool:create` and `scratch:create` wrote logins in clear in `hardis-report/commands`, which this project does not
+  ignore. GitHub refused the push, so nothing was made public. Fix in Pull Request #2678 (credentials out of the log files).
+- That refused push left the pool settings on the workstation: O11, O11a, O11c and O12 then tested an org that was not the
+  one of the pool. The pool part was replayed from the branch of #2678 (the org of
+  the pool itself was created by the linked 8.31.0) with a script that checks each push and looks for
+  logins before the commit: 14 checks, 14 OK.
+- The comment audit reports the word `undefined` in 7 comments. It is in the command output of failed local runs:
+  a warning of Node, `ignoreManifest: undefined`, printed by the workstation. No CI job prints it.
+- The visual check warns that the commands block of a promotion with conflicts is wider than the comment: it scrolls.
 
 ## What this run did not cover
 
-- **6quinquies W4 to W9 on GitHub**: GitHub Actions refused the jobs (billing).
-- **7ter flag-off A/B**: it switches the working copy to `origin/main`, which is the branch under
-  test itself here: `main` against `main` proves nothing.
-- B17 (terminal prompts of backpromote) and the panels themselves: not clicked, as in every run.
-- The other known gaps of the README stand.
+- B17 and the panels themselves, as in every run; the other known gaps of the README stand.
+- Azure DevOps (the token is refused) and Bitbucket (the workspace is gone).

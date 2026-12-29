@@ -165,7 +165,15 @@ _glci_set_variable() {
 }
 
 # GitLab marks a draft with the "Draft:" title prefix, there is no separate flag to set
-ci_open_draft() { gl_mr_create "$1" "$2" "Draft: $3" "$(cygpath -m "$4" 2>/dev/null || echo "$4")" 2>>"$LOGS/p-open.err"; }
+ci_open_draft() {
+  local body
+  body="$(cygpath -m "$4" 2>/dev/null || echo "$4")"
+  for _ in 1 2 3; do
+    gl_mr_create "$1" "$2" "Draft: $3" "$body" 2>>"$LOGS/p-open.err" && return 0
+    sleep 5
+  done
+  return 1
+}
 
 ci_is_draft() { [ "$(gl_api GET "projects/$PROJECT_ID/merge_requests/$1" | _glci_json 'd.draft===true?"yes":""')" = "yes" ]; }
 
@@ -349,7 +357,7 @@ _glci_wait_job() {
   # A runner whose disk is full fails the job before sfdx-hardis starts (2026-10-14 and 2026-11-19:
   # hsfdc1gruplv002, ENOSPC in yarn install). The group dispatches jobs at random between its runners:
   # retry the job, which says nothing about the branch under test
-  if [ "$status" = "failed" ] && [ "$attempt" -lt 3 ] && grep -aqF "ENOSPC: no space left on device" "$LOGS/$label.log"; then
+  if [ "$status" = "failed" ] && [ "$attempt" -lt 3 ] && grep -aqiF "no space left on device" "$LOGS/$label.log"; then
     new=$(gl_api POST "projects/$PROJECT_ID/jobs/$id/retry" | _glci_json 'd.id')
     if [[ "$new" =~ ^[0-9]+$ ]]; then
       cp "$LOGS/$label.log" "$LOGS/$label-enospc-$id.log"

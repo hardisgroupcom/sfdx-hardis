@@ -181,7 +181,19 @@ gl_release_notes() {
   return $code
 }
 
-# Open a merge request and echo its iid
+# The iid of the merge request, or of the first one of a list, read on stdin. Nothing for another answer.
+_gl_first_iid() {
+  python -c "
+import json, sys
+try:
+    data = json.load(sys.stdin)
+    data = data[0] if isinstance(data, list) else data
+    print(data['iid'])
+except (ValueError, KeyError, IndexError, TypeError):
+    pass"
+}
+
+# Open a merge request and echo its iid. One try: the callers retry (p_open, bp_open, ci_open_draft)
 # Usage: gl_mr_create <source branch> <target branch> <title> <description file>
 gl_mr_create() {
   local source="$1" target="$2" title="$3" body_file="$4"
@@ -193,10 +205,19 @@ print(json.dumps({'source_branch': sys.argv[1], 'target_branch': sys.argv[2], 't
                   'description': body, 'squash': False, 'remove_source_branch': False}))
 " "$source" "$target" "$title" "$body_file")
   # --max-time: on 2026-10-14 this call hung for minutes on a workstation whose resolver threads
-  # failed to start, while the same call from another shell answered in 0.3 s; p_open retries
-  curl -sS --max-time 120 -X POST -H "PRIVATE-TOKEN: $GL_TOKEN" -H "Content-Type: application/json" \
-    -d "$payload" "$GL_HOST/api/v4/projects/$PROJECT_ID/merge_requests" |
-    python -c "import json,sys; print(json.load(sys.stdin)['iid'])"
+  # failed to start, while the same call from another shell answered in 0.3 s. On 2026-12-28 the same
+  # shortage of memory made it answer nothing: the answer can be lost after the creation, so the open
+  # merge requests of the branch are read before the call is declared failed
+  local url="$GL_HOST/api/v4/projects/$PROJECT_ID/merge_requests" answer iid
+  answer=$(curl -sS --max-time 120 -X POST -H "PRIVATE-TOKEN: $GL_TOKEN" -H "Content-Type: application/json" -d "$payload" "$url") || true
+  iid=$(printf '%s' "$answer" | _gl_first_iid)
+  [ -n "$iid" ] || iid=$(curl -sS --max-time 120 -G -H "PRIVATE-TOKEN: $GL_TOKEN" --data-urlencode "source_branch=$source" \
+    --data-urlencode "target_branch=$target" -d state=opened "$url" | _gl_first_iid)
+  if [ -z "$iid" ]; then
+    echo "merge request $source -> $target not created: ${answer:0:300}" >&2
+    return 1
+  fi
+  echo "$iid"
 }
 
 # Merge a merge request, never squashing: the -x trailers of the cherry-picks must survive.

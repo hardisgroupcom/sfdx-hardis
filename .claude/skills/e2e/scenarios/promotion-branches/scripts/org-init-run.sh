@@ -21,6 +21,7 @@
 #   O7  hardis:org:init refuses a production org
 #   O8  the scratch org of O4 is deleted
 #   O9  the pool is created in the git provider (hardis:scratch:pool:create --agent)
+#       and no login URL is left in the log files, which this project commits
 #   O10 the pool is filled: every step with runAtPoolFill runs, the fetch-only step does not
 #   O11 a developer takes the org from a fresh clone: the fetch-only step runs there, the source
 #       tracking is reset (pull and push previews empty), and a later org change shows in a pull
@@ -69,6 +70,17 @@ oi_cli() {
   shift 2
   (cd "$dir" && p_cli "$@") >"$LOGS/$label.log" 2>&1
   echo $? >"$LOGS/$label.code"
+}
+# A commit that stays on the workstation changes what the next steps test (2026-12-28: the pool settings
+# were not in the clone of O11, which then created an org instead of taking the one of the pool)
+oi_push() {
+  local attempt
+  for attempt in 1 2 3; do
+    git push -q -u origin "$OI_BRANCH" && return 0
+    sleep $((attempt * 5))
+  done
+  echo "ERROR: $OI_BRANCH was not pushed, the section stops here" >&2
+  exit 1
 }
 # Number of records of a SOQL query: <org> <query> [tooling]
 soql_count() {
@@ -360,13 +372,13 @@ JSON
 # The pool commands spawn sf: the Dev Hub of the folder is its default one
 env -u NODE_OPTIONS sf config set target-dev-hub="$DEVHUB" >/dev/null 2>&1
 write_config legacy
-git add -A && git commit -qm "chore: org initialization end to end project" && git push -q -u origin "$OI_BRANCH"
+git add -A && git commit -qm "chore: org initialization end to end project" && oi_push
 echo "OI_BRANCH=$OI_BRANCH" >"$LOGS/oi-vars.sh"
 
 # OI_GROUPS=pool runs only O9 to O12 (one scratch org created): the project gets every step type now
 if [ "${OI_GROUPS:-all}" = "pool" ]; then
   write_config all
-  git add -A && git commit -qm "chore: every org initialization step type" && git push -q origin "$OI_BRANCH"
+  git add -A && git commit -qm "chore: every org initialization step type" && oi_push
 else
   # ------------------------------------------------------------------ O0 legacy keys
   echo "=== O0: the steps built from the older keys ==="
@@ -425,7 +437,7 @@ require('fs').writeFileSync(f, JSON.stringify(d, null, 2));
 
   # ------------------------------------------------------------------ O4 every step type
   echo "=== O4: scratch:create runs every step type ==="
-  git add -A && git commit -qm "chore: every org initialization step type" && git push -q origin "$OI_BRANCH"
+  git add -A && git commit -qm "chore: every org initialization step type" && oi_push
   oi_cli oi-create-all "$OI" hardis:scratch:create --agent --forcenew --target-dev-hub "$DEVHUB"
   SCRATCH1=$(scratch_username_of "$OI")
   echo "SCRATCH1=$SCRATCH1" >>"$LOGS/oi-vars.sh"
@@ -493,7 +505,15 @@ fi
 echo "=== O9: the pool in the git provider ==="
 oi_cli oi-pool-create "$OI" hardis:scratch:pool:create --agent --storage-service gitProvider --max-scratch-orgs 1
 assert_log O9 oi-pool-create 0 "pool:create creates the dashboard in the git provider" "!rror"
-git add -A && git commit -qm "chore: scratch org pool" && git push -q origin "$OI_BRANCH"
+# hardis-report/ is committed here, as in a project that never ignored it: a login in a log file would
+# be published. Checked before the commit, the files are named and never their content
+LOGINS=$(grep -rlE 'force://[^ "*]+:[^ "*]*:[^ "*]{20,}@' "$OI/hardis-report" 2>/dev/null)
+if [ -n "$LOGINS" ]; then
+  record O9a FAIL "a login URL is written in clear in: $(echo "$LOGINS" | xargs -n1 basename | tr '\n' ' ')"
+  exit 1
+fi
+record O9a OK "no login URL in the log files of the commands"
+git add -A && git commit -qm "chore: scratch org pool" && oi_push
 echo "=== O10: the pool is filled ==="
 oi_cli oi-pool-refresh "$OI" hardis:scratch:pool:refresh
 assert_log O10 oi-pool-refresh 0 "pool:refresh creates the scratch org of the pool" "exited with code 0" "!exited with code 1"

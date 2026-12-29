@@ -46,9 +46,15 @@ try {
 
   step = "details";
   f = await frameWith(page, "input[name=MasterLabel]", 60000);
-  await f.fill("input[name=MasterLabel]", label);
-  await f.click("input[name=DeveloperName]");
-  await page.waitForTimeout(1500);
+  // A page still loading clears what was typed: type again until the label holds and Salesforce
+  // derived the field name from it
+  for (let i = 0; i < 6; i++) {
+    await f.fill("input[name=MasterLabel]", label);
+    await f.click("input[name=DeveloperName]");
+    await page.waitForTimeout(1500);
+    if ((await f.inputValue("input[name=MasterLabel]")) === label && (await f.inputValue("input[name=DeveloperName]"))) break;
+    log("label cleared by the page, typing it again");
+  }
   if (type === "Number") {
     await f.fill("input[name=digleft]", length);
     await f.fill("input[name=Scale]", "0");

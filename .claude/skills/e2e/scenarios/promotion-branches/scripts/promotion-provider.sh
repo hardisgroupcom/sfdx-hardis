@@ -198,7 +198,9 @@ gitlab)
     shift 3
     cd "$WORK" || return 1
     git checkout -q -f "$source" && git pull -q origin "$source"
-    env -u NODE_OPTIONS -u CI_SFDX_HARDIS_GITLAB_TOKEN -u CI_JOB_TOKEN CI_SERVER_URL="$GL_HOST" CI_PROJECT_ID="$PROJECT_ID" CI_PROJECT_PATH="$PROJECT_PATH" CI_PROJECT_URL="$GL_HOST/$PROJECT_PATH" CI_COMMIT_REF_NAME="$source" CONFIG_BRANCH="$source" node "$DEV" hardis:project:promotion:create --agent --source-branch "$source" --pull-requests "$prs" "$@" >"$LOGS/$label.log" 2>&1
+    # The CLI also accepts the login of glab: an empty configuration folder hides it
+    mkdir -p "$LOGS/no-glab-config"
+    env -u NODE_OPTIONS -u CI_SFDX_HARDIS_GITLAB_TOKEN -u CI_JOB_TOKEN GLAB_CONFIG_DIR="$LOGS/no-glab-config" CI_SERVER_URL="$GL_HOST" CI_PROJECT_ID="$PROJECT_ID" CI_PROJECT_PATH="$PROJECT_PATH" CI_PROJECT_URL="$GL_HOST/$PROJECT_PATH" CI_COMMIT_REF_NAME="$source" CONFIG_BRANCH="$source" node "$DEV" hardis:project:promotion:create --agent --source-branch "$source" --pull-requests "$prs" "$@" >"$LOGS/$label.log" 2>&1
     code=$?
     echo "$label exit=$code log=$LOGS/$label.log"
     return $code
@@ -293,7 +295,9 @@ azure)
     shift 3
     cd "$WORK" || return 1
     git checkout -q -f "$source" && git pull -q origin "$source"
-    env -u NODE_OPTIONS -u SYSTEM_ACCESSTOKEN -u CI_SFDX_HARDIS_AZURE_TOKEN -u AZURE_DEVOPS_EXT_PAT \
+    # The CLI also accepts the login of az: an empty configuration folder hides it
+    mkdir -p "$LOGS/no-az-config"
+    env -u NODE_OPTIONS -u SYSTEM_ACCESSTOKEN -u CI_SFDX_HARDIS_AZURE_TOKEN -u AZURE_DEVOPS_EXT_PAT AZURE_CONFIG_DIR="$LOGS/no-az-config" \
       SYSTEM_COLLECTIONURI="$AZ_COLLECTION" SYSTEM_TEAMPROJECT="$AZ_PROJECT" BUILD_REPOSITORY_ID="$AZ_REPO_ID" BUILD_REPOSITORY_NAME="$AZ_REPO_NAME" \
       CI_COMMIT_REF_NAME="$source" BUILD_SOURCEBRANCHNAME="$source" CONFIG_BRANCH="$source" \
       node "$DEV" hardis:project:promotion:create --agent --source-branch "$source" --pull-requests "$prs" "$@" >"$LOGS/$label.log" 2>&1

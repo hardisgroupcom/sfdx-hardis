@@ -39,9 +39,14 @@ try {
 
   step = "details";
   f = await frameWith(page, "input[name=MasterLabel]", 60000);
-  await f.fill("input[name=MasterLabel]", label);
-  await f.click("input[name=DeveloperName]");
-  await page.waitForTimeout(1500);
+  // A page still loading clears what was typed: type again until the label holds
+  for (let i = 0; i < 6; i++) {
+    await f.fill("input[name=MasterLabel]", label);
+    await f.click("input[name=DeveloperName]");
+    await page.waitForTimeout(1500);
+    if ((await f.inputValue("input[name=MasterLabel]")) === label && (await f.inputValue("input[name=DeveloperName]"))) break;
+    log("label cleared by the page, typing it again");
+  }
   const defaults = await f.evaluate(() => [...document.querySelectorAll("input[type=radio]")].map((r) => `${r.name}=${r.value}:${r.checked}`));
   log("DeveloperName: " + (await f.inputValue("input[name=DeveloperName]")) + ", radios: " + JSON.stringify(defaults));
   await shot("details");
