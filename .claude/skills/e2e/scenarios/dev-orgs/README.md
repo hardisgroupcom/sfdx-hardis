@@ -32,11 +32,11 @@ builder and `s/devOrgDetails`.
 
 ## What this scenario contains
 
-| File                               | Use                                                                                                                                                                                         |
-|------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| File                               | Use                                                                                                                                                                                                     |
+|------------------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | `scripts/devorgs-e2e.sh`           | The run: steps `orgs repo new other-target default-org merge-1 pipeline-1 edit vehicle backpromote pipeline-2 refresh remove report`, one assertion per line of `$LOGS/results.tsv`, `$LOGS/report.md`. |
-| `scripts/devorgs-build-project.sh` | The sample project: one custom label, `integration -> uat -> main`, integration and uat as target branches, delta deployments on.                                                           |
-| `reports/`                         | One report per run and provider.                                                                                                                                                            |
+| `scripts/devorgs-build-project.sh` | The sample project: one custom label, `integration -> uat -> main`, integration and uat as target branches, delta deployments on.                                                                       |
+| `reports/`                         | One report per run and provider.                                                                                                                                                                        |
 
 It reuses the CI harness of the [promotion-branches scenario](../promotion-branches/README.md):
 `env-lib.sh`, `ci-workflows-prepare.cjs`, `ci-provider-<provider>.sh`, `promotion-provider.sh`

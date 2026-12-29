@@ -76,12 +76,12 @@ Then start a User Story in the right org without knowing its username, with `--d
 sf hardis:work:new --agent --task-name "PROJ-123 Account score" --target-branch integration --dev-org auto
 ```
 
-| `--dev-org`            | The User Story starts in                                      |
-|------------------------|---------------------------------------------------------------|
-| `auto`                 | The default org of the target branch                          |
-| a tag                  | The org of the target branch that has this tag                |
-| `new-scratch`          | A new scratch org                                             |
-| `new-or-reuse-scratch` | One of your scratch orgs that is free, otherwise a new one    |
+| `--dev-org`            | The User Story starts in                                   |
+|------------------------|------------------------------------------------------------|
+| `auto`                 | The default org of the target branch                       |
+| a tag                  | The org of the target branch that has this tag             |
+| `new-scratch`          | A new scratch org                                          |
+| `new-or-reuse-scratch` | One of your scratch orgs that is free, otherwise a new one |
 
 - The command stops before creating the branch when no org matches, when several have the tag, or when your computer is not logged in to the org. It never picks another org instead.
 - A scratch org is free when you own it, it targets the same branch, your computer is logged in to it, it has more than a day left, it has no tag and is not the default org, and every User Story started in it is merged.
