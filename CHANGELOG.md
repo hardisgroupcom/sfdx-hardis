@@ -8,6 +8,7 @@
 - GitHub:
   - The VS Code extension can [connect with your GitHub CLI login](https://sfdx-hardis.cloudity.com/salesforce-devops-git-tokens/#use-the-github-cli), and the GitHub CLI fallback of coding agents now tells when the GitHub CLI is not logged in to the host.
   - Repositories hosted on GitHub Enterprise Cloud with data residency (`*.ghe.com`) are recognized and reached on their own API, and the new [gitProvider](https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-github/#github-enterprise) property declares the git provider of a host that does not name it.
+- ServiceNow: the [instance URL](https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-servicenow/#instance-url) can be set once in `.sfdx-hardis.yml`, and ServiceNow records are then linked even where no ServiceNow credentials are available.
 
 ## [8.32.0] 2026-12-29
 

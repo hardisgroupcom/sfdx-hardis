@@ -38,9 +38,9 @@ export class ServiceNowTestProvider extends TestManagementProviderRoot {
   /** sys_id of the task record of each carrier ticket, read once per run */
   private taskIds = new Map<string, string>();
 
-  public constructor() {
+  public constructor(config: any = {}) {
     super();
-    this.instanceUrl = ServiceNowProvider.getInstanceUrl();
+    this.instanceUrl = ServiceNowProvider.getInstanceUrl(config);
     this.user = getEnvVar('SERVICENOW_USERNAME') || '';
     this.password = getEnvVar('SERVICENOW_PASSWORD') || '';
     this.isActive = Boolean(this.instanceUrl && this.user && this.password);
@@ -51,7 +51,7 @@ export class ServiceNowTestProvider extends TestManagementProviderRoot {
   }
 
   public getRequiredEnvVars(): string[] {
-    return ['SERVICENOW_URL', 'SERVICENOW_USERNAME', 'SERVICENOW_PASSWORD'];
+    return ['SERVICENOW_URL (or serviceNowUrl in .sfdx-hardis.yml)', 'SERVICENOW_USERNAME', 'SERVICENOW_PASSWORD'];
   }
 
   /**

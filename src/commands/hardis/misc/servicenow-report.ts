@@ -15,6 +15,8 @@ import { getNotificationButtons, getOrgMarkdown } from '../../../common/utils/no
 import { NotifProvider, NotifSeverity } from '../../../common/notifProvider/index.js';
 import { setConnectionVariables } from '../../../common/utils/orgUtils.js';
 import { t } from '../../../common/utils/i18n.js';
+import { getConfig } from '../../../config/index.js';
+import { ServiceNowProvider } from '../../../common/ticketProvider/serviceNowProvider.js';
 import type { CommandReport } from '../../../common/docBuilder/commandScreenshots.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
@@ -55,7 +57,7 @@ export default class ServiceNowReport extends SfCommand<any> {
 
 Define the following environment variables (in CICD variables or locally in a **.env** file):
 
-- SERVICENOW_URL: The base URL of the ServiceNow API (ex: https://your-instance.service-now.com/)
+- SERVICENOW_URL: The base URL of the ServiceNow API (ex: https://your-instance.service-now.com/). It can also be set once for the project with \`serviceNowUrl\` in \`config/.sfdx-hardis.yml\`, which SERVICENOW_URL overrides.
 - SERVICENOW_USERNAME: The username for ServiceNow API authentication.
 - SERVICENOW_PASSWORD: The password for ServiceNow API authentication.
 
@@ -173,6 +175,7 @@ In agent mode:
   protected results: any[] = [];
   protected invalidResults: any[] = [];
   protected conn: Connection;
+  protected serviceNowUrl = '';
 
   protected userStoriesConfig: any = {
     fields: [
@@ -303,7 +306,8 @@ In agent mode:
   }
 
   private async completeUserStoriesWithServiceNowInfo(ticketNumbers: string[]): Promise<void> {
-    const { serviceNowUrl, serviceNowApiOptions } = this.getServiceNowConfig();
+    const { serviceNowUrl, serviceNowApiOptions } = await this.getServiceNowConfig();
+    this.serviceNowUrl = serviceNowUrl;
 
     // Check each service now table to get the tickets infos
     uxLog("action", this, c.cyan(t('fetchingTicketsFromServiceNow')));
@@ -376,7 +380,8 @@ In agent mode:
             result[field.key] = 'NOT FOUND';
           }
           else {
-            result[field.key] = `${process.env.SERVICENOW_URL}/nav_to.do?uri=/${userStory.serviceNowTableName}.do?sys_id=${serviceNowInfo.sys_id}`;
+            // A bare form URL: the Next Experience UI turns nav_to.do?uri=... into "Page not found"
+            result[field.key] = `${this.serviceNowUrl}/${userStory.serviceNowTableName}.do?sys_id=${serviceNowInfo.sys_id}`;
           }
         } else if (field.path) {
           // Support nested paths like "CreatedBy.Name" or "serviceNowInfo.number"
@@ -456,10 +461,10 @@ In agent mode:
 
   }
 
-  private getServiceNowConfig() {
-    const serviceNowUrl = process.env.SERVICENOW_URL;
+  private async getServiceNowConfig() {
+    const serviceNowUrl = ServiceNowProvider.getInstanceUrl(await getConfig('project'));
     if (!serviceNowUrl) {
-      throw new SfError('ServiceNow API URL is not set. Please set SERVICENOW_URL environment variable.');
+      throw new SfError('ServiceNow API URL is not set. Please set SERVICENOW_URL environment variable, or serviceNowUrl in config/.sfdx-hardis.yml.');
     }
     const serviceNowApiUser = process.env.SERVICENOW_USERNAME || '';
     const serviceNowApiPassword = process.env.SERVICENOW_PASSWORD || '';

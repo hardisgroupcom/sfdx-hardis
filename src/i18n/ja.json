@@ -953,7 +953,7 @@
   "connectionCheckHelpAzureBoards": "環境、またはリポジトリの .env ファイルに {{variables}} のいずれかを設定してください。git remote が Azure DevOps 上にない場合は、SYSTEM_COLLECTIONURI と SYSTEM_TEAMPROJECT も設定してください。",
   "connectionCheckHelpGeneric": "環境、またはリポジトリの .env ファイルに GENERIC_TICKETING_PROVIDER_REGEX と GENERIC_TICKETING_PROVIDER_URL_BUILDER (または genericTicketingProviderRegex と genericTicketingProviderUrlBuilder) を設定してください。",
   "connectionCheckHelpJira": "環境、またはリポジトリの .env ファイルに JIRA_HOST (または jiraHost) を設定し、さらに JIRA_EMAIL と JIRA_TOKEN、JIRA_PAT、または JIRA_CLIENT_ID と JIRA_CLIENT_SECRET のいずれかを設定してください。",
-  "connectionCheckHelpServiceNow": "環境、またはリポジトリの .env ファイルに SERVICENOW_URL、SERVICENOW_USERNAME、SERVICENOW_PASSWORD を設定してください。",
+  "connectionCheckHelpServiceNow": "環境、またはリポジトリの .env ファイルに SERVICENOW_URL (または .sfdx-hardis.yml の serviceNowUrl)、SERVICENOW_USERNAME、SERVICENOW_PASSWORD を設定してください。",
   "connectionCheckNoGitRemote": "このフォルダーには git remote origin がありません。確認する git プロバイダーがありません。",
   "connectionCheckNoTicketing": "チケット管理システムが設定されていません。config/.sfdx-hardis.yml に ticketingProvider を設定し、続けてそのコネクターの変数を設定してください。",
   "connectionCheckNoToken": "{{provider}} のトークン変数が設定されていません。環境、またはリポジトリの .env ファイルに {{variables}} を設定してください。",

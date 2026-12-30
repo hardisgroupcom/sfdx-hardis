@@ -339,6 +339,46 @@ describe('ServiceNowProvider.getTicketsFromString', () => {
     expect(await ServiceNowProvider.getTicketsFromString('INC0012345 done', { config: {} })).to.deep.equal([]);
   }));
 
+  it('links the record numbers with the serviceNowUrl of the project, without credentials', withEnv(SERVICENOW_ENV, async () => {
+    for (const name of ['SERVICENOW_URL', 'SERVICENOW_USERNAME', 'SERVICENOW_PASSWORD']) {
+      delete process.env[name];
+    }
+    const config = { serviceNowUrl: 'acme.service-now.com/' };
+    const tickets = await ServiceNowProvider.getTicketsFromString('INC0012345 done', { config });
+    expect(tickets).to.deep.equal([
+      { provider: 'SERVICENOW', id: 'INC0012345', url: 'https://acme.service-now.com/incident.do?sysparm_query=number=INC0012345' },
+    ]);
+    // Reading, commenting and tagging still need the credentials
+    expect(ServiceNowProvider.isAvailable(config)).to.equal(false);
+    expect(new ServiceNowProvider(config).isActive).to.equal(false);
+  }));
+
+  it('prefers SERVICENOW_URL over the serviceNowUrl of the project', withEnv(
+    { ...SERVICENOW_ENV, SERVICENOW_URL: 'https://override.service-now.com' },
+    async () => {
+      const config = { serviceNowUrl: 'acme.service-now.com' };
+      expect(ServiceNowProvider.getInstanceUrl(config)).to.equal('https://override.service-now.com');
+      expect(ServiceNowProvider.isAvailable(config)).to.equal(true);
+    }
+  ));
+
+  it('is available with the serviceNowUrl of the project and the credentials', withEnv(SERVICENOW_ENV, async () => {
+    delete process.env.SERVICENOW_URL;
+    const config = { serviceNowUrl: 'https://acme.service-now.com' };
+    expect(ServiceNowProvider.isAvailable({})).to.equal(false);
+    expect(ServiceNowProvider.isAvailable(config)).to.equal(true);
+    expect(new ServiceNowProvider(config).isActive).to.equal(true);
+  }));
+
+  it('still warns that the credentials are missing when only serviceNowUrl is set', withEnv(SERVICENOW_ENV, async () => {
+    for (const name of ['SERVICENOW_URL', 'SERVICENOW_USERNAME', 'SERVICENOW_PASSWORD']) {
+      delete process.env[name];
+    }
+    const log = missingTicketProviderLog({ ticketingProvider: 'SERVICENOW', serviceNowUrl: 'acme.service-now.com' });
+    expect(log?.level).to.equal('warning');
+    expect(log?.text).to.contain('SERVICENOW_USERNAME');
+  }));
+
   it('leaves the prefixes that are ordinary words alone', withEnv(SERVICENOW_ENV, async () => {
     // What is collected here is written to at the next deployment, so TASK / REQ / STORY / KB are
     // not scanned by default: a coincidence must never turn into a work note on a real record

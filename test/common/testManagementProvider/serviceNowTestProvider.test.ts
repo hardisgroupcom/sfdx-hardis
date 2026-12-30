@@ -95,7 +95,7 @@ describe('ServiceNowTestProvider', () => {
 
     it('names the three variables the repo already documents', () => {
       const required = new ServiceNowTestProvider().getRequiredEnvVars();
-      expect(required).to.deep.equal(['SERVICENOW_URL', 'SERVICENOW_USERNAME', 'SERVICENOW_PASSWORD']);
+      expect(required).to.deep.equal(['SERVICENOW_URL (or serviceNowUrl in .sfdx-hardis.yml)', 'SERVICENOW_USERNAME', 'SERVICENOW_PASSWORD']);
     });
 
     it('accepts a bare instance host as well as a full URL, with or without a trailing slash', async () => {

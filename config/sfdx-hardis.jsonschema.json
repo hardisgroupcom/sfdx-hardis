@@ -5158,6 +5158,24 @@
         }
       ]
     },
+    "serviceNowUrl": {
+      "$id": "#/properties/serviceNowUrl",
+      "description": "ServiceNow instance URL, with or without https://. It is enough to find ServiceNow record numbers and link them, even when no credentials are available. Reading, commenting and tagging records also need SERVICENOW_USERNAME and SERVICENOW_PASSWORD. The SERVICENOW_URL variable overrides it.",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-servicenow/",
+      "examples": [
+        "acme.service-now.com",
+        "https://acme.service-now.com"
+      ],
+      "title": "ServiceNow URL",
+      "type": "string",
+      "visible-conditions": [
+        {
+          "property": "ticketingProvider",
+          "operator": "equals",
+          "value": "SERVICENOW"
+        }
+      ]
+    },
     "ticketingProvider": {
       "$id": "#/properties/ticketingProvider",
       "description": "Ticketing provider used on the project. When defined, ticket references are only looked for with this provider. When empty, every provider that is configured is used, and a reference like PROJ-123 is a Jira ticket.",
