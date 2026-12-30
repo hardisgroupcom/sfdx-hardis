@@ -237,7 +237,7 @@ describe('package-deploy-on-change-only.xml', () => {
       const value = (text: string) => `<description>${text}</description>`;
       const XSI = 'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"';
       // An item that has its own file, and one written in the file of its parent
-      const itemKinds = [
+      const itemKinds: { name: string; file: string; deployed: Record<string, string[]>; content: (tags: string) => string }[] = [
         {
           name: 'Flow',
           file: 'flows/Join.flow-meta.xml',
