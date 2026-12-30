@@ -20,7 +20,8 @@ import {
 import { redactSecrets, registerSecretValue } from "../utils/secretMaskingUtils.js";
 import { BitbucketProvider } from "./bitbucket.js";
 import { debuglog } from "util";
-import { CONSTANTS, getEnvVar, PrCommentBannerKey } from "../../config/index.js";
+import { CONSTANTS, getConfig, getEnvVar, PrCommentBannerKey } from "../../config/index.js";
+import { isGheComHost } from "./utils/githubApiClient.js";
 import { prompts } from "../utils/prompts.js";
 import { cleanFlowDiffMarkdownForPrComment, removeMermaidLinks } from "../utils/mermaidUtils.js";
 import { buildDeploymentPrCommentSections, DeploymentCommentOutcome, getDeploymentCommentOutcome } from "./utils/utilsPrCommentLayout.js";
@@ -152,7 +153,7 @@ export abstract class GitProvider {
       return status;
     }
     const instance = await GitProvider.getInstance(false);
-    const providerType = GitProvider.getProviderType(instance) || GitProvider.getProviderTypeFromRemoteUrl(remoteUrl);
+    const providerType = GitProvider.getProviderType(instance) || await GitProvider.getCurrentRepositoryProviderType(remoteUrl);
     if (!providerType) {
       status.detail = t('connectionCheckUnknownGitProvider', { url: redactUrlCredentials(remoteUrl) });
       return status;
@@ -832,7 +833,7 @@ export abstract class GitProvider {
       } else if (gitProvider instanceof BitbucketProvider) {
         candidates.push(BitbucketProvider);
       } else {
-        candidates.push(...GitProvider.guessProviderClassesFromRemoteUrl(remoteUrl));
+        candidates.push(...await GitProvider.guessProviderClassesFromRemoteUrl(remoteUrl));
       }
       for (const providerClass of candidates) {
         const result = providerClass.getPullRequestCreateUrl(remoteUrl, request);
@@ -873,10 +874,34 @@ export abstract class GitProvider {
     if (host.includes("gitlab")) {
       return "gitlab";
     }
-    if (host.includes("github")) {
+    // GitHub Enterprise Cloud with data residency lives on <subdomain>.ghe.com
+    if (host.includes("github") || isGheComHost(host)) {
       return "github";
     }
     return null;
+  }
+
+  /**
+   * Which git provider the current repository belongs to: the gitProvider property of
+   * config/.sfdx-hardis.yml when it names one, otherwise the provider its remote URL names.
+   */
+  static async getCurrentRepositoryProviderType(remoteUrl: string | null | undefined): Promise<GitProviderType | null> {
+    return (await GitProvider.getConfiguredProviderType()) || GitProvider.getProviderTypeFromRemoteUrl(remoteUrl);
+  }
+
+  /**
+   * The provider forced by the gitProvider property of config/.sfdx-hardis.yml. Null when it is
+   * "autodetect" (the default), missing, or a provider the CLI does not support (gitea).
+   */
+  static async getConfiguredProviderType(): Promise<GitProviderType | null> {
+    try {
+      const config = await getConfig("project");
+      const configured = String(config?.gitProvider || "").trim().toLowerCase();
+      return (Object.keys(GIT_PROVIDER_CLASSES) as GitProviderType[]).find((type) => type === configured) || null;
+    } catch (e) {
+      debug("[GitProvider] Unable to read the gitProvider property: " + (e as Error).message);
+      return null;
+    }
   }
 
   /**
@@ -929,10 +954,11 @@ export abstract class GitProvider {
   /**
    * Which provider class a remote URL belongs to, when no token tells us. The host is the only
    * reliable signal for a self-managed instance, and the GitHub and Bitbucket URL shapes are the
-   * same, so the CI variables of the running job break the ties the host cannot.
+   * same, so the CI variables of the running job break the ties the host cannot. The gitProvider
+   * property of config/.sfdx-hardis.yml comes before all of them: it is about the current repository.
    */
-  private static guessProviderClassesFromRemoteUrl(remoteUrl: string): Array<typeof GitProviderRoot> {
-    const providerType = GitProvider.getProviderTypeFromRemoteUrl(remoteUrl);
+  private static async guessProviderClassesFromRemoteUrl(remoteUrl: string): Promise<Array<typeof GitProviderRoot>> {
+    const providerType = await GitProvider.getCurrentRepositoryProviderType(remoteUrl);
     if (providerType) {
       return [GIT_PROVIDER_CLASSES[providerType]];
     }
@@ -1130,7 +1156,7 @@ export abstract class GitProvider {
       if (!remoteUrl) {
         return;
       }
-      const candidates = GitProvider.cliTokenCandidates(remoteUrl);
+      const candidates = await GitProvider.cliTokenCandidates(remoteUrl);
       for (const providerClass of candidates) {
         // A host that does not name its product is tried on each CLI: only the answer of a provider
         // known for sure is worth reporting. A token the provider refused leaves the next one a chance.
@@ -1144,16 +1170,17 @@ export abstract class GitProvider {
   }
 
   /**
-   * The provider of the remote when the address or the environment names it. Otherwise, for a
-   * self-managed host: the providers whose token variable is set, then the other providers that
-   * have a CLI. Azure DevOps addresses have a shape of their own whatever the host, so Azure DevOps
-   * is never one of them.
+   * The provider of the remote when the config, the address or the environment names it.
+   * Otherwise, for a self-managed host: the providers whose token variable is set, then the other
+   * providers that have a CLI. Azure DevOps addresses have a shape of their own whatever the host,
+   * so Azure DevOps is never one of them.
    */
-  private static cliTokenCandidates(remoteUrl: string): Array<typeof GitProviderRoot> {
-    if (GitProvider.getProviderTypeFromRemoteUrl(remoteUrl)) {
-      return GitProvider.guessProviderClassesFromRemoteUrl(remoteUrl);
+  private static async cliTokenCandidates(remoteUrl: string): Promise<Array<typeof GitProviderRoot>> {
+    const providerType = await GitProvider.getCurrentRepositoryProviderType(remoteUrl);
+    if (providerType) {
+      return [GIT_PROVIDER_CLASSES[providerType]];
     }
-    const guessed = GitProvider.guessProviderClassesFromRemoteUrl(remoteUrl).filter((providerClass) => providerClass !== AzureDevopsProvider);
+    const guessed = (await GitProvider.guessProviderClassesFromRemoteUrl(remoteUrl)).filter((providerClass) => providerClass !== AzureDevopsProvider);
     if (guessed.length > 0) {
       return guessed;
     }

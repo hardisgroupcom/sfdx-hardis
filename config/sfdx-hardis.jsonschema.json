@@ -3019,6 +3019,34 @@
         }
       ]
     },
+    "gitProvider": {
+      "$id": "#/properties/gitProvider",
+      "default": "autodetect",
+      "description": "Git provider of the repository. With autodetect, it is recognized from the host of the origin remote URL (github.com, *.ghe.com, GitLab, Azure DevOps, Bitbucket). Set it when the host does not name its product, like a self-hosted server on a company domain. The VS Code extension uses it to connect to the provider. The CLI uses it to recognize the remote, but in CI jobs it still picks the provider from the token variable it finds. Gitea is only supported by the VS Code extension.",
+      "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-github/#github-enterprise",
+      "enum": [
+        "autodetect",
+        "github",
+        "gitlab",
+        "azure",
+        "bitbucket",
+        "gitea"
+      ],
+      "enumNames": [
+        "Autodetect",
+        "GitHub",
+        "GitLab",
+        "Azure DevOps",
+        "Bitbucket",
+        "Gitea"
+      ],
+      "examples": [
+        "github",
+        "gitlab"
+      ],
+      "title": "Git provider",
+      "type": "string"
+    },
     "initPermissionSets": {
       "$id": "#/properties/initPermissionSets",
       "description": "When creating a scratch org or a sandbox, its admin user is assigned to those permission sets. Example: PS_Admin\nDeprecated: use orgInitSteps, edited from the Org Initialization panel of the VS Code extension. Ignored when orgInitSteps is defined.",
