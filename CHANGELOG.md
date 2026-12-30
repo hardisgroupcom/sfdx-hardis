@@ -6,8 +6,8 @@
   - They are no longer deployed again when their XML is written differently but means the same as in the target org.
   - A change in a sharing rule or a custom label is no longer missed when its XML tag has an attribute.
 - GitHub:
-  - Repositories hosted on GitHub Enterprise Cloud with data residency (`*.ghe.com`) are recognized and reached on their own API, and the new [gitProvider](https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-github/#github-enterprise) property declares the git provider of a host that does not name it.
   - The VS Code extension can [connect with your GitHub CLI login](https://sfdx-hardis.cloudity.com/salesforce-devops-git-tokens/#use-the-github-cli), and the GitHub CLI fallback of coding agents now tells when the GitHub CLI is not logged in to the host.
+  - Repositories hosted on GitHub Enterprise Cloud with data residency (`*.ghe.com`) are recognized and reached on their own API, and the new [gitProvider](https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-github/#github-enterprise) property declares the git provider of a host that does not name it.
 
 ## [8.32.0] 2026-12-29
 

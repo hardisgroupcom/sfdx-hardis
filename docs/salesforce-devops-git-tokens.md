@@ -43,7 +43,7 @@ The VS Code SFDX Hardis extension supports GitHub in three ways:
 In the DevOps Pipeline panel, click the GitHub icon, then pick the GitHub CLI choice. The extension guides you, whatever is already installed:
 
 - **GitHub CLI not installed**: **Install the GitHub CLI (gh)** explains what it is, then installs it in a terminal (winget on Windows, Homebrew on macOS) or opens its download page.
-- **GitHub CLI installed, not logged in to your host**: **Log in with the GitHub CLI (gh)** opens a terminal that runs `gh auth login --hostname <host> --web`. Press Enter when it asks, then confirm in the browser.
+- **GitHub CLI installed, not logged in to your host**: **Log in with the GitHub CLI (gh)** opens a terminal that runs `gh auth login --hostname <host> --web`. Copy the one-time code it shows, press Enter to open the browser, then paste the code and confirm.
 - **GitHub CLI already logged in**: **Use my GitHub CLI login (gh)** connects at once.
 
 The extension connects as soon as the login is done. It does not store anything: it reads the token of the GitHub CLI (`gh auth token --hostname <host>`), keeps it in memory, and asks the GitHub CLI again only when GitHub refuses it.
