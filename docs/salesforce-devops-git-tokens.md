@@ -32,10 +32,23 @@ Most Git platforms no longer accept your account password over HTTPS. You need t
 
 ## GitHub
 
-The VS Code SFDX Hardis extension supports GitHub in two ways:
+The VS Code SFDX Hardis extension supports GitHub in three ways:
 
-- **Recommended**: sign in with the built-in **VS Code GitHub authentication** (the extension calls `vscode.authentication.getSession("github", ["repo"])`). No manual token is needed.
-- Or create a **fine-grained Personal Access Token** scoped to the single Salesforce repository you need to work on (required for `git clone` over HTTPS, GitHub Enterprise Server, or when the VS Code GitHub sign-in is not available).
+- **Sign in with VS Code**: the built-in **VS Code GitHub authentication** (the extension calls `vscode.authentication.getSession("github", ["repo"])`). No manual token is needed. It works for `github.com` only.
+- **Use the GitHub CLI login**: the extension uses the login of the [GitHub CLI](https://cli.github.com/) (`gh`), on `github.com` and on GitHub Enterprise (`*.ghe.com` and GitHub Enterprise Server). No manual token is needed, see [below](#use-the-github-cli).
+- Or create a **fine-grained Personal Access Token** scoped to the single Salesforce repository you need to work on (required for `git clone` over HTTPS when no other login is available).
+
+### Use the GitHub CLI
+
+In the DevOps Pipeline panel, click the GitHub icon, then pick the GitHub CLI choice. The extension guides you, whatever is already installed:
+
+- **GitHub CLI not installed**: **Install the GitHub CLI (gh)** explains what it is, then installs it in a terminal (winget on Windows, Homebrew on macOS) or opens its download page.
+- **GitHub CLI installed, not logged in to your host**: **Log in with the GitHub CLI (gh)** opens a terminal that runs `gh auth login --hostname <host> --web`. Copy the one-time code it shows, press Enter to open the browser, then paste the code and confirm.
+- **GitHub CLI already logged in**: **Use my GitHub CLI login (gh)** connects at once.
+
+The extension connects as soon as the login is done. It does not store anything: it reads the token of the GitHub CLI (`gh auth token --hostname <host>`), keeps it in memory, and asks the GitHub CLI again only when GitHub refuses it.
+
+> The GitHub CLI login sees every repository your account can read, like your browser does. Use a fine-grained token instead when your team requires a token limited to one repository.
 
 > **Do not use classic tokens.** Classic Personal Access Tokens grant access to **all** repositories you can read. Always use a **fine-grained token restricted to the one repository** you need.
 
@@ -55,6 +68,8 @@ The VS Code SFDX Hardis extension supports GitHub in two ways:
 4. Leave all **Account permissions** at **No access**.
 5. Click **Generate token** and **copy the value immediately** (you will not be able to see it again).
 6. If the repository is owned by an organization that requires approval, the token is marked as **pending** and limited to public-resource reads until an admin approves it in the org's **Personal access tokens** settings.
+
+> **"Not Found" in the DevOps Pipeline panel with a token that connects** means the token cannot see the repository. The usual causes: its **Resource owner** is your account instead of the organization (create a new token, the owner cannot be changed), the repository is not in its **Repository access** list, or it is still **pending** approval.
 
 > GitHub limits each user to **50 active fine-grained tokens**. Revoke unused ones from [https://github.com/settings/personal-access-tokens](https://github.com/settings/personal-access-tokens) when you hit the cap.
 

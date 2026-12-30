@@ -173,7 +173,7 @@ export class GithubProvider extends GitProviderRoot {
     if (result.status === 0 && token && !/\s/.test(token)) {
       return cliTokenFound(token, source, host);
     }
-    return { token: null, source, host, reason: /not logged|gh auth login/i.test(result.stderr) ? "notLoggedIn" : "failed", exitCode: result.status };
+    return { token: null, source, host, reason: /not logged|no oauth token|gh auth login/i.test(result.stderr) ? "notLoggedIn" : "failed", exitCode: result.status };
   }
 
   public static parseGithubRepoUrl(remoteUrl: string): { serverUrl: string; owner: string; repo: string } | null {
