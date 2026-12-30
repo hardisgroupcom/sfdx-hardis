@@ -86,6 +86,10 @@ const SERVICENOW_DEFAULT_COMMENT_FIELD = 'work_notes';
  * Reuses the environment variables already documented for `sf hardis misc:servicenow-report`
  * (SERVICENOW_URL / SERVICENOW_USERNAME / SERVICENOW_PASSWORD), so a project that already reports
  * on ServiceNow needs no extra configuration to read a ticket.
+ *
+ * The instance URL is not a secret: it can also live in `serviceNowUrl` of .sfdx-hardis.yml, and
+ * then record numbers are found and linked without credentials, like JIRA keys with `jiraHost`.
+ * Reading, commenting and tagging records still need the credentials.
  */
 export class ServiceNowProvider extends TicketProviderRoot {
   public static readonly providerKey = 'servicenow' as const;
@@ -97,10 +101,9 @@ export class ServiceNowProvider extends TicketProviderRoot {
   protected user: string;
   protected password: string;
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  constructor(_config: any = {}) {
+  constructor(config: any = {}) {
     super();
-    this.instanceUrl = ServiceNowProvider.getInstanceUrl();
+    this.instanceUrl = ServiceNowProvider.getInstanceUrl(config);
     this.user = getEnvVar('SERVICENOW_USERNAME') || '';
     this.password = getEnvVar('SERVICENOW_PASSWORD') || '';
     if (this.instanceUrl && this.user && this.password) {
@@ -108,9 +111,12 @@ export class ServiceNowProvider extends TicketProviderRoot {
     }
   }
 
-  /** SERVICENOW_URL may be given as a bare instance host or as a full URL, with or without a trailing slash */
-  public static getInstanceUrl(): string {
-    const raw = getEnvVar('SERVICENOW_URL') || '';
+  /**
+   * The instance URL: SERVICENOW_URL, else `serviceNowUrl` of the project configuration.
+   * Either one may be a bare instance host or a full URL, with or without a trailing slash.
+   */
+  public static getInstanceUrl(config: any = {}): string {
+    const raw = String(getEnvVar('SERVICENOW_URL') || config?.serviceNowUrl || '').trim();
     if (!raw) {
       return '';
     }
@@ -118,9 +124,9 @@ export class ServiceNowProvider extends TicketProviderRoot {
     return withScheme.replace(/\/+$/, '');
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  public static isAvailable(_config: any): boolean {
-    return Boolean(getEnvVar('SERVICENOW_URL') && getEnvVar('SERVICENOW_USERNAME') && getEnvVar('SERVICENOW_PASSWORD'));
+  /** Whether the API can be called: the instance URL and the credentials are all known */
+  public static isAvailable(config: any): boolean {
+    return Boolean(ServiceNowProvider.getInstanceUrl(config) && getEnvVar('SERVICENOW_USERNAME') && getEnvVar('SERVICENOW_PASSWORD'));
   }
 
   public static getConnectionHelp(): string {
@@ -219,19 +225,23 @@ export class ServiceNowProvider extends TicketProviderRoot {
    * Collects the ServiceNow record numbers of a commit message, a branch name or a Pull Request
    * body.
    *
-   * Nothing is returned when the connector is not configured, and only the prefixes of
-   * SERVICENOW_DEFAULT_SCAN_PREFIXES are looked for: what is collected here ends up commented on
-   * at the next deployment, so a match has to be a deliberate reference, not a coincidence.
+   * Only the instance URL is needed, not the credentials: a link is built from the record number
+   * alone, so a local run or a job without the password still links its tickets. Nothing is
+   * returned when no instance URL is known.
+   *
+   * Only the prefixes of SERVICENOW_DEFAULT_SCAN_PREFIXES are looked for: what is collected here
+   * ends up commented on at the next deployment, so a match has to be a deliberate reference, not
+   * a coincidence.
    * `INC0012345` inside a ServiceNow URL is matched by the same pass, and duplicates are collapsed
    * on the record number.
    */
   public static async getTicketsFromString(text: string, options: TicketsFromStringOptions = {}): Promise<Ticket[]> {
     const tickets: Ticket[] = [];
     const config = options.config || (await getConfig('project'));
-    if (!this.isAvailable(config)) {
+    const instanceUrl = ServiceNowProvider.getInstanceUrl(config);
+    if (!instanceUrl) {
       return tickets;
     }
-    const instanceUrl = ServiceNowProvider.getInstanceUrl();
     const customRegex = getEnvVar('SERVICENOW_TICKET_REGEX') || config?.serviceNowTicketRegex;
     let numberRegex: RegExp;
     try {

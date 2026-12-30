@@ -19,7 +19,7 @@ export const allTestManagementProviders: Array<{
   build: (config: any) => TestManagementProviderRoot;
 }> = [
   { key: AzureDevopsTestProvider.providerKey, label: AzureDevopsTestProvider.providerLabel, build: () => new AzureDevopsTestProvider() },
-  { key: ServiceNowTestProvider.providerKey, label: ServiceNowTestProvider.providerLabel, build: () => new ServiceNowTestProvider() },
+  { key: ServiceNowTestProvider.providerKey, label: ServiceNowTestProvider.providerLabel, build: (config) => new ServiceNowTestProvider(config) },
   { key: XrayTestProvider.providerKey, label: XrayTestProvider.providerLabel, build: (config) => new XrayTestProvider(config) },
 ];
 

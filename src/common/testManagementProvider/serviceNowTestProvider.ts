@@ -38,9 +38,9 @@ export class ServiceNowTestProvider extends TestManagementProviderRoot {
   /** sys_id of the task record of each carrier ticket, read once per run */
   private taskIds = new Map<string, string>();
 
-  public constructor() {
+  public constructor(config: any = {}) {
     super();
-    this.instanceUrl = ServiceNowProvider.getInstanceUrl();
+    this.instanceUrl = ServiceNowProvider.getInstanceUrl(config);
     this.user = getEnvVar('SERVICENOW_USERNAME') || '';
     this.password = getEnvVar('SERVICENOW_PASSWORD') || '';
     this.isActive = Boolean(this.instanceUrl && this.user && this.password);

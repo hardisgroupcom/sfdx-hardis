@@ -955,7 +955,7 @@
   "connectionCheckHelpAzureBoards": "Należy ustawić jedną ze zmiennych {{variables}} w środowisku lub w pliku .env repozytorium, a także SYSTEM_COLLECTIONURI i SYSTEM_TEAMPROJECT, gdy git remote nie jest w Azure DevOps.",
   "connectionCheckHelpGeneric": "Należy ustawić GENERIC_TICKETING_PROVIDER_REGEX i GENERIC_TICKETING_PROVIDER_URL_BUILDER (lub genericTicketingProviderRegex i genericTicketingProviderUrlBuilder) w środowisku lub w pliku .env repozytorium.",
   "connectionCheckHelpJira": "Należy ustawić JIRA_HOST (lub jiraHost), a następnie JIRA_EMAIL i JIRA_TOKEN, lub JIRA_PAT, lub JIRA_CLIENT_ID i JIRA_CLIENT_SECRET, w środowisku lub w pliku .env repozytorium.",
-  "connectionCheckHelpServiceNow": "Należy ustawić SERVICENOW_URL, SERVICENOW_USERNAME i SERVICENOW_PASSWORD w środowisku lub w pliku .env repozytorium.",
+  "connectionCheckHelpServiceNow": "Należy ustawić SERVICENOW_URL (lub serviceNowUrl w .sfdx-hardis.yml), SERVICENOW_USERNAME i SERVICENOW_PASSWORD w środowisku lub w pliku .env repozytorium.",
   "connectionCheckNoGitRemote": "Ten folder nie ma git remote origin: brak dostawcy git do sprawdzenia.",
   "connectionCheckNoTicketing": "Nie skonfigurowano systemu zgłoszeń: należy ustawić ticketingProvider w config/.sfdx-hardis.yml, a następnie zmienne jego konektora.",
   "connectionCheckNoToken": "Nie ustawiono zmiennej tokena {{provider}}: należy ustawić {{variables}} w środowisku lub w pliku .env repozytorium.",

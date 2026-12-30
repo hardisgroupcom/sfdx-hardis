@@ -9,6 +9,7 @@ description: With sfdx-hardis, enrich pull requests with ServiceNow record info 
   - [For notifications providers](#for-notifications-providers)
   - [Update ServiceNow records](#update-servicenow-records)
 - [Configuration](#configuration)
+  - [Instance URL](#instance-url)
   - [Credentials](#credentials)
   - [Identify ServiceNow records](#identify-servicenow-records)
   - [Record number prefixes](#record-number-prefixes)
@@ -26,7 +27,7 @@ sfdx-hardis analyzes **commit messages, branch names and Pull Request titles and
 
 `INC0012345` is detected on its own, and so is a full ServiceNow URL containing the number, for example `https://acme.service-now.com/incident.do?sysparm_query=number=INC0012345`.
 
-> Record numbers are only collected when the ServiceNow credentials are configured, and only for the prefixes listed as **scanned by default** below. What is collected here is written to at the next deployment, so a match has to be a deliberate reference rather than a coincidence.
+> Record numbers are only collected when the [instance URL](#instance-url) is known, and only for the prefixes listed as **scanned by default** below. Reading their short description and state also needs the [credentials](#credentials). What is collected here is written to at the next deployment, so a match has to be a deliberate reference rather than a coincidence.
 
 ### For git providers
 
@@ -52,15 +53,29 @@ Tagging the records is also possible, and is disabled by default: see [Deploymen
 
 > When possible, define these properties in the **.sfdx-hardis.yml** file, so that the VS Code SFDX Hardis extension can use them for UI features.
 
+### Instance URL
+
+- .sfdx-hardis.yml property: **serviceNowUrl** or ENV variable **SERVICENOW_URL**
+
+The instance URL, with or without the scheme (`https://acme.service-now.com`, `acme.service-now.com`). The variable overrides the property.
+
+The URL is not a secret: set it in `.sfdx-hardis.yml`, so that record numbers are found and linked everywhere, including local runs, the VS Code extension and CI jobs that have no ServiceNow credentials.
+
+```yaml
+ticketingProvider: SERVICENOW
+serviceNowUrl: acme.service-now.com
+```
+
 ### Credentials
 
-Define the following CI/CD variables. They are the same three variables as [hardis:misc:servicenow-report](hardis/misc/servicenow-report.md), so a project that already reports on ServiceNow has nothing more to configure.
+Define the following CI/CD variables. They are the same variables as [hardis:misc:servicenow-report](hardis/misc/servicenow-report.md), so a project that already reports on ServiceNow has nothing more to configure.
 
-| Variable                | Description                                                                                       |
-|-------------------------|---------------------------------------------------------------------------------------------------|
-| **SERVICENOW_URL**      | Instance URL, with or without the scheme (`https://acme.service-now.com`, `acme.service-now.com`) |
-| **SERVICENOW_USERNAME** | User name of the integration user                                                                 |
-| **SERVICENOW_PASSWORD** | Password of the integration user                                                                  |
+| Variable                | Description                       |
+|-------------------------|-----------------------------------|
+| **SERVICENOW_USERNAME** | User name of the integration user |
+| **SERVICENOW_PASSWORD** | Password of the integration user  |
+
+Without them, record numbers are still linked, but their short description and state are not read, and no work note or tag is written.
 
 ### Identify ServiceNow records
 
@@ -155,7 +170,7 @@ The integration user needs:
 
 This integration uses the following variables, which must be available from the pipelines:
 
-- SERVICENOW_URL
+- SERVICENOW_URL (unless `serviceNowUrl` is set in `.sfdx-hardis.yml`)
 - SERVICENOW_USERNAME
 - SERVICENOW_PASSWORD
 - SERVICENOW_TICKET_REGEX

@@ -11,7 +11,7 @@ This command retrieves user stories from Salesforce and enriches them with data 
 
 Define the following environment variables (in CICD variables or locally in a **.env** file):
 
-- SERVICENOW_URL: The base URL of the ServiceNow API (ex: https://your-instance.service-now.com/)
+- SERVICENOW_URL: The base URL of the ServiceNow API (ex: https://your-instance.service-now.com/). It can also be set once for the project with `serviceNowUrl` in `config/.sfdx-hardis.yml`, which SERVICENOW_URL overrides.
 - SERVICENOW_USERNAME: The username for ServiceNow API authentication.
 - SERVICENOW_PASSWORD: The password for ServiceNow API authentication.
 

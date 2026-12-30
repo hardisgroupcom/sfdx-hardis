@@ -955,7 +955,7 @@
   "connectionCheckHelpAzureBoards": "Renseignez l'une des variables {{variables}} dans votre environnement ou dans le fichier .env du repository, avec SYSTEM_COLLECTIONURI et SYSTEM_TEAMPROJECT quand le git remote n'est pas sur Azure DevOps.",
   "connectionCheckHelpGeneric": "Renseignez GENERIC_TICKETING_PROVIDER_REGEX et GENERIC_TICKETING_PROVIDER_URL_BUILDER (ou genericTicketingProviderRegex et genericTicketingProviderUrlBuilder) dans votre environnement ou dans le fichier .env du repository.",
   "connectionCheckHelpJira": "Renseignez JIRA_HOST (ou jiraHost), puis JIRA_EMAIL et JIRA_TOKEN, ou JIRA_PAT, ou JIRA_CLIENT_ID et JIRA_CLIENT_SECRET, dans votre environnement ou dans le fichier .env du repository.",
-  "connectionCheckHelpServiceNow": "Renseignez SERVICENOW_URL, SERVICENOW_USERNAME et SERVICENOW_PASSWORD dans votre environnement ou dans le fichier .env du repository.",
+  "connectionCheckHelpServiceNow": "Renseignez SERVICENOW_URL (ou serviceNowUrl dans .sfdx-hardis.yml), SERVICENOW_USERNAME et SERVICENOW_PASSWORD dans votre environnement ou dans le fichier .env du repository.",
   "connectionCheckNoGitRemote": "Ce dossier n'a pas de git remote origin : il n'y a aucun fournisseur git à vérifier.",
   "connectionCheckNoTicketing": "Aucun système de ticketing configuré : renseignez ticketingProvider dans config/.sfdx-hardis.yml, puis les variables de son connecteur.",
   "connectionCheckNoToken": "Aucune variable de token {{provider}} n'est renseignée : renseignez {{variables}} dans votre environnement ou dans le fichier .env du repository.",
