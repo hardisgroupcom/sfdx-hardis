@@ -86,6 +86,24 @@ and in the job `process_deployment`, at the level of `runs-on`:
       queue: max
 ```
 
+## GitHub Enterprise { #github-enterprise }
+
+sfdx-hardis recognizes GitHub from the host of the git remote and finds the API it must call:
+
+| Host of the git remote                                    | API called                          |
+|:----------------------------------------------------------|:------------------------------------|
+| `github.com`                                              | `https://api.github.com`            |
+| GitHub Enterprise Cloud with data residency (`*.ghe.com`) | `https://api.<subdomain>.ghe.com`   |
+| GitHub Enterprise Server (`github.example.com`)           | `https://github.example.com/api/v3` |
+
+Inside GitHub Actions, the runner gives these values, whatever the host.
+
+When the host of a self-hosted server does not contain `github` (for example `git.example.com`), declare the provider in `config/.sfdx-hardis.yml`. The VS Code extension needs it to connect to the repository:
+
+```yaml
+gitProvider: github # autodetect (default), github, gitlab, azure, bitbucket or gitea
+```
+
 ## Using GitHub integration without GitHub Actions
 
 You might want to use the GitHub integration with tools other than GitHub Actions, like Jenkins or Codefresh.
@@ -117,7 +135,7 @@ For other CI systems (Codefresh, etc.), you need to manually set the following v
 | GITHUB_REPOSITORY       | ex: `MyClient/crm-salesforce`                                                                                                                                                  |
 | GITHUB_REPOSITORY_OWNER | ex: `MyClient`                                                                                                                                                                 |
 | GITHUB_SERVER_URL       | ex: `https://github.mycompanydomain.com`                                                                                                                                       |
-| GITHUB_API_URL          | ex: `https://github.mycompanydomain.com/api`                                                                                                                                   |
+| GITHUB_API_URL          | ex: `https://github.mycompanydomain.com/api/v3`                                                                                                                                |
 | GITHUB_GRAPHQL_URL      | ex: `https://github.mycompanydomain.com/api/graphql`                                                                                                                           |
 | GITHUB_WORKFLOW         | ex: `Simulate Deployment (sfdx-hardis)`                                                                                                                                        |
 | GITHUB_REF              | ex: `refs/pull/503/merge`                                                                                                                                                      |

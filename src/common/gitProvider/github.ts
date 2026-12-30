@@ -3,7 +3,7 @@ import { buildPrCreateUrl, CiRunFilters, CiRunStatus, CommonCiRun, CreateRelease
 import { cliHostFromServerUrl, cliTokenFound, ProviderCliTokenResult, ProviderCliTokenSource, runProviderCli } from "../utils/providerCliAuthUtils.js";
 import { getCurrentGitBranch, git, uxLog } from "../utils/index.js";
 import { CommonPullRequestInfo, CreatePullRequestRequest, CreatePullRequestResult, PullRequestCommitInfo, PullRequestMessageRequest, PullRequestMessageResult } from "./index.js";
-import { GITHUB_DEFAULT_API_URL, GITHUB_DEFAULT_GRAPHQL_URL, GITHUB_DEFAULT_SERVER_URL, GithubApiClient, GithubApiError, getGithubActionsContext } from "./utils/githubApiClient.js";
+import { GITHUB_DEFAULT_API_URL, GITHUB_DEFAULT_GRAPHQL_URL, GITHUB_DEFAULT_SERVER_URL, GithubApiClient, GithubApiError, getGithubActionsContext, getGithubApiUrls } from "./utils/githubApiClient.js";
 import { getBannerMarkdownAndLink } from "../../config/index.js";
 import { t } from '../utils/i18n.js';
 import { PROVIDER_BATCH_PROFILES, mapInAdaptiveBatchesSettled } from '../utils/adaptiveBatch.js';
@@ -41,11 +41,7 @@ export class GithubProvider extends GitProviderRoot {
       if (!parsed) {
         throw new SfError(t('gitProviderRepositoryUrlNotRecognized', { url: repository.remoteUrl, provider: "GitHub" }));
       }
-      const isGithubDotCom = parsed.serverUrl.toLowerCase() === GITHUB_DEFAULT_SERVER_URL;
-      this.api = new GithubApiClient(repository.token, {
-        apiUrl: isGithubDotCom ? GITHUB_DEFAULT_API_URL : `${parsed.serverUrl}/api/v3`,
-        graphqlUrl: isGithubDotCom ? GITHUB_DEFAULT_GRAPHQL_URL : `${parsed.serverUrl}/api/graphql`,
-      });
+      this.api = new GithubApiClient(repository.token, getGithubApiUrls(parsed.serverUrl));
       this.repoOwner = parsed.owner;
       this.repoName = parsed.repo;
       this.serverUrl = parsed.serverUrl;
@@ -94,6 +90,15 @@ export class GithubProvider extends GitProviderRoot {
       }
       if (!process.env.GITHUB_SERVER_URL) {
         process.env.GITHUB_SERVER_URL = parsed.serverUrl;
+      }
+      // Outside GitHub Actions nothing sets the API roots: without them, a GitHub Enterprise
+      // instance would be called on api.github.com
+      const apiUrls = getGithubApiUrls(process.env.GITHUB_SERVER_URL);
+      if (!process.env.GITHUB_API_URL && apiUrls.apiUrl !== GITHUB_DEFAULT_API_URL) {
+        process.env.GITHUB_API_URL = apiUrls.apiUrl;
+      }
+      if (!process.env.GITHUB_GRAPHQL_URL && apiUrls.graphqlUrl !== GITHUB_DEFAULT_GRAPHQL_URL) {
+        process.env.GITHUB_GRAPHQL_URL = apiUrls.graphqlUrl;
       }
       if (!process.env.GITHUB_REPOSITORY_OWNER) {
         process.env.GITHUB_REPOSITORY_OWNER = parsed.owner;

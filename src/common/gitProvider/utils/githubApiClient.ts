@@ -12,6 +12,35 @@ export const GITHUB_DEFAULT_API_URL = 'https://api.github.com';
 export const GITHUB_DEFAULT_SERVER_URL = 'https://github.com';
 export const GITHUB_DEFAULT_GRAPHQL_URL = 'https://api.github.com/graphql';
 const GITHUB_API_VERSION = '2022-11-28';
+
+/**
+ * REST and GraphQL roots of the GitHub instance behind a server URL:
+ * - github.com: api.github.com
+ * - GitHub Enterprise Cloud with data residency (<subdomain>.ghe.com): api.<subdomain>.ghe.com
+ * - GitHub Enterprise Server: <server>/api/v3 and <server>/api/graphql
+ */
+export function getGithubApiUrls(serverUrl: string): { apiUrl: string; graphqlUrl: string } {
+  const server = serverUrl.trim().replace(/\/+$/, '');
+  let host = '';
+  try {
+    host = new URL(server).hostname.toLowerCase();
+  } catch {
+    host = '';
+  }
+  if (host === 'github.com' || host === 'www.github.com') {
+    return { apiUrl: GITHUB_DEFAULT_API_URL, graphqlUrl: GITHUB_DEFAULT_GRAPHQL_URL };
+  }
+  if (isGheComHost(host)) {
+    const apiUrl = `https://api.${host}`;
+    return { apiUrl, graphqlUrl: `${apiUrl}/graphql` };
+  }
+  return { apiUrl: `${server}/api/v3`, graphqlUrl: `${server}/api/graphql` };
+}
+
+/** Whether a host is a GitHub Enterprise Cloud instance with data residency (<subdomain>.ghe.com) */
+export function isGheComHost(host: string): boolean {
+  return /^[a-z0-9-]+\.ghe\.com$/i.test(host.trim());
+}
 const GITHUB_PAGE_SIZE = 100;
 
 // Error raised by the GitHub client: same fields as the octokit RequestError the
@@ -70,6 +99,10 @@ export function getGithubActionsContext(): GithubActionsContext {
     repo = { owner: payload.repository.owner?.login, repo: payload.repository.name };
   }
   const issueNumberRaw = (payload?.issue || payload?.pull_request || payload)?.number;
+  const serverUrl = process.env.GITHUB_SERVER_URL || GITHUB_DEFAULT_SERVER_URL;
+  // Outside GitHub Actions, GITHUB_SERVER_URL can be set without the API roots (Jenkins, a .env
+  // file): they are then those of that server, not api.github.com
+  const serverApiUrls = getGithubApiUrls(serverUrl);
   return {
     payload,
     eventName: process.env.GITHUB_EVENT_NAME as string,
@@ -81,9 +114,9 @@ export function getGithubActionsContext(): GithubActionsContext {
     job: process.env.GITHUB_JOB as string,
     runNumber: parseInt(process.env.GITHUB_RUN_NUMBER as string, 10),
     runId: parseInt(process.env.GITHUB_RUN_ID as string, 10),
-    apiUrl: process.env.GITHUB_API_URL || GITHUB_DEFAULT_API_URL,
-    serverUrl: process.env.GITHUB_SERVER_URL || GITHUB_DEFAULT_SERVER_URL,
-    graphqlUrl: process.env.GITHUB_GRAPHQL_URL || GITHUB_DEFAULT_GRAPHQL_URL,
+    apiUrl: process.env.GITHUB_API_URL || serverApiUrls.apiUrl,
+    serverUrl,
+    graphqlUrl: process.env.GITHUB_GRAPHQL_URL || serverApiUrls.graphqlUrl,
     repo,
     issueNumber: typeof issueNumberRaw === 'number' ? issueNumberRaw : null,
   };
