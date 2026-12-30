@@ -33,6 +33,9 @@ const TAGS_NOT_DEPLOYED: Record<string, string[]> = {
   UserAccessPolicy: ['status'],
 };
 
+/** Tags that are always empty and mean something by being there (the sharedTo of a list view, of a sharing rule...) */
+const TAGS_MEANINGFUL_WHEN_EMPTY = new Set(['allInternalUsers', 'allCustomerPortalUsers', 'allPartnerUsers']);
+
 /**
  * Values keep their spaces (a Flow can hold a separator made of one space) and comments are dropped. The
  * parser of source-deploy-retrieve does the opposite: a changed space would be seen as identical, and a
@@ -214,11 +217,19 @@ function groupByKey(components: SourceComponent[]): Map<string, SourceComponent[
 
 // A layout can be named with encoded characters in one place and plain ones in the other
 function normalizeKey(type: string, name: string): string {
+  const plainName = decodeCharacterCodes(name);
   try {
-    return toMetadataKey(type, decodeURIComponent(name));
+    return toMetadataKey(type, decodeURIComponent(plainName));
   } catch {
-    return toMetadataKey(type, name);
+    return toMetadataKey(type, plainName);
   }
+}
+
+/** source-deploy-retrieve leaves the characters written as a code (&#233;) in the name of a child item */
+function decodeCharacterCodes(name: string): string {
+  return name.replace(/&#(?:x([0-9a-f]{1,5})|(\d{1,6}));/gi, (_code, hexadecimal, decimal) =>
+    String.fromCodePoint(hexadecimal ? parseInt(hexadecimal, 16) : parseInt(decimal, 10))
+  );
 }
 
 async function isSameItem(repositoryComponents: SourceComponent[], orgComponents: SourceComponent[], parsedFiles: ParsedFiles): Promise<boolean> {
@@ -251,6 +262,7 @@ async function isSameItem(repositoryComponents: SourceComponent[], orgComponents
 /**
  * Same values on both sides. A tag that is empty in the org and absent from the repository is no difference.
  * The opposite is one: the empty tag can be there to clear a value. An undefined value is a xsi:nil tag.
+ * A few tags are always empty (allInternalUsers): having one or not is a difference.
  */
 function isSameXmlValue(repository: unknown, org: unknown): boolean {
   if (Array.isArray(repository) && Array.isArray(org)) {
@@ -260,6 +272,9 @@ function isSameXmlValue(repository: unknown, org: unknown): boolean {
     return isDeepStrictEqual(repository, org);
   }
   return [...new Set([...Object.keys(repository), ...Object.keys(org)])].every((tag) => {
+    if (TAGS_MEANINGFUL_WHEN_EMPTY.has(tag)) {
+      return repository[tag] === org[tag];
+    }
     if (repository[tag] === undefined) {
       return org[tag] === undefined || org[tag] === '';
     }
@@ -305,9 +320,23 @@ async function readItemXml(item: SourceComponent, xmlFile: string, parsedFiles: 
   parsedFiles.set(xmlFile, parsedXml);
   if (item.parent && !(item.type.name in parsedXml)) {
     // No root tag here: every attribute and text belongs to a value of the item
-    return { content: normalizeXmlValue(item.parseFromParentXml(parsedXml)), apiVersion: 0 };
+    return { content: normalizeXmlValue(findChildXml(item, parsedXml)), apiVersion: 0 };
   }
   return readFileXml(parsedXml, childTags);
+}
+
+/** Part of a child item in the parsed file of its parent. Its name is compared decoded, as ITEM_XML_PARSER gives it */
+function findChildXml(item: SourceComponent, parsedParentXml: any): any {
+  const { uniqueIdElement, xmlElementName } = item.type;
+  if (uniqueIdElement && xmlElementName) {
+    const name = decodeCharacterCodes(item.name);
+    const siblings = [parsedParentXml[item.parent?.type.name || '']?.[xmlElementName] ?? []].flat();
+    const child = siblings.find((sibling: any) => sibling?.[uniqueIdElement] === name);
+    if (child) {
+      return child;
+    }
+  }
+  return item.parseFromParentXml(parsedParentXml);
 }
 
 /** XML of a file without its header and its namespaces, and with its API version apart (0 when it has none) */

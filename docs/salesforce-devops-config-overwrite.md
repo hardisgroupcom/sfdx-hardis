@@ -323,6 +323,7 @@ The Pull Request comment counts them in a folded **Already identical in the targ
 | `apiVersion` higher in the repository than in the org                                    | Different, deployed     |
 | A character written as a code on one side only (`&#39;` and `'`)                         | Identical, not deployed |
 | An empty tag (`<description/>` or `xsi:nil`) that the repository does not have           | Identical, not deployed |
+| `<allInternalUsers/>`, or another "all users" sharing tag, that only one side has        | Different, deployed     |
 | The `status` of a `UserAccessPolicy`, reset by any deployment                            | Identical, not deployed |
 | A field, a sharing rule, a label... that only the org has                                | Identical, not deployed |
 | Any other XML value, spaces included, or the order of repeated tags (picklist values...) | Different, deployed     |

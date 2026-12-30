@@ -285,6 +285,30 @@ describe('package-deploy-on-change-only.xml', () => {
       }
     });
 
+    it('deploys a list view that the org still shares with all internal users', async () => {
+      const file = 'objects/Account/listViews/Mine.listView-meta.xml';
+      const view = (sharedTo: string) =>
+        `${XML}<ListView ${NS}>\n    <fullName>Mine</fullName>\n    <label>Mine</label>\n    <sharedTo>\n        ${sharedTo}\n        <role>CEO</role>\n    </sharedTo>\n</ListView>\n`;
+      const all = '<allInternalUsers></allInternalUsers>';
+      const deployed = { ListView: ['Account.Mine'] };
+      expect((await run({ repository: { [file]: view('') }, org: { [file]: view(all) }, deployed })).left).to.deep.equal(deployed);
+      expect((await run({ repository: { [file]: view(all) }, org: { [file]: view('') }, deployed })).left).to.deep.equal(deployed);
+      expect((await run({ repository: { [file]: view(all) }, org: { [file]: view('<allInternalUsers/>') }, deployed })).left).to.deep.equal({});
+    });
+
+    it('compares a child item whose name has a character written as a code', async () => {
+      const file = 'workflows/Account.workflow-meta.xml';
+      const rule = (name: string, active: boolean) => `    <rules>\n        <fullName>${name}</fullName>\n        <active>${active}</active>\n    </rules>\n`;
+      const workflow = (...rules: string[]) => `${XML}<Workflow ${NS}>\n${rules.join('')}</Workflow>\n`;
+      const deployed = { Workflow: ['Account'] };
+      const repository = { [file]: workflow(rule('Priorit&#233;', true)) };
+      for (const name of ['Priorit&#233;', 'Priorit&#xE9;', 'Priorité']) {
+        // A rule that only the org has is no difference
+        expect((await run({ repository, org: { [file]: workflow(rule(name, true), rule('Other', true)) }, deployed })).left).to.deep.equal({});
+        expect((await run({ repository, org: { [file]: workflow(rule(name, false)) }, deployed })).left).to.deep.equal(deployed);
+      }
+    });
+
     it('ignores the indentation of a file that holds only an API version', async () => {
       const bundle = (meta: string): Files => ({ 'lwc/card/card.js': 'export default 1;\n', 'lwc/card/card.js-meta.xml': meta });
       const compactMeta = `${XML}<LightningComponentBundle ${NS}><apiVersion>62.0</apiVersion></LightningComponentBundle>`;
