@@ -2009,10 +2009,10 @@
   dependencies:
     "@types/node" ">=20"
 
-"@slack/types@3.4.0":
-  version "3.4.0"
-  resolved "https://registry.yarnpkg.com/@slack/types/-/types-3.4.0.tgz#894687083259023db41b6e4e5ee59f5a9d53d331"
-  integrity sha512-DAsNSfq7lroDZtzouHvRdr+X+j92bDAXdaHPlF+aw/+JVZdWeoGUntSXnvIbc3xZwTj9yjMvmrV5bbeRdZWmHg==
+"@slack/types@3.5.0":
+  version "3.5.0"
+  resolved "https://registry.yarnpkg.com/@slack/types/-/types-3.5.0.tgz#e550b347eaeb40b6697f2a1bdba4e184fc70d142"
+  integrity sha512-Lrv9kU0D32U6H786tZv1kEEQNHPmcuztPUM6KsFHKdfVT7mLsUIrLYZ2DPk5DuYRLJfWe93jVoCGWO8EyP6U9Q==
 
 "@slack/types@^3.4.0":
   version "3.6.0"
