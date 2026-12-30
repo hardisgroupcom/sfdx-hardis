@@ -301,8 +301,8 @@ describe('package-deploy-on-change-only.xml', () => {
       const rule = (name: string, active: boolean) => `    <rules>\n        <fullName>${name}</fullName>\n        <active>${active}</active>\n    </rules>\n`;
       const workflow = (...rules: string[]) => `${XML}<Workflow ${NS}>\n${rules.join('')}</Workflow>\n`;
       const deployed = { Workflow: ['Account'] };
-      const repository = { [file]: workflow(rule('Priorit&#233;', true)) };
-      for (const name of ['Priorit&#233;', 'Priorit&#xE9;', 'Priorité']) {
+      const repository = { [file]: workflow(rule('Caf&#233;', true)) };
+      for (const name of ['Caf&#233;', 'Caf&#xE9;', 'Café']) {
         // A rule that only the org has is no difference
         expect((await run({ repository, org: { [file]: workflow(rule(name, true), rule('Other', true)) }, deployed })).left).to.deep.equal({});
         expect((await run({ repository, org: { [file]: workflow(rule(name, false)) }, deployed })).left).to.deep.equal(deployed);
