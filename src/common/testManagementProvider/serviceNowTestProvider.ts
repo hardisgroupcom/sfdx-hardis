@@ -51,7 +51,7 @@ export class ServiceNowTestProvider extends TestManagementProviderRoot {
   }
 
   public getRequiredEnvVars(): string[] {
-    return ['SERVICENOW_URL', 'SERVICENOW_USERNAME', 'SERVICENOW_PASSWORD'];
+    return ['SERVICENOW_URL (or serviceNowUrl in .sfdx-hardis.yml)', 'SERVICENOW_USERNAME', 'SERVICENOW_PASSWORD'];
   }
 
   /**

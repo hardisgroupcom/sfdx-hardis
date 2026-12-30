@@ -116,11 +116,12 @@ export class ServiceNowProvider extends TicketProviderRoot {
    * Either one may be a bare instance host or a full URL, with or without a trailing slash.
    */
   public static getInstanceUrl(config: any = {}): string {
-    const raw = String(getEnvVar('SERVICENOW_URL') || config?.serviceNowUrl || '').trim();
+    // Trimmed one by one: a blank variable must not hide the URL of the project configuration
+    const raw = (getEnvVar('SERVICENOW_URL') || '').trim() || String(config?.serviceNowUrl || '').trim();
     if (!raw) {
       return '';
     }
-    const withScheme = raw.startsWith('http') ? raw : `https://${raw}`;
+    const withScheme = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
     return withScheme.replace(/\/+$/, '');
   }
 

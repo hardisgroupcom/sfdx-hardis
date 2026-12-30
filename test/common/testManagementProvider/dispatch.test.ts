@@ -333,7 +333,7 @@ describe('testManagementProvider descriptors', () => {
     ]);
     const lines = text.split('\n');
     expect(lines).to.have.lengthOf(2);
-    expect(lines[0]).to.equal('  - ServiceNow (servicenow): SERVICENOW_URL, SERVICENOW_USERNAME, SERVICENOW_PASSWORD');
+    expect(lines[0]).to.equal('  - ServiceNow (servicenow): SERVICENOW_URL (or serviceNowUrl in .sfdx-hardis.yml), SERVICENOW_USERNAME, SERVICENOW_PASSWORD');
     expect(lines[1]).to.contain('XRAY_CLIENT_ID');
     expect(lines[1]).to.not.contain('SERVICENOW');
   });

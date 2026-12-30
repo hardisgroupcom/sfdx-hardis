@@ -380,7 +380,8 @@ In agent mode:
             result[field.key] = 'NOT FOUND';
           }
           else {
-            result[field.key] = `${this.serviceNowUrl}/nav_to.do?uri=/${userStory.serviceNowTableName}.do?sys_id=${serviceNowInfo.sys_id}`;
+            // A bare form URL: the Next Experience UI turns nav_to.do?uri=... into "Page not found"
+            result[field.key] = `${this.serviceNowUrl}/${userStory.serviceNowTableName}.do?sys_id=${serviceNowInfo.sys_id}`;
           }
         } else if (field.path) {
           // Support nested paths like "CreatedBy.Name" or "serviceNowInfo.number"
