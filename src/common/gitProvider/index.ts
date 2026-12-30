@@ -962,6 +962,11 @@ export abstract class GitProvider {
     if (providerType) {
       return [GIT_PROVIDER_CLASSES[providerType]];
     }
+    return GitProvider.guessProviderClassesFromEnvironment();
+  }
+
+  /** The provider the CI variables of the running job name, for a host that does not name it */
+  private static guessProviderClassesFromEnvironment(): Array<typeof GitProviderRoot> {
     // Self-managed instances rarely name themselves after the product
     if (process.env.GITLAB_CI || process.env.CI_SERVER_URL) {
       return [GitlabProvider];
@@ -1180,7 +1185,7 @@ export abstract class GitProvider {
     if (providerType) {
       return [GIT_PROVIDER_CLASSES[providerType]];
     }
-    const guessed = (await GitProvider.guessProviderClassesFromRemoteUrl(remoteUrl)).filter((providerClass) => providerClass !== AzureDevopsProvider);
+    const guessed = GitProvider.guessProviderClassesFromEnvironment().filter((providerClass) => providerClass !== AzureDevopsProvider);
     if (guessed.length > 0) {
       return guessed;
     }

@@ -3022,7 +3022,7 @@
     "gitProvider": {
       "$id": "#/properties/gitProvider",
       "default": "autodetect",
-      "description": "Git provider of the repository. With autodetect, it is recognized from the host of the origin remote URL (github.com, *.ghe.com, GitLab, Azure DevOps, Bitbucket). Set it when the host does not name its product, like a self-hosted server on a company domain. The VS Code extension uses it to connect to the provider. The CLI uses it to recognize the remote, but in CI jobs it still picks the provider from the token variable it finds. Gitea is only supported by the VS Code extension.",
+      "description": "Git provider of the repository. With autodetect, it is recognized from the origin remote URL: a host that contains the name of the provider (github, gitlab, bitbucket, gitea...), a *.ghe.com host, or an Azure DevOps URL. Set it when the host does not name its product, like a self-hosted server on a company domain. The VS Code extension uses it to connect to the provider. The CLI uses it to recognize the remote, but in CI jobs it still picks the provider from the token variable it finds. Gitea is only supported by the VS Code extension.",
       "docUrl": "https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-github/#github-enterprise",
       "enum": [
         "autodetect",

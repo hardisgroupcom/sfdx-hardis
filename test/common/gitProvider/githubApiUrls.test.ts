@@ -6,7 +6,7 @@ import path from 'path';
 // resolved in the same order as in production (see gitProviderRoot.test.ts)
 import { GitProvider } from '../../../src/common/gitProvider/index.js';
 import { GithubProvider } from '../../../src/common/gitProvider/github.js';
-import { getGithubApiUrls, isGheComHost } from '../../../src/common/gitProvider/utils/githubApiClient.js';
+import { getGithubActionsContext, getGithubApiUrls, isGheComHost } from '../../../src/common/gitProvider/utils/githubApiClient.js';
 
 describe('GitHub API roots by host', () => {
   it('calls api.github.com for github.com', () => {
@@ -39,6 +39,28 @@ describe('GitHub API roots by host', () => {
     expect(isGheComHost('ghe.com')).to.equal(false);
     expect(isGheComHost('acme.ghe.com.evil.io')).to.equal(false);
     expect(isGheComHost('ghe.acme.com')).to.equal(false);
+  });
+
+  it('derives the API roots from GITHUB_SERVER_URL when they are not set', () => {
+    const names = ['GITHUB_SERVER_URL', 'GITHUB_API_URL', 'GITHUB_GRAPHQL_URL'];
+    const previous = names.map((name) => process.env[name]);
+    try {
+      names.forEach((name) => delete process.env[name]);
+      expect(getGithubActionsContext().apiUrl).to.equal('https://api.github.com');
+      process.env.GITHUB_SERVER_URL = 'https://acme.ghe.com';
+      expect(getGithubActionsContext().apiUrl).to.equal('https://api.acme.ghe.com');
+      expect(getGithubActionsContext().graphqlUrl).to.equal('https://api.acme.ghe.com/graphql');
+      process.env.GITHUB_API_URL = 'https://proxy.acme.com/api';
+      expect(getGithubActionsContext().apiUrl).to.equal('https://proxy.acme.com/api');
+    } finally {
+      names.forEach((name, index) => {
+        if (previous[index] === undefined) {
+          delete process.env[name];
+        } else {
+          process.env[name] = previous[index];
+        }
+      });
+    }
   });
 
   it('builds the provider of another repository on the API of its host', () => {

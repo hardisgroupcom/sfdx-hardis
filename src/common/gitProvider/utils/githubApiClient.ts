@@ -99,6 +99,10 @@ export function getGithubActionsContext(): GithubActionsContext {
     repo = { owner: payload.repository.owner?.login, repo: payload.repository.name };
   }
   const issueNumberRaw = (payload?.issue || payload?.pull_request || payload)?.number;
+  const serverUrl = process.env.GITHUB_SERVER_URL || GITHUB_DEFAULT_SERVER_URL;
+  // Outside GitHub Actions, GITHUB_SERVER_URL can be set without the API roots (Jenkins, a .env
+  // file): they are then those of that server, not api.github.com
+  const serverApiUrls = getGithubApiUrls(serverUrl);
   return {
     payload,
     eventName: process.env.GITHUB_EVENT_NAME as string,
@@ -110,9 +114,9 @@ export function getGithubActionsContext(): GithubActionsContext {
     job: process.env.GITHUB_JOB as string,
     runNumber: parseInt(process.env.GITHUB_RUN_NUMBER as string, 10),
     runId: parseInt(process.env.GITHUB_RUN_ID as string, 10),
-    apiUrl: process.env.GITHUB_API_URL || GITHUB_DEFAULT_API_URL,
-    serverUrl: process.env.GITHUB_SERVER_URL || GITHUB_DEFAULT_SERVER_URL,
-    graphqlUrl: process.env.GITHUB_GRAPHQL_URL || GITHUB_DEFAULT_GRAPHQL_URL,
+    apiUrl: process.env.GITHUB_API_URL || serverApiUrls.apiUrl,
+    serverUrl,
+    graphqlUrl: process.env.GITHUB_GRAPHQL_URL || serverApiUrls.graphqlUrl,
     repo,
     issueNumber: typeof issueNumberRaw === 'number' ? issueNumberRaw : null,
   };
