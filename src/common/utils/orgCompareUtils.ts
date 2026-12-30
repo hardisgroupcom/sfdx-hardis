@@ -36,7 +36,8 @@ const TAGS_NOT_DEPLOYED: Record<string, string[]> = {
 /**
  * Values keep their spaces (a Flow can hold a separator made of one space) and comments are dropped. The
  * parser of source-deploy-retrieve does the opposite: a changed space would be seen as identical, and a
- * comment as a difference with the org for ever.
+ * comment as a difference with the org for ever. htmlEntities also decodes the characters written as a
+ * code (&#39;), which one side can use and not the other.
  */
 const ITEM_XML_PARSER = new XMLParser({
   ignoreAttributes: false,
@@ -45,6 +46,7 @@ const ITEM_XML_PARSER = new XMLParser({
   trimValues: false,
   ignoreDeclaration: true,
   ignorePiTags: true,
+  htmlEntities: true,
   processEntities: { maxTotalExpansions: Infinity } as any,
 });
 
@@ -225,7 +227,7 @@ async function isSameItem(repositoryComponents: SourceComponent[], orgComponents
   // A child item (field, list view, sharing rule...) that only the org has is not removed by a deployment: no difference
   for (const [name, xml] of repository.xml) {
     const orgXml = org.xml.get(name);
-    if (!orgXml || !isDeepStrictEqual(xml.content, orgXml.content)) {
+    if (!orgXml || !isSameXmlValue(xml.content, orgXml.content)) {
       return false;
     }
     // A higher API version in the repository is a wanted upgrade, a lower one is not a reason to deploy
@@ -246,6 +248,32 @@ async function isSameItem(repositoryComponents: SourceComponent[], orgComponents
   return true;
 }
 
+/**
+ * Same values on both sides. A tag that is empty in the org and absent from the repository is no difference.
+ * The opposite is one: the empty tag can be there to clear a value. An undefined value is a xsi:nil tag.
+ */
+function isSameXmlValue(repository: unknown, org: unknown): boolean {
+  if (Array.isArray(repository) && Array.isArray(org)) {
+    return repository.length === org.length && repository.every((value, index) => isSameXmlValue(value, org[index]));
+  }
+  if (!isTagGroup(repository) || !isTagGroup(org)) {
+    return isDeepStrictEqual(repository, org);
+  }
+  return [...new Set([...Object.keys(repository), ...Object.keys(org)])].every((tag) => {
+    if (repository[tag] === undefined) {
+      return org[tag] === undefined || org[tag] === '';
+    }
+    if (repository[tag] === '' && org[tag] === undefined) {
+      return tag in org;
+    }
+    return isSameXmlValue(repository[tag], org[tag]);
+  });
+}
+
+function isTagGroup(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
 /** XML of an item and of its child items once parsed, and its other files by relative path */
 async function readItem(components: SourceComponent[], parsedFiles: ParsedFiles): Promise<{ xml: Map<string, ItemXml>; contents: Map<string, string> }> {
   const xml = new Map<string, ItemXml>();
@@ -257,7 +285,7 @@ async function readItem(components: SourceComponent[], parsedFiles: ParsedFiles)
     const xmlFiles = new Set<string>();
     for (const item of [component, ...children]) {
       if (item.xml?.endsWith('.xml')) {
-        xml.set(normalizeKey(item.type.name, item.fullName), readItemXml(await parseItemXml(item, item.xml, parsedFiles), item === component ? childTags : undefined));
+        xml.set(normalizeKey(item.type.name, item.fullName), await readItemXml(item, item.xml, parsedFiles, item === component ? childTags : undefined));
         xmlFiles.add(item.xml);
       }
     }
@@ -271,15 +299,19 @@ async function readItem(components: SourceComponent[], parsedFiles: ParsedFiles)
   return { xml, contents };
 }
 
-/** Parsed XML of an item: its own file, or its part of the file of its parent (a custom label...) */
-async function parseItemXml(item: SourceComponent, xmlFile: string, parsedFiles: ParsedFiles): Promise<any> {
+/** XML of an item: its own file, or its part of the file of its parent (a custom label...) */
+async function readItemXml(item: SourceComponent, xmlFile: string, parsedFiles: ParsedFiles, childTags?: Set<string | undefined>): Promise<ItemXml> {
   const parsedXml = parsedFiles.get(xmlFile) ?? ITEM_XML_PARSER.parse(await fs.readFile(xmlFile, 'utf8'));
   parsedFiles.set(xmlFile, parsedXml);
-  return item.parent && !(item.type.name in parsedXml) ? item.parseFromParentXml(parsedXml) : parsedXml;
+  if (item.parent && !(item.type.name in parsedXml)) {
+    // No root tag here: every attribute and text belongs to a value of the item
+    return { content: normalizeXmlValue(item.parseFromParentXml(parsedXml)), apiVersion: 0 };
+  }
+  return readFileXml(parsedXml, childTags);
 }
 
-/** XML of an item without its header and its namespaces, and with its API version apart (0 when it has none) */
-function readItemXml(parsedXml: any, childTags: Set<string | undefined> = new Set()): ItemXml {
+/** XML of a file without its header and its namespaces, and with its API version apart (0 when it has none) */
+function readFileXml(parsedXml: any, childTags: Set<string | undefined> = new Set()): ItemXml {
   const content: Record<string, unknown> = {};
   let apiVersion = 0;
   for (const [tag, item] of Object.entries<any>(parsedXml || {})) {
@@ -297,7 +329,7 @@ function readItemXml(parsedXml: any, childTags: Set<string | undefined> = new Se
   return { content: normalizeXmlValue(content), apiVersion };
 }
 
-/** Same line endings everywhere, and no tag the org returns as empty (<booleanFilter xsi:nil="true"/>) */
+/** Same line endings everywhere, and undefined for a tag the org returns as empty (<booleanFilter xsi:nil="true"/>) */
 function normalizeXmlValue(value: any): unknown {
   if (typeof value === 'string') {
     return value.replace(/\r\n/g, '\n');
@@ -306,10 +338,13 @@ function normalizeXmlValue(value: any): unknown {
     return value.map(normalizeXmlValue);
   }
   if (value && typeof value === 'object') {
+    if (String(value['@_xsi:nil']) === 'true') {
+      return undefined;
+    }
     const hasChildTags = Object.keys(value).some((key) => key !== '#text' && !key.startsWith('@_'));
     const entries = Object.entries<any>(value).filter(
       // The text beside child tags is the indentation of the file
-      ([key, entry]) => String(entry?.['@_xsi:nil']) !== 'true' && !(key === '#text' && hasChildTags && String(entry).trim() === '')
+      ([key, entry]) => !(key === '#text' && hasChildTags && String(entry).trim() === '')
     );
     return Object.fromEntries(entries.map(([key, entry]) => [key, normalizeXmlValue(entry)]));
   }
