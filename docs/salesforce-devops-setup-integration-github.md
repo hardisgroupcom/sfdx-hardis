@@ -90,15 +90,15 @@ and in the job `process_deployment`, at the level of `runs-on`:
 
 sfdx-hardis recognizes GitHub from the host of the git remote and finds the API it must call:
 
-| Host of the git remote                                      | API called                                              |
-|:------------------------------------------------------------|:--------------------------------------------------------|
-| `github.com`                                                | `https://api.github.com`                                |
-| GitHub Enterprise Cloud with data residency (`*.ghe.com`)   | `https://api.<subdomain>.ghe.com`                       |
-| GitHub Enterprise Server (`github.mycompanydomain.com`)     | `https://github.mycompanydomain.com/api/v3`             |
+| Host of the git remote                                    | API called                          |
+|:----------------------------------------------------------|:------------------------------------|
+| `github.com`                                              | `https://api.github.com`            |
+| GitHub Enterprise Cloud with data residency (`*.ghe.com`) | `https://api.<subdomain>.ghe.com`   |
+| GitHub Enterprise Server (`github.example.com`)           | `https://github.example.com/api/v3` |
 
 Inside GitHub Actions, the runner gives these values, whatever the host.
 
-When the host of a self-hosted server does not contain `github` (for example `git.mycompanydomain.com`), declare the provider in `config/.sfdx-hardis.yml`. The VS Code extension needs it to connect to the repository:
+When the host of a self-hosted server does not contain `github` (for example `git.example.com`), declare the provider in `config/.sfdx-hardis.yml`. The VS Code extension needs it to connect to the repository:
 
 ```yaml
 gitProvider: github # autodetect (default), github, gitlab, azure, bitbucket or gitea
