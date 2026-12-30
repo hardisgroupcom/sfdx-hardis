@@ -2,6 +2,10 @@
 
 ## [beta] (main)
 
+- [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/), items listed in [package-deploy-on-change-only.xml](https://sfdx-hardis.cloudity.com/salesforce-devops-config-overwrite/#what-is-compared):
+  - They are no longer deployed again when their XML is written differently but means the same as in the target org.
+  - A change in a sharing rule or a custom label is no longer missed when its XML tag has an attribute.
+
 ## [8.32.0] 2026-12-29
 
 - [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/): the tips of three frequent Apex errors are now shown in the job log and the Pull Request comment: `Variable does not exist`, `Invalid type` and `Invalid field for upsert`.

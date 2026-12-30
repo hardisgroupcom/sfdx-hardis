@@ -231,6 +231,84 @@ describe('package-deploy-on-change-only.xml', () => {
       expect((await run({ repository: { [file]: flow(' ', '<!-- note -->') }, org: { [file]: flow(' ') }, deployed })).left).to.deep.equal({});
     });
 
+    describe('equivalent XML', () => {
+      const NIL = '<description xsi:nil="true"/>';
+      const EMPTY = '<description/>';
+      const value = (text: string) => `<description>${text}</description>`;
+      const XSI = 'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"';
+      // An item that has its own file, and one written in the file of its parent
+      const itemKinds: { name: string; file: string; deployed: Record<string, string[]>; content: (tags: string) => string }[] = [
+        {
+          name: 'Flow',
+          file: 'flows/Join.flow-meta.xml',
+          deployed: { Flow: ['Join'] },
+          content: (tags: string) => `${XML}<Flow ${NS} ${XSI}>\n    <label>Join</label>\n    ${tags}\n</Flow>\n`,
+        },
+        {
+          name: 'sharing rule',
+          file: 'sharingRules/Account.sharingRules-meta.xml',
+          deployed: { SharingOwnerRule: ['Account.R1'] },
+          content: (tags: string) =>
+            `${XML}<SharingRules ${NS} ${XSI}>\n    <sharingOwnerRules>\n        <fullName>R1</fullName>\n        ${tags}\n    </sharingOwnerRules>\n</SharingRules>\n`,
+        },
+      ];
+      const cases: { title: string; repository: string; org: string; same: boolean }[] = [
+        { title: 'a character written as a code', repository: value('it&#39;s &#233;t&#xE9;'), org: value("it's été"), same: true },
+        { title: 'a line ending written as a code', repository: value('a&#xD;\nb'), org: value('a\nb'), same: true },
+        { title: 'the text of a code', repository: value('&amp;#39;'), org: value("'"), same: false },
+        { title: 'an empty tag that only the org has', repository: '', org: EMPTY, same: true },
+        { title: 'an empty tag that only the repository has', repository: EMPTY, org: '', same: false },
+        { title: 'a nil tag that only the org has', repository: '', org: NIL, same: true },
+        { title: 'a nil tag that only the repository has', repository: NIL, org: '', same: true },
+        { title: 'an empty tag and a nil tag', repository: EMPTY, org: NIL, same: true },
+        { title: 'a value that the org does not have', repository: value('a'), org: NIL, same: false },
+        { title: 'a value to clear in the org', repository: EMPTY, org: value('a'), same: false },
+        { title: 'a value that only the org has', repository: '', org: value('a'), same: false },
+        { title: 'a space that only the org has', repository: '', org: value(' '), same: false },
+        { title: 'a space at the end of a value', repository: value('a '), org: value('a'), same: false },
+        { title: 'an empty tag inside a tag that only the org has', repository: '<a><b>1</b></a>', org: '<a><b>1</b><c/></a>', same: true },
+        { title: 'one more empty repeated tag', repository: '<a>1</a>', org: '<a>1</a><a/>', same: false },
+        {
+          title: 'a changed value on a tag with an attribute',
+          repository: '<description xml:space="preserve">a</description>',
+          org: '<description xml:space="preserve">b</description>',
+          same: false,
+        },
+      ];
+      for (const { name, file, deployed, content } of itemKinds) {
+        for (const { title, repository, org, same } of cases) {
+          it(`${same ? 'ignores' : 'deploys'} ${title} (${name})`, async () => {
+            const result = await run({ repository: { [file]: content(repository) }, org: { [file]: content(org) }, deployed });
+            expect(result.left).to.deep.equal(same ? {} : deployed);
+          });
+        }
+      }
+    });
+
+    it('deploys a list view that the org still shares with all internal users', async () => {
+      const file = 'objects/Account/listViews/Mine.listView-meta.xml';
+      const view = (sharedTo: string) =>
+        `${XML}<ListView ${NS}>\n    <fullName>Mine</fullName>\n    <label>Mine</label>\n    <sharedTo>\n        ${sharedTo}\n        <role>CEO</role>\n    </sharedTo>\n</ListView>\n`;
+      const all = '<allInternalUsers></allInternalUsers>';
+      const deployed = { ListView: ['Account.Mine'] };
+      expect((await run({ repository: { [file]: view('') }, org: { [file]: view(all) }, deployed })).left).to.deep.equal(deployed);
+      expect((await run({ repository: { [file]: view(all) }, org: { [file]: view('') }, deployed })).left).to.deep.equal(deployed);
+      expect((await run({ repository: { [file]: view(all) }, org: { [file]: view('<allInternalUsers/>') }, deployed })).left).to.deep.equal({});
+    });
+
+    it('compares a child item whose name has a character written as a code', async () => {
+      const file = 'workflows/Account.workflow-meta.xml';
+      const rule = (name: string, active: boolean) => `    <rules>\n        <fullName>${name}</fullName>\n        <active>${active}</active>\n    </rules>\n`;
+      const workflow = (...rules: string[]) => `${XML}<Workflow ${NS}>\n${rules.join('')}</Workflow>\n`;
+      const deployed = { Workflow: ['Account'] };
+      const repository = { [file]: workflow(rule('Caf&#233;', true)) };
+      for (const name of ['Caf&#233;', 'Caf&#xE9;', 'Café']) {
+        // A rule that only the org has is no difference
+        expect((await run({ repository, org: { [file]: workflow(rule(name, true), rule('Other', true)) }, deployed })).left).to.deep.equal({});
+        expect((await run({ repository, org: { [file]: workflow(rule(name, false)) }, deployed })).left).to.deep.equal(deployed);
+      }
+    });
+
     it('ignores the indentation of a file that holds only an API version', async () => {
       const bundle = (meta: string): Files => ({ 'lwc/card/card.js': 'export default 1;\n', 'lwc/card/card.js-meta.xml': meta });
       const compactMeta = `${XML}<LightningComponentBundle ${NS}><apiVersion>62.0</apiVersion></LightningComponentBundle>`;
