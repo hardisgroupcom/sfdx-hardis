@@ -3,6 +3,9 @@
 ## [beta] (main)
 
 - GitHub: repositories hosted on GitHub Enterprise Cloud with data residency (`*.ghe.com`) are recognized and reached on their own API, and the new [gitProvider](https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-github/#github-enterprise) property declares the git provider of a host that does not name it.
+- [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/), items listed in [package-deploy-on-change-only.xml](https://sfdx-hardis.cloudity.com/salesforce-devops-config-overwrite/#what-is-compared):
+  - They are no longer deployed again when their XML is written differently but means the same as in the target org.
+  - A change in a sharing rule or a custom label is no longer missed when its XML tag has an attribute.
 
 ## [8.32.0] 2026-12-29
 

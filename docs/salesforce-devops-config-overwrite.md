@@ -316,17 +316,20 @@ The Pull Request comment counts them in a folded **Already identical in the targ
 
 #### What is compared
 
-| Difference between the repository and the org                           | Result                  |
-|:------------------------------------------------------------------------|:------------------------|
-| Indentation, line endings, XML comments, order of different XML tags    | Identical, not deployed |
-| XML header, `apiVersion` lower in the repository than in the org        | Identical, not deployed |
-| `apiVersion` higher in the repository than in the org                   | Different, deployed     |
-| A tag the org returns as empty (`xsi:nil`)                              | Identical, not deployed |
-| The `status` of a `UserAccessPolicy`, reset by any deployment           | Identical, not deployed |
-| A field, a sharing rule, a label... that only the org has               | Identical, not deployed |
-| Any other XML value, or the order of repeated tags (picklist values...) | Different, deployed     |
-| A tag that only one side has, even when it holds a default value        | Different, deployed     |
-| The code, or a file that only one side has in a bundle                  | Different, deployed     |
+| Difference between the repository and the org                                            | Result                  |
+|:-----------------------------------------------------------------------------------------|:------------------------|
+| Indentation, line endings, XML comments, order of different XML tags                     | Identical, not deployed |
+| XML header, `apiVersion` lower in the repository than in the org                         | Identical, not deployed |
+| `apiVersion` higher in the repository than in the org                                    | Different, deployed     |
+| A character written as a code on one side only (`&#39;` and `'`)                         | Identical, not deployed |
+| An empty tag (`<description/>` or `xsi:nil`) that the repository does not have           | Identical, not deployed |
+| `<allInternalUsers/>`, or another "all users" sharing tag, that only one side has        | Different, deployed     |
+| The `status` of a `UserAccessPolicy`, reset by any deployment                            | Identical, not deployed |
+| A field, a sharing rule, a label... that only the org has                                | Identical, not deployed |
+| Any other XML value, spaces included, or the order of repeated tags (picklist values...) | Different, deployed     |
+| A tag with a value that only one side has, even when it is a default value               | Different, deployed     |
+| An empty tag that only the repository has: it can be there to clear a value              | Different, deployed     |
+| The code, or a file that only one side has in a bundle                                   | Different, deployed     |
 
 A custom label is compared alone, not with the whole labels file.
 
