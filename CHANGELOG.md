@@ -2,6 +2,8 @@
 
 ## [beta] (main)
 
+- Documentation: a new animation explains [backpromotes](https://sfdx-hardis.cloudity.com/salesforce-devops-backpromote/), and the [DevOps Pipeline](https://sfdx-hardis.cloudity.com/vscode-extension-devops-pipeline/) animation shows the development orgs.
+
 ## [8.33.0] 2026-12-31
 
 - [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/), items listed in [package-deploy-on-change-only.xml](https://sfdx-hardis.cloudity.com/salesforce-devops-config-overwrite/#what-is-compared):

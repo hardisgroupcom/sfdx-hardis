@@ -198,6 +198,8 @@ export default class BackpromoteTask extends SfCommand<any> {
 
 Several people backpromote to the same sandbox over time, from different computers: nothing that matters is stored on a computer. The history of a sandbox is read from the **"Backpromotes" comment** sfdx-hardis writes on every Pull Request it backpromotes, and from nothing else. In VS Code, the **Backpromote** panel of the sfdx-hardis extension runs this same command with the choices made in the panel.
 
+![A backpromote in the VS Code extension, from start to end](https://github.com/hardisgroupcom/sfdx-hardis/raw/main/docs/assets/images/backpromote.gif)
+
 What the command does, in order:
 
 1. **Checks:** a git provider token must be configured (the history lives in the Pull Request comments), the target org must be a development environment, meaning a developer sandbox, a scratch org or a Developer Edition org (a production org, or the org of a major branch declared in \`config/branches\`, is refused: the CI/CD pipeline deploys those), and the parent branch must be \`developmentBranch\` or one of \`availableTargetBranches\`.
