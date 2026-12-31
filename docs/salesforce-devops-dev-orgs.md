@@ -12,11 +12,11 @@ sfdx-hardis keeps the list of these development orgs, with the branch each of th
 
 ## Where you see it
 
-- **In VS Code**, the switch in the top left corner of the DevOps Pipeline diagram shows the **Major branches**, the **Feature branches** (the default) or the **Dev orgs**: the major branches, with the development orgs that target each of them on their left, linked by a dotted line. The orange chip on a line is the number of Pull Requests the org misses, to backpromote: click it to open the backpromote of that org from its target branch. No chip means the org is up to date. Click an org to see its owner, its users and what it misses, and to run a backpromote, edit it or remove it. A target branch no org targets yet shows a **+** node: click it to register an org for that branch.
+- **In VS Code**, the switch above the DevOps Pipeline diagram shows the **Major branches**, the open **Pull Requests** (the default, **Merge Requests** on GitLab) or the **Dev orgs**: the major branches, each with the list of the development orgs that target it on its left, linked by a dotted line. Your orgs come first, the inactive ones last. The orange chip of an org is the number of Pull Requests it misses, to backpromote: click it to open the backpromote of that org from its target branch. When the org is not connected on your computer, VS Code asks you to connect to it first, then opens the backpromote. A green check means the org is up to date. Click an org to see its owner, its users and what it misses, and to run a backpromote, edit it or remove it. The **+** of a list registers an org for its branch, also when no org targets it yet.
 
   ![DevOps Pipeline showing the development orgs of the team next to their target branch](assets/images/dev-orgs-pipeline.png)
 
-  Here, the BUILD team works on integration: `dev` misses 3 Pull Requests merged into integration since its last backpromote, the scratch org `crm-1061` misses 1, and `dev2` has them all. The RUN team fixes production from `devHotfix`, which targets preprod and misses the last promotion of uat into preprod. An org nobody used for 30 days is drawn as inactive.
+  Here, the BUILD team works on integration: `dev` misses 3 Pull Requests merged into integration since its last backpromote, the scratch org `crm-1061` misses 1, and `dev2` has them all. The RUN team fixes production from `devHotfix`, which targets preprod and misses the last promotion of uat into preprod. An org nobody used for 30 days is marked as inactive.
 
   ![Details window of a development org: its owner and users, and the Pull Requests it misses](assets/images/dev-orgs-details.png)
 
@@ -49,7 +49,7 @@ Several orgs often target the same branch. Two things tell a coding agent, or a 
 - **The default org** of the target branch, one per branch, for the whole team. Setting another one replaces it.
 - **Tags**, as many as you need (20 at most): `agentforce`, `qa`, `demo`... They are made of letters, digits, `-`, `_` and `.`, whatever the case. The project can define the tags to choose from, see below.
 
-Set them in VS Code, with Edit in the window of an org. In the diagram, the default org has a star, and the tags are under the name of the org (the first three, all of them in the tooltip):
+Set them in VS Code, with Edit in the window of an org. In the diagram, the default org has a star, and the first tag is next to the name of the org, with the number of the other ones (all of them are in the tooltip):
 
 ![Edit form of a development org, with the tags of the project and the default org of its target branch](assets/images/dev-orgs-edit.png)
 

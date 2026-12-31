@@ -8,28 +8,28 @@
     "out": "92dd62a15517f603"
   },
   "vscode-guide/devops-pipeline.png": {
-    "spec": "4499c9065fb51e5a",
-    "out": "5d05b07f3c65726d"
+    "spec": "0c6115a06a56b06f",
+    "out": "5c00c49d80958525"
   },
   "vscode-guide/pipeline-settings-menu.png": {
-    "spec": "f3b909792c184f65",
-    "out": "e9b32571ab05ee87"
+    "spec": "0f304d1dea0613b8",
+    "out": "666624889aaf1656"
   },
   "vscode-guide/pipeline-packages-menu.png": {
-    "spec": "eb6e04da3ae726df",
-    "out": "dfb492d734a75683"
+    "spec": "1d0339ba9a088058",
+    "out": "d6e628d5a6e4cdd6"
   },
   "vscode-guide/pipeline-workflow-cards.png": {
-    "spec": "cda9c550806d50b1",
-    "out": "c94f45557d2cbfa6"
+    "spec": "feaaaffb9e15ea8b",
+    "out": "a92c2206d5692a41"
   },
   "vscode-guide/pipeline-pr-actions-list.png": {
-    "spec": "f9c8d55a9b576203",
-    "out": "93b6a507f4b65e5b"
+    "spec": "fb97b1f0de601368",
+    "out": "87946cdf523238cb"
   },
   "vscode-guide/pipeline-branch-modal-actions.png": {
-    "spec": "fd9a67944c93dedd",
-    "out": "bf084277795a9028"
+    "spec": "dc42bb19caacc4d2",
+    "out": "f9d129854acdd30b"
   },
   "vscode-guide/org-monitoring.png": {
     "spec": "6a78e31354b0e958",
@@ -40,16 +40,16 @@
     "out": "412d75c636babf20"
   },
   "vscode-guide/command-runner-question.png": {
-    "spec": "fdb359faaed037f6",
-    "out": "149ab34c795b82a8"
+    "spec": "d0b6c09acc705516",
+    "out": "efcc07da6818b464"
   },
   "vscode-guide/command-runner-multiselect.png": {
-    "spec": "c67acb954e34db9b",
-    "out": "b8a902d5465f4cf2"
+    "spec": "97781c5d720fb9e8",
+    "out": "0fca6ae488d49139"
   },
   "vscode-guide/command-runner-completed.png": {
-    "spec": "bb53c2cc54d068eb",
-    "out": "cdc3d83cac051595"
+    "spec": "cb86583192f632cd",
+    "out": "853d59254f020f98"
   },
   "vscode-guide/orgs-manager.png#find": {
     "spec": "1d7e901c6144fb91",
@@ -222,5 +222,9 @@
   "vscode-guide/orgs-manager-groups.png": {
     "spec": "74c7543317f400ce",
     "out": "3a17089d9a465be7"
+  },
+  "vscode-guide/pipeline-legend.png": {
+    "spec": "98b3463493e6c331",
+    "out": "d73fead98634cd66"
   }
 }
