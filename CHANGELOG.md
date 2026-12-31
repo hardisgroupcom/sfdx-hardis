@@ -2,6 +2,8 @@
 
 ## [beta] (main)
 
+## [8.33.0] 2026-12-31
+
 - [hardis:project:deploy:smart](https://sfdx-hardis.cloudity.com/hardis/project/deploy/smart/), items listed in [package-deploy-on-change-only.xml](https://sfdx-hardis.cloudity.com/salesforce-devops-config-overwrite/#what-is-compared):
   - They are no longer deployed again when their XML is written differently but means the same as in the target org.
   - A change in a sharing rule or a custom label is no longer missed when its XML tag has an attribute.
