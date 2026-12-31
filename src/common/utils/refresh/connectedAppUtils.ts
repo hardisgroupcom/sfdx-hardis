@@ -1,7 +1,7 @@
 import fs from '../fsUtils.js';
 import * as path from 'path';
 import c from 'chalk';
-import { glob } from 'glob';
+import { glob } from '../globUtils.js';
 import { execCommand, createTempDir, uxLog } from '../index.js';
 import { writeXmlFile } from '../xmlUtils.js';
 import { getApiVersion } from '../../../config/index.js';

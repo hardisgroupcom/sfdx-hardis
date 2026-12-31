@@ -612,7 +612,7 @@ async function listCandidateFiles(packageXmlFiles: string[] | undefined, command
       uxLog('log', commandThis, c.grey(t('replacementRulesManifestFallback', { message: e.message })));
     }
   }
-  const { glob } = await import('glob');
+  const { glob } = await import('../../utils/globUtils.js');
   const files: string[] = [];
   for (const directory of packageDirectories) {
     if (!fs.existsSync(directory.fullPath)) {

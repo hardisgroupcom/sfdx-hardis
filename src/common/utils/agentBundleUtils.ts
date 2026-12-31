@@ -2,7 +2,7 @@
 // their running users. Imports no other sfdx-hardis module, so the replacement rules and agentUtils
 // can both use it without an import cycle.
 
-import { glob } from 'glob';
+import { glob } from './globUtils.js';
 import * as path from 'path';
 import fs from './fsUtils.js';
 

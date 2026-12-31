@@ -9,7 +9,7 @@ import { prompts } from '../../../common/utils/prompts.js';
 import { WebSocketClient } from '../../../common/websocketClient.js';
 import { buildXmlString, parseXmlString } from '../../../common/utils/xmlUtils.js';
 import { GLOB_IGNORE_PATTERNS } from '../../../common/utils/projectUtils.js';
-import { glob } from 'glob';
+import { glob } from '../../../common/utils/globUtils.js';
 import { t } from '../../../common/utils/i18n.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);

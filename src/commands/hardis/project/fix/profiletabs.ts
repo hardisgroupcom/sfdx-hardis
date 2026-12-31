@@ -3,7 +3,7 @@ import { SfCommand, Flags, requiredOrgFlagWithDeprecations } from '@salesforce/s
 import { Messages } from '@salesforce/core';
 import { AnyJson } from '@salesforce/ts-types';
 import c from 'chalk';
-import { glob } from 'glob';
+import { glob } from '../../../../common/utils/globUtils.js';
 import sortArray from '../../../../common/utils/sortArray.js';
 import { isCI, uxLog } from '../../../../common/utils/index.js';
 import { soqlQueryTooling } from '../../../../common/utils/apiUtils.js';

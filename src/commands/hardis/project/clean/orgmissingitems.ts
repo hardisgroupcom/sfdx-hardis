@@ -4,7 +4,7 @@ import { Messages, SfError } from '@salesforce/core';
 import { AnyJson } from '@salesforce/ts-types';
 import c from 'chalk';
 import fs from '../../../../common/utils/fsUtils.js';
-import { glob } from 'glob';
+import { glob } from '../../../../common/utils/globUtils.js';
 import { isCI, mergeObjectPropertyLists, uxLog } from '../../../../common/utils/index.js';
 import { buildOrgManifest } from '../../../../common/utils/deployUtils.js';
 import { promptOrg } from '../../../../common/utils/orgUtils.js';

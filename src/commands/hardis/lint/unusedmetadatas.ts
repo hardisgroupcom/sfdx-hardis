@@ -1,6 +1,6 @@
 /* jscpd:ignore-start */
 // External Libraries
-import { glob } from 'glob';
+import { glob } from '../../../common/utils/globUtils.js';
 import fs from '../../../common/utils/fsUtils.js';
 import { parseXmlString } from '../../../common/utils/xmlUtils.js';
 import * as path from 'path';
