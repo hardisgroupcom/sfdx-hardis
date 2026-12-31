@@ -10,3 +10,9 @@ answers:
     caption: Name the owner, who is told when the org needs a backpromote
   - q: "Who else works in this org"
     value: "Mariia Kowalska <mariia.kowalska@helios-solar.demo>, Romain Lefebvre <romain.lefebvre@helios-solar.demo>"
+  - q: "Which tags for victordev"
+    value: "agentforce, qa"
+  - q: "Make victordev the default org"
+    choice: "Yes"
+    shot: true
+    caption: Choose whether the org is the default one of its target branch

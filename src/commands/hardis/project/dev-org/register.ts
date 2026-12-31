@@ -12,7 +12,9 @@ import {
   parseDevOrgPersonFlag,
   parseDevOrgPersonList,
   parseDevOrgTagList,
+  promptDevOrgIsDefault,
   promptDevOrgOwner,
+  promptDevOrgTags,
   promptDevOrgUsers,
 } from '../../../../common/utils/devOrgsCommandUtils.js';
 import {
@@ -23,7 +25,7 @@ import {
   getDevOrgsAllowedTags,
   isDevOrgsRegistryEnabled,
 } from '../../../../common/utils/devOrgsRegistry.js';
-import { DevOrgIdentity, findDevOrg } from '../../../../common/utils/devOrgsRules.js';
+import { DevOrgIdentity, devOrgDisplayName, findDevOrg, proposeDevOrgTagsAndDefault } from '../../../../common/utils/devOrgsRules.js';
 
 Messages.importMessagesDirectoryFromMetaUrl(import.meta.url);
 const messages = Messages.loadMessages('sfdx-hardis', 'org');
@@ -47,7 +49,7 @@ sfdx-hardis registers an org on its own when a developer starts a User Story in 
 - \`--default\` makes the org the default one of its target branch, for the whole team, in place of the previous one. \`--no-default\` takes it back. An org that moves to another target branch is not a default org anymore;
 - \`--tags\` replaces the tags, \`--add-tag\` and \`--remove-tag\` change them. A tag is made of letters, digits, \`-\`, \`_\` and \`.\`, whatever the case. \`auto\`, \`new-scratch\` and \`new-or-reuse-scratch\` are reserved. When the project defines its tags in \`devOrgsTags\` (\`config/.sfdx-hardis.yml\`), any other tag is refused.
 
-The default org and the tags are what a coding agent finds its org by: see \`--dev-org\` of [hardis:work:new](${CONSTANTS.DOC_URL_ROOT}/hardis/work/new/), and \`--default\` and \`--tag\` of [hardis:project:dev-org:list](${CONSTANTS.DOC_URL_ROOT}/hardis/project/dev-org/list/). They are never asked: use the flags, or Edit in the window of the org in VS Code.
+The default org and the tags are what a coding agent finds its org by: see \`--dev-org\` of [hardis:work:new](${CONSTANTS.DOC_URL_ROOT}/hardis/work/new/), and \`--default\` and \`--tag\` of [hardis:project:dev-org:list](${CONSTANTS.DOC_URL_ROOT}/hardis/project/dev-org/list/). Both are asked in interactive mode, unless their flags are used.
 
 A production org, or the org of a major branch, is never registered. A sandbox registered under a new org id with the name of a registered one is a refreshed sandbox: it replaces the old entry, as a new sandbox. It only keeps the tags, and stays the default org when its target branch is the same.
 
@@ -139,7 +141,7 @@ In agent mode, nothing is asked: the target branch is \`--target-branch\`, else 
   public async run(): Promise<AnyJson> {
     const { flags } = await this.parse(DevOrgRegister);
     const interactive = flags.agent !== true && !isCI;
-    const tags = flags.tags !== undefined ? parseDevOrgTagList(flags.tags) : null;
+    let tags = flags.tags !== undefined ? parseDevOrgTagList(flags.tags) : null;
     const addTags = parseDevOrgTagList(flags['add-tag']);
     const removeTags = parseDevOrgTagList(flags['remove-tag']);
     if (!(await isDevOrgsRegistryEnabled())) {
@@ -198,6 +200,20 @@ In agent mode, nothing is asked: the target branch is \`--target-branch\`, else 
     if (interactive && flags.users === undefined && !flags['add-user'] && !flags['remove-user']) {
       users = await promptDevOrgUsers(this, existing?.users || []);
     }
+    const allowedTags = await getDevOrgsAllowedTags();
+    let setDefault: boolean | undefined = flags.default;
+    if (interactive) {
+      const orgName = devOrgDisplayName(identity);
+      const proposal = proposeDevOrgTagsAndDefault(loaded?.state || null, identity, targetBranch || existing?.targetBranch || '');
+      if (tags === null && addTags.length === 0 && removeTags.length === 0) {
+        tags = await promptDevOrgTags(this, orgName, proposal.tags, allowedTags);
+      }
+      if (setDefault === undefined && targetBranch) {
+        const answer = await promptDevOrgIsDefault(orgName, targetBranch, proposal.isDefault, proposal.otherDefault);
+        // The same answer as today changes nothing
+        setDefault = answer === proposal.isDefault ? undefined : answer;
+      }
+    }
     uxLog("action", this, c.cyan(t('devOrgRegistering', { name: existing?.name || identity.sandboxName })));
     const result = await registry.register(
       {
@@ -210,11 +226,11 @@ In agent mode, nothing is asked: the target branch is \`--target-branch\`, else 
         users,
         addUsers: flags['add-user'] ? [parseDevOrgPersonFlag(flags['add-user'])!] : [],
         removeUsers: flags['remove-user'] ? [flags['remove-user']] : [],
-        setDefault: flags.default,
+        setDefault,
         tags,
         addTags,
         removeTags,
-        allowedTags: await getDevOrgsAllowedTags(),
+        allowedTags,
         // Registering an org you are connected to is using it; editing an entry is not
         touchActivity: !flags['org-id'],
       },

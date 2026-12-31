@@ -12,13 +12,13 @@ sfdx-hardis keeps the list of these development orgs, with the branch each of th
 
 ## Where you see it
 
-- **In VS Code**, the switch above the DevOps Pipeline diagram shows the **Major branches**, the open **Pull Requests** (the default, **Merge Requests** on GitLab) or the **Dev orgs**: the major branches, each with the list of the development orgs that target it on its left, linked by a dotted line. Your orgs come first, the inactive ones last. The cloud of an org is blue for a sandbox, teal for a scratch org, and a dashed outline when it is inactive: move the mouse over the org to see its owner. The orange chip of an org is the number of Pull Requests it misses, to backpromote: click it to open the backpromote of that org from its target branch. When the org is not connected on your computer, VS Code asks you to connect to it first, then opens the backpromote. A green check means the org is up to date. Click an org to see its owner, its users and what it misses, and to run a backpromote, edit it or remove it. The **+** of a list registers an org for its branch, also when no org targets it yet.
+- **In VS Code**, the switch above the DevOps Pipeline diagram shows the **Major branches**, the open **Pull Requests** (the default, **Merge Requests** on GitLab) or the **Dev orgs**: the major branches, each with the list of the development orgs that target it on its left, linked by a dotted line. Your orgs come first, the inactive ones last. The cloud of an org is blue for a sandbox, teal for a scratch org, and a dashed outline when it is inactive: move the mouse over the org to see its owner. The orange chip of an org is the number of Pull Requests it misses, to backpromote: click it to open the backpromote of that org from its target branch. When the org is not connected on your computer, VS Code asks you to connect to it first, then opens the backpromote. A green check means the org is up to date. Click an org to see what was merged since its last backpromote, date after date, with the button that brings it, then its owner and its users. The same window edits the org, or removes it from the list. The **+** of a list registers an org for its branch, also when no org targets it yet.
 
   ![DevOps Pipeline showing the development orgs of the team next to their target branch](assets/images/dev-orgs-pipeline.png)
 
   Here, the BUILD team works on integration: `dev` misses 3 Pull Requests merged into integration since its last backpromote, the scratch org `crm-1061` misses 1, and `dev2` has them all. The RUN team fixes production from `devHotfix`, which targets preprod and misses the last promotion of uat into preprod. An org nobody used for 30 days is marked as inactive.
 
-  ![Details window of a development org: its owner and users, and the Pull Requests it misses](assets/images/dev-orgs-details.png)
+  ![Window of a development org: the Pull Requests merged since its last backpromote, then its owner, its users and its activity](assets/images/dev-orgs-details.png)
 
 - **On your git provider**, the list is a "Development Orgs Dashboard": an issue on GitHub and GitLab, a work item on Azure DevOps, a dedicated Pull Request on Bitbucket. sfdx-hardis rewrites its text at every update: never edit it by hand.
 - **In a terminal**, [hardis:project:dev-org:list](hardis/project/dev-org/list.md) prints the list (`--mine` for your orgs only).
@@ -32,9 +32,11 @@ You have nothing to do: sfdx-hardis registers the org you work with when you
 - run a [backpromote](salesforce-devops-backpromote.md) on it: the date of the backpromote is where the count starts again;
 - create a sandbox with [hardis:org:create](hardis/org/create.md): you are asked who owns it and which branch it targets.
 
-A **release manager** who creates a sandbox for somebody else registers it, or changes its target branch, owner and users, from the DevOps Pipeline (the **+** next to a target branch in the **Dev orgs** view, "Register a dev org" in the settings menu, or Edit in the window of an org), or with [hardis:project:dev-org:register](hardis/project/dev-org/register.md). The command asks which of your connected orgs to register:
+A **release manager** who creates a sandbox for somebody else registers it, or changes its target branch, owner and users, from the DevOps Pipeline (the **+** next to a target branch in the **Dev orgs** view, "Register a development org" in the settings menu, or Edit in the window of an org), or with [hardis:project:dev-org:register](hardis/project/dev-org/register.md). Both ask which of your connected orgs to register, its owner, its users, its tags, and whether it is the default org of its target branch:
 
 ![Dev orgs view before any org is registered: a + next to each target branch](assets/images/dev-orgs-pipeline-empty.png)
+
+![Form that registers a development org: the org, its target branch, its owner, its users, its tags and the default org](assets/images/dev-orgs-register.png)
 
 ```sh
 sf hardis:project:dev-org:register --target-org my-dev-sandbox --target-branch integration --owner "Jane Doe <jane.doe@example.com>" --users "john.smith@example.com"
@@ -49,7 +51,7 @@ Several orgs often target the same branch. Two things tell a coding agent, or a 
 - **The default org** of the target branch, one per branch, for the whole team. Setting another one replaces it.
 - **Tags**, as many as you need (20 at most): `agentforce`, `qa`, `demo`... They are made of letters, digits, `-`, `_` and `.`, whatever the case. The project can define the tags to choose from, see below.
 
-Set them in VS Code, with Edit in the window of an org. In the diagram, the default org has a star, and the first tag is next to the name of the org, with the number of the other ones (all of them are in the tooltip):
+Set them when the org is registered, or later with Edit in the window of an org in VS Code. In the diagram, the default org has a star, and the first tag is next to the name of the org, with the number of the other ones (all of them are in the tooltip):
 
 ![Edit form of a development org, with the tags of the project and the default org of its target branch](assets/images/dev-orgs-edit.png)
 

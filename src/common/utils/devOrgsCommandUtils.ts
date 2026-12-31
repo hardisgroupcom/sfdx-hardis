@@ -112,6 +112,54 @@ export async function promptDevOrgUsers(commandThis: any, initial: DevOrgPerson[
   }
 }
 
+/** The tags of the project to pick from, or free text when it defines none. A tag that cannot be one asks again */
+export async function promptDevOrgTags(commandThis: any, name: string, initial: string[], allowedTags: string[]): Promise<string[]> {
+  if (allowedTags.length > 0) {
+    // A tag the org already has stays allowed, even when the project does not list it anymore
+    const choices = [...new Set([...allowedTags, ...initial])];
+    const response = await prompts({
+      type: 'multiselect',
+      name: 'tags',
+      message: c.cyanBright(t('devOrgTagsPrompt', { name })),
+      description: t('devOrgTagsPromptDescription'),
+      choices: choices.map((tag) => ({ title: tag, value: tag })),
+      initial,
+    });
+    return Array.isArray(response.tags) ? response.tags : initial;
+  }
+  let initialText = initial.join(', ');
+  for (;;) {
+    const response = await prompts({
+      type: 'text',
+      name: 'tags',
+      message: c.cyanBright(t('devOrgTagsPrompt', { name })),
+      description: t('devOrgTagsFreePromptDescription'),
+      placeholder: 'Ex: agentforce, qa',
+      initial: initialText,
+    });
+    try {
+      return parseDevOrgTagList(response.tags);
+    } catch (e) {
+      uxLog("action", commandThis, c.yellow(t('devOrgPersonAskAgain', { message: (e as Error).message })));
+      initialText = String(response.tags || '');
+    }
+  }
+}
+
+/** @param currentDefault name of the default org of the branch, when it is another org */
+export async function promptDevOrgIsDefault(name: string, branch: string, isDefault: boolean, currentDefault: string | null): Promise<boolean> {
+  const response = await prompts({
+    type: 'confirm',
+    name: 'isDefault',
+    message: c.cyanBright(t('devOrgDefaultPrompt', { name, branch })),
+    description: currentDefault
+      ? t('devOrgDefaultPromptReplaces', { current: currentDefault })
+      : t('devOrgDefaultPromptDescription'),
+    initial: isDefault,
+  });
+  return response.isDefault === true;
+}
+
 export async function selectRegisteredDevOrg(orgs: DevOrgSummary[]): Promise<DevOrgSummary | null> {
   if (orgs.length === 0) {
     return null;
