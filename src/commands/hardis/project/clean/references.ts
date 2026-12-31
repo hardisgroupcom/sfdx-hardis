@@ -5,7 +5,7 @@ import { AnyJson } from '@salesforce/ts-types';
 import c from 'chalk';
 import fs from '../../../../common/utils/fsUtils.js';
 import * as path from 'path';
-import { glob } from 'glob';
+import { glob } from '../../../../common/utils/globUtils.js';
 import { createTempDir, isCI, removeObjectPropertyLists, uxLog } from '../../../../common/utils/index.js';
 import { prompts } from '../../../../common/utils/prompts.js';
 import {

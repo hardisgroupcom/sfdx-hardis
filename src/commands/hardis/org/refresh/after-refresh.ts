@@ -4,7 +4,7 @@ import { AnyJson } from '@salesforce/ts-types';
 import * as path from 'path';
 import c from 'chalk';
 import fs from '../../../../common/utils/fsUtils.js';
-import { glob } from 'glob';
+import { glob } from '../../../../common/utils/globUtils.js';
 import { execSfdxJson, uxLog, uxLogTable } from '../../../../common/utils/index.js';
 import { generateCsvFile, generateReportPath } from '../../../../common/utils/filesUtils.js';
 import { parsePackageXmlFile, parseXmlFile, writePackageXmlFile } from '../../../../common/utils/xmlUtils.js';

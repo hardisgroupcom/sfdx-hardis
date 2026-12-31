@@ -5,7 +5,7 @@ import { AnyJson } from '@salesforce/ts-types';
 import { uxLog } from '../../../../common/utils/index.js';
 import { parseXmlFile } from '../../../../common/utils/xmlUtils.js';
 import { getConfig } from '../../../../config/index.js';
-import { glob } from 'glob';
+import { glob } from '../../../../common/utils/globUtils.js';
 import c from 'chalk';
 import { GLOB_IGNORE_PATTERNS } from '../../../../common/utils/projectUtils.js';
 import { t } from '../../../../common/utils/i18n.js';

@@ -4,7 +4,7 @@ import { Messages } from '@salesforce/core';
 import { AnyJson } from '@salesforce/ts-types';
 import fs from '../../../../common/utils/fsUtils.js';
 import c from 'chalk';
-import { glob } from 'glob';
+import { glob } from '../../../../common/utils/globUtils.js';
 import { extractRegistrableDomain } from '../../../../common/utils/domainUtils.js';
 import sortArray from '../../../../common/utils/sortArray.js';
 import * as url from 'url';

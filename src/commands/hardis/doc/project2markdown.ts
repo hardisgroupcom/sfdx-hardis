@@ -15,7 +15,7 @@ import { CONSTANTS, getBannerMarkdownAndLink, getConfig } from '../../../config/
 import { listMajorOrgs } from '../../../common/utils/orgConfigUtils.js';
 import { loadExcelJs } from '../../../common/utils/excelJsLoader.js';
 import { linkifyWorksheetUrls } from '../../../common/utils/filesUtils.js';
-import { glob } from 'glob';
+import { glob } from '../../../common/utils/globUtils.js';
 import { GLOB_IGNORE_PATTERNS, METADATA_DOC_GLOB_IGNORE_PATTERNS, PACKAGE_DIRECTORY_DOC_GLOB_IGNORE_PATTERNS, globMetadataInPackageDirectories, listApexFiles, listAuraBundleFiles, listFlowFiles, listPageFiles, listVisualforceComponentFiles, listVisualforcePageFiles, returnApexType } from '../../../common/utils/projectUtils.js';
 import { buildComponentReferenceIndex, ComponentReferenceIndex, getComponentReferences } from '../../../common/utils/metadataReferenceUtils.js';
 import { generateFlowMarkdownFile, generateHistoryDiffMarkdown, generateMarkdownFileWithMermaid } from '../../../common/utils/mermaidUtils.js';

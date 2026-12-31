@@ -1,6 +1,6 @@
 import c from 'chalk';
 import fs from './fsUtils.js';
-import { glob } from 'glob';
+import { glob } from './globUtils.js';
 import type { Browser } from 'puppeteer-core';
 import sortArray from './sortArray.js';
 import * as chromeLauncher from 'chrome-launcher';

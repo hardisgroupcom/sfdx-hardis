@@ -7,7 +7,7 @@ import { soqlQuery } from '../../../common/utils/apiUtils.js';
 import { httpGet } from '../../../common/utils/httpUtils.js';
 import c from 'chalk';
 import { isCI, uxLog, uxLogTable } from '../../../common/utils/index.js';
-import { glob } from 'glob';
+import { glob } from '../../../common/utils/globUtils.js';
 import { GLOB_IGNORE_PATTERNS } from '../../../common/utils/projectUtils.js';
 import { prompts } from '../../../common/utils/prompts.js';
 import fs from '../../../common/utils/fsUtils.js';

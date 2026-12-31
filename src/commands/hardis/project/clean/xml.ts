@@ -4,7 +4,7 @@ import { Messages, SfError } from '@salesforce/core';
 import { AnyJson } from '@salesforce/ts-types';
 import c from 'chalk';
 import fs from '../../../../common/utils/fsUtils.js';
-import { glob } from 'glob';
+import { glob } from '../../../../common/utils/globUtils.js';
 import * as path from 'path';
 import sortArray from '../../../../common/utils/sortArray.js';
 // @xmldom/xmldom and xpath are kept on purpose: they power the user-facing
