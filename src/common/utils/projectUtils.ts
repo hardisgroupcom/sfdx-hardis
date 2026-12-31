@@ -2,7 +2,7 @@ import c from 'chalk';
 import fs from './fsUtils.js';
 import * as path from 'path';
 import { execCommand, sortCrossPlatform, uxLog } from './index.js';
-import { glob } from 'glob';
+import { glob } from './globUtils.js';
 import { parseXmlFile } from './xmlUtils.js';
 import { getApiVersion } from '../../config/index.js';
 import { t } from './i18n.js';

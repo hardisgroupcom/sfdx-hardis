@@ -13,7 +13,7 @@
 
 import fs from './fsUtils.js';
 import * as path from 'path';
-import { glob } from 'glob';
+import { glob } from './globUtils.js';
 import { getLargeXmlParser } from './xmlUtils.js';
 import { PACKAGE_DIRECTORY_DOC_GLOB_IGNORE_PATTERNS } from './projectUtils.js';
 import { prettifyFieldName } from './flowVisualiser/nodeFormatUtils.js';

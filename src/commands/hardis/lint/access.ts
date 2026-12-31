@@ -1,7 +1,7 @@
 /* jscpd:ignore-start */
 // External Libraries
 import c from 'chalk';
-import { glob } from 'glob';
+import { glob } from '../../../common/utils/globUtils.js';
 import * as path from 'path';
 import sortArray from '../../../common/utils/sortArray.js';
 

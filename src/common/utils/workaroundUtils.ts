@@ -2,7 +2,7 @@ import c from 'chalk';
 import fs from './fsUtils.js';
 import * as path from 'path';
 import { createTempDir, uxLog } from './index.js';
-import { glob } from 'glob';
+import { glob } from './globUtils.js';
 import { parseXmlFile, writeXmlFile } from './xmlUtils.js';
 import { isScratchOrg } from './orgUtils.js';
 import { GLOB_IGNORE_PATTERNS } from './projectUtils.js';

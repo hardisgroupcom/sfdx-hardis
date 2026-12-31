@@ -12,7 +12,7 @@ import { setConnectionVariables } from '../../../../common/utils/orgUtils.js';
 import { CONSTANTS, getEnvVar } from '../../../../config/index.js';
 import { parseXmlFile } from '../../../../common/utils/xmlUtils.js';
 import fs from '../../../../common/utils/fsUtils.js';
-import { glob } from 'glob';
+import { glob } from '../../../../common/utils/globUtils.js';
 import sortArray from '../../../../common/utils/sortArray.js';
 import type { CommandReport } from '../../../../common/docBuilder/commandScreenshots.js';
 

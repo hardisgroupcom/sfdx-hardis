@@ -7,7 +7,7 @@
 
 import * as path from 'path';
 import fs from '../../utils/fsUtils.js';
-import { glob } from 'glob';
+import { glob } from '../../utils/globUtils.js';
 import { getConfig } from '../../../config/index.js';
 import { dumpRepositoryYaml, loadYaml } from '../../utils/yamlUtils.js';
 import { clearListMajorOrgsCache } from '../../utils/orgConfigUtils.js';

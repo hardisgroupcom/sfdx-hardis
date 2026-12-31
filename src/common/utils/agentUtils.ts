@@ -1,6 +1,6 @@
 import { Connection } from '@salesforce/core';
 import c from 'chalk';
-import { glob } from 'glob';
+import { glob } from './globUtils.js';
 import * as path from 'path';
 import fs from './fsUtils.js';
 import { execSfdxJson, git, uxLog } from './index.js';

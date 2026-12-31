@@ -74,3 +74,25 @@ reason = "glob ignore patterns without braceExpandMax (DoS): the remaining glob 
 [[IgnoredVulns]]
 id = "GHSA-c6wh-w8c3-cv3g"
 reason = "glob absolute ignore bypassed when root/cwd contains braces: sfdx-hardis is on glob 15 and every affected copy left is dev tooling run on this repository's own paths. Fixed only in glob 14.0.6, majors past what they declare."
+
+# https://github.com/advisories/GHSA-ph72-6qx5-m2gq (CVE-2026-162270)
+# glob 10.4.0 to 15.0.4: with includeChildMatches: false, a directory name holding glob characters changes
+# the ignore pattern, so some files are returned or hidden by mistake. Fixed only in 15.0.5, no 13.x release has it.
+# sfdx-hardis itself is on glob 15.0.14. The 13.0.7 copy is dev tooling only: test-exclude (c8 coverage),
+# ts-json-schema-generator (@oclif/plugin-command-snapshot) and linkinator (@salesforce/dev-scripts).
+# None of them sets includeChildMatches.
+# Remove once they move to glob 15.0.5. Added 2026-12-31.
+[[IgnoredVulns]]
+id = "GHSA-ph72-6qx5-m2gq"
+reason = "glob includeChildMatches: false with special directory names: the remaining glob 13 copy is dev tooling (c8 test-exclude, ts-json-schema-generator, linkinator) that never sets this option. Fixed only in glob 15.0.5, majors past what they declare."
+
+# https://github.com/advisories/GHSA-w4g8-mp59-hhc3 (CVE-2026-162268)
+# glob 9.2.0 to 15.0.13: a pattern starting with a literal directory name gets around an ignore object that
+# implements childrenIgnored(). With ignore patterns written as text, ignored directories are only read for
+# nothing. Fixed only in 15.0.14, no 13.x release has it.
+# sfdx-hardis itself is on glob 15.0.14. The 13.0.7 copy is the dev tooling listed above: test-exclude gives
+# its ignore patterns as text, linkinator and ts-json-schema-generator give none.
+# Remove once they move to glob 15.0.14. Added 2026-12-31.
+[[IgnoredVulns]]
+id = "GHSA-w4g8-mp59-hhc3"
+reason = "glob childrenIgnored() bypass: the remaining glob 13 copy is dev tooling (c8 test-exclude, ts-json-schema-generator, linkinator) that never passes such an ignore object. Fixed only in glob 15.0.14, majors past what they declare."

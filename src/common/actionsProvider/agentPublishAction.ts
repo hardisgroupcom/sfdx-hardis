@@ -1,5 +1,5 @@
 import c from 'chalk';
-import { glob } from 'glob';
+import { glob } from '../utils/globUtils.js';
 import * as path from 'path';
 import { ActionResult, ActionWhen, PrePostCommand, buildActionOutput } from './actionsProvider.js';
 import { AgentActionBase } from './agentActionBase.js';
