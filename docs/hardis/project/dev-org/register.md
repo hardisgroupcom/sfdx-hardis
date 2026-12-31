@@ -56,6 +56,10 @@ In agent mode, nothing is asked: the target branch is `--target-branch`, else th
 
 _Name the owner, who is told when the org needs a backpromote_
 
+![Choose whether the org is the default one of its target branch](../../../assets/images/commands/project/dev-org/register-2.webp)
+
+_Choose whether the org is the default one of its target branch_
+
 ![The sandbox victordev registered in the development orgs list for the integration branch](../../../assets/images/commands/project/dev-org/register.webp)
 
 _The sandbox victordev registered in the development orgs list for the integration branch_
