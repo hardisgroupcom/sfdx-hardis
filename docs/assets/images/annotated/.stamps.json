@@ -8,28 +8,28 @@
     "out": "92dd62a15517f603"
   },
   "vscode-guide/devops-pipeline.png": {
-    "spec": "4911e46822f29d6e",
-    "out": "ae1627f766cda6a6"
+    "spec": "0c6115a06a56b06f",
+    "out": "5c00c49d80958525"
   },
   "vscode-guide/pipeline-settings-menu.png": {
-    "spec": "804c0e3aaf1f34b4",
-    "out": "0744b4e3ade3e863"
+    "spec": "0f304d1dea0613b8",
+    "out": "666624889aaf1656"
   },
   "vscode-guide/pipeline-packages-menu.png": {
-    "spec": "b30c9693803a4a27",
-    "out": "aed1ceed41deab0d"
+    "spec": "1d0339ba9a088058",
+    "out": "d6e628d5a6e4cdd6"
   },
   "vscode-guide/pipeline-workflow-cards.png": {
-    "spec": "1314fdfda888da39",
-    "out": "971f5eb31e80cb0b"
+    "spec": "feaaaffb9e15ea8b",
+    "out": "a92c2206d5692a41"
   },
   "vscode-guide/pipeline-pr-actions-list.png": {
-    "spec": "e3baad6c8a5da264",
-    "out": "42772d544f21214d"
+    "spec": "fb97b1f0de601368",
+    "out": "87946cdf523238cb"
   },
   "vscode-guide/pipeline-branch-modal-actions.png": {
-    "spec": "9779771ed5721e6a",
-    "out": "cc95d4ab45eb4b4d"
+    "spec": "dc42bb19caacc4d2",
+    "out": "f9d129854acdd30b"
   },
   "vscode-guide/org-monitoring.png": {
     "spec": "6a78e31354b0e958",
@@ -44,8 +44,8 @@
     "out": "efcc07da6818b464"
   },
   "vscode-guide/command-runner-multiselect.png": {
-    "spec": "c67acb954e34db9b",
-    "out": "b8a902d5465f4cf2"
+    "spec": "97781c5d720fb9e8",
+    "out": "0fca6ae488d49139"
   },
   "vscode-guide/command-runner-completed.png": {
     "spec": "cb86583192f632cd",
@@ -224,7 +224,7 @@
     "out": "3a17089d9a465be7"
   },
   "vscode-guide/pipeline-legend.png": {
-    "spec": "04e80a2e00813c9a",
-    "out": "ba0419b56f89386a"
+    "spec": "98b3463493e6c331",
+    "out": "d73fead98634cd66"
   }
 }
