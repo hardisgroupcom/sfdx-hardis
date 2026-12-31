@@ -1,6 +1,6 @@
 /* jscpd:ignore-start */
 // External Libraries and Node.js Modules
-import { glob } from 'glob';
+import { glob } from '../../../common/utils/globUtils.js';
 import fs from '../../../common/utils/fsUtils.js';
 import * as path from 'path';
 

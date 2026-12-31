@@ -6,7 +6,7 @@ import { createHash } from 'crypto';
 
 import { loadYaml, dumpYaml } from '../utils/yamlUtils.js';
 import { parseDocument as parseYamlDocument, isMap as isYamlMap, isSeq as isYamlSeq } from 'yaml';
-import { glob } from 'glob';
+import { glob } from '../utils/globUtils.js';
 import { SfError } from "@salesforce/core";
 import { UtilsAi } from "../aiProvider/utils/utils.js";
 import { AiProvider } from "../aiProvider/index.js";

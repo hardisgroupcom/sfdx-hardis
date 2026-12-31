@@ -32,7 +32,7 @@ import { parsePackageXmlFile } from '../utils/xmlUtils.js';
 import { listMetadataTypes } from './metadataList.js';
 import { chunkArray } from './crudMetadataApi.js';
 import { FileStatusResult } from 'simple-git';
-import { glob, escape as globEscape } from 'glob';
+import { glob, escape as globEscape } from '../utils/globUtils.js';
 import { t } from '../utils/i18n.js';
 
 // Maximum number of metadata names matched by a single glob expression, to keep the alternation

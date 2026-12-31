@@ -14,7 +14,7 @@ import { WebSocketClient } from '../websocketClient.js';
 import { MetadataUtils } from '../metadata-utils/index.js';
 import { withOrgApiCache } from '../cache/orgApiCache.js';
 import { isFolderType, ListedComponent, listMetadataComponentsOrNull } from './metadataListingUtils.js';
-import { glob } from 'glob';
+import { glob } from './globUtils.js';
 import { PACKAGE_DIRECTORY_GLOB_IGNORE_PATTERNS, getSfdxProjectPackageDirectories } from './projectUtils.js';
 import { listMetadataTypes } from '../metadata-utils/metadataList.js';
 

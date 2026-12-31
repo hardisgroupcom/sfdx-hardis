@@ -1,7 +1,7 @@
 import fs from './fsUtils.js';
 import path from 'path';
 import c from 'chalk';
-import { glob } from 'glob';
+import { glob } from './globUtils.js';
 import { XMLParser, XMLValidator } from 'fast-xml-parser';
 import { uxLog } from './index.js';
 import { t } from './i18n.js';

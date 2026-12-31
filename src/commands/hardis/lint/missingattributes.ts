@@ -2,7 +2,7 @@
 // External Libraries and Node.js Modules
 import fs from '../../../common/utils/fsUtils.js';
 import { parseXmlString } from '../../../common/utils/xmlUtils.js';
-import { glob } from 'glob';
+import { glob } from '../../../common/utils/globUtils.js';
 import * as path from 'path';
 
 // Salesforce Specific

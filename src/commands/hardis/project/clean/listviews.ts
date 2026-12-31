@@ -3,7 +3,7 @@ import { SfCommand, Flags } from '@salesforce/sf-plugins-core';
 import { Messages } from '@salesforce/core';
 import { AnyJson } from '@salesforce/ts-types';
 import c from 'chalk';
-import { glob } from 'glob';
+import { glob } from '../../../../common/utils/globUtils.js';
 import * as path from 'path';
 import { uxLog } from '../../../../common/utils/index.js';
 import { parseXmlFile, writeXmlFile } from '../../../../common/utils/xmlUtils.js';

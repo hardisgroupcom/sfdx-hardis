@@ -1,7 +1,7 @@
 import { PromisePool } from '@supercharge/promise-pool';
 import { Connection } from '@salesforce/core';
 import c from 'chalk';
-import { glob } from 'glob';
+import { glob } from './globUtils.js';
 import * as path from 'path';
 import { AGENT_AUTHORING_BUNDLE_TYPE, AGENT_DEFINITION_TYPE } from './agentUtils.js';
 import { soqlQuery, soqlQueryTooling } from './apiUtils.js';

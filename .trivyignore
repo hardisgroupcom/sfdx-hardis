@@ -345,3 +345,13 @@ CVE-2026-127109
 # sfdx-hardis own tree is patched: yarn.lock resolves it to 4.3.0. The copy left in both images is the one npm-shrinkwrapped in the sfdx-git-delta plugin (latest 6.45.1, only a 7.x release candidate is newer), through @salesforce/source-deploy-retrieve > got 11 > cacheable-request.
 # got only reaches it when its cache option is set. @salesforce/source-deploy-retrieve never sets it, and uses got only to read the public metadata coverage reports: no response is cached or shared. Remove once sfdx-git-delta latest ships http-cache-semantics 4.3.0 or later. Added 2026-12-22.
 CVE-2026-93750
+
+# https://avd.aquasec.com/nvd/cve-2026-162252 (GHSA-w7p6-25gg-jppr), https://avd.aquasec.com/nvd/cve-2026-162253 (GHSA-rx28-c24h-x234): ws < 8.23.2
+# https://avd.aquasec.com/nvd/cve-2026-162250 (GHSA-8862-65x6-997w), https://avd.aquasec.com/nvd/cve-2026-162251 (GHSA-25qv-j4h4-x525): ws < 8.23.4
+# Four denial of service issues (HIGH): a hostile WebSocket peer crashes the process, fills its memory or blocks it with crafted frames.
+# sfdx-hardis own tree is patched: yarn.lock resolves ws to 8.23.4. The copies left in both images are ws 8.23.1 in @salesforce/cli (latest 2.162.7) and ws 8.21.0 in the npm-shrinkwrapped sfdx-git-delta (latest 6.45.1).
+# In both, the only package that depends on ws is ink, which draws the terminal output. ink loads ws only when the DEV environment variable is "true", to connect to a React DevTools server on localhost. The images do not set DEV, and the Streaming API client of these tools (faye) uses websocket-driver, not ws. Remove once @salesforce/cli latest and sfdx-git-delta latest ship ws 8.23.4 or later. Added 2026-12-31.
+CVE-2026-162252
+CVE-2026-162253
+CVE-2026-162250
+CVE-2026-162251
