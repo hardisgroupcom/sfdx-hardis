@@ -8,28 +8,28 @@
     "out": "92dd62a15517f603"
   },
   "vscode-guide/devops-pipeline.png": {
-    "spec": "4499c9065fb51e5a",
-    "out": "5d05b07f3c65726d"
+    "spec": "4911e46822f29d6e",
+    "out": "ae1627f766cda6a6"
   },
   "vscode-guide/pipeline-settings-menu.png": {
-    "spec": "f3b909792c184f65",
-    "out": "e9b32571ab05ee87"
+    "spec": "804c0e3aaf1f34b4",
+    "out": "0744b4e3ade3e863"
   },
   "vscode-guide/pipeline-packages-menu.png": {
-    "spec": "eb6e04da3ae726df",
-    "out": "dfb492d734a75683"
+    "spec": "b30c9693803a4a27",
+    "out": "aed1ceed41deab0d"
   },
   "vscode-guide/pipeline-workflow-cards.png": {
-    "spec": "cda9c550806d50b1",
-    "out": "c94f45557d2cbfa6"
+    "spec": "1314fdfda888da39",
+    "out": "971f5eb31e80cb0b"
   },
   "vscode-guide/pipeline-pr-actions-list.png": {
-    "spec": "f9c8d55a9b576203",
-    "out": "93b6a507f4b65e5b"
+    "spec": "e3baad6c8a5da264",
+    "out": "42772d544f21214d"
   },
   "vscode-guide/pipeline-branch-modal-actions.png": {
-    "spec": "fd9a67944c93dedd",
-    "out": "bf084277795a9028"
+    "spec": "9779771ed5721e6a",
+    "out": "cc95d4ab45eb4b4d"
   },
   "vscode-guide/org-monitoring.png": {
     "spec": "6a78e31354b0e958",
@@ -40,16 +40,16 @@
     "out": "412d75c636babf20"
   },
   "vscode-guide/command-runner-question.png": {
-    "spec": "fdb359faaed037f6",
-    "out": "149ab34c795b82a8"
+    "spec": "d0b6c09acc705516",
+    "out": "efcc07da6818b464"
   },
   "vscode-guide/command-runner-multiselect.png": {
     "spec": "c67acb954e34db9b",
     "out": "b8a902d5465f4cf2"
   },
   "vscode-guide/command-runner-completed.png": {
-    "spec": "bb53c2cc54d068eb",
-    "out": "cdc3d83cac051595"
+    "spec": "cb86583192f632cd",
+    "out": "853d59254f020f98"
   },
   "vscode-guide/orgs-manager.png#find": {
     "spec": "1d7e901c6144fb91",
@@ -222,5 +222,9 @@
   "vscode-guide/orgs-manager-groups.png": {
     "spec": "74c7543317f400ce",
     "out": "3a17089d9a465be7"
+  },
+  "vscode-guide/pipeline-legend.png": {
+    "spec": "04e80a2e00813c9a",
+    "out": "ba0419b56f89386a"
   }
 }

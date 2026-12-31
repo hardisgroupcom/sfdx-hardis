@@ -34,13 +34,14 @@ Some questions accept several values:
 
 ![A completed command](assets/images/annotated/vscode-guide/command-runner-completed.png)
 
-- **(1)** gives the final status: **Completed**, or **Failed** with the error in the timeline.
+- **(1)** gives the final status: **Completed**, **Failed** with the error in the timeline, or **Stopped** when you cancelled the command.
 - **(2)** runs the same command again in this tab, with the same arguments.
 - **(3)** closes the tab by itself the next time this command succeeds.
 - **(4)** shows the advanced details: the sub-commands and the full logs of each step.
 - **(5)** each answer you gave stays in the timeline. Click a line to expand what it did.
 - **(6)** opens a report file produced by the command. Its arrow offers the other ways to open it, for example in VS Code instead of the default application.
 - **(7)** opens the documentation of the command on this site.
+- **(8)** tells how the command ended and how long it took. After a failure, **Go to the error** scrolls to the last error. **Log file** opens the log of the run. The confetti of a success can be turned off with `vsCodeSfdxHardis.showCommandSuccessConfetti`.
 
 ## Customize
 

@@ -9,6 +9,7 @@
   - The VS Code extension can [connect with your GitHub CLI login](https://sfdx-hardis.cloudity.com/salesforce-devops-git-tokens/#use-the-github-cli), and the GitHub CLI fallback of coding agents now tells when the GitHub CLI is not logged in to the host.
   - Repositories hosted on GitHub Enterprise Cloud with data residency (`*.ghe.com`) are recognized and reached on their own API, and the new [gitProvider](https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-github/#github-enterprise) property declares the git provider of a host that does not name it.
 - ServiceNow: the [instance URL](https://sfdx-hardis.cloudity.com/salesforce-devops-setup-integration-servicenow/#instance-url) can be set once in `.sfdx-hardis.yml`, and ServiceNow records are then linked even where no ServiceNow credentials are available.
+- Documentation: the [DevOps Pipeline](https://sfdx-hardis.cloudity.com/vscode-extension-devops-pipeline/) and [command execution panel](https://sfdx-hardis.cloudity.com/vscode-extension-command-runner/) guides show the new design of the VS Code extension.
 - Security: upgrade ws to 8.23.4 and glob to 15.0.14 to fix security advisories.
 
 ## [8.32.0] 2026-12-29

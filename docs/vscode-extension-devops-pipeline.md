@@ -21,15 +21,23 @@ For the concepts behind it (major branches, merges, delta deployments), read [Sa
 
 ![DevOps Pipeline view, annotated](assets/images/annotated/vscode-guide/devops-pipeline.png)
 
-- **(1)** is a feature branch, with the number of its Pull Request. When too many target the same branch, they are grouped in a **+N more** box.
+- **(1)** lists the feature branches that target a major branch, one row per open Pull Request. The Pull Request of your current branch comes first, then the ones with a failed job or merge conflicts, then the newest. Click a row to open the Pull Request in the panel, or its colored status to open the CI job: the status pulses while that job runs. The last row opens the Pull Requests that are not listed.
 - **(2)** is a major branch. The badge on its corner counts the Pull Requests open against it. Click it to see its Pull Requests, tickets and deployment actions.
 - **(3)** is the org a major branch deploys to. The dotted line carries the result of the last deployment triggered by a merge: a check mark when it passed. Pipelines started by a schedule or through the API do not change it.
-- **(4)** switches what the diagram shows next to the major branches: nothing more (**Major branches**), the **Feature branches** (where the panel always opens), or the **Dev orgs**, the developer sandboxes and scratch orgs that target them and what each one misses (see [Development orgs list](salesforce-devops-dev-orgs.md)).
+- **(4)** switches what the diagram shows next to the major branches, with the number of branches, Pull Requests and orgs: nothing more (**Major branches**), the **Feature branches** (where the panel always opens), or the **Dev orgs**, the developer sandboxes and scratch orgs that target them and what each one misses (see [Development orgs list](salesforce-devops-dev-orgs.md)).
 - **(5)** opens the pipeline settings menu, **(6)** the package files menu, **(7)** the [Pull Requests explorer](#find-and-open-any-pull-request), and **(8)** reloads branches, Pull Requests and deployments. The last button of the row opens this guide.
-- **(9)** is the legend of the lines and statuses.
+- **(9)** shows or hides the legend of the lines and statuses. The buttons next to it zoom in and out.
 - **(10)** switches between the contribution cards and the list of open Pull Requests.
 
 With the [major branch deployment check](salesforce-devops-setup-major-branch-check.md) enabled (`enableMajorBranchDeploymentCheck: true`), each major branch is also colored with the result of its last nightly check against its org: green when the org can receive its branch, red when it has drifted, blinking while a check runs, dimmed when the check is stale. Click the branch to see the check and open its job.
+
+### Legend
+
+![Legend of the diagram, opened by its button](assets/images/annotated/vscode-guide/pipeline-legend.png)
+
+- **(1)** the kinds of lines: the promotion of a major branch to the next one, the Pull Requests of feature branches, and the deployment of a branch to its org.
+- **(2)** the statuses of the jobs, for the lines and the colored pills. The line of a running job moves.
+- **(3)** the mark of a Pull Request with merge conflicts.
 
 ## Start and publish a User Story
 
@@ -135,7 +143,7 @@ See [Configure overwrite management](salesforce-devops-config-overwrite.md) for 
 
 | What | Where |
 |---|---|
-| Show the major branches only, or the development orgs instead of the feature branches | The **Major branches / Feature branches / Dev orgs** switch in the top left corner of the diagram |
-| Group feature branches after N | `vsCodeSfdxHardis.pipelineFeatureBranchGroupThreshold` (default `3`) |
+| Show the major branches only, or the development orgs instead of the feature branches | The **Major branches / Feature branches / Dev orgs** switch above the diagram |
+| Number of feature branches listed per target branch | `vsCodeSfdxHardis.pipelineFeatureBranchGroupThreshold` (default `5`) |
 | Branches, orgs, deployment options | **Pipeline Settings**, stored in `.sfdx-hardis.yml` |
 | Promotion branches | `enablePromotionBranches`, see [Promotion branches](salesforce-devops-promotion-branches.md) |
