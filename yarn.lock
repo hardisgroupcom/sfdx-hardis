@@ -2014,18 +2014,18 @@
   resolved "https://registry.yarnpkg.com/@slack/types/-/types-3.5.0.tgz#e550b347eaeb40b6697f2a1bdba4e184fc70d142"
   integrity sha512-Lrv9kU0D32U6H786tZv1kEEQNHPmcuztPUM6KsFHKdfVT7mLsUIrLYZ2DPk5DuYRLJfWe93jVoCGWO8EyP6U9Q==
 
-"@slack/types@^3.5.0":
+"@slack/types@^3.6.0":
   version "3.6.0"
   resolved "https://registry.yarnpkg.com/@slack/types/-/types-3.6.0.tgz#4c60cc6db5e70a76c22c9e268da212f256bdb61e"
   integrity sha512-6It3maxpJFEwTyAJV8JN1ndz8egTo/p94+GnMvUB6v1g3oA872TUUDzyHg9u277F2819szodSpmXpNHeOYmwsA==
 
-"@slack/web-api@8.9.0":
-  version "8.9.0"
-  resolved "https://registry.yarnpkg.com/@slack/web-api/-/web-api-8.9.0.tgz#239af0ee04097c56df8e80c3ad70b61267f3f731"
-  integrity sha512-fBShGna1x1U1leMmMyI/OzBTvioqibimavOxiwZeW34UiMKHSVgxduI5XR96Y+kBIlLAf+gfLPfy5X9/W8p6IQ==
+"@slack/web-api@8.10.0":
+  version "8.10.0"
+  resolved "https://registry.yarnpkg.com/@slack/web-api/-/web-api-8.10.0.tgz#ac560420ba784169f870fc284ff95ce393b1ed62"
+  integrity sha512-MuLiYxql02pbyaT60/DQVAklY/TMh9vifprFzTeWkv2gDqoECEzkf1FvWRIDqcPFUU8TyHeQgZyglnxrpBp6QA==
   dependencies:
     "@slack/logger" "^5.0.0"
-    "@slack/types" "^3.5.0"
+    "@slack/types" "^3.6.0"
     "@types/node" ">=20"
     "@types/retry" "0.12.5"
     eventemitter3 "^5.0.1"
