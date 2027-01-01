@@ -5,7 +5,8 @@ import fs from './fsUtils.js';
 import * as path from 'path';
 import * as util from 'util';
 import { XMLBuilder, XMLParser, XMLValidator } from 'fast-xml-parser';
-import { sortCrossPlatform, uxLog } from './index.js';
+import { sortCrossPlatform } from './collectionUtils.js';
+import { uxLog } from './uxLog.js';
 import { getApiVersion } from '../../config/index.js';
 import { t } from './i18n.js';
 

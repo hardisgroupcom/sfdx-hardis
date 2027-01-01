@@ -1,11 +1,11 @@
 /* jscpd:ignore-start */
-import * as azdev from 'azure-devops-node-api';
 import { IWorkItemTrackingApi } from 'azure-devops-node-api/WorkItemTrackingApi.js';
 import { JsonPatchDocument } from 'azure-devops-node-api/interfaces/common/VSSInterfaces.js';
 import { SfError } from '@salesforce/core';
 import { TestManagementProviderRoot, ProviderRef, CarrierTicketRef } from './testManagementProviderRoot.js';
 import { NormalizedTestCase, TestCaseStep, idempotencyKey } from '../utils/testNotebookUtils.js';
 import { getEnvVar } from '../../config/index.js';
+import { loadAzureDevopsApi } from '../gitProvider/utils/azureDevopsApiLoader.js';
 import { t, tEn } from '../utils/i18n.js';
 /* jscpd:ignore-end */
 
@@ -301,8 +301,9 @@ export class AzureDevopsTestProvider extends TestManagementProviderRoot {
       return this.apiFactory();
     }
     if (!this.witApi) {
-      const authHandler = azdev.getHandlerFromToken(this.token || '');
-      this.witApi = await new azdev.WebApi(this.serverUrl || '', authHandler).getWorkItemTrackingApi();
+      const { WebApi, getHandlerFromToken } = loadAzureDevopsApi();
+      const authHandler = getHandlerFromToken(this.token || '');
+      this.witApi = await new WebApi(this.serverUrl || '', authHandler).getWorkItemTrackingApi();
     }
     return this.witApi;
   }

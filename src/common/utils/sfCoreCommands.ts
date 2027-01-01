@@ -14,7 +14,8 @@
  */
 import { AuthInfo, Config, ConfigAggregator, Org, OrgConfigProperties, StateAggregator } from '@salesforce/core';
 import c from 'chalk';
-import { isSfPerformanceEnhanced, uxLog } from './index.js';
+import { isSfPerformanceEnhanced } from './execUtils.js';
+import { uxLog } from './uxLog.js';
 
 const REDACTED_ACCESS_TOKEN = "[REDACTED] Use 'sf org auth show-access-token' to view";
 const REDACTED_PASSWORD = "[REDACTED] Use 'sf org auth show-user-password' to view";

@@ -5,7 +5,7 @@ import { whichSync } from '../utils/whichUtils.js';
 import { SfError } from '@salesforce/core';
 import c from 'chalk';
 import AdmZip from 'adm-zip';
-import { MetadataResolver } from '@salesforce/source-deploy-retrieve';
+import type { MetadataResolver } from '@salesforce/source-deploy-retrieve';
 import fs from '../utils/fsUtils.js';
 import { samePackageId } from '../utils/packageId.js';
 import * as path from 'path';
@@ -30,7 +30,8 @@ import { METADATA_DOC_GLOB_IGNORE_PATTERNS, PACKAGE_DIRECTORY_GLOB_IGNORE_PATTER
 import { prompts } from '../utils/prompts.js';
 import { parsePackageXmlFile } from '../utils/xmlUtils.js';
 import { listMetadataTypes } from './metadataList.js';
-import { chunkArray } from './crudMetadataApi.js';
+import { chunkArray } from '../utils/collectionUtils.js';
+import { loadSdr } from '../utils/onDemandPackages.js';
 import { FileStatusResult } from 'simple-git';
 import { glob, escape as globEscape } from '../utils/globUtils.js';
 import { t } from '../utils/i18n.js';
@@ -448,7 +449,7 @@ Issue tracking: https://github.com/forcedotcom/cli/issues/2426`)
   ): { type: string; name: string; parent: { type: string; name: string } | null } | null {
     try {
       // Ignore .forceignore: a file listed in .forceignore is still a component of the org
-      const component = (resolver ?? new MetadataResolver(undefined, undefined, false)).getComponentsFromPath(path.resolve(filePath))[0];
+      const component = (resolver ?? new (loadSdr().MetadataResolver)(undefined, undefined, false)).getComponentsFromPath(path.resolve(filePath))[0];
       return component
         ? {
           type: component.type.name,

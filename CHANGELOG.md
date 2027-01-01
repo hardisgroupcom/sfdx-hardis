@@ -2,6 +2,8 @@
 
 ## [beta] (main)
 
+- Commands start faster, and the VS Code extension shows them as running about one second sooner.
+
 ## [8.33.1] 2027-01-01
 
 - [hardis:project:dev-org:register](https://sfdx-hardis.cloudity.com/hardis/project/dev-org/register/) asks for the tags of the org, and whether it is the default one of its target branch.

@@ -10,9 +10,9 @@
 // than in each provider: same-host enforcement, download size cap, file name sanitization, and no
 // sub-process is ever spawned on downloaded content.
 import * as path from 'path';
-import sanitizeHtml from 'sanitize-html';
 import fs from '../../utils/fsUtils.js';
 import { proxyFetch } from '../../utils/httpUtils.js';
+import { loadSanitizeHtml } from '../../utils/onDemandPackages.js';
 
 export const TICKET_ATTACHMENT_MAX_BYTES_DEFAULT = 20 * 1024 * 1024; // 20 MB
 /** A comment body longer than this is truncated: a single pasted log must not blow up the payload */
@@ -173,7 +173,7 @@ export function htmlToPlainText(html: string | null | undefined): string {
   for (const tag of HTML_BLOCK_TAGS) {
     marked = marked.replace(new RegExp(`</?${tag}(\\s[^>]*)?/?>`, 'gi'), '\n');
   }
-  const text = sanitizeHtml(marked, { allowedTags: [], allowedAttributes: {}, disallowedTagsMode: 'discard' });
+  const text = loadSanitizeHtml()(marked, { allowedTags: [], allowedAttributes: {}, disallowedTagsMode: 'discard' });
   return normalizeText(decodeHtmlEntities(text));
 }
 

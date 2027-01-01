@@ -1,5 +1,5 @@
 /* jscpd:ignore-start */
-import * as azdev from "azure-devops-node-api";
+import type * as azdev from "azure-devops-node-api";
 import { TicketProviderRoot } from "./ticketProviderRoot.js";
 import c from "chalk";
 import sortArray from '../utils/sortArray.js';
@@ -10,6 +10,7 @@ import { PostCommentOptions, PostCommentResult, buildDeploymentCommentMarkdown, 
 import { extractRegexMatches, git, isGitRepo, uxLog } from "../utils/index.js";
 import { PROVIDER_BATCH_PROFILES, mapInAdaptiveBatchesSettled } from '../utils/adaptiveBatch.js';
 import { AzureDevopsProvider } from "../gitProvider/azureDevops.js";
+import { loadAzureDevopsApi } from "../gitProvider/utils/azureDevopsApiLoader.js";
 import { SfError } from "@salesforce/core";
 import { getConfig, getEnvVar } from "../../config/index.js";
 import { GitCommitRef } from "azure-devops-node-api/interfaces/GitInterfaces.js";
@@ -75,8 +76,9 @@ export class AzureBoardsProvider extends TicketProviderRoot {
       this.isActive = true;
     }
     if (this.isActive) {
-      const authHandler = azdev.getHandlerFromToken(this.token || "");
-      this.azureApi = new azdev.WebApi(this.serverUrl || "", authHandler);
+      const { WebApi, getHandlerFromToken } = loadAzureDevopsApi();
+      const authHandler = getHandlerFromToken(this.token || "");
+      this.azureApi = new WebApi(this.serverUrl || "", authHandler);
     }
   }
 

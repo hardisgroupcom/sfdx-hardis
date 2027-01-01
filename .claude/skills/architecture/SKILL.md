@@ -194,11 +194,20 @@ Communicates with VS Code extension (vscode-sfdx-hardis) for UI interactions, pr
 
 ## Utilities (`src/common/utils/`)
 
-Barrel-exported from `src/common/utils/index.ts`:
+`src/common/utils/index.ts` only re-exports functions, each one lives in the file of its topic. Never add code to it:
 
-- `uxLog()` - logging
-- `execSfdxJson()` - CLI subprocess calls
-- Deploy, git, org, XML utilities
+- `uxLog.ts`, `uxLogHelpers.ts` - logging, tables, elapsed time
+- `execUtils.ts` - `execCommand()`, `execSfdxJson()`
+- `gitCommands.ts` - git client, branches, worktrees, commit and push
+- `packageXmlFilterUtils.ts`, `regexUtils.ts`, `collectionUtils.ts`, `jsonInStringUtils.ts`, `reportGenerationUtils.ts`, `executionContextUtils.ts`, `instanceUrlUtils.ts`, `sslCertificateUtils.ts`
+- Deploy, org and XML utilities have their own files, imported directly
+
+### Startup time
+
+What a module imports counts far more than its size: importing `utils/index.ts` loads about 2,500 modules (1 second), a small file costs 0.3 ms. `test/common/startupImports.test.ts` guards the two rules:
+
+- A module loaded by an init hook (the cache, the WebSocket client) imports the file of the topic (`uxLog.ts`), never `utils/index.ts`.
+- A heavy package is loaded at its first use, through `onDemandPackages.ts` or the loader of its provider (`gitProvider/utils/azureDevopsApiLoader.ts`), with `import type` for its types.
 
 ## AI Prompt Templates
 
