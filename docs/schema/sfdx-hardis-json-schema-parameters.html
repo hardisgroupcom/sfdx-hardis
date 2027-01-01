@@ -14157,6 +14157,49 @@ List here, as git glob patterns relative to the repository root, the files that 
         </div>
     </div>
 </div>
+<div class="accordion" id="accordiongitProvider">
+    <div class="card">
+        <div class="card-header" id="headinggitProvider">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#gitProvider"
+                        aria-expanded="" aria-controls="gitProvider" onclick="setAnchor('#gitProvider')"><span class="property-name">gitProvider</span></button>
+            </h2>
+        </div>
+
+        <div id="gitProvider"
+             class="collapse property-definition-div" aria-labelledby="headinggitProvider"
+             data-parent="#accordiongitProvider">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#gitProvider" onclick="anchorLink('gitProvider')">gitProvider</a></div><h4>Git provider</h4><span class="badge badge-dark value-type">Type: enum (of string)</span> <span class="badge badge-success default-value">Default: "autodetect"</span><br/>
+<span class="description"><p>Git provider of the repository. With autodetect, it is recognized from the origin remote URL: a host that contains the name of the provider (github, gitlab, bitbucket, gitea...), a *.ghe.com host, or an Azure DevOps URL. Set it when the host does not name its product, like a self-hosted server on a company domain. The VS Code extension uses it to connect to the provider. The CLI uses it to recognize the remote, but in CI jobs it still picks the provider from the token variable it finds. Gitea is only supported by the VS Code extension.</p>
+</span><div class="enum-value" id="gitProvider_enum">
+            <h4>Must be one of:</h4>
+            <ul class="list-group"><li class="list-group-item enum-item">"autodetect"</li><li class="list-group-item enum-item">"github"</li><li class="list-group-item enum-item">"gitlab"</li><li class="list-group-item enum-item">"azure"</li><li class="list-group-item enum-item">"bitbucket"</li><li class="list-group-item enum-item">"gitea"</li></ul>
+            </div>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Examples:</div>
+<br/><div id="gitProvider_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;github&quot;</span>
+</pre></div>
+</div><div id="gitProvider_ex2" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;gitlab&quot;</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
 <div class="accordion" id="accordioninitPermissionSets">
     <div class="card">
         <div class="card-header" id="headinginitPermissionSets">
@@ -24947,6 +24990,46 @@ If active, contributors are never offered to initialize their sandbox on New Use
 <br/><div id="serviceNowTicketRegex_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;(INC[0-9]{7})&quot;</span>
 </pre></div>
 </div><div id="serviceNowTicketRegex_ex2" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;((?:INC|CHG|RITM)[0-9]{4,})&quot;</span>
+</pre></div>
+</div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="accordion" id="accordionserviceNowUrl">
+    <div class="card">
+        <div class="card-header" id="headingserviceNowUrl">
+            <h2 class="mb-0">
+                <button class="btn btn-link property-name-button" type="button" data-toggle="collapse" data-target="#serviceNowUrl"
+                        aria-expanded="" aria-controls="serviceNowUrl" onclick="setAnchor('#serviceNowUrl')"><span class="property-name">serviceNowUrl</span></button>
+            </h2>
+        </div>
+
+        <div id="serviceNowUrl"
+             class="collapse property-definition-div" aria-labelledby="headingserviceNowUrl"
+             data-parent="#accordionserviceNowUrl">
+            <div class="card-body pl-5">
+
+    <div class="breadcrumbs">root
+        <svg width="1em" height="1em" viewBox="0 0 16 16" class="bi bi-arrow-right-short" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+            <path
+                fill-rule="evenodd"
+                d="M4 8a.5.5 0 0 1 .5-.5h5.793L8.146 5.354a.5.5 0 1 1 .708-.708l3 3a.5.5 0 0 1 0 .708l-3 3a.5.5 0 0 1-.708-.708L10.293 8.5H4.5A.5.5 0 0 1 4 8z"
+            />
+        </svg>
+    <a href="#serviceNowUrl" onclick="anchorLink('serviceNowUrl')">serviceNowUrl</a></div><h4>ServiceNow URL</h4><span class="badge badge-dark value-type">Type: string</span><br/>
+<span class="description"><p>ServiceNow instance URL, with or without https://. It is enough to find ServiceNow record numbers and link them, even when no credentials are available. Reading, commenting and tagging records also need SERVICENOW<em>USERNAME and SERVICENOW</em>PASSWORD. The SERVICENOW_URL variable overrides it.</p>
+</span>
+        
+
+        
+        
+
+        <br/>
+<div class="badge badge-secondary">Examples:</div>
+<br/><div id="serviceNowUrl_ex1" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;acme.service-now.com&quot;</span>
+</pre></div>
+</div><div id="serviceNowUrl_ex2" class="jumbotron examples"><div class="highlight"><pre><span></span><span class="s2">&quot;https://acme.service-now.com&quot;</span>
 </pre></div>
 </div>
             </div>

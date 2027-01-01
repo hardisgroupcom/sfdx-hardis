@@ -3622,7 +3622,7 @@ export function listMetadataTypes() {
         directoryName: 'SchedulingRules',
         inFolder: false,
         metaFile: false,
-        suffix: 'schedulingRule',
+        suffix: 'SchedulingRule',
         xmlName: 'SchedulingRule',
       },
       {
