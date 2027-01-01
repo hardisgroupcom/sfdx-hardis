@@ -151,6 +151,8 @@ This delay applies to regular version updates only. **Dependabot security update
 
 - [NPM Trusted publishers](https://docs.npmjs.com/trusted-publishers) is configured to accept versions from this specific GitHub action workflow only, and only for staging: it is tokenless, authenticated with a short-lived OIDC token that GitHub issues to that workflow only, so there is no NPM token to store or leak (MFA is also enabled on the NPM account).
 
+- The Docker images are pushed without a stored token either: Docker Hub accepts this repository's release environment only, through an [OIDC connection](https://docs.docker.com/enterprise/security/oidc-connections/), and ghcr.io uses the temporary token of the GitHub workflow.
+
 - The job that authenticates to npm is separate from the job that builds the package, so it runs no code from our dependencies.
 
 ## Architecture

@@ -126,7 +126,9 @@ jobs:
     needs: [package, wait_npm_approval]
     runs-on: ubuntu-latest
     permissions:
-      packages: write
+      contents: read
+      packages: write # ghcr.io
+      id-token: write # Docker Hub OIDC connection
     environment:
       name: release
     strategy:
@@ -145,11 +147,17 @@ jobs:
           persist-credentials: false
       - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
       - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3.12.0
-      # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one)
+      # Docker Hub login (secondary registry: ghcr.io is the primary & recommended one).
+      # No stored token: the OIDC connection of the hardisgroupcom organization on Docker Hub only accepts the jobs of
+      # this repository that run in the release environment. Its ID is not a secret. A new image name must be added to
+      # the resources of the connection: https://docs.docker.com/enterprise/security/oidc-connections/
       - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
         with:
-          username: ${{ secrets.DOCKER_USERNAME }}
-          password: ${{ secrets.DOCKER_PASSWORD }}
+          username: hardisgroupcom
+        env:
+          DOCKERHUB_OIDC_CONNECTIONID: da2e5623-4f4e-4a89-80e1-d3a0f978c742
+          # In seconds. The default of 5 minutes can end before the push: some images take that long to build
+          DOCKERHUB_OIDC_EXPIREIN: 1800
       - uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
         with:
           registry: ghcr.io
