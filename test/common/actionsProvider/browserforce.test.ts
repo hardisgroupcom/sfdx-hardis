@@ -92,7 +92,9 @@ describe('Browserforce variables', () => {
   });
 
   it('reads the variable of the target branch first, then the plain one, and lists what is missing', async () => {
-    const previous = { ...process.env };
+    // The original object is put back: a plain copy is case sensitive on Windows, where PATH is often named Path
+    const previous = process.env;
+    process.env = { ...previous };
     process.env.BF_TEST_SECRET_UAT = 'uat-value';
     process.env.BF_TEST_SECRET = 'default-value';
     delete process.env.BF_TEST_MISSING;
@@ -110,7 +112,9 @@ describe('Browserforce variables', () => {
 
   it('masks only the values of the references that are secrets', async () => {
     const { redactSecrets } = await import('../../../src/common/utils/secretMaskingUtils.js');
-    const previous = { ...process.env };
+    // The original object is put back: a plain copy is case sensitive on Windows, where PATH is often named Path
+    const previous = process.env;
+    process.env = { ...previous };
     process.env.BF_TEST_DENSITY = 'Compactissimo';
     process.env.BF_TEST_PASSWORD = 'Sup3rS3cretValue';
     try {
