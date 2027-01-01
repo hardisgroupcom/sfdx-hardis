@@ -16,6 +16,8 @@ Implement the requested changes, then take them to green pull requests. If a pri
 - **The skill was loaded because the user asked for a change in their own words**: run phases 1 and 2, then stop and report, unless they asked for a commit or a pull request. Say that `/implement` does the rest.
 - **Never merge a pull request**, in any repository.
 
+**The branch, before the first edit of a repository** (`/implement` only): keep the current branch only when it holds this same change. On the default branch, on a merged branch, or on a branch with other work, create a new one from an up-to-date `origin/main`. Exception: sfdx-hardis-training has one pull request at a time, so continue the open one as the `training-update` skill says.
+
 Read `.claude/rules/` for coding conventions, i18n rules, and translation rules before making changes.
 
 > Related agents: this skill mirrors the `implement` subagent (same conventions, on Opus for the core code). It stays inline so it can follow the prior `/design` conversation and orchestrate cheaper helper agents. Two recurring subtasks can be delegated to keep Opus focused on the code:
@@ -76,7 +78,7 @@ Continue iterating until all changes from the design are implemented. Do not sto
 
 ## Phase 2 - Test
 
-Follow `.claude/skills/test/SKILL.md`, for each repository that changed. Fix what fails, and do not go further while a check fails because of the change.
+Follow `.claude/skills/test/SKILL.md` for sfdx-hardis and vscode-sfdx-hardis, and the section "Before opening the Pull Request" of `.claude/skills/training-update/SKILL.md` for the training. Fix what fails, and do not go further while a check fails because of the change.
 
 When the description, flags or examples of a command changed, also run `yarn build:doc --commands <command id>` after `yarn compile`. Never run it without `--commands`: it rewrites every page.
 
@@ -84,12 +86,12 @@ When the description, flags or examples of a command changed, also run `yarn bui
 
 One pull request per repository that changed, in this order: sfdx-hardis, then vscode-sfdx-hardis, then sfdx-hardis-training. For each one:
 
-1. On the default branch, or on a branch whose pull request is already merged, create a new branch from an up-to-date `origin/main`.
+1. Check that the branch is the one chosen before the first edit, never the default branch nor the branch of another change.
 2. Check that the repository's own `CHANGELOG.md` has its entry.
 3. Stage by path the files of this change only, never `git add -A`. Leave unrelated local changes alone and mention them in the final report.
 4. Commit and push. Never use `--no-verify`: if a hook fails, fix its cause. The hooks compile and lint, so give these commands a long timeout. In a new worktree, run `yarn install` and `yarn compile` first: the hooks need both.
 5. Create the pull request with `gh pr create`, passing `--base` and `--head`. If the branch already has an open pull request, update that one instead. The description says what the user gets, how it was tested, and has the sections **VS Code extension impact** and **Training impact**, even when they are "None".
-6. **From a fork** (`origin` is not `hardisgroupcom/...`): create the branch from the up-to-date `main` of the `hardisgroupcom` repository, push it to the fork, and create the pull request with `--repo hardisgroupcom/<repository> --base main --head <fork owner>:<branch>`.
+6. **From a fork** (`origin` is not `hardisgroupcom/...`): create the branch from the up-to-date `main` of the `hardisgroupcom` repository, push it to the fork, and create the pull request with `--repo hardisgroupcom/<repository> --base main --head <fork owner>:<branch>`. Run `gh repo set-default hardisgroupcom/<repository>` once, or the next phases look for the pull request in the fork.
 
 Once they all exist, add the links between them to each description.
 
@@ -97,16 +99,17 @@ Once they all exist, add the links between them to each description.
 
 Run `/code-review` **exactly once per pull request** in an `/implement` call. Never call it again on its own fixes, after the second run of Phase 2, or after a CI fix of Phase 5: it would loop.
 
-1. Launch each review in a **sub-agent** (`Agent` tool, `general-purpose`), so it does not fill the context: ask it to invoke the `code-review` skill with the arguments `high --fix` in the folder of the repository, without committing, pushing, posting, or running a command against an org. Give it the exact test files to run: the whole suite is for Phase 2. It reviews the diff of the branch and applies its fixes to the working tree.
-2. The review works in the folder where the session is when the sub-agent starts, whatever its prompt says. With several pull requests, `cd` into the first repository, launch its sub-agent, then do the same for the next one. Two sub-agents launched in the same message would edit the same repository.
+1. Launch each review in a **sub-agent** (`Agent` tool, `general-purpose`), so it does not fill the context: ask it to invoke the `code-review` skill with the arguments `high --fix` in the folder of the repository, and to report only once the review is finished and its fixes are applied. It must not commit, push, post, or run a command against an org, nor edit a file that had uncommitted changes before the review (give it the list). Give it the exact test files to run: the whole suite is for Phase 2.
+2. The review works in the folder where the session is when the sub-agent starts, whatever its prompt says. With several pull requests, launch them one after the other, each from its own repository: `cd` there, then check with `git rev-parse --show-toplevel` in a **separate** command, as a `cd` outside the working directories of the session is undone.
+   When the session cannot stay in the folder, or for a pull request from a fork, ask for `high <pull request URL>` **without** `--fix`, and apply the findings yourself.
 3. Read what it changed. Revert a fix that is wrong or out of scope, and never keep an edit of a generated file: change its source and generate it again.
 4. If files changed, run Phase 2 again on that repository.
 
 ## Phase 5 - Push the fixes and watch CI
 
-1. If the review changed files, commit them and push. Fetch the branch before pushing: the MegaLinter bot may have pushed on it, see Step 4 of `.claude/agents/pr-fix.md`.
+1. If the review changed files, stage them by path, commit and push. Fetch the branch before pushing: the MegaLinter bot may have pushed on it, see Step 4 of `.claude/agents/pr-fix.md`.
 2. Update the title and the description of the pull request so they cover its full scope, with the REST API as the `changelog` skill describes (`gh pr edit` can fail without changing anything).
-3. Invoke the `pr-watch-fix` skill for each pull request, from the folder of its repository, even when the review changed nothing. It waits for CI, fixes the failures, and stops when the pull request is green or when it needs the user.
+3. Invoke the `pr-watch-fix` skill for each pull request, even when the review changed nothing, with the pull request URL and the folder of its repository as arguments. One at a time: a new call stops the watch of the previous one, so start the next when the first is green or blocked. It waits for CI, fixes the failures, and stops when the pull request is green or when it needs the user.
 
 ## Final report
 

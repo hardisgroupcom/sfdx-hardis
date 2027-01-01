@@ -25,6 +25,8 @@ Re-invoking `/pr-watch-fix` always wins. Use `TaskList` to find Monitors whose d
 
 ### 1. Find the PR
 
+When the arguments name a pull request and a folder, use them: run every command from that folder, and pass both to the subagents. Otherwise:
+
 ```bash
 BRANCH="$(git branch --show-current)"
 PR_JSON="$(gh pr list --head "$BRANCH" --state open --json number,url,headRefOid --limit 1)"
@@ -84,7 +86,7 @@ If the same check has been pending more than **90 minutes** without a state chan
 
 ### 5. Fix the failures (delegate to `pr-fix`)
 
-Spawn the `pr-fix` agent (Opus) via the Agent tool. Pass it the branch, PR number, current HEAD SHA, and the failure list from `pr-watch` (job names, error types, key log lines). `pr-fix` owns the diagnosis, the fix, local validation (`yarn compile` / `yarn lint` / `yarn test:only` / `yarn build:doc --commands <command id>`), and the commit + push (including the MegaLinter `--force-with-lease` reconcile and all the git-safety rules).
+Spawn the `pr-fix` agent (Opus) via the Agent tool. Pass it the branch, PR number, current HEAD SHA, and the failure list from `pr-watch` (job names, error types, key log lines). `pr-fix` owns the diagnosis, the fix, local validation (`yarn compile` / `yarn lint` / `npx mocha "<test files of the change>"` / `yarn build:doc --commands <command id>`), and the commit + push (including the MegaLinter `--force-with-lease` reconcile and all the git-safety rules).
 
 `pr-fix` returns one of:
 

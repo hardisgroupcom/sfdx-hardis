@@ -25,7 +25,7 @@ Verify the implementation by building, linting, and running tests.
    ```bash
    ./bin/dev.js hardis:<category>:<action> [flags] --agent
    ```
-   `--agent` keeps its prompts out of the VS Code of the user. Leave it out when the command does not have it.
+   `--agent` keeps its prompts out of the VS Code of the user, and also skips its confirmations. For a command that deletes, deploys or writes in an org, pass an explicit `--target-org` of a throwaway org. Without one, do not run it and report it as not tested.
 6. **Test the extension**: If vscode-sfdx-hardis was changed, run its checks from its folder as its `test` skill describes: `yarn lint`, `yarn dev`, `yarn compile`, `yarn test`, and `yarn test:ui` when panels, tree views or command launching changed (build order matters).
 7. **Report results**: Summarize what passed and what failed, for each repository.
 
