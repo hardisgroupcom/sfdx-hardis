@@ -57,16 +57,7 @@ export class GitlabProvider extends GitProviderRoot {
     this.serverUrl = process.env.CI_SERVER_URL || "";
     // It's better to have a project token defined in a CI_SFDX_HARDIS_GITLAB_TOKEN variable, to have the rights to act on Pull Requests
     this.token = GitlabProvider.getEnvironmentToken();
-    const gitlabConfig: ConstructorParameters<typeof Gitlab>[0] = {
-      host: this.serverUrl,
-      token: this.token,
-    };
-
-    if (process.env.GITLAB_API_REJECT_UNAUTHORIZED === "false") {
-      gitlabConfig.agent = new HttpsAgent({ rejectUnauthorized: false });
-    }
-
-    this.gitlabApi = new Gitlab(gitlabConfig);
+    this.gitlabApi = GitlabProvider.buildApi(this.serverUrl, this.token);
   }
 
   // Auto-detect GitLab CI variables from token + local git remote URL
@@ -162,26 +153,30 @@ export class GitlabProvider extends GitProviderRoot {
     };
   }
 
-  // glab has no command that prints the token alone: glab auth status --show-token writes it on a
-  // "Token found: <token>" line, among others, and exits with 1 when GitLab refused it. The output
-  // is only read here, never displayed. The variables glab reads first are removed: glab would
-  // otherwise answer with the refused token itself.
+  // glab auth status --show-token writes the token on a "Token found: <token>" line, among others,
+  // and exits with 1 when GitLab refused it. It renews the token of a browser login (2 hours) but
+  // prints the one it had before: glab auth credential-helper then gives the current one. The
+  // output is only read here, never displayed. The variables glab reads first are removed: glab
+  // would otherwise answer with the refused token itself.
   public static async readCliToken(remoteUrl: string): Promise<ProviderCliTokenResult> {
     const source = GitlabProvider.getCliTokenSource();
     const host = cliHostFromServerUrl(GitlabProvider.parseGitlabRepoUrl(remoteUrl)?.serverUrl, remoteUrl);
     if (!host) {
       return { token: null, source, host, reason: "failed" };
     }
-    const result = await runProviderCli("glab", ["auth", "status", "--hostname", host, "--show-token"], {
+    const options = {
       removeEnvVars: ["GITLAB_TOKEN", "GITLAB_ACCESS_TOKEN", "OAUTH_TOKEN", "GITLAB_HOST", "GL_HOST"],
       extraEnv: { NO_PROMPT: "1" },
-    });
+    };
+    const result = await runProviderCli("glab", ["auth", "status", "--hostname", host, "--show-token"], options);
     if (result == null) {
       return { token: null, source, host, reason: "notInstalled" };
     }
     const token = GitlabProvider.parseGlabStatusToken(`${result.stdout}\n${result.stderr}`);
     if (result.status === 0 && token) {
-      return cliTokenFound(token, source, host);
+      // Only the host of the URL is used. A glab older than 1.85 does not have this command
+      const current = await runProviderCli("glab", ["auth", "credential-helper", "--repo", `https://${host}/owner/repo`], options);
+      return cliTokenFound(GitlabProvider.parseGlabCredentialToken(current?.stdout || "") || token, source, host);
     }
     // No token, or a token GitLab refused: logging in again is the fix of both
     const notLoggedIn = token != null || /no token found|not logged in|glab auth login/i.test(result.stderr);
@@ -199,13 +194,25 @@ export class GitlabProvider extends GitProviderRoot {
     return match[1];
   }
 
+  /** The token in the JSON answer of glab auth credential-helper, null for anything else */
+  public static parseGlabCredentialToken(output: string): string | null {
+    try {
+      const answer = JSON.parse(output);
+      return answer?.type === "success" ? answer.token?.token || null : null;
+    } catch {
+      return null;
+    }
+  }
+
   private static getEnvironmentToken(): string {
     const name = GitlabProvider.tokenVariableNames.find((variable) => process.env[variable]);
     return name ? process.env[name] || "" : "";
   }
 
+  // oauthToken sends the token as a Bearer token, which GitLab accepts for every kind of token. The
+  // PRIVATE-TOKEN header of the token option refuses the one of a browser login of glab.
   private static buildApi(serverUrl: string, token: string): InstanceType<typeof Gitlab> {
-    const gitlabConfig: ConstructorParameters<typeof Gitlab>[0] = { host: serverUrl, token };
+    const gitlabConfig: ConstructorParameters<typeof Gitlab>[0] = { host: serverUrl, oauthToken: token };
     if (process.env.GITLAB_API_REJECT_UNAUTHORIZED === "false") {
       gitlabConfig.agent = new HttpsAgent({ rejectUnauthorized: false });
     }
