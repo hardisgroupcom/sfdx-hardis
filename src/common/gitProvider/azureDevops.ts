@@ -4,7 +4,8 @@ import { POOL_DASHBOARD_TITLE } from "../utils/poolDashboardUtils.js";
 import { CiRunCandidate, classifyJobKind, selectCiRuns } from "./utils/jobKindUtils.js";
 import { Build, BuildQueryOrder, BuildReason, BuildResult, BuildStatus, TaskResult } from "azure-devops-node-api/interfaces/BuildInterfaces.js";
 import { toAzureDevopsWording } from "./utils/utilsAzureDevopsWording.js";
-import * as azdev from "azure-devops-node-api";
+import type * as azdev from "azure-devops-node-api";
+import { loadAzureDevopsApi } from "./utils/azureDevopsApiLoader.js";
 import c from "chalk";
 import fs from '../utils/fsUtils.js';
 import { getCurrentGitBranch, getGitRepoUrl, git, isGitRepo, uxLog } from "../utils/index.js";
@@ -58,15 +59,17 @@ export class AzureDevopsProvider extends GitProviderRoot {
       this.otherRepository = { remoteUrl: repository.remoteUrl, teamProject: parsed.teamProject, repositoryName: parsed.repositoryId };
       this.serverUrl = parsed.collectionUri;
       this.token = repository.token;
-      this.azureApi = new azdev.WebApi(this.serverUrl, azdev.getHandlerFromToken(this.token));
+      const { WebApi, getHandlerFromToken } = loadAzureDevopsApi();
+      this.azureApi = new WebApi(this.serverUrl, getHandlerFromToken(this.token));
       return;
     }
     // Azure server url must be provided in SYSTEM_COLLECTIONURI. ex: https:/dev.azure.com/mycompany
     this.serverUrl = process.env.SYSTEM_COLLECTIONURI || "";
     // A Personal Access Token, the token of a pipeline, or a Microsoft Entra ID token of the Azure CLI
     this.token = AzureDevopsProvider.getEnvironmentToken();
-    const authHandler = azdev.getHandlerFromToken(this.token);
-    this.azureApi = new azdev.WebApi(this.serverUrl, authHandler);
+    const { WebApi, getHandlerFromToken } = loadAzureDevopsApi();
+    const authHandler = getHandlerFromToken(this.token);
+    this.azureApi = new WebApi(this.serverUrl, authHandler);
   }
 
   // Auto-detect Azure DevOps CI variables from token + local git remote URL (non-interactive)

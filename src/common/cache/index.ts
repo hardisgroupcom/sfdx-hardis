@@ -2,7 +2,7 @@ import c from 'chalk';
 import fs from '../utils/fsUtils.js';
 import * as os from 'os';
 import * as path from 'path';
-import { uxLog } from '../utils/index.js';
+import { uxLog } from '../utils/uxLog.js';
 import { t } from '../utils/i18n.js';
 
 const cacheFileName = path.join(os.homedir(), '.sfdx', '.sfdx-hardis-cache.json');

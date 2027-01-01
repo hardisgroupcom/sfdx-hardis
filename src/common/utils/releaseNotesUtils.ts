@@ -36,7 +36,7 @@ import { PromptTemplate } from "../aiProvider/promptTemplates.js";
 import { NotifProvider } from "../notifProvider/index.js";
 import { NotifSeverity } from "../notifProvider/types.js";
 import { loadExcelJs } from "./excelJsLoader.js";
-import { MetadataResolver, RegistryAccess, VirtualTreeContainer } from "@salesforce/source-deploy-retrieve";
+import { loadSdr } from "./onDemandPackages.js";
 import { applyWorksheetFormatting } from "./filesUtils.js";
 import { getNotificationButtons } from "./notifUtils.js";
 import { prompts } from "./prompts.js";
@@ -1211,6 +1211,7 @@ async function mapCommitsToPullRequests(
 function resolveFilesToMetadataMembers(files: string[]): Map<string, string[]> {
   const fileToMembers = new Map<string, string[]>();
   const normalizedFiles = files.map((file) => path.normalize(file));
+  const { MetadataResolver, RegistryAccess, VirtualTreeContainer } = loadSdr();
   const tree = VirtualTreeContainer.fromFilePaths(normalizedFiles);
   const resolver = new MetadataResolver(new RegistryAccess(), tree, false);
   for (let i = 0; i < files.length; i++) {

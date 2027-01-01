@@ -1,10 +1,7 @@
 import c from "chalk";
-import checkbox from "@inquirer/checkbox";
-import input from "@inquirer/input";
-import number from "@inquirer/number";
-import select from "@inquirer/select";
 import { SfError } from "@salesforce/core";
-import { isCI, uxLog } from "./index.js";
+import { isCI } from "./envUtils.js";
+import { uxLog } from "./uxLog.js";
 import { WebSocketClient } from "../websocketClient.js";
 import { t } from './i18n.js';
 
@@ -211,11 +208,25 @@ export interface TerminalPromptFunctions {
   number: (config: any) => Promise<any>;
 }
 
-let terminalPromptFunctions: TerminalPromptFunctions = { select, checkbox, input, number };
+let terminalPromptFunctions: TerminalPromptFunctions | null = null;
+
+// Loaded at the first question asked in the terminal: with the VS Code extension, there is none
+async function getTerminalPromptFunctions(): Promise<TerminalPromptFunctions> {
+  if (!terminalPromptFunctions) {
+    const [{ default: select }, { default: checkbox }, { default: input }, { default: number }] = await Promise.all([
+      import("@inquirer/select"),
+      import("@inquirer/checkbox"),
+      import("@inquirer/input"),
+      import("@inquirer/number"),
+    ]);
+    terminalPromptFunctions = { select, checkbox, input, number };
+  }
+  return terminalPromptFunctions;
+}
 
 /** Replaces the terminal prompt implementations (unit tests only). Pass null to restore the defaults. */
 export function setTerminalPromptFunctionsForTests(functions: TerminalPromptFunctions | null): void {
-  terminalPromptFunctions = functions || { select, checkbox, input, number };
+  terminalPromptFunctions = functions;
 }
 
 // Builds the @inquirer configuration of a question and asks it in the terminal
@@ -228,8 +239,9 @@ export async function askTerminalQuestion(question: PromptsQuestion): Promise<an
     description: choice.description,
   }));
   const pageSize = question.optionsPerPage || 9999;
+  const terminalFunctions = await getTerminalPromptFunctions();
   if (question.type === "select") {
-    return terminalPromptFunctions.select({
+    return terminalFunctions.select({
       message: question.message,
       choices: choices,
       default: resolveDefaultChoiceValue(defaultValue, choices),
@@ -238,7 +250,7 @@ export async function askTerminalQuestion(question: PromptsQuestion): Promise<an
   }
   if (question.type === "multiselect") {
     const defaultValues = Array.isArray(defaultValue) ? defaultValue : [];
-    return terminalPromptFunctions.checkbox({
+    return terminalFunctions.checkbox({
       message: question.message,
       choices: choices.map((choice) => ({ ...choice, checked: defaultValues.includes(choice.value) })),
       pageSize: pageSize,
@@ -246,13 +258,13 @@ export async function askTerminalQuestion(question: PromptsQuestion): Promise<an
     });
   }
   if (question.type === "number") {
-    return terminalPromptFunctions.number({
+    return terminalFunctions.number({
       message: question.message,
       default: typeof defaultValue === "number" ? defaultValue : undefined,
       validate: validate,
     });
   }
-  return terminalPromptFunctions.input({
+  return terminalFunctions.input({
     message: question.message,
     // A secret is never shown in the terminal: not while it is typed, not once it is given, and
     // not as a default value, which inquirer prints next to the question as it is

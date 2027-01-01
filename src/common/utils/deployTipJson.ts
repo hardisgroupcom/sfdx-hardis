@@ -5,7 +5,7 @@ import { addTipsToFailedTests, buildTipFromMatch, findTipsForMessage, formatMatc
 import { stripAnsi, uxLog } from "./index.js";
 import { AiProvider, AiResponse } from "../aiProvider/index.js";
 import { updatePullRequestResult } from "./deployTips.js";
-import { shortenLogLines } from "./deployUtils.js";
+import { shortenLogLines } from "./jsonInStringUtils.js";
 import { buildDeployResultSummaryLines, isFullDeployJsonLogRequested } from "./deployResultSummary.js";
 import { t } from './i18n.js';
 import { formatDeploymentActionHint, getSolveDeploymentErrorPromptVariables } from "./deployTipActions.js";

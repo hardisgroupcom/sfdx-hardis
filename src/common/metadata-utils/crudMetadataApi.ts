@@ -9,6 +9,7 @@ import {
 import { XMLBuilder, XMLParser } from 'fast-xml-parser';
 import c from 'chalk';
 import fs from '../utils/fsUtils.js';
+import { chunkArray } from '../utils/collectionUtils.js';
 import * as path from 'path';
 import { createTempDir, uxLog } from '../utils/index.js';
 import { t } from '../utils/i18n.js';
@@ -78,17 +79,6 @@ export function resolveEffectiveChunkSize(typeName: string, override?: number | 
     return ceiling;
   }
   return Math.min(override, ceiling);
-}
-
-export function chunkArray<T>(input: T[], size: number): T[][] {
-  if (size < 1) {
-    throw new SfError(t('crudChunkSizeMustBePositive', { value: String(size) }));
-  }
-  const chunks: T[][] = [];
-  for (let i = 0; i < input.length; i += size) {
-    chunks.push(input.slice(i, i + size));
-  }
-  return chunks;
 }
 
 export function groupByType<T>(items: T[], typeOf: (item: T) => string): Record<string, T[]> {

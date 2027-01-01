@@ -4,7 +4,6 @@ import {
   determineMaxChunkSize,
   validateChunkSizeOverride,
   resolveEffectiveChunkSize,
-  chunkArray,
   groupByType,
   splitMetadataEntries,
   isOutcomeFailed,
@@ -16,6 +15,7 @@ import {
   DEFAULT_MAX_CHUNK_SIZE,
   SPECIAL_MAX_CHUNK_SIZE,
 } from '../../../src/common/metadata-utils/crudMetadataApi.js';
+import { chunkArray } from '../../../src/common/utils/collectionUtils.js';
 
 // Minimal RegistryAccess stub: maps a type name to its registry adapter strategy.
 function fakeRegistry(adapterByType: Record<string, string | undefined>): any {

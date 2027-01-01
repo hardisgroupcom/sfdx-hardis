@@ -7,7 +7,7 @@
 import { SfError } from '@salesforce/core';
 import { spawnSync } from 'child_process';
 import * as path from 'path';
-import { MetadataResolver, RegistryAccess, VirtualTreeContainer } from '@salesforce/source-deploy-retrieve';
+import { loadSdr } from './onDemandPackages.js';
 import fs from './fsUtils.js';
 import { createTempDir, getGitRepoRoot, git } from './index.js';
 import { callSfdxGitDelta } from './gitUtils.js';
@@ -536,6 +536,7 @@ export function resolveFilesToMetadataKeys(files: string[]): Map<string, string[
   if (normalized.length === 0) {
     return result;
   }
+  const { MetadataResolver, RegistryAccess, VirtualTreeContainer } = loadSdr();
   const tree = VirtualTreeContainer.fromFilePaths(normalized);
   const resolver = new MetadataResolver(new RegistryAccess(), tree, false);
   for (let index = 0; index < files.length; index++) {

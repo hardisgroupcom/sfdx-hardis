@@ -1,5 +1,5 @@
-import sanitizeHtml from "sanitize-html";
 import { marked } from "marked";
+import { loadSanitizeHtml } from "../../utils/onDemandPackages.js";
 
 /**
  * Convert CommonMark / GitHub-flavored Markdown to sanitized HTML.
@@ -15,6 +15,7 @@ export async function convertMarkdownToHtml(input: string): Promise<string> {
     return input;
   }
   const html = await marked.parse(input, { gfm: true, breaks: false });
+  const sanitizeHtml = loadSanitizeHtml();
   return sanitizeHtml(html, {
     // Defaults plus the tags emitted by marked with GFM (images, task lists, details)
     allowedTags: sanitizeHtml.defaults.allowedTags.concat(["img", "del", "input", "details", "summary", "h1", "h2"]),
