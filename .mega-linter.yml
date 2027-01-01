@@ -66,8 +66,10 @@ SHOW_ELAPSED_TIME: true
 FILEIO_REPORTER: false
 FLAVOR_SUGGESTIONS: false
 SPELL_LYCHEE_ARGUMENTS:
+  # --accept replaces the default list of lychee: without 200..=299, valid links are errors,
+  # and each GitHub one is checked again with the API, until its rate limit is reached
   - --accept
-  - "429"
+  - "100..=103,200..=299,429"
 SPELL_LYCHEE_UNSECURED_ENV_VARIABLES:
   - GITHUB_TOKEN
 SPELL_FILTER_REGEX_EXCLUDE: "Dockerfile(-.+)?"
