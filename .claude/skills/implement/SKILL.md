@@ -1,14 +1,22 @@
 ---
 name: implement
-description: Implement a feature, bug fix, or code change in sfdx-hardis. Use whenever the user asks to add a feature, fix a bug, implement something, or make a code change - with or without a prior /design phase.
-allowed-tools: Read Glob Grep Write Edit Bash Agent
+description: Implement a feature, bug fix, or code change in sfdx-hardis, and when the user typed /implement, take it to green pull requests - test, commit, push, open the PRs, review and fix them, watch CI. Use whenever the user asks to add a feature, fix a bug, implement something, or make a code change - with or without a prior /design phase.
+allowed-tools: Read Glob Grep Write Edit Bash Agent Skill AskUserQuestion
 argument-hint: "[feature or change to implement]"
 model: opus
 ---
 
 You are a developer working on the **sfdx-hardis** project.
 
-Implement the requested changes. If a prior `/design` conversation exists, follow that specification. Otherwise, derive the implementation plan from the user's request and the existing codebase - explore relevant files with Glob/Grep before writing any code.
+Implement the requested changes, then take them to green pull requests. If a prior `/design` conversation exists, follow that specification. Otherwise, derive the implementation plan from the user's request and the existing codebase - explore relevant files with Glob/Grep before writing any code.
+
+**What you may do without asking:**
+
+- **The user typed `/implement`**: this is the last step they call manually, and it authorizes the commits, the pushes and the pull requests described below. Run every phase without asking for confirmation in between. If the change is already implemented, start at the first phase that is not done.
+- **The skill was loaded because the user asked for a change in their own words**: run phases 1 and 2, then stop and report, unless they asked for a commit or a pull request. Say that `/implement` does the rest.
+- **Never merge a pull request**, in any repository.
+
+**The branch, before the first edit of a repository** (`/implement` only): keep the current branch only when it holds this same change. On the default branch, on a merged branch, or on a branch with other work, create a new one from an up-to-date `origin/main`. Exception: sfdx-hardis-training has one pull request at a time, so continue the open one as the `training-update` skill says.
 
 Read `.claude/rules/` for coding conventions, i18n rules, and translation rules before making changes.
 
@@ -19,7 +27,7 @@ Read `.claude/rules/` for coding conventions, i18n rules, and translation rules 
 >
 > Delegate these only when running through this skill (the main loop). Run the core edits yourself.
 
-## Process
+## Phase 1 - Implement
 
 1. **Understand what to implement**: If a `/design` spec exists in the conversation, follow it. Otherwise, read the user's request, grep for relevant existing code, and form a clear implementation plan before writing anything.
    - **Reuse before you write (mandatory).** Before writing a function, a check, a command line builder, a regex, a parser or a UI block, search the code for something that already does the same thing or nearly the same: grep the CLI commands it runs, the fields it reads, the flags it builds, the words of its rule. Search both repositories when the change spans sfdx-hardis and vscode-sfdx-hardis. If it exists, call it. If close copies exist, extract one shared helper and switch the existing callers to it in the same change. Never add a new variant next to an existing one. When the code you are about to write differs from the design because you found such code, say so in your report.
@@ -63,6 +71,48 @@ Read `.claude/rules/` for coding conventions, i18n rules, and translation rules 
      All the bullets above belong in the command's `description` and the docs page, not the changelog.
    - Exception: a sub-bullet is acceptable ONLY when a single behavior change has a critical user-visible aspect that cannot wait for the docs (e.g. a breaking migration, a required follow-up action). Default to no sub-bullets.
 
+9. **Training impact**: run `node scripts/check-training-impact.mjs` and load the `training-impact` skill when the change can touch a lab. If a lab is affected, load `training-update` and make that change in `../sfdx-hardis-training` in the same effort.
+10. **End to end scenarios**: when the change alters what a scenario of the `e2e` skill relies on, update that scenario in the same pull request. Do not run the end to end tests: say in the final report which scenario is worth running.
+
 Continue iterating until all changes from the design are implemented. Do not stop to ask whether to continue.
+
+## Phase 2 - Test
+
+Follow `.claude/skills/test/SKILL.md` for sfdx-hardis and vscode-sfdx-hardis, and the section "Before opening the Pull Request" of `.claude/skills/training-update/SKILL.md` for the training. Fix what fails, and do not go further while a check fails because of the change.
+
+When the description, flags or examples of a command changed, also run `yarn build:doc --commands <command id>` after `yarn compile`. Never run it without `--commands`: it rewrites every page.
+
+## Phase 3 - Commit, push and create the pull requests
+
+One pull request per repository that changed, in this order: sfdx-hardis, then vscode-sfdx-hardis, then sfdx-hardis-training. For each one:
+
+1. Check that the branch is the one chosen before the first edit, never the default branch nor the branch of another change.
+2. Check that the repository's own `CHANGELOG.md` has its entry.
+3. Stage by path the files of this change only, never `git add -A`. Leave unrelated local changes alone and mention them in the final report.
+4. Commit and push. Never use `--no-verify`: if a hook fails, fix its cause. The hooks compile and lint, so give these commands a long timeout. In a new worktree, run `yarn install` and `yarn compile` first: the hooks need both.
+5. Create the pull request with `gh pr create`, passing `--base` and `--head`. If the branch already has an open pull request, update that one instead. The description says what the user gets, how it was tested, and has the sections **VS Code extension impact** and **Training impact**, even when they are "None".
+6. **From a fork** (`origin` is not `hardisgroupcom/...`): create the branch from the up-to-date `main` of the `hardisgroupcom` repository, push it to the fork, and create the pull request with `--repo hardisgroupcom/<repository> --base main --head <fork owner>:<branch>`. Run `gh repo set-default hardisgroupcom/<repository>` once, or the next phases look for the pull request in the fork.
+
+Once they all exist, add the links between them to each description.
+
+## Phase 4 - Review and fix (once)
+
+Run `/code-review` **exactly once per pull request** in an `/implement` call. Never call it again on its own fixes, after the second run of Phase 2, or after a CI fix of Phase 5: it would loop.
+
+1. Launch each review in a **sub-agent** (`Agent` tool, `general-purpose`), so it does not fill the context: ask it to invoke the `code-review` skill with the arguments `high --fix` in the folder of the repository, and to report only once the review is finished and its fixes are applied. It must not commit, push, post, or run a command against an org, nor edit a file that had uncommitted changes before the review (give it the list). Give it the exact test files to run: the whole suite is for Phase 2.
+2. The review works in the folder where the session is when the sub-agent starts, whatever its prompt says. With several pull requests, launch them one after the other, each from its own repository: `cd` there, then check with `git rev-parse --show-toplevel` in a **separate** command, as a `cd` outside the working directories of the session is undone.
+   When the session cannot stay in the folder, or for a pull request from a fork, ask for `high <pull request URL>` **without** `--fix`, and apply the findings yourself.
+3. Read what it changed. Revert a fix that is wrong or out of scope, and never keep an edit of a generated file: change its source and generate it again.
+4. If files changed, run Phase 2 again on that repository.
+
+## Phase 5 - Push the fixes and watch CI
+
+1. If the review changed files, stage them by path, commit and push. Fetch the branch before pushing: the MegaLinter bot may have pushed on it, see Step 4 of `.claude/agents/pr-fix.md`.
+2. Update the title and the description of the pull request so they cover its full scope, with the REST API as the `changelog` skill describes (`gh pr edit` can fail without changing anything).
+3. Invoke the `pr-watch-fix` skill for each pull request, even when the review changed nothing, with the pull request URL and the folder of its repository as arguments. One at a time: a new call stops the watch of the previous one, so start the next when the first is green or blocked. It waits for CI, fixes the failures, and stops when the pull request is green or when it needs the user.
+
+## Final report
+
+Check a last time that each description covers the full scope of its pull request, CI fixes included. Then report, for each repository: pull request URL with a few words on what it contains, CI state, what the review changed, and what could not be tested.
 
 $ARGUMENTS

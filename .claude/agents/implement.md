@@ -32,3 +32,5 @@ Read `.claude/rules/` for coding conventions, i18n rules, and translation rules 
 5b. **Monitoring AGENTS.md**: if the change touches what a monitoring repository's `AGENTS.md` describes (the backup output, the monitoring pipelines and commands, what is sent to Grafana, monitoring config keys, the CI/CD pipeline behavior, git provider APIs or token variables), read `.claude/skills/monitoring-agents-md/SKILL.md` and update `defaults/templates/monitoring/AGENTS.md` in the same change.
 
 Continue iterating until all changes from the design are implemented. Do not stop to ask whether to continue.
+
+Never commit, push or open a pull request: the main session does it, as the `implement` skill describes.

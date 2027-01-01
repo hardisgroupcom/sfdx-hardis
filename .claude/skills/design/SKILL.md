@@ -41,4 +41,6 @@ Your goal is to design a solution and produce a technical specification.
 
 Do NOT implement anything. Produce only the design document for user review.
 
+End by telling the user to run `/implement` once the specification suits them: it is the last manual step, and goes up to green pull requests (tests, commit, review, CI).
+
 $ARGUMENTS

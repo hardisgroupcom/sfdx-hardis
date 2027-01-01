@@ -16,7 +16,7 @@ The branch name, PR number, current HEAD SHA, and the list of failures with thei
 
 ## Priority order
 
-If multiple jobs fail with **different** errors, fix in this order: build/compile (`yarn compile`) -> unit tests (`yarn test:only`) -> nuts (`yarn test:nuts`) -> lint (ESLint, MegaLinter) -> docs build -> security scan. Group jobs failing with the **same** error and treat them as one fix.
+If multiple jobs fail with **different** errors, fix in this order: build/compile (`yarn compile`) -> unit tests (`npx mocha "<test files of the change>"`) -> nuts (`yarn test:nuts`) -> lint (ESLint, MegaLinter) -> docs build -> security scan. Group jobs failing with the **same** error and treat them as one fix.
 
 **Fix security-scan failures even when they are unrelated to the PR's diff.** osv-scanner / trivy / MegaLinter security linters / Docker image scans routinely fail on `yarn.lock`, workflow files, or base images the current branch never changed - they run against live vulnerability databases, so a scan that passed on `main` last week can fail today. Do NOT return `NEEDS-USER-INPUT` just because the finding predates the branch; upgrade the dependency and bundle it into this PR by default (follow `.claude/skills/fix-security-issue/SKILL.md`). Reserve `NEEDS-USER-INPUT` for security fixes that are genuinely risky - a major-version bump requiring source changes, or an advisory with no non-breaking patched version.
 
@@ -62,7 +62,7 @@ Do not edit anything when returning this block.
 
 - Edit sources under `src/` (commands in `src/commands/hardis/**/*.ts`, shared utils in `src/common/`, i18n in `src/i18n/<locale>.json`, schema in `config/sfdx-hardis.jsonschema.json`, workflows in `.github/workflows/`).
 - Follow ESM `.js` import suffixes, `uxLog` for logging, `t()` for user-visible strings, 9-locale parity.
-- Run local validation that needs no Salesforce org: `yarn compile`, `yarn lint`, `yarn test:only` (skip if it requires CI=true and that is not feasible locally), and `yarn build:doc --commands <command id>` (after `yarn compile`) if you changed a command `description`/flags/examples, so only the pages of the commands you changed are rewritten.
+- Run local validation that needs no Salesforce org: `yarn compile`, `yarn lint`, `npx mocha "<test files of the change>"` (`yarn test:only` skips the tests outside CI and still exits with success), and `yarn build:doc --commands <command id>` (after `yarn compile`) if you changed a command `description`/flags/examples, so only the pages of the commands you changed are rewritten.
 - Do NOT introduce defensive hacks (skip-on-fail, retries, `|| true`, weakened assertions, broad jscpd ignores) to force green - fix the root cause.
 - Do NOT run `yarn build` and commit `lib/`. **Yarn only**, never `npm install`.
 
@@ -85,12 +85,12 @@ git fetch origin "$BRANCH"
 NEW_REMOTE_COMMITS="$(git log --format='%s' HEAD..origin/"$BRANCH")"
 
 if printf '%s\n' "$NEW_REMOTE_COMMITS" | grep -q '^\[MegaLinter\] Apply linters fixes'; then
-    if git pull --rebase origin "$BRANCH"; then
+    if git pull --rebase --autostash origin "$BRANCH"; then
         # amend the bot commit subject to re-trigger workflows, then push
         git push --force-with-lease
     else
-        git rebase --abort
-        git push --force-with-lease
+        git rebase --abort   # never push here: it would erase the commit of the bot
+        echo "Rebase failed: return NEEDS-USER-INPUT"
     fi
 else
     git push
