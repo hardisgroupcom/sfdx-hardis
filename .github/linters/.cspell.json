@@ -250,6 +250,7 @@
     "callouts",
     "CANARYID",
     "canmodify",
+    "EXPIREIN",
     "failonwarning",
     "Cantarell",
     "CARRENET",
