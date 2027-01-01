@@ -2965,6 +2965,11 @@
           "pills": []
         },
         {
+          "image": "assets/images/commands/project/dev-org/register-2.webp",
+          "caption": "Choose whether the org is the default one of its target branch",
+          "pills": []
+        },
+        {
           "image": "assets/images/commands/project/dev-org/register.webp",
           "caption": "The sandbox victordev registered in the development orgs list for the integration branch",
           "pills": []

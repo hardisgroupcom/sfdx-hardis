@@ -10,7 +10,7 @@ While you work in your developer sandbox, your teammates merge their User Storie
 
 A **backpromote** deploys into your sandbox what the team merged since your last backpromote: the metadata, the deletions, and the deployment actions of their Pull Requests.
 
-![Backpromote panel](assets/images/backpromote.png)
+![A backpromote from start to end: the sandbox that misses Pull Requests, what they bring, the deployment and its result](assets/images/backpromote.gif)
 
 ## When to backpromote
 
@@ -50,6 +50,8 @@ The plan is computed once both are chosen. The panel shows each step as it happe
 ![The plan being computed](assets/images/backpromote-loading.png)
 
 The merged Pull Requests are listed newest first:
+
+![Backpromote panel](assets/images/backpromote.png)
 
 - **Backpromoted on (date)**: your sandbox already received it.
 - **Before the last backpromote**: older, already covered.

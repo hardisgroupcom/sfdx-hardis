@@ -21,7 +21,7 @@ For the concepts behind it (major branches, merges, delta deployments), read [Sa
 
 ![DevOps Pipeline view, annotated](assets/images/annotated/vscode-guide/devops-pipeline.png)
 
-- **(1)** lists the open Pull Requests that target a major branch, one row each. The Pull Request of your current branch comes first, then the ones with a failed job or merge conflicts, then the newest. Click a row to open the Pull Request in the panel, or its colored status to open the CI job: the status pulses while that job runs. The last row opens the Pull Requests that are not listed.
+- **(1)** lists the open Pull Requests that target a major branch, one row each. The Pull Request of your current branch comes first, then the ones with a failed job or merge conflicts, then the newest. The picture at the end of a row is the one of its author on your git provider, or the author's initials when there is no picture. Click a row to open the Pull Request in the panel, or its colored status to open the CI job: the status pulses while that job runs. The last row opens the Pull Requests that are not listed.
 - **(2)** is a major branch. The badge on its corner counts the Pull Requests open against it. Click it to see its Pull Requests, tickets and deployment actions.
 - **(3)** is the org a major branch deploys to. The dotted line carries the result of the last deployment triggered by a merge: a check mark when it passed. Pipelines started by a schedule or through the API do not change it.
 - **(4)** switches what the diagram shows next to the major branches, with the number of branches, Pull Requests and orgs: nothing more (**Major branches**), the open **Pull Requests** (where the panel always opens, named **Merge Requests** on GitLab), or the **Dev orgs**, the developer sandboxes and scratch orgs that target them and what each one misses (see [Development orgs list](salesforce-devops-dev-orgs.md)).
@@ -124,7 +124,7 @@ The gear menu gathers the settings of the project:
 - **(3)** **Configure Org Initialization** opens the [steps that set up every new scratch org or sandbox](salesforce-devops-org-initialization.md), and the scratch org definition.
 - **(4)** **Configure Replacement Rules** opens the [Replacement Rules panel](salesforce-devops-config-replacement-rules.md), where the values, secrets and XML removals applied to the metadata before each deployment are edited.
 - **(5)** **Generate DORA Metrics** opens the [DORA metrics](hardis/doc/salesforce-devops-dora-report.md) of the pipeline: deployment frequency, lead time, failure rate and recovery time of each major org, read from the deployment jobs and the Pull Requests of the git provider.
-- **(6)** **Register a development org** registers a sandbox or a scratch org in the [development orgs list](salesforce-devops-dev-orgs.md), or changes its target branch, owner and users.
+- **(6)** **Register a development org** registers a sandbox or a scratch org in the [development orgs list](salesforce-devops-dev-orgs.md), with its owner, its users, its tags, and whether it is the default org of its target branch.
 
 ## Edit the package files
 

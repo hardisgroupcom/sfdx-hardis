@@ -8,28 +8,28 @@
     "out": "92dd62a15517f603"
   },
   "vscode-guide/devops-pipeline.png": {
-    "spec": "0c6115a06a56b06f",
-    "out": "5c00c49d80958525"
+    "spec": "7730f048ae511fe7",
+    "out": "516cd4000ba4fc45"
   },
   "vscode-guide/pipeline-settings-menu.png": {
-    "spec": "0f304d1dea0613b8",
-    "out": "666624889aaf1656"
+    "spec": "71e891dd0b4ac91a",
+    "out": "72ff100ba5de4d55"
   },
   "vscode-guide/pipeline-packages-menu.png": {
-    "spec": "1d0339ba9a088058",
-    "out": "d6e628d5a6e4cdd6"
+    "spec": "81dc0b06891226bc",
+    "out": "cd620f845d6c8bd7"
   },
   "vscode-guide/pipeline-workflow-cards.png": {
     "spec": "feaaaffb9e15ea8b",
     "out": "a92c2206d5692a41"
   },
   "vscode-guide/pipeline-pr-actions-list.png": {
-    "spec": "fb97b1f0de601368",
-    "out": "87946cdf523238cb"
+    "spec": "63dd48809cf551aa",
+    "out": "4d000bc0b4b059cc"
   },
   "vscode-guide/pipeline-branch-modal-actions.png": {
-    "spec": "dc42bb19caacc4d2",
-    "out": "f9d129854acdd30b"
+    "spec": "af30f3f53b4eb3a8",
+    "out": "272cbe9f003c82b4"
   },
   "vscode-guide/org-monitoring.png": {
     "spec": "6a78e31354b0e958",
@@ -124,8 +124,8 @@
     "out": "3690d1a8a48478f8"
   },
   "vscode-guide/pipeline-pr-view-validation.png": {
-    "spec": "4b1a6a3e6f925934",
-    "out": "aee6881ecdd4377f"
+    "spec": "325eb29fde71f89c",
+    "out": "d1f8dfb7551c3f4e"
   },
   "vscode-guide/pipeline-settings-ref-global-deployment.png": {
     "spec": "85694643864ebc99",
@@ -192,8 +192,8 @@
     "out": "c4f323a4a04ccddc"
   },
   "vscode-guide/pipeline-pr-view-search.png": {
-    "spec": "5dcea5198ba89f6e",
-    "out": "df4a52d8b3633077"
+    "spec": "a7d624787a104cbc",
+    "out": "93501f670b0741df"
   },
   "vscode-guide/pipeline-settings-ref-global-versioning.png": {
     "spec": "5b062665c18c45bf",
@@ -224,7 +224,7 @@
     "out": "3a17089d9a465be7"
   },
   "vscode-guide/pipeline-legend.png": {
-    "spec": "98b3463493e6c331",
-    "out": "d73fead98634cd66"
+    "spec": "2a7b4dd02466d2ce",
+    "out": "13e816f50e4400d4"
   }
 }

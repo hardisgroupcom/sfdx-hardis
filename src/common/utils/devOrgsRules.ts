@@ -339,6 +339,29 @@ export function findDefaultDevOrg(state: Pick<DevOrgsState, 'orgs'>, targetBranc
   return found;
 }
 
+export interface DevOrgRegistrationProposal {
+  tags: string[];
+  // The org is already the default one of the target branch
+  isDefault: boolean;
+  // Name of the default org of the target branch, when it is another org
+  otherDefault: string | null;
+}
+
+/**
+ * What a registration proposes when it asks for the tags and the default org: the current ones of
+ * the org. A refreshed sandbox starts with those of its entry before the refresh.
+ */
+export function proposeDevOrgTagsAndDefault(state: DevOrgsState | null, org: DevOrgIdentity, targetBranch: string): DevOrgRegistrationProposal {
+  const previous = state ? (findDevOrg(state, org.orgId) || findRefreshedSandbox(state, org))?.data : null;
+  const currentDefault = state ? findDefaultDevOrg(state, targetBranch)?.data : null;
+  const isDefault = !!currentDefault && currentDefault.orgId === previous?.orgId;
+  return {
+    tags: previous?.tags || [],
+    isDefault,
+    otherDefault: isDefault ? null : currentDefault?.name || null,
+  };
+}
+
 /** The registered orgs matching every given criterion */
 export function selectDevOrgs(orgs: DevOrgSummary[], criteria: { targetBranch?: string | null; tag?: string | null; onlyDefault?: boolean; onlyMine?: boolean }): DevOrgSummary[] {
   // An empty tag is a criterion too, that no org meets

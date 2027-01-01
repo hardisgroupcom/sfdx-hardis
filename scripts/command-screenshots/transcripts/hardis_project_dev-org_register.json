@@ -79,6 +79,82 @@
       "message": {
         "event": "commandLogLine",
         "logType": "action",
+        "message": "🦙 Which tags for victordev?",
+        "isQuestion": true
+      }
+    },
+    {
+      "delay": 50,
+      "message": {
+        "event": "prompts",
+        "prompts": [
+          {
+            "type": "text",
+            "name": "tags",
+            "message": "🦙 Which tags for victordev?",
+            "description": "Comma-separated, to find the org by what it is for. Leave empty for none",
+            "placeholder": "Ex: agentforce, qa",
+            "initial": ""
+          }
+        ]
+      }
+    },
+    {
+      "delay": 100,
+      "message": {
+        "event": "commandLogLine",
+        "logType": "log",
+        "message": "agentforce, qa"
+      }
+    },
+    {
+      "delay": 200,
+      "message": {
+        "event": "commandLogLine",
+        "logType": "action",
+        "message": "🦙 Make victordev the default org of integration, for the whole team?",
+        "isQuestion": true
+      }
+    },
+    {
+      "delay": 50,
+      "message": {
+        "event": "prompts",
+        "prompts": [
+          {
+            "type": "select",
+            "name": "isDefault",
+            "message": "🦙 Make victordev the default org of integration, for the whole team?",
+            "description": "Coding agents work in the default org when they are not told another one",
+            "choices": [
+              {
+                "title": "✅ Yes",
+                "value": true
+              },
+              {
+                "title": "❌ No",
+                "value": false
+              }
+            ],
+            "optionsPerPage": 9999,
+            "initial": 1
+          }
+        ]
+      }
+    },
+    {
+      "delay": 100,
+      "message": {
+        "event": "commandLogLine",
+        "logType": "log",
+        "message": "✅ Yes"
+      }
+    },
+    {
+      "delay": 200,
+      "message": {
+        "event": "commandLogLine",
+        "logType": "action",
         "message": "Registering development org victordev in the development orgs list..."
       }
     },

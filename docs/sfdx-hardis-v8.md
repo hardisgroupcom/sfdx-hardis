@@ -45,7 +45,7 @@ Every panel now shares the same header, the same cards and buttons, the **offici
 ![Welcome page](assets/images/welcome.png)
 
 - The **Welcome page** shows your setup status at a glance: the Install Dependencies button becomes a live status, and is highlighted only when something actually needs you.
-- **Tables are easier to scan** everywhere: alternate row colors, status as colored pills, initials avatars, branch chips, short dates. **Right-click any cell** to copy its value.
+- **Tables are easier to scan** everywhere: alternate row colors, status as colored pills, pictures of the users, branch chips, short dates. **Right-click any cell** to copy its value.
 - In the **DevOps Pipeline** diagram, CI job status is color-coded consistently: blue animated for running, orange for pending, red for failed, green for success.
 
 ![DevOps Pipeline](assets/images/devops-pipeline.png)

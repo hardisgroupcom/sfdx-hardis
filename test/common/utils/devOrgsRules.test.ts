@@ -17,6 +17,7 @@ import {
   devOrgStartDate,
   findDefaultDevOrg,
   findReusableScratchOrgs,
+  proposeDevOrgTagsAndDefault,
   selectDevOrgs,
   isDevOrgExpired,
   isDevOrgMine,
@@ -110,6 +111,27 @@ describe('devOrgsRules', () => {
       expect(findDefaultDevOrg(state, 'uat')).to.equal(null);
       const summary = buildDevOrgsSummary(state, { enabled: true, dashboardUrl: null, currentUser: null, staleDays: 30 }, NOW);
       expect(summary.orgs.filter((org) => org.isDefault).map((org) => org.orgId)).to.deep.equal(['00D000000000002AAA']);
+    });
+
+    it('is proposed by a registration with the tags the org has today', () => {
+      const isDefault = orgData({ orgId: '00D000000000001AAA', sandboxName: 'a', name: 'a', tags: ['qa'], defaultSince: '2026-11-01T00:00:00.000Z' });
+      const other = orgData({ orgId: '00D000000000002AAA', sandboxName: 'b', name: 'b', tags: [] });
+      const state = analyzeDevOrgComments([comment(isDefault), comment(other)], NOW);
+      const identityOf = (data: DevOrgData): DevOrgIdentity => ({
+        orgId: data.orgId,
+        orgType: data.orgType,
+        sandboxName: data.sandboxName,
+        alias: data.alias,
+        instanceUrl: data.instanceUrl,
+        expirationDate: data.expirationDate,
+      });
+      expect(proposeDevOrgTagsAndDefault(state, identityOf(isDefault), 'integration')).to.deep.equal({ tags: ['qa'], isDefault: true, otherDefault: null });
+      expect(proposeDevOrgTagsAndDefault(state, identityOf(other), 'integration')).to.deep.equal({ tags: [], isDefault: false, otherDefault: 'a' });
+      expect(proposeDevOrgTagsAndDefault(state, identityOf(isDefault), 'uat')).to.deep.equal({ tags: ['qa'], isDefault: false, otherDefault: null });
+      // A refreshed sandbox has a new org id: it starts with the tags and the default of its old entry
+      const refreshed = { ...identityOf(isDefault), orgId: '00D000000000009AAA' };
+      expect(proposeDevOrgTagsAndDefault(state, refreshed, 'integration')).to.deep.equal({ tags: ['qa'], isDefault: true, otherDefault: null });
+      expect(proposeDevOrgTagsAndDefault(null, refreshed, 'integration')).to.deep.equal({ tags: [], isDefault: false, otherDefault: null });
     });
 
     it('does not follow the org to another target branch', () => {

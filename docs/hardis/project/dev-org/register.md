@@ -23,7 +23,7 @@ sfdx-hardis registers an org on its own when a developer starts a User Story in 
 - `--default` makes the org the default one of its target branch, for the whole team, in place of the previous one. `--no-default` takes it back. An org that moves to another target branch is not a default org anymore;
 - `--tags` replaces the tags, `--add-tag` and `--remove-tag` change them. A tag is made of letters, digits, `-`, `_` and `.`, whatever the case. `auto`, `new-scratch` and `new-or-reuse-scratch` are reserved. When the project defines its tags in `devOrgsTags` (`config/.sfdx-hardis.yml`), any other tag is refused.
 
-The default org and the tags are what a coding agent finds its org by: see `--dev-org` of [hardis:work:new](https://sfdx-hardis.cloudity.com/hardis/work/new/), and `--default` and `--tag` of [hardis:project:dev-org:list](https://sfdx-hardis.cloudity.com/hardis/project/dev-org/list/). They are never asked: use the flags, or Edit in the window of the org in VS Code.
+The default org and the tags are what a coding agent finds its org by: see `--dev-org` of [hardis:work:new](https://sfdx-hardis.cloudity.com/hardis/work/new/), and `--default` and `--tag` of [hardis:project:dev-org:list](https://sfdx-hardis.cloudity.com/hardis/project/dev-org/list/). Both are asked in interactive mode, unless their flags are used.
 
 A production org, or the org of a major branch, is never registered. A sandbox registered under a new org id with the name of a registered one is a refreshed sandbox: it replaces the old entry, as a new sandbox. It only keeps the tags, and stays the default org when its target branch is the same.
 
@@ -55,6 +55,10 @@ In agent mode, nothing is asked: the target branch is `--target-branch`, else th
 ![Name the owner, who is told when the org needs a backpromote](../../../assets/images/commands/project/dev-org/register-1.webp)
 
 _Name the owner, who is told when the org needs a backpromote_
+
+![Choose whether the org is the default one of its target branch](../../../assets/images/commands/project/dev-org/register-2.webp)
+
+_Choose whether the org is the default one of its target branch_
 
 ![The sandbox victordev registered in the development orgs list for the integration branch](../../../assets/images/commands/project/dev-org/register.webp)
 
