@@ -1,4 +1,7 @@
 import { ChildProcess } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import sinon from 'sinon';
 /* eslint-disable @typescript-eslint/no-unused-expressions */
 import { expect } from 'chai';
@@ -11,7 +14,9 @@ import {
   isProviderCliAuthEnabled,
   isProviderTokenCheckEnabled,
   joinDetailSentences,
+  resetProviderCliAuthState,
 } from '../../../src/common/utils/providerCliAuthUtils.js';
+import { clearRegisteredSecrets } from '../../../src/common/utils/secretMaskingUtils.js';
 import { runSilentCommand } from '../../../src/common/utils/silentCommandUtils.js';
 import { GitlabProvider } from '../../../src/common/gitProvider/gitlab.js';
 import { GithubProvider } from '../../../src/common/gitProvider/github.js';
@@ -123,6 +128,46 @@ describe('providerCliAuthUtils', () => {
       expect(GitlabProvider.parseGlabStatusToken('  ✓ Token found: **************************')).to.be.null;
       expect(GitlabProvider.parseGlabStatusToken('  ! No token found (checked config file, keyring, and environment variables).')).to.be.null;
       expect(GitlabProvider.parseGlabStatusToken('')).to.be.null;
+    });
+  });
+
+  describe('GitlabProvider.readCliToken', () => {
+    let folder: string;
+    let savedPath: string | undefined;
+
+    // A fake glab: auth status prints the token it had before renewing it
+    const installGlab = (credentialHelperAnswer: string) => {
+      const windows = process.platform === 'win32';
+      const lines = windows
+        ? ['@echo off', 'if "%2"=="status" echo   Token found: old-token', `if "%2"=="credential-helper" echo ${credentialHelperAnswer}`]
+        : ['#!/bin/sh', 'if [ "$2" = "status" ]; then echo "  Token found: old-token"; fi', `if [ "$2" = "credential-helper" ]; then echo '${credentialHelperAnswer}'; fi`];
+      fs.writeFileSync(path.join(folder, windows ? 'glab.cmd' : 'glab'), lines.join(windows ? '\r\n' : '\n') + '\n', { mode: 0o755 });
+    };
+
+    beforeEach(() => {
+      folder = fs.mkdtempSync(path.join(os.tmpdir(), 'fake-glab-'));
+      savedPath = process.env.PATH;
+      process.env.PATH = `${folder}${path.delimiter}${savedPath}`;
+      resetProviderCliAuthState();
+    });
+
+    afterEach(() => {
+      process.env.PATH = savedPath;
+      resetProviderCliAuthState();
+      clearRegisteredSecrets();
+      fs.rmSync(folder, { recursive: true, force: true });
+    });
+
+    it('returns the token glab just renewed, not the one glab auth status prints', async () => {
+      installGlab('{"type":"success","token":{"type":"oauth2","token":"new-token"}}');
+      const result = await GitlabProvider.readCliToken('https://gitlab.acme.com/group/project.git');
+      expect(result.token).to.equal('new-token');
+    });
+
+    it('keeps the token of glab auth status with a glab that has no credential-helper', async () => {
+      installGlab('Manage the authentication state of glab');
+      const result = await GitlabProvider.readCliToken('https://gitlab.acme.com/group/project.git');
+      expect(result.token).to.equal('old-token');
     });
   });
 

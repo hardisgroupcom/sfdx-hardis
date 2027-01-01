@@ -39,7 +39,7 @@ The variables of the environment come first, then the `.env` file, then the CLI:
 <summary>Technical explanations</summary>
 
 - **GitHub:** `gh auth token --hostname <host>`, the host of the git remote. The check reads `GET /repos/{owner}/{repo}`.
-- **GitLab:** `glab auth status --hostname <host> --show-token`: glab has no command that prints the token alone, the `Token found` line is read in memory. The check reads the project.
+- **GitLab:** `glab auth status --hostname <host> --show-token`: the `Token found` line is read in memory, then `glab auth credential-helper` gives the current token of a browser login, which the first command may have renewed. The check reads the project.
 - **Azure DevOps and Azure Boards:** `az account get-access-token --resource 499b84ac-1321-427f-aa17-267ca6975798`, a Microsoft Entra ID token valid about one hour, sent as a Bearer token. The check reads the repository. When Azure DevOps refuses it, the tenant of the organization is read from the `X-VSS-ResourceTenant` header of an anonymous request: an organization of Microsoft accounts (tenant all zeros) accepts no Microsoft Entra ID token, only a Personal Access Token.
 - **Bitbucket:** the check reads the repository.
 - **JIRA, Azure Boards, ServiceNow, Aha!:** the same call as [hardis:ticket:whoami](https://sfdx-hardis.cloudity.com/hardis/ticket/whoami/).

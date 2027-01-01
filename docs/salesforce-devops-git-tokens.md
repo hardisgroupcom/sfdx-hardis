@@ -83,7 +83,24 @@ Replace `github.com` by your enterprise host (for example `https://github.mycomp
 
 ## GitLab
 
-GitLab does not allow login with a password through Git anymore. You need a **Personal Access Token**.
+GitLab does not allow login with a password through Git anymore. The VS Code SFDX Hardis extension supports GitLab in two ways:
+
+- **Use the GitLab CLI login**: the extension uses the login of the [GitLab CLI](https://gitlab.com/gitlab-org/cli) (`glab`), on `gitlab.com` and on your own GitLab server. See [below](#use-the-gitlab-cli).
+- **Use a Personal Access Token**: create one and paste it, see [below](#create-a-personal-access-token).
+
+### Use the GitLab CLI
+
+In the DevOps Pipeline panel, click the GitLab icon, then pick the GitLab CLI choice:
+
+- **GitLab CLI not installed**: **Install the GitLab CLI (glab)** installs it in a terminal (winget on Windows, Homebrew on macOS) or opens its download page, then logs you in.
+- **GitLab CLI installed**: **Use my GitLab CLI login (glab)** connects at once when `glab` is logged in to your host. Otherwise a terminal runs `glab auth login --hostname <host>`: follow it, then confirm in the browser.
+
+On `gitlab.com`, the login is made in the browser. On another GitLab server, the terminal first asks how you want to log in:
+
+- **In the browser**: works directly with GitLab 19.7 or later. Before that version, `glab` needs the ID of an [OAuth application](https://docs.gitlab.com/cli/authentication/) created on your server.
+- **With a token**: paste a [Personal Access Token](#create-a-personal-access-token) in the terminal.
+
+The extension does not store the token: it asks the GitLab CLI for it, keeps it in memory, and asks again before it expires. It needs GitLab CLI 1.85 or later, and a browser login needs sfdx-hardis 8.34.0 or later for the commands.
 
 ### Create a Personal Access Token
 
@@ -115,7 +132,22 @@ Video tutorial: [https://www.youtube.com/watch?v=9y5VmmYHuIg](https://www.youtub
 
 ## Azure DevOps
 
-Azure DevOps uses **Personal Access Tokens** (PAT) bound to your Azure DevOps **organization**.
+The VS Code SFDX Hardis extension supports Azure DevOps in three ways:
+
+- **Use Microsoft Account (OAuth)**: the Microsoft sign-in of VS Code. No manual token is needed.
+- **Use the Azure CLI login**: the extension uses the login of the [Azure CLI](https://learn.microsoft.com/cli/azure/) (`az`). It suits guest users, whose organization belongs to another company. See [below](#use-the-azure-cli).
+- **Use a Personal Access Token** (PAT) bound to your Azure DevOps **organization**, see [below](#create-a-personal-access-token_1).
+
+### Use the Azure CLI
+
+In the DevOps Pipeline panel, click the Azure DevOps icon, then pick the Azure CLI choice:
+
+- **Azure CLI not installed**: **Install the Azure CLI (az)** installs it in a terminal (winget on Windows, Homebrew on macOS) or opens its download page, then logs you in.
+- **Azure CLI installed**: **Use my Azure CLI login (az)** connects at once when `az` is logged in. Otherwise a terminal runs `az login --tenant <tenant-id>`, with the Microsoft Entra tenant of your organization: choose your account, then confirm. You do not need an Azure subscription.
+
+The extension does not store the token: it asks the Azure CLI for it, keeps it in memory, and asks again before it expires (about one hour).
+
+> An organization that is not linked to Microsoft Entra ID, for example one created with a personal Microsoft account, accepts no Azure CLI login. The choice is then not offered.
 
 > **Microsoft now recommends Microsoft Entra tokens over PATs** for new integrations (PATs are flagged as a security risk because they are long-lived). If your organization supports Entra-based authentication for VS Code and `git`, prefer it. Use a PAT only when Entra is not available for your tool. See [Microsoft's PAT reduction guidance](https://devblogs.microsoft.com/devops/reducing-pat-usage-across-azure-devops/).
 

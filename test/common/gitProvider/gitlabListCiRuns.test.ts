@@ -88,6 +88,16 @@ describe('GitlabProvider.listCiRuns', () => {
     });
   });
 
+  it('sends its token as a Bearer token, the only way GitLab accepts the one of a browser login of glab', async () => {
+    await withEnv({ CI_SERVER_URL: 'https://gitlab.example.com', CI_PROJECT_ID: '1', CI_SFDX_HARDIS_GITLAB_TOKEN: 'oauth' }, async () => {
+      for (const [provider, token] of [[new GitlabProvider(REPOSITORY), 'x'], [new GitlabProvider(), 'oauth']] as Array<[GitlabProvider, string]>) {
+        const headers = (provider as any).gitlabApi.Jobs.authHeaders;
+        expect(Object.keys(headers)).to.deep.equal(['authorization']);
+        expect(await headers.authorization()).to.equal(`Bearer ${token}`);
+      }
+    });
+  });
+
   it('ignores the CI variables of the current job when a repository is given', async () => {
     await withEnv(
       { CI_SERVER_URL: 'https://gitlab.com', CI_PROJECT_ID: '4242', CI_PROJECT_PATH: 'other/project', CI_SFDX_HARDIS_GITLAB_TOKEN: 'current' },
