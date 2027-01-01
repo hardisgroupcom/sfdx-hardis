@@ -3,6 +3,7 @@
 ## [beta] (main)
 
 - [hardis:project:dev-org:register](https://sfdx-hardis.cloudity.com/hardis/project/dev-org/register/) asks for the tags of the org, and whether it is the default one of its target branch.
+- Yes/no questions of [hardis:work:new](https://sfdx-hardis.cloudity.com/hardis/work/new/), [hardis:scratch:create](https://sfdx-hardis.cloudity.com/hardis/scratch/create/) and [hardis:org:configure:data](https://sfdx-hardis.cloudity.com/hardis/org/configure/data/) that should propose No now do, instead of Yes.
 - Documentation: a new animation explains [backpromotes](https://sfdx-hardis.cloudity.com/salesforce-devops-backpromote/), and the [DevOps Pipeline](https://sfdx-hardis.cloudity.com/vscode-extension-devops-pipeline/) animation shows the development orgs.
 
 ## [8.33.0] 2026-12-31

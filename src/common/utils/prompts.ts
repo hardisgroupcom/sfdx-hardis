@@ -63,7 +63,7 @@ function reformatQuestions(questionsRaw: PromptsQuestion[]): any[] {
         { title: t('promptChoiceYes'), value: true },
         { title: t('promptChoiceNo'), value: false },
       ];
-      question.initial = question.initial === false ? 1 : 0;
+      question.initial = (question.default ?? question.initial) === false ? 1 : 0;
     }
     // Default output value "value"
     if (question.name === null || question.name === undefined) {

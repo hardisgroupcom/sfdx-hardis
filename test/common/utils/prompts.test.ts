@@ -166,6 +166,26 @@ describe('preselection reaches both prompt front ends', () => {
   });
 });
 
+describe('proposed answer of a yes/no question', () => {
+  const proposedAnswer = async (proposal: any) => {
+    const { prepareQuestionsForTests, getQuestionDefault, resolveDefaultChoiceValue } = await import('../../../src/common/utils/prompts.js');
+    const [prepared] = prepareQuestionsForTests([{ type: 'confirm', message: 'Sure?', description: 'd', ...proposal }]);
+    // Nothing resolved: the terminal starts on the first choice
+    return resolveDefaultChoiceValue(getQuestionDefault(prepared), prepared.choices) ?? prepared.choices[0].value;
+  };
+
+  it('proposes No when the command gives it as default or as initial', async () => {
+    expect(await proposedAnswer({ default: false })).to.equal(false);
+    expect(await proposedAnswer({ initial: false })).to.equal(false);
+  });
+
+  it('proposes Yes otherwise', async () => {
+    expect(await proposedAnswer({})).to.equal(true);
+    expect(await proposedAnswer({ default: true })).to.equal(true);
+    expect(await proposedAnswer({ initial: true })).to.equal(true);
+  });
+});
+
 describe('sensitive terminal questions', () => {
   const configs: any[] = [];
   const fakes: TerminalPromptFunctions = {
