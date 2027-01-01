@@ -937,13 +937,13 @@
   resolved "https://registry.yarnpkg.com/@inquirer/ansi/-/ansi-3.0.1.tgz#0fa0d13307cb53a1d7f4afe646815f199cf9ee9a"
   integrity sha512-eaoeTfNA/fm/klDWxmIj4ceK4UzAZVi4q+lSF7sD+w6FuFoyaqptG5S/McsVVFmFFkPkaYQKwg8NdIEopfrOIw==
 
-"@inquirer/checkbox@7.0.0":
-  version "7.0.0"
-  resolved "https://registry.yarnpkg.com/@inquirer/checkbox/-/checkbox-7.0.0.tgz#2b58fd2ee819db3206ccb67b5705ebae6c3ff9c1"
-  integrity sha512-IKRiU+rUwFMoKG2joZrWVsQRSqKJ5JfRWfPpRl7GMgvvcqZCn1KHswE0rGDTMYzSSp8jOsCAo4lYZTL/8MtzTg==
+"@inquirer/checkbox@7.0.1":
+  version "7.0.1"
+  resolved "https://registry.yarnpkg.com/@inquirer/checkbox/-/checkbox-7.0.1.tgz#1fcb33411a7cad76691d3d2c78a25cbb4cdab1d8"
+  integrity sha512-naGEM2ECHBTLO2oJVi/lEtlYSe4/ng/MYiJzWc6U7NLNuUi23D5QLzB7B0WulkWgqjYw8hUrQj2+g4RDRG7VMQ==
   dependencies:
     "@inquirer/ansi" "^3.0.0"
-    "@inquirer/core" "^14.0.0"
+    "@inquirer/core" "^14.0.1"
     "@inquirer/figures" "^3.0.0"
     "@inquirer/type" "5.1.0"
 
@@ -1010,7 +1010,7 @@
     mute-stream "^3.0.0"
     signal-exit "^4.1.0"
 
-"@inquirer/core@^14.0.0":
+"@inquirer/core@^14.0.1":
   version "14.1.0"
   resolved "https://registry.yarnpkg.com/@inquirer/core/-/core-14.1.0.tgz#98587b45603a98f0b8e8026ee94c91b579bd9668"
   integrity sha512-LzQAQm/FIdXrvNsexrOBszx+bnS91bqyrJRkSA9no4oyvHDqs3A+wsrQuVSBw5AHQ0v4xFOFhm9jpKjUPGOWsA==
@@ -1083,12 +1083,12 @@
   resolved "https://registry.yarnpkg.com/@inquirer/figures/-/figures-3.0.1.tgz#f6465a8104bd3947aa364fb231f0bbef40457b22"
   integrity sha512-RxwkUHEGbVqyzwwUj3TJAZKtCkE1bLb+uh9iBIJpQMxcT2a0cS5Z5dD1IZRROHApCJbDAq3Nj6bdjcNIXHvzqQ==
 
-"@inquirer/input@7.0.0":
-  version "7.0.0"
-  resolved "https://registry.yarnpkg.com/@inquirer/input/-/input-7.0.0.tgz#043b664d55b3adc218ea11a0771f5993e3d156d3"
-  integrity sha512-Tl6YSx4yCkkyVVM5sfjI/iH7kCPqa7XDBb5mMb8q3ND8F4Jr9CEEksbsuRPIYLkIy+I5jK6k0t8nL0SSD3gGDA==
+"@inquirer/input@7.0.1":
+  version "7.0.1"
+  resolved "https://registry.yarnpkg.com/@inquirer/input/-/input-7.0.1.tgz#eaf5bb19e60d89ae2f768309c52c7ceb865dff32"
+  integrity sha512-h40M8uDcl/GcyXNc8J0PhtVw5BObi5ZL9qxpocg3rDnaYScy0YFCIkZCz3+LAp2ymuETzmLbg2lUjx2mBs4Sag==
   dependencies:
-    "@inquirer/core" "^14.0.0"
+    "@inquirer/core" "^14.0.1"
     "@inquirer/type" "5.1.0"
 
 "@inquirer/input@^2.2.4":
@@ -1107,12 +1107,12 @@
     "@inquirer/core" "^10.3.2"
     "@inquirer/type" "^3.0.10"
 
-"@inquirer/number@6.0.0":
-  version "6.0.0"
-  resolved "https://registry.yarnpkg.com/@inquirer/number/-/number-6.0.0.tgz#13805eb367e89ceb59c911b02beb50b18f84f3c1"
-  integrity sha512-32hlRh23PhhDD1htnJZeSKAhiLI+A6JowUopSKm7689rwJug+O+6RGHM450qtRzkIggtaOsWDJpQ/qGtoMSslg==
+"@inquirer/number@6.0.1":
+  version "6.0.1"
+  resolved "https://registry.yarnpkg.com/@inquirer/number/-/number-6.0.1.tgz#73f0ed9701a145501ea36e63ea226cc901b58f54"
+  integrity sha512-z83xO4KiuAygEbLA6HvVpNDvd0y+h9cvksWM/n7OXx6THtUpTyJDJUt9dxfZAUbJ9uMqqz9HfOK9DV1JZZGxOg==
   dependencies:
-    "@inquirer/core" "^14.0.0"
+    "@inquirer/core" "^14.0.1"
     "@inquirer/type" "5.1.0"
 
 "@inquirer/number@^3.0.23":
@@ -1176,13 +1176,13 @@
     "@inquirer/type" "^3.0.10"
     yoctocolors-cjs "^2.1.3"
 
-"@inquirer/select@7.0.0":
-  version "7.0.0"
-  resolved "https://registry.yarnpkg.com/@inquirer/select/-/select-7.0.0.tgz#e2046157753ca4b85a4bdd17926e24a53fb0c4f8"
-  integrity sha512-5OQuDgTvh1lCZUPOxr1btalGkEoNqwYYgYXq1Z/OHzY6521K7XdgaxDghWD8Zg1cHeOZoaBSlfW701xA1rB4Cg==
+"@inquirer/select@7.0.1":
+  version "7.0.1"
+  resolved "https://registry.yarnpkg.com/@inquirer/select/-/select-7.0.1.tgz#589b0af96dffd43460fde9450c9865721b27300c"
+  integrity sha512-rs3HhF1311GpLKhTtvJrlXNpiFh/imbdAyljrma8xqKIkQB8si3YKnc1RH5WEUTeYwcjtrWTuFaLfYM/lMYCgw==
   dependencies:
     "@inquirer/ansi" "^3.0.0"
-    "@inquirer/core" "^14.0.0"
+    "@inquirer/core" "^14.0.1"
     "@inquirer/figures" "^3.0.0"
     "@inquirer/type" "5.1.0"
 
@@ -2009,18 +2009,18 @@
   dependencies:
     "@types/node" ">=20"
 
-"@slack/types@3.6.0", "@slack/types@^3.5.0":
+"@slack/types@3.6.0", "@slack/types@^3.6.0":
   version "3.6.0"
   resolved "https://registry.yarnpkg.com/@slack/types/-/types-3.6.0.tgz#4c60cc6db5e70a76c22c9e268da212f256bdb61e"
   integrity sha512-6It3maxpJFEwTyAJV8JN1ndz8egTo/p94+GnMvUB6v1g3oA872TUUDzyHg9u277F2819szodSpmXpNHeOYmwsA==
 
-"@slack/web-api@8.9.0":
-  version "8.9.0"
-  resolved "https://registry.yarnpkg.com/@slack/web-api/-/web-api-8.9.0.tgz#239af0ee04097c56df8e80c3ad70b61267f3f731"
-  integrity sha512-fBShGna1x1U1leMmMyI/OzBTvioqibimavOxiwZeW34UiMKHSVgxduI5XR96Y+kBIlLAf+gfLPfy5X9/W8p6IQ==
+"@slack/web-api@8.10.0":
+  version "8.10.0"
+  resolved "https://registry.yarnpkg.com/@slack/web-api/-/web-api-8.10.0.tgz#ac560420ba784169f870fc284ff95ce393b1ed62"
+  integrity sha512-MuLiYxql02pbyaT60/DQVAklY/TMh9vifprFzTeWkv2gDqoECEzkf1FvWRIDqcPFUU8TyHeQgZyglnxrpBp6QA==
   dependencies:
     "@slack/logger" "^5.0.0"
-    "@slack/types" "^3.5.0"
+    "@slack/types" "^3.6.0"
     "@types/node" ">=20"
     "@types/retry" "0.12.5"
     eventemitter3 "^5.0.1"
@@ -5259,10 +5259,10 @@ hyperdyperid@^1.2.0:
   resolved "https://registry.npmjs.org/hyperdyperid/-/hyperdyperid-1.2.0.tgz"
   integrity sha512-Y93lCzHYgGWdrJ66yIktxiaGULYc6oGiABxhcO5AufBeOyoIdZF7bIfLaOrbM0iGIOXQQgxxRrFEnb+Y6w1n4A==
 
-i18next@27.2.13:
-  version "27.2.13"
-  resolved "https://registry.yarnpkg.com/i18next/-/i18next-27.2.13.tgz#35ce3d262e1b20fede2e3e62da312dd7912102e4"
-  integrity sha512-0B1hvWlkZiKAv42gbpafbzV/q6UIUv4p4ZuQgUOjNa66DvZRVzizA47gXTzA+dgJaUDAnX0YF2oUpC1P0QwSgw==
+i18next@27.2.14:
+  version "27.2.14"
+  resolved "https://registry.yarnpkg.com/i18next/-/i18next-27.2.14.tgz#d61541b67dc54fbca07467d837d211e23afb9616"
+  integrity sha512-STe0SKBQ3NwnVHl3kT4sDl/EnHc2NFgmAGk7igx1kGIpFMSRaatui7PY1rf8wGd3mZBAmmyTb1rEHrU/VhkIHg==
 
 iconv-lite@^0.7.0:
   version "0.7.0"
@@ -7359,10 +7359,10 @@ punycode@^2.1.0:
   resolved "https://registry.npmjs.org/punycode/-/punycode-2.3.1.tgz"
   integrity sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==
 
-puppeteer-core@26.2.0:
-  version "26.2.0"
-  resolved "https://registry.yarnpkg.com/puppeteer-core/-/puppeteer-core-26.2.0.tgz#1c7b87b6c32930975ae79bde4fb42128e6c8dd03"
-  integrity sha512-MZeTcd4GyhaKvARtB5evhyVeqnHiGa8Y5X5T98DBJvAA6T2iVr+vDkt5j0PdUi/5m9WZYTspmKbvSkp4jH9d9Q==
+puppeteer-core@26.3.0:
+  version "26.3.0"
+  resolved "https://registry.yarnpkg.com/puppeteer-core/-/puppeteer-core-26.3.0.tgz#bd07187dc1e1cfb7faf158247fc3c4e09ae5c880"
+  integrity sha512-FUwJEAhsIpKZQ6OMI6TkoxLUqbBaxIb7wHgiZ4hmL5efv6IQY56NiIf7m3YWRvdoVn0KeTWXEGJQEnEreSo/ig==
   dependencies:
     "@puppeteer/browsers" "3.3.3"
     chromium-bidi "157.0.8090-0"
