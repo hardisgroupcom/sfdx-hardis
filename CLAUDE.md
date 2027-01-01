@@ -28,8 +28,10 @@ Salesforce DevOps toolbox by Cloudity -- CI/CD pipelines, metadata backup/monito
 
 1. `/analyze` -- Gather requirements, ask questions until the problem is fully understood
 2. `/design` -- Design the solution and write a technical specification
-3. `/implement` -- Implement the changes in source code
-4. `/test` -- Build, lint, and run tests
+3. `/implement` -- The last step to call manually: implement the changes, test them, open the pull requests (one per repository), run `/code-review high --fix` once in a sub-agent, then watch CI with `/pr-watch-fix`. It never merges
+4. `/test` -- Optional, already run by `/implement`: compile, lint and run the unit tests again
+
+Loaded without the user typing `/implement`, the `implement` skill stops after its tests: no commit, no push.
 
 Every step also covers the VS Code extension: see [VS Code Extension](#vs-code-extension-vscode-sfdx-hardis).
 
